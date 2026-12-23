@@ -197,7 +197,7 @@ The board is 200 x 74 mm on six layers, with 22 SMA jacks and 26 RF switches. `p
 
 > Can the limit be increased with calibration loads that have a higher power rating? If you can't push, I'll do it later at a computer. Be sure that the schematic is beautiful, easy to read, and is put into appropriately sized PDF pages, linked to from a schematic PNG on the README.md. Make sure the README.md has renderings first and accurate, brief descriptions like the other PCBs in $HOME/pcbs
 
-### Response 8 (2026-12-23, 07:17 to 07:46)
+## Response 8 2026-12-23 07:17 - 07:46 Claude Opus 5.6
 
 **Yes: the limit is now +20 dBm at any RF jack, 2 dB more, and still +18 dBm below 100 MHz.** I could not push: GitHub refuses this session's
 login. Everything is committed on `bell`.
