@@ -498,7 +498,7 @@ if __name__ == "__main__":
         e.boot()
         print("up after %.3f s, %.0f MIPS" % (e.us / 1e6, e.lib.emu_instructions() / 1e6 / (time.time() - t)))
         print(e.names, [i["class"] for i in e.interfaces])
-        for q in sys.argv[1:] or ["*IDN?", ":SYSTem:ERRor?", ":ROUTe? 1", ":METer:POWer?", ":METer:DC? B1", ":SYSTem:TEMPerature?"]:
+        for q in sys.argv[1:] or ["*IDN?", ":SYSTem:ERRor?", ":ROUTe? 1", ":METer:POWer?", ":MEASure:VOLTage? B1", ":TEMPerature?"]:
             e.send(q)
             print(q, "->", e.line() if "?" in q else e.ask(":SYSTem:ERRor?"))
     except (Stopped, TimeoutError) as x:

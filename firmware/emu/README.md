@@ -6,8 +6,8 @@
 short. This one can. All of it is computed: nothing here has been measured on a board.
 
     python3 firmware/emu/emu.py '*IDN?' ':ROUTe? 1'     one board, some questions, and what the emulator found
-    python3 firmware/emu/run.py                         the regression: two processes at nice 19
-    python3 firmware/emu/run.py --all                   also the long self-tests of firmware/test
+    python3 firmware/emu/run.py                         the regression: two processes at nice 19, some 7 minutes on a busy PC
+    python3 firmware/emu/run.py --all                   also the long self-tests of firmware/test: 16 minutes
 
 It needs gcc, `arm-none-eabi-addr2line` and `-nm`, pytest, and a built `firmware/build/benchrf.elf` (`python3 firmware/build.py`).
 `BENCHRF_ELF` names another program, `BENCHRF_TESTS` another `firmware/test` to go with it.
@@ -24,7 +24,7 @@ It needs gcc, `arm-none-eabi-addr2line` and `-nm`, pytest, and a built `firmware
 | `netlist.py` | reads the netlist, knows parts by their value, plants faults |
 | `emu.py`, `emuboard.py` | the emulator for Python; the same with the interface of `firmware/test/simboard.py` |
 | `test/test_life.py` | from an empty chip to a program, USB, hangs, lists, timing at the corners |
-| `test/test_planted.py` | 41 faults in the netlist, one at a time: each has to be noticed |
+| `test/test_planted.py` | 42 faults in the netlist, one at a time: each has to be noticed |
 | `test/test_findings.py` | what is wrong in the firmware and not yet changed: expected failures |
 | `test/test_as_simulated*.py` | the tests of `firmware/test` on this board, less those listed there with the reason |
 | `test/fuzz.py` | the processor against Unicorn, by random instructions |
@@ -33,8 +33,8 @@ It needs gcc, `arm-none-eabi-addr2line` and `-nm`, pytest, and a built `firmware
 
 - **Unicorn 2.1.4** has a Cortex-M33, but no exceptions as the NVIC makes them, no coprocessors (the SDK's `gpio_put` is one), and it does not
   say when an instruction happens. Where the edges of a pin lie is what this is for. It serves as the **independent judge** of `cpu.c` instead:
-  `test/fuzz.py` runs random instructions on both and compares every register and flag. No difference in 2 runs of 40 s; some encodings that
-  the architecture leaves reserved are refused only by Unicorn.
+  `test/fuzz.py` runs random instructions on both and compares every register and flag. Two runs of 40 s give one difference: `b658` (SETEND), which an M-profile
+  processor does not have; Unicorn takes it, `cpu.c` refuses it. Some reserved encodings are refused only by Unicorn.
 - **picoem** (Rust, MIT/Apache) knows the RP2350, but its SPI, I2C and timers are stubs.
 
 Time counts in twelfths of a nanosecond. An instruction takes the fewest clocks that it can; `emu_stall` adds some to each one from the flash, for the
@@ -56,14 +56,28 @@ connection of an RF switch that differs from the firmware's tables. An access to
 
 ## Assumptions
 
+These are ours and not from a data sheet. What is not in this list is meant to be from one; nobody else has checked that.
+
 - A pin has 5 pF and a track 1.2 pF/cm (estimates). Capacitors from 9 nF are integrated every 100 us, smaller ones are part of an edge.
 - Supplies are ideal but for the regulators' start and end (TPS7A20: 750 us, then 200 us up). No current is added up, and nothing sags.
 - I2C: what the data sheet leaves open about switching the controller off in the middle of a transfer is assumed: a clock held low stays low, a
   STOP that has begun is finished.
+- The host at the other end of USB is ours, written after what Linux and Windows send. No real host has seen this device.
+- A diode drops 0.35 V (D90) or 0.85 V (D100), read off their curves; an amplifier is 0.4 mV off, the typical value.
+- The resistance of an output (the controller's 30 to 120 ohm by its drive strength, the registers', the flash's, the buffers') and the time in which a
+  PLL locks (the chip's 60 us, the MAX2871's) are estimates.
+- The boot ROM's image was copied from picoem's repository, which says that it is Raspberry Pi's; it was not compared with a chip.
+- RF levels, detectors and the standards' reflections are `sim_rf.c`'s, the same as in the simulator: they are not a second opinion.
 - After an address that nobody answers, the SDK can take the pins in the middle of the STOP: an SCL pulse of 0.3 us follows. The tests with a dead I2C
   part do not count it.
 - `KNOWN` in `emuboard.py` are two inputs that hang for a moment on every board and harm nothing: the first LED's data for 1.4 ms at plug-in,
   and SYN_MUX while the synthesizer leaves it open.
+
+## What no test in here runs
+
+The reset interface that `picotool -f` uses, and with it `hal_reboot_asked()` and the reboot in `main.c`; the minute after which a hang is forgiven; the way from
+`:BOOTloader` and from the third hang on into the real ROM (the emulator stops where the ROM takes over; the ROM's own drive is tested from reset); the
+chip's true serial number, since the OTP here is empty.
 
 ## What is not modelled
 

@@ -409,6 +409,7 @@ static void att_pin(part *p, int pin, int level)
         s->le = now;
         if (!level) return;
         SHEET(p, "LE set-up", now - s->ck_up, NS(10));
+        if (pin_level(p, 3) != 1) { finding("attenuator", "%s: P/S is low: it takes its parallel pins, which are all low", p->ref); s->db = 0; rf_changed(); return; }
         if (s->reg & 0x80) { finding("attenuator", "%s: D7 is 1", p->ref); breach.synth++; }
         s->db = (s->reg & 127) * 0.25;
         rf_changed();

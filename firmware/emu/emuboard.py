@@ -232,6 +232,11 @@ class Board(Emu):
         self.rf_was_dead = self.i2c_planted = True                      # the registers, the ADCs and the pull-ups are on it: SR_RD hangs, the bus is dead
         self.ldo(1, on)
 
+    def _rf_rail_gap(self):
+        """Gone and back at once: the regulator starts again from nothing."""
+        self.rf_was_dead = self.i2c_planted = True
+        self.lib.ldo_again(1)
+
     def _synth_dead(self, on):
         self.variable("plant_synth_dead").value = int(on)
         self.lib.synth_again()

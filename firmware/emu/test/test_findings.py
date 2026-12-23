@@ -8,22 +8,20 @@ TRIG_IN = 22
 
 @pytest.mark.xfail(strict=True, reason="adc.c, rf_rail(): the TMP117 answers from 1.7 V, the ADCs from 2.7 V. In between, the rail counts as there and the ADCs' "
                                        "references are never started: the next readings are 20 V off, without an error")
-def test_a_command_while_the_rf_rail_rises():
+@pytest.mark.parametrize("us", [0, 300, 600])                          # after the regulator starts; 3.3 V are there after 950
+def test_a_command_while_the_rf_rail_rises(us):
     b = Board("--fault", "rf_rail_dead 1")
     b.errors()
     b.side("advance 3")
     b.errors()
-    for us in range(700, 1000, 20):                                     # somewhere in the regulator's 200 us from 0 to 3.3 V
-        b.variable("plant_ldo_dead").value = 1
-        b.lib.ldo_again(1)
-        b.run(0.02)
-        b.ask(":MEASure:VOLTage? B1")
-        b.errors()
-        b.variable("plant_ldo_dead").value = -1
-        b.lib.ldo_again(1)
-        b.run(us * 1e-6)
-        got = b.ask(":MEASure:VOLTage? B1")
-        assert b.errors() or abs(float(got.split(",")[0]) - 1.25) < 2, "%d us after the regulator started: %s" % (us, got)
+    b.variable("plant_ldo_dead").value = -1
+    b.lib.ldo_again(1)
+    b.run(us * 1e-6)
+    b.send(":MEASure:VOLTage? B1")
+    b.run(0.05)
+    b.more()
+    got, b.rx = b.rx.decode(), b""
+    assert b.errors() or got and abs(float(got.split(",")[0]) - 1.25) < 2, got
 
 
 @pytest.mark.xfail(strict=True, reason="watch.c, moved(): a jack whose cable is taken off goes from 0 to 1.25 V in some 40 ms (1.1 M and the 10 nF of its coupling "
