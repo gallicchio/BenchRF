@@ -129,8 +129,14 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 0. **The push**, if `git status` still says that `main` is ahead: `git push -u origin main`, here and in `~/pcbs/ai-pcb-design`. The SSH key forwarded from his login was gone by the morning.
 1. **How many boards:** 3 assembled of 5 recommended ([`docs/REV_A_RISK.md`](docs/REV_A_RISK.md)). He uploads the order himself.
 2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
-3. **The driver** in `~/mudd/lab-instrument-control/bench/` (`benchrf.py`, its tests and page, a line each in that repository's `README.md` and `AGENTS.md`): not
-   committed, because that repository commits only when he asks.
+3. **The driver** in `~/mudd/lab-instrument-control/bench/` (`benchrf.py`, its tests and page) is committed there as `7205829` (Prompt 9), not pushed.
+4. **The review's three patches** (`design_reviews/2026-12-23_Claude-Opus-5.6/patches/`): apply them before other models review the board, or leave them.
+5. **Reviewers from outside:** the brief and a starter are in [`design_reviews/`](design_reviews/README.md). A run costs Copilot credits: only when he says so.
+
+### Changed on 2026-12-23, later in the morning (Prompt 9)
+
+- **Everything about reviews is in `design_reviews/`:** the brief for other models, the index with every finding and its answer, one directory a reviewer.
+- **The author reviewed the board by that brief:** no blocker, five findings, none answered yet. The main one: the link is not good to 63.5 dB at 6 GHz.
 
 ### Changed on 2026-12-23, in the morning (Prompt 8)
 

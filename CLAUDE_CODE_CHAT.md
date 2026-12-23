@@ -233,3 +233,31 @@ Nothing is measured yet.
 ## Prompt 9 (2026-12-23, 08:15)
 
 > Both pushed. commit lab-instrument-control. Write a prompt for other LLMs to do a design review, as the ai-pcb-design suggests. This should all go into a single directory to keep the number of files in the top-level small so that people who visit in github don't need to scroll down past things like design review documents to see the rendering. Once you've written the top-to-bottom design review, do the review yourself, as if you're seeing this board for he first time.
+
+
+## Response 9 2026-12-23 08:15 - 08:40 Claude Opus 5.6
+
+(In the middle of the work Jason asked: "Are you doing the design review? I can't tell if you have sub agents of processes running." The answer: yes, in
+this session, with no sub-agents and nothing in the background, and what had been found by then.)
+
+**The design review is done: I found nothing that would stop the board working. One claim is wrong: the attenuator link is not good to 63.5 dB at 6 GHz.** I
+designed this board, so my review does not replace one by another model or a person. Nothing is measured.
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 1 | major, as a claim | Signal leaks round the link's attenuators. At 6 GHz a setting is within 1 dB only up to about 21 dB for a typical pair of ports, and 8 dB for the worst pair (B4 and B5). Computed. | patch: state the range |
+| 2 | minor | No check notices a pull-up or setting resistor on the wrong net. All 144 places are right today. | patch: a new check |
+| 3 | minor | The board has no fiducials, and the note to JLCPCB allows assembly without rails. | reword the note |
+| 4 | note | The isolation figure leaves out one leakage path: 46 dB at 6 GHz for the worst pair, not 47. | patch |
+| 5 | note | The DC sense covers -25 to +27.5 V, not +-26 V as a comment says. | correct the comment |
+
+None of these changes the board's copper. The board checks, 159 firmware tests, the order package and the case all pass in a separate clone. I did not
+measure the jacks' footprint against their drawing again, solve the standards' parasitics at 6 GHz, or review the silkscreen; the report lists every gap.
+
+**Also done**
+
+- **The prompt for other LLMs** is `design_reviews/DESIGN_REVIEW_PROMPT.md`. Everything about reviews is in `design_reviews/`. I have not started any outside reviewer, because it costs Copilot credits.
+- **`lab-instrument-control`** is committed (`7205829`), only BenchRF's driver. Other sessions' uncommitted work there is untouched.
+- **Not pushed:** BenchRF, `lab-instrument-control` and `ai-pcb-design` have new local commits. This session still has no key for GitHub.
+
+The three patches are tested but not applied. I recommend applying them, and fixing the two small texts, before anyone else reviews the board.

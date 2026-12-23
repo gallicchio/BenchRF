@@ -31,10 +31,23 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 |---|---|---|---|
 | 2026-12-23 | an agent of the author's model that had not seen the reasons | pins against the data sheets: [`docs/PIN_AUDIT.md`](../docs/PIN_AUDIT.md) | nothing high |
 | 2026-12-23 | another, the same way: [report](2026-12-23_Claude-Opus-5.6_values/REPORT.md) | values, ratings, supplies, RF layout | 4 high, no blocker; answered below |
+| 2026-12-23 | the author itself, by the brief, as if for the first time: [report](2026-12-23_Claude-Opus-5.6/REPORT.md) | the whole board, commit 27efc6b | no blocker; one claim is wrong (the link's range); 3 patches proposed |
 
 No person and no other model has reviewed it yet.
 
 ## What was found, and what was done
+
+### By the brief, by the author (2026-12-23)
+
+[The report](2026-12-23_Claude-Opus-5.6/REPORT.md). Its patches are tested on a fresh clone and **not applied yet**.
+
+| # | Severity | Finding | Done |
+|---|---|---|---|
+| 1 | major, as a claim | The link leaks round its attenuators: at 6 GHz good to a setting of about 21 dB for a middling pair of ports, 8 dB for the worst (computed) | open: patch 01 states the range |
+| 2 | note | The cascade counts one of two ways through open switches: 46 dB, not 47, for the worst pair at 6 GHz | open: patch 02 |
+| 3 | minor | No check sees a pull-up, strap or setting resistor on a wrong net; all are right today | open: patch 03 adds a check of 144 |
+| 4 | minor | No fiducials, and the assembly remark allows an order without rails | open: change the remark |
+| 5 | note | The DC range is -25.0 to +27.5 V, not +-26 V as a comment says | open |
 
 ### Values, ratings, supplies, RF layout (2026-12-23)
 

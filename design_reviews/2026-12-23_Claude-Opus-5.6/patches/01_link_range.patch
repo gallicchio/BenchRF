@@ -1,0 +1,31 @@
+diff --git a/README.md b/README.md
+index 1584383..04e102e 100644
+--- a/README.md
++++ b/README.md
+@@ -17,7 +17,7 @@ below is computed or from a data sheet, and the firmware has run on a simulated
+ - **Any of 4 instruments to any of 8 board ports,** four routes at once. Boards chain to 16 or 24 ports.
+ - **Short, open, 50, 100 and 25 ohm at the end of every route,** facing the instrument, and a thru between neighbouring ports: a network
+   analyzer's calibration can be refreshed with nobody in the room.
+-- **A link** from one board port to another through 0 to 63.5 dB, a **power meter,** and a **built-in source** for the self-test.
++- **A link** from one board port to another through 0 to 63.5 dB (at 6 GHz good to about 20 dB: past that the board's own leakage shows), a **power meter,** and a **built-in source** for the self-test.
+ - **It looks before it connects:** the DC on every port is measured, and a route to a live one is refused.
+ - **Every port that is not routed sees 50 ohm,** the board ports also with no firmware running.
+ - **It speaks like an instrument:** text commands over a USB serial port ([`docs/COMMANDS.md`](docs/COMMANDS.md)).
+diff --git a/docs/COMMANDS.md b/docs/COMMANDS.md
+index dc9100c..3f69223 100644
+--- a/docs/COMMANDS.md
++++ b/docs/COMMANDS.md
+@@ -111,6 +111,13 @@ sees a standard, the board's jack is terminated.
+ 
+ The figure is what the attenuators are set to. The path itself adds 12 to 14 dB at 1 GHz and 18 to 22 dB at 6 GHz (computed). The attenuators cannot be read back.
+ 
++**How far it can be trusted.** Some of the signal goes round the attenuators, from one half of the link to the other. For less than 1 dB of error (computed, not measured):
++
++| | a middling pair of ports | the worst pair, B4 and B5 |
++|---|---|---|
++| 1 GHz | to a setting of 56 dB | 29 dB |
++| 6 GHz | 21 dB | 8 dB |
++
+ ## Power and the meter
+ 
+ ```
