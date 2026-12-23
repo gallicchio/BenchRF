@@ -104,3 +104,58 @@ Netlist made from `gen/circuit.py` as it was at 13:47 on 2026-12-23 (R908, D90, 
 - **TLV9004** (its data sheet): 2 mV at most from -40 to 125 C, 5 pA, 1 MHz, 1.2 k open loop. The model overshoots as its figure 7-24: 25 % at 200 pF (20 there), 11 at 100, 0 at 40.
   The ADC's 25 pF and 10 pF of track (est.) are harmless. **Keep a test probe or anything over 100 pF off the ADC_x nets.**
 - The least margin is VLED at a weak port with all light on: 0.06 V after the track. The LEDs only dim or miss a colour there; the firmware's limit of 78 mA must stay.
+
+## f. DC plugged into a jack live (`hotplug.py`)
+
+Limits of the PE42482 (figure 2 at 10 MHz, as peak volts in 50 ohm): 12.6 V absolute through it, **3.35 V into a terminated port**. For how long, pSemi does not say.
+
+| Volts at the switch, and for how long over the limit | parked (terminated) | OPEN standard, or a route to an open jack |
+|---|---|---|
+| 5 V live | 4.2 V, 43 ns over 3.35 | 7.5 V |
+| 12 V live | 12.2 V, 0.6 us | 21 V, over 12.6 for up to 2.7 us |
+| **25 V live** | **21.6 V, 1.0 us; 2.6 uJ** | **22 V for as long as it is there** |
+| 25 V connected first, then switched on in 1 ms | 0.01 V | **20.6 V** |
+
+- **The ESD103 does not protect the switch:** it begins at 21 V. The printed rule (connect, then switch on) is right, and so is "up to 5 V live". 12 V live is not harmless.
+- **The rule has a hole: DC that is switched on after a route is made.** Between a route's two blocking capacitors nothing leads to ground, so the switches float to
+  half of any change (12.5 V of 25 into a 50 ohm instrument, 20 V if the far jack is open) and stay there: the PE42482 asks for 0 V DC. Smallest fix, firmware: watch the DC on
+  the jacks of a made route and park them when it moves. In copper: 10 kohm to ground on the switches' side of each board jack (0.02 dB, by hand): 2.5 V for a supply that rises in 1 ms, 0.1 in 20 ms.
+- **A better diode is on the board already:** the triggers' PESD5V0R1BSF holds the switch at 11.7 V in every case, under the 12.6, with 0.10 pF against 0.13. It begins at 6 V at the
+  least: +20 dBm into an open is 6.3 V peak, so it would just begin to bend there. Its pads are smaller (0.6 x 0.3 mm): the jack's field solve would have to be done again.
+
+## g. The synthesizer (`loop.py`)
+
+- **The loop is sound.** 125 kHz and 48 degrees at N = 120, 70 kHz and 51 degrees at N = 240: the firmware's own figures (123 and 69), found another way. 300 boards with all
+  tolerances (VCO 60 to 150 MHz/V, pump 15 %, est.): 46 to 172 kHz, never under 41 degrees.
+- Within 1 kHz of a 30 MHz step after 44 us, at worst 80, without a slipped cycle. The firmware waits 300 us for the VCO's choice and 200 more of lock: enough.
+- Its rail: 10 mV of dip when it comes on. The regulator's noise (7 uV) through the VCO's 0.8 MHz/V is 6 Hz: nothing (by hand).
+
+## h. Triggers, flash, detectors, crystal (`inout.py`)
+
+- **TRIG IN: 22 pF from TRIG_B to ground.** Without it, 5 V logic with 1 ns edges through a metre of cable puts 6.95 V on U5 (6.5 absolute) and bounces to 1.29 V
+  after the falling edge, where a new edge may begin (1.3). With it 4.9 V and 0.8. Costs 22 ns of delay. From a 50 ohm generator it is clean either way.
+- TRIG OUT gives 3.3 V into a scope and **1.4 V into 50 ohm**: say so where it is described. 5 V put on it by mistake: 71 mA (50 allowed) and 0.26 W in R904.
+- The flash's lines (15 to 19 mm) need no resistors: 3.45 V at most, delay 0.6 ns of a 27 ns half clock.
+- Detectors: the ADC takes 1.0 mV at 0.5 V and 2.7 mV at 1.4 V, every time the same: 0.12 dB at most, and calibration takes it out. A 40 dB step is read right after 61 us.
+- V_SYN and V_USB read up to 1 % low after many conversions (100 k and 100 nF): harmless for a 3.0 V threshold.
+- Crystal: 8.6 pF of load for 10 asked, about +25 ppm (est.). It needs 0.12 mA/V to start; RP2350's data sheet does not give what it has. The circuit is Raspberry Pi's own.
+
+## i. The RF routes at circuit level (`rfchain.py`)
+
+| 32 routes | 10 MHz | 1 GHz | 3 GHz | 6 GHz |
+|---|---|---|---|---|
+| Loss, `sim/aslaid/cascade.py` | 3.3 to 5.0 dB | 3.8 to 5.8 | 4.9 to 7.4 | 6.1 to 9.5 |
+| Loss, everything let loose | 3.6 to 5.6 | 4.1 to 6.4 | 5.8 to 9.0 | 7.3 to 11.8 |
+| Worst twentieth of the worst route | 6.0 | 6.9 | 10.3 | 13.8 |
+| Match there, worst twentieth | 15.8 dB | 14.3 | 9.2 | 9.1 |
+
+- **No fault.** The second row differs because the switches' loss is drawn between pSemi's typical and largest; alone it is worth 1.4 dB at 6 GHz. The capacitors' ESL and ESR, the
+  diode's 0.10 to 0.20 pF and a board of 45 to 55 ohm each change the loss by under 0.1 dB and the worst match by under 1 dB. The cascade was right to hold them fixed.
+- **The standards are not ideal at 6 GHz** (est. parasitics of 0402 parts): LOAD -14 to -25 dB, OPEN and SHORT off by up to 0.3 and 0.22 in reflection, R25 by 0.38. They must be
+  measured once and used as measured; taken as ideal they are good to about 1 GHz (0.03 to 0.06).
+
+## Not modelled
+
+- USB D+/D-: 15 mm are 0.1 ns beside edges of 4 ns; the 27 ohm are the maker's. The MAX2871's outputs, the attenuators' and the meter's path. The controller's core supply (its inductor).
+- What the switches do above their ratings, and their DC leakage. ESD strikes. Heat. The op amp and regulator are models of their data sheets, not the makers'.
+- **The new board's copper:** c and d were run on the old routing. After the final routing: `chain.py edges` and `i2c.py` with the new files. At 330 ohm the result hardly depends on the routing.

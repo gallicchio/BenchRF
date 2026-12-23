@@ -15,7 +15,17 @@ CI = 3.5e-12                                        # 74HC595: typical; no maxim
 FAST = "method=trap reltol=3e-3 trtol=7"            # ten times quicker than the default, the same within 0.01 V
 # PE43711 (U61, U62): low under 0.6 V, high over 1.17 V, -0.3 to 3.6 V at most at a pin; its capacitance is not given: est. 5 pF, no clamps assumed
 ATT = ("RF_CLK", "RF_DAT", "ATT1_LE", "ATT2_LE")
-LINES = {"SR_CLK": ("SHCP", "11", "R702"), "SR_LATCH": ("STCP", "12", "R703"), "SR_OE_N": ("OE", "13", None)}
+LINES = ("SR_CLK", "SR_LATCH", "SR_OE_N")
+
+
+def series_of(d, net):
+    """The resistor between the controller and this net, from the netlist: its name, or None."""
+    for r, p in d.nets[net]:
+        if re.match(r"R\d", r):
+            o = [n for n in d.comps[r]["pins"].values() if n != net]
+            if o and any(q == "U1" for q, _ in d.nets[o[0]]) and o[0] not in ("GND", "3V3_D", "3V3_RF"):
+                return r
+    return None
 
 
 def loads(d, net, c=CI, skip=()):
@@ -37,8 +47,8 @@ def loads(d, net, c=CI, skip=()):
 def line(net, corner, rs=None, c=CI, fall=False):
     d = DK.Deck("%s %s" % (net, corner), values=None)
     ron, tr = DRIVE[corner]
-    r = LINES.get(net, (0, 0, None))[2]
-    mcu = d.comps[r]["pins"]["1"] if r else net
+    r = series_of(d, net)
+    mcu = [n for n in d.comps[r]["pins"].values() if n != net][0] if r else net
     d.copper(net, longest=8)
     if r:
         d.copper(mcu)
@@ -78,7 +88,7 @@ def judge(t, v, fall, lo=.99, hi=2.31, near=(1.45, 1.85)):
     return out + [np.max(w) - 3.3]
 
 
-def edges(nets=tuple(LINES) + ATT + ("SR_DAT",)):
+def edges(nets=LINES + ATT + ("SR_DAT",)):
     print("Every load of each line, both edges, the worst of them (74HC595: high from 2.31 V, low to 0.99 V, at most 139 ns a volt between; PE43711: 1.17 and 0.6 V, at most 3.6 V):")
     for net in nets:
         for corner, values in (("fast", (0, 33, 47, 68, 100, 150, 220, 330)), ("usual", (0, 33, 100, 220, 330)), ("slow", (33, 100, 330))):
@@ -188,7 +198,7 @@ def dead():
     """One rail without the other. The controller's lines at 3.3 V into registers whose supply is shorted, or has nothing but its load."""
     print("3V3_D up, 3V3_RF not; the controller holds clock, latch, data and OE high through 25 ohm (HC595: 20 mA a pin at most):")
     d0 = DK.Deck("")
-    built = {n: (DK.ohms(d0.comps[r]["value"]) if r else 0) for n, (_, _, r) in list(LINES.items()) + [("SR_DAT", (0, 0, None))]}
+    built = {n: (DK.ohms(d0.comps[series_of(d0, n)]["value"]) if series_of(d0, n) else 0) for n in list(LINES) + ["SR_DAT"]}
     for what, series in (("as in the netlist", built), ("100 ohm, SR_DAT 330", dict.fromkeys(built, 100) | {"SR_DAT": 330}), ("330 ohm in all four", dict.fromkeys(built, 330))):
         for name, rail in (("open, its load 5 mA at 3.3 V", "Rl 3V3_RF 0 660"), ("shorted", "Rl 3V3_RF 0 0.1")):
             d = DK.Deck("dead")
