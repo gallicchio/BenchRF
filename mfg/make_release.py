@@ -391,8 +391,12 @@ def notes(smt, by, fits, unchecked, moved, boards, assembled, refresh, drc, nf, 
          "ASSEMBLY: Standard PCBA, top side, %d of the %d boards" % (assembled, boards),
          "  Upload %s_bom.csv and %s_cpl_jlcpcb_upload.csv: %d placements, %d codes, %d of them Extended." % (NAME, NAME, len(smt), len(by), ext),
          "  Remark to paste: 'J1-J8, J11-J14, J21-J28, J31, J32, J41, J42 are end-launch SMA jacks that clamp the board's edge and",
-         "  stand 9.5 mm out from the long edges and one short edge. Please solder the centre pin and both ground legs on the top",
-         "  and both legs on the bottom. Keep rails and tabs away from the jacks: rails on the short edges only, or none.'",
+         "  stand 9.5 mm out from both long edges and from the short edge with the USB socket J51. Please solder the centre pin and",
+         "  both ground legs on the top and both legs on the bottom. The board has no fiducials of its own: please put them on the",
+         "  rails. Rails on the two short edges only, with a routed gap of 10.5 mm along the edge with J41, J42 and J51 and of 2 mm",
+         "  along the other. No tab within 1 mm of J41, J42 or J51, and no rail or tab on the long edges.'",
+         "  Tick: Edge Rails/Fiducials 'Added by JLCPCB'; 'Depanel boards & edge rail before delivery'. Before confirming the production",
+         "  file, look that the rails and tabs in it stand clear of the jacks.",
          "  Look at every part in PLACEMENT_CHECKS.txt in the placement preview before paying.", ""]
     N += ["COST, US$, estimated for %d boards of which %d assembled" % (boards, assembled)]
     N += ["  %-46s %9.2f" % r for r in rows]

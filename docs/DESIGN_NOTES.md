@@ -67,7 +67,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 - One source of truth each: `gen/rfplan.py` for the RF, `gen/pins.py` for the controller and the chain, `gen/circuit.py` for parts and nets. The
   schematic, the board, the firmware's tables, the case and the order are made from them.
 - **What is checked independently of them:** KiCad's netlist against the circuit; `tools/path_walk.py`, which reads only the board file and types the
-  switch's pins again; the pin audit's table, from the data sheets by another reader; `sim/aslaid/cascade.py`, which measures the copper.
+  switch's pins again; the pin audit's table, from the data sheets by another reader; `tools/straps_check.py`, where pulls, straps and setting parts go; `sim/aslaid/cascade.py`, which measures the copper.
 - **Routing repeats itself:** nets that failed go to the front of `gen/route_first.json`, and it routes again, five times at most.
 
 ## For rev B, if there is one

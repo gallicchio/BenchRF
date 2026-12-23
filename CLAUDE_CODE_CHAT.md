@@ -261,3 +261,27 @@ measure the jacks' footprint against their drawing again, solve the standards' p
 - **Not pushed:** BenchRF, `lab-instrument-control` and `ai-pcb-design` have new local commits. This session still has no key for GitHub.
 
 The three patches are tested but not applied. I recommend applying them, and fixing the two small texts, before anyone else reviews the board.
+
+## Prompt 10 (2026-12-23, 08:42)
+
+> Yes.
+
+(To: "Want me to apply the three patches to BenchRF, reword the JLCPCB note and correct the ±26 V comment?")
+
+## Response 10 2026-12-23 08:42 - 08:45 Claude Opus 5.6
+
+**All five findings are fixed and committed.** The board checks, 159 firmware tests and the order package pass. The copper and the parts did not change, and the
+order still comes to about $1,484 for 3 assembled.
+
+**The JLCPCB note was worse than my review said.** It allowed rails on both short edges, but one of those carries the two trigger jacks and the USB socket, so a
+rail could have landed on them. It now asks for rails with fiducials on the short edges, a 10.5 mm gap on the jack side, and no rails or tabs on the long edges.
+When you order, tick "Added by JLCPCB" for rails and fiducials, and "Depanel boards & edge rail before delivery". Before confirming the production file, look that
+the rails stand clear of the jacks. The fabrication notes say the same.
+
+**Changed figures**
+
+- **Link:** the documents now say it is good to about 20 dB at 6 GHz, with a table in `docs/COMMANDS.md`.
+- **Isolation, worst pair:** 59 dB at 1 GHz and 46 dB at 6 GHz (they said 60 and 47).
+- **Review prompt for other LLMs:** updated to match, so they do not spend time finding these again.
+
+BenchRF, `lab-instrument-control` and `ai-pcb-design` still need your push. After that the board is ready for outside reviewers.

@@ -47,7 +47,7 @@ Never edit what is written by a script: `hardware/*.kicad_*`, `firmware/src/boar
 - **Read the data sheet of every part before designing its block.** Data sheets go in `datasheets/`,
   which git ignores; [`docs/DATASHEETS.md`](docs/DATASHEETS.md) lists each one and what was read in it.
 - **After any change to the board, `build.py --only checks` must pass.** It holds the board file against the
-  data sheets' pins, the firmware's tables and the RF limits. A new supply pin needs a row in `tools/pin_audit/BenchRF.py`.
+  data sheets' pins, the firmware's tables and the RF limits. A new supply pin needs a row in `tools/pin_audit/BenchRF.py`, a new pull-up, strap or setting resistor one in `tools/straps_check.py`.
 - **Draw which way every calibration standard faces.** A standard on a switch throw is
   seen only from that switch's common pin.
 - **Every board port is terminated with no firmware,** by resistors on the switches' control pins.

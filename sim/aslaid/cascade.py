@@ -153,7 +153,7 @@ def leaks(B, lens):
                             cache[key] = pair(*key)
                         mm, v = cache[key]
                         tot += (FAR_MM * mm + v) * f / 6e9
-                tot += 10 ** (-TWO_OFF[f] / 20)
+                tot += 2 * 10 ** (-TWO_OFF[f] / 20)     # two ways: this trunk's throw then that port's, and this port's then that trunk's
                 # in at an instrument's jack, over at the bus, out at the other's: half of each route's loss, less at least
                 lose = 0.5 * (RP.loss(i, j, f)[2] + RP.loss(k, l, f)[2])
                 out.append((round(lose - 20 * math.log10(tot), 1), f, "I%d-B%d" % (i, j), "I%d-B%d" % (k, l)))

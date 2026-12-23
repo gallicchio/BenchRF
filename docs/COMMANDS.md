@@ -111,6 +111,13 @@ sees a standard, the board's jack is terminated.
 
 The figure is what the attenuators are set to. The path itself adds 12 to 14 dB at 1 GHz and 18 to 22 dB at 6 GHz (computed). The attenuators cannot be read back.
 
+**How far it can be trusted.** Some of the signal goes round the attenuators, from one half of the link to the other. For less than 1 dB of error (computed, not measured):
+
+| | a middling pair of ports | the worst pair, B4 and B5 |
+|---|---|---|
+| 1 GHz | to a setting of 56 dB | 29 dB |
+| 6 GHz | 21 dB | 8 dB |
+
 ## Power and the meter
 
 ```

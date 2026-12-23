@@ -113,8 +113,8 @@ def jacks(c):
 
 def dc_sense(c):
     """1 M from the jack into the middle of 100 k and 100 k across the ADC's own 2.5 V reference: the pin sits at 1.25 V
-    with nothing on the jack and moves 47.6 mV a volt, so +-26 V fits the ADC's 0 to 2.5 V, and the ADC sees only the
-    1 M whatever is on the jack. The 1 M and what follows also bleed a cable's static."""
+    with nothing on the jack and moves 47.6 mV a volt, so -25.0 to +27.5 V is the ADC's 0 to 2.5 V, and the ADC sees only
+    the 1 M whatever is on the jack. The 1 M and what follows also bleed a cable's static."""
     c.block = "sense"
     chans = [("B%d" % j, "U91", j - 1) for j in range(1, 9)] + [("I%d" % i, "U92", i - 1) for i in range(1, 5)]
     for name, adc, ch in chans:

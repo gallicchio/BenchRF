@@ -107,7 +107,7 @@ Read in this order: `README.md`, `docs/BenchRF_schematic.pdf` (page 1 is the blo
 2. Every supply pin is inside its data sheet's range in every state, and every pair arrives the right way round.
 3. Every route, standard, link, meter and source in `docs/PATHS.md` works, and with no firmware every board port sees 50 ohm.
 4. As laid, a route loses 3.8 to 5.8 dB at 1 GHz, 4.9 to 7.4 at 3 GHz and 6.1 to 9.6 at 6 GHz with typical switches; two routes that are on together are
-   60 dB apart at 1 GHz and 47 at 6 GHz in the worst pair; a board jack's return loss is 21, 14 and 15 dB in the middle case.
+   59 dB apart at 1 GHz and 46 at 6 GHz in the worst pair; a board jack's return loss is 21, 14 and 15 dB in the middle case.
 5. Any RF jack stands +20 dBm (+18 dBm below 100 MHz) and 25 V DC, connected before it is switched on, whatever the board does.
 6. The standards at the far end let a network analyzer's calibration be refreshed with nobody in the room.
 7. JLCPCB can build and assemble it from the files as they are, for about $1,484.
@@ -135,9 +135,10 @@ sheets themselves** and put the tables in the report. "The pin audit passes" is 
 | the schematic against the model, pin by pin; ERC | `gen/draw.py` | a fault in the model itself |
 | levels, supplies and loads in three states | `gen/circuit.py`, `gen/model.py` | limits typed wrongly in `gen/lib.py` |
 | supply pins, pairs, rails joined, diodes | `tools/pin_audit/` | pads: it reads the netlist |
+| where 144 pulls, straps and setting parts go | `tools/straps_check.py` | their values; any part not in its table |
 | every path and control line, and the firmware's tables, on the board file | `tools/path_walk.py` | values and levels |
 | two RF lines too near each other | `tools/rfplan_check.py` | everything but the plan's lines |
-| loss, match, isolation, ground under and beside the lines | `sim/aslaid/cascade.py` | the link's, meter's and source's paths; the switches' leakage beside the board's; resonances of the planes |
+| loss, match, isolation, ground under and beside the lines | `sim/aslaid/cascade.py` | the link's, meter's and source's paths; resonances of the planes |
 | land patterns, codes, stock, rotations | `mfg/make_release.py` | the 24 SMA jacks, which JLCPCB has no drawing of |
 | the firmware on a simulated board, 159 tests | `firmware/build.py --test` | the RP2354A's own hardware layer, and all timing |
 | parts, jacks and screws against the case | `mech/build.py` | heights typed from data sheets |
@@ -154,6 +155,8 @@ under hot switching; the USB port's inrush.
 - **25 V plugged in live is a risk that remains.** The board says to connect first and switch on after.
 - **The self-test reaches 180 of 208 throws,** not the attenuators, and a slightly wrong standard passes unless a good board was learned.
 - **The match above 3 GHz is the switches' own,** and one pair of routes is a hair under 60 dB at 1 GHz.
+- **The link is good to about 20 dB at 6 GHz,** not to 63.5: the board leaks round its attenuators (`docs/COMMANDS.md`, computed).
+- **No fiducials on the board:** the order asks JLCPCB to put them on rails along the two short edges.
 - **TADJ is 510 ohm** at every frequency; ground pin 18 of the synthesizer reaches ground through its paddle only.
 - **About 200,000 holes a square metre,** for which JLCPCB adds a charge that is not in the cost.
 - **The USB ID is a test ID** until pid.codes answers (`docs/usb/`). The case has not been printed.
