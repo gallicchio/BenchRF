@@ -458,3 +458,41 @@ a second round nor other Copilot work, don't upgrade.
        mkdir -p ~/.config/openrouter && (umask 077; read -rsp 'Key: ' k; printf %s "$k" > ~/.config/openrouter/key)
 
 **When the file is there, tell me.** I will test it with Copilot's program and our sandbox, for well under a dollar, choose the hosts, and tell you what a review would cost before starting one.
+
+## Prompt 18 (2026-12-23, 12:15)
+
+> I did the upgrade. Now my github status reads:
+>
+> Included credits
+> Copilot Max
+>
+> 8,832
+>
+> / 20,000 AI credits
+>
+> Resets in 9 days on Jan 1, 2027 UTC
+>
+> Additional usage
+>
+> $121.94
+>
+> / $500 budget
+>
+> Enabled
+
+## Response 18 2026-12-23 12:15 - 12:16 Claude Opus 5.6
+
+**The better case: what you paid for no longer counts.** You have 11,168 credits ($112) to use until January 1, and the reviews now run on those. $1.17 of additional usage came after your payment.
+
+**They should be enough for the three Astra reviews.** At the size of CostasLink-FMC's (4,554 credits each) they need about 9,700 more.
+
+| Review | Used today | State at 12:16 |
+|---|---|---|
+| BenchRF | 1,701 | running; the numbered questions are answered, and what it could not check and publishing are still to write |
+| Radar beacon boards | 1,775 | running |
+| BenchPower | 478 | waits for your yes in its session |
+
+**Grok:** I said that I would run it now if 10,000 or more were left. The Astra reviews need nearly all of that, so Grok stays on hold. If 2,500 or more are left when the three have ended, one Grok review of
+BenchRF fits at no extra cost; the other two wait for January's credits.
+
+**Still to do for you:** schedule the downgrade to Pro+ before January 9, if you want to pay $39 that day and not $100.
