@@ -37,7 +37,7 @@ def draw(c):
     a = adc("U91", 71.12, y)
     finish(a, shapes={"SCL": "input", "SDA": "bidirectional"})
     about(a, "ADS7828, 12-bit ADC, eight channels, I2C address 0x%02X: the DC on the eight board ports.\n"
-             "- Its own 2.5 V reference feeds the taps' dividers (sheets ports_a, ports_b), so what they read is a ratio and the "
+             "- Its own 2.5 V reference feeds the taps' dividers (the board ports' sheets), so what they read is a ratio and the "
              "reference's error drops out of the zero.\n- The reference is off when the chip wakes: the command byte's PD1 "
              "turns it on (data sheet, Internal Reference)." % PINS.I2C["U91"], cols=58, dy=5 * G)
     b = adc("U92", 71.12 + 78 * G, y)

@@ -32,6 +32,7 @@ STEPS = [
       [EM, "sim/aslaid/cascade.py"]]),
     ("firmware", "firmware/build/benchrf.uf2 and the simulated board, with every test", [[PY, "firmware/build.py", "--test"]]),
     ("case", "mech/base.stl and lid.stl, checked against every part, jack, screw and text", [[EM, "mech/build.py"]]),
+    ("pictures", "the schematic's PDF in docs/, and README.md's pictures: renders, the schematic's first page, the case", [[PY, "tools/readme_figures.py"]]),
     ("release", "mfg/release: what goes to JLCPCB, with live stock and prices", [[PY, "mfg/make_release.py"]]),
 ]
 

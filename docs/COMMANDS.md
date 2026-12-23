@@ -18,15 +18,15 @@ Each section starts from `*RST`.
 
 | Where | At most | Because |
 |---|---|---|
-| **Any RF jack, whatever the board does** | **+18 dBm** | the standards and the loads of an idle I2 and I3 are 1/16 W; a port that is off takes 18.5 dBm at 10 MHz and 20 dBm from 100 MHz |
+| **Any RF jack, whatever the board does** | **+20 dBm from 100 MHz, +18 dBm below** | a port that is off ends in 50 ohm inside its switch, which takes 20 dBm from 100 MHz and 18.5 dBm at 10 MHz; the switches may change over under 20 dBm (above 100 MHz; not specified below). The 50 ohm loads, 0.105 W, get about 70 mW of it at most |
 | **DC on any RF jack** | **25 V, connected before it is switched on** | plugged in live, it charges the 10 nF at the jack through the switch. Up to 5 V may be plugged in live (estimate) |
 | From one jack to another, on a route that stays | +30 dBm from 100 MHz, +28 dBm at 10 MHz, into a good match | the switches' data sheet. See below |
 | A port that the source is connected to | about +5 dBm coming in | the source's chip |
 | TRIG IN | 0 to 5 V | |
 
-**Above +18 dBm, switch the RF off before every command and before the USB cable is pulled.** Whatever goes wrong or changes, the board turns all
+**Above that, switch the RF off before every command and before the USB cable is pulled.** Whatever goes wrong or changes, the board turns all
 switches off, for a moment or for good: a new route, a step of a list, `*RST`, `*TST?`, the meter's limit, a watchdog reset, lost power. The signal
-then ends in a switch's own 50 ohm, which 22 dBm destroys. `:METer`, `:MEASure:POWer?`, `:LINK` and every standard hold to +18 dBm.
+then ends in a switch's own 50 ohm, which 22 dBm destroys. `:METer`, `:MEASure:POWer?`, `:LINK` and every standard hold to +20 dBm.
 
 TRIG OUT is a 3.3 V logic level behind 50 ohm, for a high-impedance input.
 

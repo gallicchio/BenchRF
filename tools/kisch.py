@@ -399,6 +399,7 @@ class Sch:
         self.libs = set()
         self._n = 0
         self.W, self.H = PAPER[paper]
+        self.wide = {}                                      # (x0, y0, x1, y1), its corners in order -> the width its wire is drawn with
         self.texts = []            # (x0, y0, x1, y1, what) for overlap checks
         self.pinpts = []
         self.lcsc = {}            # ref -> LCSC code, for the BOM           # (x, y, ref, pin, is_power) every placed pin, for the touch check
@@ -528,9 +529,10 @@ class Sch:
         y0 = y - h if "bottom" in justify else y if "top" in justify else y - h / 2
         self.texts.append((x0, y0, x0 + w, y0 + h, s))
 
-    def text(self, x, y, s, size=1.27, bold=False, italic=False, justify="left bottom", rot=0):
-        eff = "(effects (font (size %.2f %.2f)%s%s) (justify %s))" % (
-            size, size, " (bold yes)" if bold else "", " (italic yes)" if italic else "", justify)
+    def text(self, x, y, s, size=1.27, bold=False, italic=False, justify="left bottom", rot=0, color=None):
+        eff = "(effects (font (size %.2f %.2f)%s%s%s) (justify %s))" % (
+            size, size, " (bold yes)" if bold else "", " (italic yes)" if italic else "", " (color %d %d %d 1)" % color if color else "", justify)
+        eff = eff.replace(" (justify center)", "")            # KiCad has no word for it: it is what stands without one
         self.body.append('\t(text %s (exclude_from_sim no) (at %s %s %d) %s (uuid %s))'
                          % (q(s), g(x), g(y), rot, eff, q(self._u("t", s[:24], x, y))))
         self._note_text(x, y, s, rot, justify, size)
@@ -541,7 +543,7 @@ class Sch:
         top-left corner.  Returns its (w, h)."""
         s = wrap(s, cols)
         ww = w or (text_w(s, size) * 1.15 + 2.5)
-        h = text_h(s, size) * 1.05 + 2.4
+        h = text_h(s, size) + 1.6
         ww, h = math.ceil(ww / GRID) * GRID, math.ceil(h / GRID) * GRID
         self.body.append(
             '\t(text_box %s (exclude_from_sim no) (at %s %s 0) (size %s %s)\n'
@@ -559,9 +561,22 @@ class Sch:
                          % (pts, width, style, q(self._u("r", x, y))))
         return self
 
-    def line(self, x0, y0, x1, y1, width=0.15, style="default"):
-        self.body.append('\t(polyline (pts (xy %s %s) (xy %s %s)) (stroke (width %.3f) (type %s)) (uuid %s))'
-                         % (g(x0), g(y0), g(x1), g(y1), width, style, q(self._u("pl", x0, y0, x1, y1))))
+    def line(self, x0, y0, x1, y1, width=0.15, style="default", color=None):
+        self.body.append('\t(polyline (pts (xy %s %s) (xy %s %s)) (stroke (width %.3f) (type %s)%s) (uuid %s))'
+                         % (fine(x0), fine(y0), fine(x1), fine(y1), width, style, " (color %d %d %d 1)" % color if color else "", q(self._u("pl", x0, y0, x1, y1))))
+        return self
+
+    def shape(self, pts, width=0.25, color=None, fill=None):
+        """A closed outline through pts, drawn and filled in the colours given (red, green, blue)."""
+        self.body.append('\t(polyline (pts %s) (stroke (width %.3f) (type solid)%s) (fill %s) (uuid %s))' % (
+            " ".join("(xy %s %s)" % (fine(a), fine(b)) for a, b in list(pts) + [pts[0]]), width, " (color %d %d %d 1)" % color if color else "",
+            "(type color) (color %d %d %d 1)" % fill if fill else "(type none)", q(self._u("sh", *pts[0], *pts[len(pts) // 2]))))
+        return self
+
+    def circle(self, x, y, r, width=0.25, color=None, fill=None):
+        self.body.append('\t(circle (center %s %s) (radius %s) (stroke (width %.3f) (type solid)%s) (fill %s) (uuid %s))' % (
+            fine(x), fine(y), fine(r), width, " (color %d %d %d 1)" % color if color else "",
+            "(type color) (color %d %d %d 1)" % fill if fill else "(type none)", q(self._u("ci", x, y, r))))
         return self
 
     # -- symbols -----------------------------------------------------------
@@ -921,8 +936,10 @@ class Sch:
                     out.append(sg)
             segs = out
         for x0, y0, x1, y1 in segs:
-            self.body.append('\t(wire (pts (xy %s %s) (xy %s %s)) (stroke (width 0) (type default)) (uuid %s))'
-                             % (g(x0), g(y0), g(x1), g(y1), q(self._u("w", x0, y0, x1, y1))))
+            w = max([w for (a, b, c, d), w in self.wide.items() if a - 1e-6 <= min(x0, x1) and max(x0, x1) <= c + 1e-6
+                     and b - 1e-6 <= min(y0, y1) and max(y0, y1) <= d + 1e-6] or [0])
+            self.body.append('\t(wire (pts (xy %s %s) (xy %s %s)) (stroke (width %s) (type default)) (uuid %s))'
+                             % (g(x0), g(y0), g(x1), g(y1), "%.2f" % w if w else "0", q(self._u("w", x0, y0, x1, y1))))
         for x0, y0, x1, y1 in self._bsegs:
             self.body.append('\t(bus (pts (xy %s %s) (xy %s %s)) (stroke (width 0) (type default)) (uuid %s))'
                              % (g(x0), g(y0), g(x1), g(y1), q(self._u("b", x0, y0, x1, y1))))

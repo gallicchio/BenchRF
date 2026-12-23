@@ -44,6 +44,8 @@ def draw(c):
     xb = e[0] - 2 * G
     W(e, (xb, e[1]), (xb, fb[1]), fb)
     flag("1V1", xb, e[1], rot=0)
+    W((xb, e[1]), (xb - 3 * G, e[1]))
+    sch.mark(xb - 3 * G, e[1], "1V1")
     J(xb, e[1])
     big = next(r for r in core if r not in small)
     down(big, xb, fb[1], text="left")

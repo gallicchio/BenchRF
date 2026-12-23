@@ -26,7 +26,7 @@ GPIO = {
     14: ("SR_CLK", "shift clock"),
     15: ("SR_DAT", "shift data"),
     16: ("SR_LATCH", "rising edge: every switch takes its new setting at once"),
-    17: ("SR_OE_N", "low lets the shift registers drive; 10 k up, so blank = every port terminated"),
+    17: ("SR_OE_N", "low lets the shift registers drive; 4.7 k up, so blank = every port terminated"),
     18: ("LED_DAT", "one-wire data to the 23 LEDs"),
     # the west side: flash, trigger, buttons
     19: ("SYN_PWR_EN", "high powers the synthesizer and its oscillator; low at reset"),

@@ -61,6 +61,8 @@ UNIT_OF = {}
 SIDE_OF = {}
 ARR = {}                        # a part type's value -> how its symbol is arranged (gen/sch_sym.py fills it)
 FLAGS = []                      # nets given a PWR_FLAG, over every sheet
+RF = set()                      # the 50 ohm lines' nets (gen/draw.py fills it from the plan): drawn wide
+RF_WIDTH = 0.5
 _flag_n = [0]
 
 
@@ -459,7 +461,7 @@ def _label_kw(lid, x, y, rot, mirror, unit, ref, value, fsize):
     bots = [ex for ex, ey in ends if ey > by1 + 0.1]
     wr, wv = kisch.text_w(ref, fsize), kisch.text_w(value, fsize)
     ref_left = any(bx0 - 1.0 <= t <= bx0 + wr + 2.0 for t in tops)
-    val_left = any(bx0 - 1.0 <= t <= bx0 + wv + 2.0 for t in bots)
+    val_left = any(bx0 - 1.0 <= t <= bx0 + wv + 3.6 for t in bots)      # a pin's number stands to the left of its line
     if not (ref_left or val_left):
         return {}
     return dict(justify="right",
@@ -502,7 +504,7 @@ def _two(ref, x, y, rot, text, fsize, **kw):
         wr, wv = kisch.text_w(ref, fsize), kisch.text_w(inst.value, fsize)
         xr = x + kw.pop("shift", 0.0) - (wr + wv + 1.0) / 2 + wr / 2
         kw.setdefault("ref_at", (xr, y - lift))
-        kw.setdefault("val_at", (xr + (wr + wv) / 2 + 1.0, y - lift - fsize))
+        kw.setdefault("val_at", (xr + (wr + wv) / 2 + 1.0, y - lift - 1.12 * fsize))
         kw.setdefault("justify", "center")
     elif text == "above":
         kw.setdefault("ref_at", (x, y - 4.4))
@@ -921,7 +923,7 @@ def _wrap(text, cols):
 
 def _note_box(x, y, s, size):
     ww = kisch.text_w(s, size) * 1.15 + 2.5
-    h = kisch.text_h(s, size) * 1.05 + 2.4
+    h = kisch.text_h(s, size) + 1.6
     ww, h = math.ceil(ww / kisch.GRID) * kisch.GRID, math.ceil(h / kisch.GRID) * kisch.GRID
     return (x, y, x + ww, y + h)
 
@@ -1177,6 +1179,28 @@ def check():
 NEED = set()                    # nets KiCad cannot see a source for (gen/draw.py fills it): each gets one PWR_FLAG
 
 
+def widen():
+    """The wires of the 50 ohm nets are drawn wide, so that the signal's way stands out from what sets it. (A net's name hangs
+    on a short leader, a shunt part on a short stub: those stay thin.)"""
+    for grp in drawn_groups():
+        if not RF & set(grp["names"]):
+            continue
+        pts = set(grp["pts"])
+        ends = {(x, y) for (x, y, nm) in GLABELS}
+        for a, b, c, d in S._segs:
+            leader = a == c and abs(b - d) < 1.3 and ((a, b) in ends or (c, d) in ends)
+            stub = a == c and abs(b - d) < 2.5 * G           # down to a part that hangs from the line
+            if (a, b) in pts and not leader and not stub:
+                S.wide[(min(a, c), min(b, d), max(a, c), max(b, d))] = RF_WIDTH
+
+
+def mark(x, y, net):
+    """KiCad's mark for a supply it sees no source for, standing on the wire at (x, y), where the supply comes from."""
+    assert net in NEED, net
+    tee(x, y)
+    pwr_flag(x, y, net)
+
+
 def drive_flags():
     """One PWR_FLAG on each net in NEED that this sheet draws and no sheet has flagged yet: at the net's power
     symbol if it has one here, else at the end of one of its wires."""
@@ -1203,6 +1227,7 @@ def done():
     """End the sheet: the notes placed, the drawing checked against the model, what overlaps reported with the line
     that drew it. Returns the list of problems."""
     drive_flags()
+    widen()
     out = flush()
     out += check()
     for m in S.overlaps():

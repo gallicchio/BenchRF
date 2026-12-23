@@ -30,6 +30,7 @@ import board_info as BI                                                 # noqa: 
 import kisch                                                            # noqa: E402
 import sexp                                                             # noqa: E402
 import circuit                                                          # noqa: E402
+import project                                                          # noqa: E402
 import sch                                                              # noqa: E402
 import sch_sym                                                          # noqa: E402,F401  (fills sch.ARR)
 import sch_text_check                                                   # noqa: E402
@@ -54,13 +55,17 @@ FIXED_DATE = BI.DATE + "T00:00:00"                      # in place of the time K
 CREDIT = "Jason Gallicchio with Claude"
 # name -> what draws it: paper, title, one line for the root's box, the function
 Sheet = collections.namedtuple("Sheet", "paper title says module draw")
-SHEETS = collections.OrderedDict([
-    ("trunk_a", Sheet("A2", "instruments 1 and 2: trunks, expansion, AUX", sheet_trunk.SAYS, "sheet_trunk", lambda c: sheet_trunk.draw(c, (1, 2)))),
-    ("trunk_b", Sheet("A2", "instruments 3 and 4: trunks, expansion, AUX", sheet_trunk.SAYS, "sheet_trunk", lambda c: sheet_trunk.draw(c, (3, 4)))),
-    ("ports_a", Sheet("A2", "board ports 1 to 4: standards and jacks", sheet_ports.SAYS, "sheet_ports", lambda c: sheet_ports.draw(c, (1, 2, 3, 4)))),
-    ("ports_b", Sheet("A2", "board ports 5 to 8: standards and jacks", sheet_ports.SAYS, "sheet_ports", lambda c: sheet_ports.draw(c, (5, 6, 7, 8)))),
-])
-for _n, _m in (("link", sheet_link), ("source", sheet_source), ("chain", sheet_chain), ("sense", sheet_sense), ("controller", sheet_controller),
+SHEETS = collections.OrderedDict()
+for _n, _t, _s, _d in (
+        ("instrument_1", "instrument 1", "Jack I1, mode switch M1, trunk switch T1, extras switch X1; AUX1, E1A, E1B.", lambda c: sheet_trunk.one_instrument(c, 1)),
+        ("instruments_2_3", "instruments 2 and 3", "Jacks I2 and I3, trunk switches T, extras switches X; E2A to E3B.",
+         lambda c: sheet_trunk.two_instruments(c, (2, 3))),
+        ("instrument_4", "instrument 4", "Jack I4, mode switch M4, trunk switch T4, extras switch X4; AUX2, E4A, E4B.", lambda c: sheet_trunk.one_instrument(c, 4))):
+    SHEETS[_n] = Sheet("A3", _t + (": trunks, expansion" if "2" in _t else ": trunk, expansion, AUX"), _s, "sheet_trunk", _d)
+for _p in ((1, 2), (3, 4), (5, 6), (7, 8)):
+    SHEETS["ports_%d_%d" % _p] = Sheet("A3", "board ports %d and %d: standards and jacks" % _p, sheet_ports.SAYS, "sheet_ports",
+                                       lambda c, _p=_p: sheet_ports.draw(c, _p))
+for _n, _m in (("link", sheet_link), ("source", sheet_source), ("controller", sheet_controller), ("chain", sheet_chain), ("sense", sheet_sense),
                ("power", sheet_power), ("leds", sheet_leds), ("trigger", sheet_trigger)):
     SHEETS[_n] = Sheet(_m.PAPER, _m.TITLE, _m.SAYS, _m.__name__, _m.draw)
 LOOSE = Sheet(sheet_loose.PAPER, sheet_loose.TITLE, sheet_loose.SAYS, "sheet_loose", sheet_loose.draw)
@@ -97,6 +102,13 @@ def draw_sheet(c, name, sh, root=True):
     return s, problems + sch.done()
 
 
+def draw_root(c, sheets):
+    """The first page: (the page, its problems)."""
+    root = kisch.Sch(NAME, NAME + ".kicad_sch", paper=sch_root.PAPER, title="%s: the block diagram" % NAME, rev=BI.REV, date=BI.DATE,
+                     company=CREDIT, comments=["Drawn by gen/sch_root.py from the plan (gen/rfplan.py): a view, not the source", BI.LICENCE])
+    return root, sch_root.draw(root, c, sheets, {b: k + 2 for k, b in enumerate(sheets)})
+
+
 def prepare(c):
     """KiCad's own R, C, L and so on, a power symbol for every supply, and which nets ERC needs told are driven."""
     share = kienv.share()
@@ -105,6 +117,7 @@ def prepare(c):
         kisch.SYMS._sym[sch.STOCK[k]] = (node, kisch._pins_of(node))
     sch.define_button()
     sch.RN_ROWS = switch_rows(c)
+    sch.RF = set(project.RF_NETS)
     sch.flag_sym()
     for rail, g in c.regs.items():                       # a regulator's output pin drives its rail
         sch.SOURCES.add((c.parts[g["ref"]].type.value, g["pin"]))
@@ -255,9 +268,8 @@ def main():
         problems += p
     elif os.path.exists(stale):
         os.remove(stale)
-    root = kisch.Sch(NAME, NAME + ".kicad_sch", paper=sch_root.PAPER, title="%s: the sheets" % NAME, rev=BI.REV, date=BI.DATE,
-                     company=CREDIT, comments=["Drawn by gen/sch_root.py: a view, not the source", BI.LICENCE])
-    problems += sch_root.draw(root, c, sheets, {b: k + 2 for k, b in enumerate(pages)})
+    root, p = draw_root(c, sheets)
+    problems += p
     for s in pages.values():
         s.save(HW, is_root=False)
     top = root.save(HW, is_root=True)
@@ -295,7 +307,11 @@ def preview(names):
     os.makedirs(out, exist_ok=True)
     bad = 0
     for name in names:
-        s, problems = draw_sheet(c, name, SHEETS[name] if name in SHEETS else LOOSE, root=False)
+        if name == "root":
+            s, problems = draw_root(c, SHEETS)
+        else:
+            s, problems = draw_sheet(c, name, SHEETS[name] if name in SHEETS else LOOSE, root=False)
+            s.filename = name + ".kicad_sch"
         path = s.save(out, is_root=True)
         pdf = os.path.join(out, name + ".pdf")
         kienv.run_cli(["sch", "export", "pdf", "-o", pdf, path])

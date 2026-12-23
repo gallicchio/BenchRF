@@ -86,5 +86,5 @@ translate([-79.000,-51.600,7.400]) linear_extrude(2) text("BOOT", size=2.60, fon
 translate([-94.050,-44.000,7.400]) linear_extrude(2) text("USB", size=2.80, font="DejaVu Sans:style=Bold", halign="left", valign="center", $fn=16);
 translate([0.000,-21.500,7.400]) linear_extrude(2) text("BenchRF", size=8.00, font="DejaVu Sans:style=Bold", halign="center", valign="center", $fn=16);
 translate([0.000,-29.500,7.400]) linear_extrude(2) text("4 instruments to 8 board ports, 10 MHz to 6 GHz", size=3.20, font="DejaVu Sans:style=Bold", halign="center", valign="center", $fn=16);
-translate([0.000,-34.500,7.400]) linear_extrude(2) text("any jack: +30 dBm, 25 V DC at most", size=3.20, font="DejaVu Sans:style=Bold", halign="center", valign="center", $fn=16);
+translate([0.000,-34.500,7.400]) linear_extrude(2) text("RF jacks: +20 dBm (+18 under 100 MHz), 25 V DC at most", size=3.20, font="DejaVu Sans:style=Bold", halign="center", valign="center", $fn=16);
 }

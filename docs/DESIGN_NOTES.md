@@ -39,8 +39,14 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
   could not take 25 V. ESD103-B1-02EL works to +-15 V: +30 dBm is 10 V peak, so it costs no level. 0.13 pF.
 - **10 nF blocks, not 100:** a DC level plugged in live charges the capacitor through the switch, whose ESD rating is about 0.1 uC. 10 nF at 5 V is half
   of that, at 25 V 2.5 times: hence "connect DC first". The price is 1.6 ohm at 10 MHz.
-- **The limit on the board is +18 dBm,** not the +30 dBm that a route stands: the loads and standards are 1/16 W, and every "all off" (a new route, a fault, a
-  pulled USB cable) puts what arrives into a switch's own 50 ohm, absolute maximum 22 dBm. An independent review found it; the first text said +30.
+- **The limit on the board is +20 dBm (+18 dBm below 100 MHz),** not the +30 dBm that a route stands: every "all off" (a new route, a fault, a pulled USB
+  cable) puts what arrives into a switch's own 50 ohm, rated 20 dBm from 100 MHz and 18.5 dBm at 10 MHz, absolute maximum 22 and 20.5. An
+  independent review found it; the first text said +30.
+- **The 50 ohm loads are 0.105 W** (Vishay TNPW0402 e3, 0.1 %, "power" mode at 70 C). At +20 dBm the hottest load is one behind two switches (P's, seen
+  from its own jack; X2's and X3's, seen from I2 and I3): 1.6 dB of typical loss leaves about 70 mW, over the 1/16 W of the first choice, which held the
+  board to +18 dBm. The 100 and 25 ohm resistors stay 1/16 W, since no 0.1 % part of more was in stock: they reflect a ninth, and the hottest,
+  X2's and X3's 100 ohm, gets about 62 mW, right at its rating at 70 C.
+  **Stronger loads still would gain nothing:** the switches are next, at the same +20 dBm. More needs a pad at the jack: 10 dB outside for +30 dBm.
 - **The DC tap is 1 Mohm on the jack itself** and a divider to half the ADC's reference: -25 to +25 V fits the ADC, and an empty jack floats to
   +1.25 V, which is how the board knows it is empty. The price: a true bias between 0.95 and 1.55 V looks like nothing.
 - **Three 3.3 V supplies:** logic, RF, and the source's own, which is off except when it is used.

@@ -6,11 +6,11 @@ import sch
 from sch import *      # noqa: F401,F403
 
 G = 2.54
-PAPER = "A2"
+PAPER = "A3"
 TITLE = "the shift registers that set the switches"
 SAYS = "Thirteen 74HC595 in one chain: four control lines for each of the 26 switches."
-PER_ROW = 7
-PITCH = 28 * G
+PER_ROW = 5
+PITCH = 27 * G
 
 
 def row(chain, x, y, first, last):
@@ -46,19 +46,20 @@ def row(chain, x, y, first, last):
 
 
 def rail_y(y, r):
-    return y + (9 + 3 * r) * G
+    return y + (9 + 2 * r) * G
 
 
 def draw(c):
     title(20.32, 20.32, "The switches' control lines: one serial chain of %d shift registers, two switches to each" % len(PINS.CHAIN))
-    x, y1 = 76.2, 96.52
-    y2 = y1 + 47 * G
-    rows = [PINS.CHAIN[:PER_ROW], PINS.CHAIN[PER_ROW:]]
+    x = 63.5
+    rows = [PINS.CHAIN[k:k + PER_ROW] for k in range(0, len(PINS.CHAIN), PER_ROW)]
+    ys = [68.58 + 33 * G * k for k in range(len(rows))]
+    y1 = ys[0]
     u0 = PINS.CHAIN[0][0]
     nets = [netof(u0, p) for p in ("SHCP", "STCP", "OE")]
     pins_x = lambda k, r: x + k * PITCH + 5.08 + 10.16 + (-7.62, -5.08, -2.54)[r]          # noqa: E731
-    for n, (ch, y) in enumerate(zip(rows, (y1, y2))):
-        row(ch, x, y, n == 0, n == 1)
+    for n, (ch, y) in enumerate(zip(rows, ys)):
+        row(ch, x, y, n == 0, n == len(rows) - 1)
         for r, net in enumerate(nets):
             yr = rail_y(y, r)
             x0 = x - 10 * G
@@ -83,16 +84,17 @@ def draw(c):
     q = (x, y1)
     W((x - 6 * G, y1), q)
     port(x - 6 * G, y1, netof(u0, "DS"), face="left", shape="input", size=1.0)
-    first2 = rows[1][0][0]
-    port(x - 4 * G, y2, netof(first2, "DS"), face="left", size=1.0)
-    note(20.32, y2 + 27 * G,
+    for ch, y in zip(rows[1:], ys[1:]):
+        port(x - 4 * G, y, netof(ch[0][0], "DS"), face="left", size=1.0)
+    xn, yn = 266.7, ys[2] - 17 * G
+    note(xn, yn,
          "74HC595, 8-bit shift register with an output latch and three-state outputs (Nexperia data sheet).\n"
          "- Each chip sets two switches: Q0 to Q3 are V1 to V4 of the first, Q4 to Q7 of the second. The order of the "
          "chain follows the board (gen/pins.py).\n"
          "- The controller shifts in %d bits, the last chip's first, and one rising edge of SR_LATCH moves every switch at "
          "once. What falls out of the last chip, SR_RD, goes back to the controller: the chain is read back before it "
-         "is latched." % (8 * len(PINS.CHAIN)), cols=70)
-    note(20.32 + 72 * G, y2 + 27 * G,
-         "Safe with no firmware: the registers wake with anything in them, so its 10 k holds SR_OE_N high and their outputs "
+         "is latched." % (8 * len(PINS.CHAIN)), cols=78)
+    note(xn, yn + 11 * G,
+         "Safe with no firmware: the registers wake with anything in them, so %s's %s holds SR_OE_N high and their outputs "
          "off, and the 10 k resistors at each switch hold it at all throws off, every port in 50 ohm. The firmware fills the "
-         "chain, latches it, then pulls SR_OE_N low.", cols=62)
+         "chain, latches it, then pulls SR_OE_N low." % (res, val(res)), cols=78)

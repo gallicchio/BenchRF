@@ -33,23 +33,38 @@
       "violations": []
     },
     {
-      "path": "/trunk_a/",
-      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/c3afc0ba-523f-a264-d6fe-60cfab024518",
+      "path": "/instrument_1/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/17255eaf-ddb1-e80b-d156-5f8337ee703b",
       "violations": []
     },
     {
-      "path": "/trunk_b/",
-      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/eea6bc32-769f-058b-00ed-239a9fb287ff",
+      "path": "/instruments_2_3/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/ddcfa472-6a9a-9499-2efb-b5f6bdbfe63e",
       "violations": []
     },
     {
-      "path": "/ports_a/",
-      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/e42c7645-e6ab-2d2c-6c10-ac124c0accbe",
+      "path": "/instrument_4/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/914ea09e-384d-03c0-adfc-b917c7369dca",
       "violations": []
     },
     {
-      "path": "/ports_b/",
-      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/5b1fcfab-8477-9f3b-4b48-0f1b0b11d453",
+      "path": "/ports_1_2/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/0498b4b9-128c-c8a2-9d2a-d67424bc1b7f",
+      "violations": []
+    },
+    {
+      "path": "/ports_3_4/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/b4568702-7e22-22fa-cc91-3ca3b6678306",
+      "violations": []
+    },
+    {
+      "path": "/ports_5_6/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/56ffba1c-f8de-0f25-ccb0-1d37e52a6d49",
+      "violations": []
+    },
+    {
+      "path": "/ports_7_8/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/2eb5f80e-4ad0-ddc2-870d-1ac49b8b64ba",
       "violations": []
     },
     {
@@ -63,6 +78,11 @@
       "violations": []
     },
     {
+      "path": "/controller/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/ace3025b-c6b4-584d-c3da-9c72c65c32ec",
+      "violations": []
+    },
+    {
       "path": "/chain/",
       "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/97478655-5b3c-a70f-5908-7861fe8a60f3",
       "violations": []
@@ -70,11 +90,6 @@
     {
       "path": "/sense/",
       "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/ba69102a-8c2d-55b4-a441-4b5ab6a5a64f",
-      "violations": []
-    },
-    {
-      "path": "/controller/",
-      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/ace3025b-c6b4-584d-c3da-9c72c65c32ec",
       "violations": []
     },
     {

@@ -14,6 +14,7 @@ board is; [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) why.
     python3 build.py --only checks   the built board's checks (seconds). --list names the steps
     python3 gen/board.py --planned   placement and the fixed copper without the router (50 s)
     python3 firmware/build.py --test firmware, simulated board, every test
+    python3 tools/readme_figures.py  the schematic's PDF and README.md's pictures (a minute): after any change they show
 
 RF scripts run in `~/.local/micromamba/envs/em/bin/python`; KiCad's Python is found by `tools/kienv.py`.
 
@@ -27,10 +28,11 @@ RF scripts run in `~/.local/micromamba/envs/em/bin/python`; KiCad's Python is fo
 | `gen/place.py`: the parts that are not RF | board, case |
 | `gen/copper.py`: fixed copper, ground vias, pours. `gen/routing.py`, `gen/router.py`: the rest | board |
 | `gen/silk.py` | silkscreen |
-| `gen/board_info.py`: name, revision, date, stack-up | title block, order |
+| `gen/board_info.py`: name, revision, date, stack-up, the limits printed at the jacks | title block, silkscreen, lid, schematic notes, order |
+| `gen/sheet_*.py`, `gen/sch_root.py`: the drawing; page 1, the block diagram, is drawn from `gen/rfplan.py` | schematic, its PDF |
 
 Never edit what is written by a script: `hardware/*.kicad_*`, `firmware/src/board_tables.*`, `board_pins.h`,
-`docs/PATHS.md`, `mech/*.scad`, `mfg/release/`.
+`docs/PATHS.md`, `docs/BenchRF_schematic.pdf`, `docs/images/`, `mech/*.scad`, `mfg/release/`.
 
 ## Ground rules
 

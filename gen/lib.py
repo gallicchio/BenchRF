@@ -17,9 +17,10 @@ from model import (PartType, Pin, Level, two_pin, PWR, GND, IN, OUT, IO, OD, PAS
 LIB = BI.NAME
 SW_FP = LIB + ":pSemi_QFN-24-1EP_4x4mm_P0.5mm_EP2.75mm"
 
-# ---- two-pin parts: value -> (JLCPCB code, maker's number). Basic parts where one exists
+# ---- two-pin parts: value -> (JLCPCB code, maker's number). Basic parts where one exists. The 49.9 ohm is the one that a +20 dBm signal
+# warms most (about 70 mW, a load behind two switches): TNPW0402 e3 stands 0.105 W at 70 C, the 100 and 24.9 ohm's RT0402 0.0625 W and get about 62 mW at most
 R_CODES = {
-    ("49R9 0.1%", "0402"): ("C852809", "RT0402BRD0749R9L"), ("100R 0.1%", "0402"): ("C705627", "RT0402BRD07100RL"),
+    ("49R9 0.1%", "0402"): ("C2073524", "TNPW040249R9BEED"), ("100R 0.1%", "0402"): ("C705627", "RT0402BRD07100RL"),
     ("24R9 0.1%", "0402"): ("C852667", "RT0402BRD0724R9L"),
     ("16R5", "0402"): (None, ""), ("82R5", "0402"): (None, ""), ("93R1", "0402"): (None, ""), ("52R3", "0402"): (None, ""),
     ("510R", "0402"): (None, ""), ("820R", "0402"): (None, ""), ("2k", "0402"): (None, ""),

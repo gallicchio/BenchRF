@@ -126,11 +126,17 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Waiting for Jason
 
-0. **The push:** all of rev A is committed on `bell` and not on GitHub. The SSH key forwarded from his login was gone by the morning: `git push -u origin main`.
+0. **The push**, if `git status` still says that `main` is ahead: `git push -u origin main`, here and in `~/pcbs/ai-pcb-design`. The SSH key forwarded from his login was gone by the morning.
 1. **How many boards:** 3 assembled of 5 recommended ([`docs/REV_A_RISK.md`](docs/REV_A_RISK.md)). He uploads the order himself.
 2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
 3. **The driver** in `~/mudd/lab-instrument-control/bench/` (`benchrf.py`, its tests and page, a line each in that repository's `README.md` and `AGENTS.md`): not
    committed, because that repository commits only when he asks.
+
+### Changed on 2026-12-23, in the morning (Prompt 8)
+
+- **The limit is +20 dBm at any RF jack, +18 dBm below 100 MHz** (it was +18): the 50 ohm loads are 0.105 W parts now. The switches set it; the reasons are
+  in [`docs/COMMANDS.md`](docs/COMMANDS.md#how-much-it-stands). `gen/board_info.py` has the text that board, lid and schematic print.
+- **The schematic is 16 pages** (A3, one A4) with a block diagram first, in `docs/BenchRF_schematic.pdf`. After a change that shows, `python3 tools/readme_figures.py`.
 
 ### To order
 

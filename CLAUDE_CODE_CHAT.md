@@ -192,3 +192,40 @@ The board is 200 x 74 mm on six layers, with 22 SMA jacks and 26 RF switches. `p
 - Two commits of lessons in `~/pcbs/ai-pcb-design` are local and not pushed.
 
 **The push to GitHub failed, so nothing of tonight is there yet.** Everything is committed here. The session was using the SSH key forwarded from your login, and that login has ended. When you are logged in again, run `git push -u origin main` in `~/pcbs/BenchRF`. I checked the files first for vendors' documents and machine paths.
+
+## Prompt 8 (2026-12-23, 07:17)
+
+> Can the limit be increased with calibration loads that have a higher power rating? If you can't push, I'll do it later at a computer. Be sure that the schematic is beautiful, easy to read, and is put into appropriately sized PDF pages, linked to from a schematic PNG on the README.md. Make sure the README.md has renderings first and accurate, brief descriptions like the other PCBs in $HOME/pcbs
+
+### Response 8 (2026-12-23, 07:17 to 07:46)
+
+**Yes: the limit is now +20 dBm at any RF jack, 2 dB more, and still +18 dBm below 100 MHz.** I could not push: GitHub refuses this session's
+login. Everything is committed on `bell`.
+
+**The loads**
+
+- The 50 ohm loads are now Vishay thin-film parts rated 0.105 W instead of 1/16 W. Same size, 0.1 %, about 10 cents each, in stock.
+- Stronger loads still would gain nothing. The next limit is the switches: every "all off" (a new route, a fault, a pulled USB cable) puts the
+  signal into a switch's own 50 ohm, rated 20 dBm from 100 MHz and 18.5 dBm at 10 MHz.
+- For more power, put an attenuator at the jack: 10 dB for +30 dBm. A route that stays set still carries +30 dBm.
+- CostasLink-FMC's +20 dBm transmitter is right at the limit, so give it a pad.
+- **I found one mistake on the way:** the case's lid still said +30 dBm. Board, lid and schematic now print the limit from one place.
+
+**The schematic**
+
+- It is 16 pages, all A3 except one A4. Page 1 is a block diagram with a colour for each instrument.
+- The 50 ohm lines are drawn wide, and there are two board ports to a page.
+- The PDF is `docs/BenchRF_schematic.pdf`.
+
+**README.md** opens with the renders (angle, top, bottom), then says briefly what the board does, with a table of computed figures and an empty
+"measured" column. The schematic's picture links to the PDF, and the case follows.
+
+**Checks after the change:** the board's rule check, the schematic against the board, the pins, the signal paths, the case, 159 firmware tests and 12
+driver tests all pass. The order package is remade with today's stock and prices: about $1,484 for 3 assembled, without JLCPCB's drilling charge.
+Nothing is measured yet.
+
+**For you**
+
+1. Push both repositories: `git push -u origin main` in `~/pcbs/BenchRF`, and `git push` in `~/pcbs/ai-pcb-design` (7 commits, some from BenchPower's session).
+2. Say how many boards to order. I still recommend 3 assembled.
+3. The driver in `lab-instrument-control` has the new limit and is still not committed. Say so if you want it committed.

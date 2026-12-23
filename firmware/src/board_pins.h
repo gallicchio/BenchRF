@@ -19,7 +19,7 @@
 #define PIN_SR_CLK      14   /* shift clock */
 #define PIN_SR_DAT      15   /* shift data */
 #define PIN_SR_LATCH    16   /* rising edge: every switch takes its new setting at once */
-#define PIN_SR_OE_N     17   /* low lets the shift registers drive; 10 k up, so blank = every port terminated */
+#define PIN_SR_OE_N     17   /* low lets the shift registers drive; 4.7 k up, so blank = every port terminated */
 #define PIN_LED_DAT     18   /* one-wire data to the 23 LEDs */
 #define PIN_SYN_PWR_EN  19   /* high powers the synthesizer and its oscillator; low at reset */
 #define PIN_FL_MISO     20   /* SPI0 RX: the calibration flash */

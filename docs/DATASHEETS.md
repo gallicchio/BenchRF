@@ -30,6 +30,7 @@ read in it.
 | Amphenol RF 132322, end-launch SMA | `datasheets/amphenol_132322_C42394535.pdf` | lcsc.com | 2026-12-23 | The drawing: the land, the pin's length, the slot for a 1.57 mm board, 50 ohm, VSWR 1.3 at most to 18 GHz |
 | Samsung CL05B103KB5NNNC, 10 nF 50 V 0402, and the maker's catalogue | `datasheets/cl05b104kb54_C307331.pdf` (the catalogue) | lcsc.com | 2026-12-23 | The part number by the catalogue's code: X7R, 10 nF, 10 %, 50 V. The part's own sheet at LCSC did not download. **It has no S-parameters: the blocking capacitors' loss at 6 GHz is an estimate** |
 | Yageo RT0402, thin film | `datasheets/rt0402_C852809.pdf` | lcsc.com | 2026-12-23 | Tolerance, power, size. **No high-frequency data: the standards' residuals are to be characterized on the board** |
+| Vishay TNPW0402 e3, thin film (28758) | `datasheets/tnpw_e3.pdf` | vishay.com | 2026-12-23 | The 50 ohm loads. Power by operating mode: 0.070 W general, 0.105 W power (film to 155 C, drift 0.1 % in 1000 h), 0.130 W advanced, at 70 C. JLCPCB lists it as 100 mW. **No high-frequency data, as for the RT0402** |
 | 4 x 10 k array | `datasheets/rarray4x10k_C25725.pdf` | lcsc.com | 2026-12-23 | Pins, size |
 | HRO TYPE-C-31-M-12, USB-C jack | `datasheets/usbc_type-c-31-m-12_C165948.pdf` | lcsc.com | 2026-12-23 | By the pin auditor: the drawing, pad order, the board's edge |
 | Nexperia PESD5V0R1BSF, trigger jacks | `datasheets/pesd5v0r1bsf_C461221.pdf` | lcsc.com | 2026-12-23 | By the pin auditor: 5 V working, both ways |

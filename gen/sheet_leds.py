@@ -42,6 +42,7 @@ def draw(c):
     W(e, (e[0] + 9 * G, y))
     down("C1000", e[0] + 4 * G, y)
     flag("VLED", e[0] + 9 * G, y, rot=0)
+    sch.mark(e[0] + 2 * G, y, "VLED")
     note(20.32, y0 + 4 * dy - 2 * G,
          "WS2812B-2020, RGB LED with its driver inside, on 5 V less a diode.\n- Each takes the first 24 bits it hears and passes the rest on. The order "
          "is circuit.py's LED_ORDER: once round the board, the status LED last.\n- A 3.3 V high is enough: it asks for "

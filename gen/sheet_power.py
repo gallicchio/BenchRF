@@ -50,6 +50,7 @@ def draw(c):
     flag("VBUS", xb + 16 * G, y, rot=0)
     down("C906", xb + 13 * G, y)
     tp(pad_on("VBUS"), xb + 8 * G, y)
+    sch.mark(xb + 4 * G, y, "VBUS")
     for pin in ("CC1", "CC2"):
         q, net = xy(j, pin), netof("J51", pin)
         W(q, (q[0] + 4 * G, q[1]))
@@ -74,6 +75,9 @@ def draw(c):
     W((gx, gy), (gx, gy + G))
     tp(pad_on("GND"), gx, gy)
     gnd(gx, gy + G)
+    W((gx, gy), (gx + 4 * G, gy))
+    sch.mark(gx + 4 * G, gy, "GND")
+    word(gx + 5.5 * G, gy, "A diamond is a mark for KiCad's rule check: a supply comes from here. No part.")
     xr = 232.41
     r0 = "TPS7A2033, low-noise regulator, 3.3 V, 300 mA (data sheet, front page).\n"
     regulator(c, "U2", xr, y, r0 + "3V3_D: the controller, the flash and the trigger's buffer.")

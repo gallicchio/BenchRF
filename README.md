@@ -1,46 +1,75 @@
 # BenchRF
 
-An RF switch matrix for an electronics bench: it connects instruments to a board's RF jacks under software control, with calibration
-standards at the far end of every route. A board is cabled once; after that, software chooses every RF connection.
+**An open RF switch matrix for the bench: cable a board once, and let software make every RF connection after that.**
+Four instruments to eight board ports, 10 MHz to 6 GHz, with calibration standards at the far end of every route.
 
-![BenchRF, drawn by KiCad](docs/images/board.png)
+<a href="docs/images/board_iso.png"><img src="docs/images/board_iso.png" alt="3D render of BenchRF: eight SMA jacks for boards along the back edge, fourteen for instruments, expansion and AUX along the front, trigger jacks and USB-C on the left"></a>
 
-**Status: rev A is designed and checked, and has not been ordered (2026-12-23). No board exists: every figure below is computed or from a data
-sheet, and the firmware has run on a simulated board only.**
+| top: every jack labelled, its limits printed on the board | bottom |
+|---|---|
+| <a href="docs/images/board_top.png"><img src="docs/images/board_top.png" alt="Render of the top"></a> | <a href="docs/images/board_bottom.png"><img src="docs/images/board_bottom.png" alt="Render of the bottom"></a> |
 
-- **4 instrument ports to 8 board ports,** any to any, four routes at once. Boards chain to 16 or 24 ports.
-- **10 MHz to 6 GHz.** A route loses about 4 to 6 dB at 1 GHz and 6 to 9.6 dB at 6 GHz (computed); each is measured once and corrected.
-- **Short, open, load, 100 ohm and 25 ohm on every board port,** facing the analyzer, so that a calibration can be refreshed with nobody in the room.
-- **A link** between any two board ports through 0 to 63.5 dB, a **power meter**, a **source** for the self-test, **DC sense** on every port.
+**Rev A is designed and checked, and has not been ordered (2026-12-23).** The pictures are KiCad's; no board exists. Every figure
+below is computed or from a data sheet, and the firmware has run on a simulated board only. Click a picture for its full size.
+
+## What it does
+
+- **Any of 4 instruments to any of 8 board ports,** four routes at once. Boards chain to 16 or 24 ports.
+- **Short, open, 50, 100 and 25 ohm at the end of every route,** facing the instrument, and a thru between neighbouring ports: a network
+  analyzer's calibration can be refreshed with nobody in the room.
+- **A link** from one board port to another through 0 to 63.5 dB, a **power meter,** and a **built-in source** for the self-test.
+- **It looks before it connects:** the DC on every port is measured, and a route to a live one is refused.
 - **Every port that is not routed sees 50 ohm,** the board ports also with no firmware running.
 - **It speaks like an instrument:** text commands over a USB serial port ([`docs/COMMANDS.md`](docs/COMMANDS.md)).
-- **200 x 74 mm, six layers,** 22 SMA jacks, all parts fitted by JLCPCB. A printed case ([`mech/`](mech/README.md)).
 
-**At any RF jack: +18 dBm and 25 V DC at most, the DC connected before it is switched on.** What more a steady route stands, and why no more:
-[`docs/COMMANDS.md`](docs/COMMANDS.md#how-much-it-stands).
+| | computed | measured |
+|---|---|---|
+| Loss of a route at 1, 3 and 6 GHz | 3.8 to 5.8, 4.9 to 7.4 and 6.1 to 9.6 dB | |
+| Isolation between two routes, the worst pair | 60 dB at 1 GHz, 47 dB at 6 GHz | |
+| Return loss at a board jack, middle case at 1, 3 and 6 GHz | 21, 14 and 15 dB | |
+| **At most, at any RF jack** | **+20 dBm (+18 dBm below 100 MHz); 25 V DC, connected before it is switched on** ([why](docs/COMMANDS.md#how-much-it-stands)) | |
+| Size | 200 x 74 mm, six layers, 22 RF jacks and 2 for the trigger, all SMA | |
+| Cost | about $495 a board for 3 assembled by JLCPCB, landed (estimate) | |
 
-It is one of two boards of a "self-driving bench"; the other is [BenchPower](https://github.com/gallicchio/BenchPower), an isolated USB hub and
-power unit.
+## Schematic
+
+<a href="docs/BenchRF_schematic.pdf"><img src="docs/images/schematic.png" alt="Page 1 of the schematic, a block diagram: four instruments, each in its colour, through their mode, trunk and extras switches to the eight board ports"></a>
+
+**[The whole schematic, a PDF of 16 pages](docs/BenchRF_schematic.pdf).** Page 1, above, is the block diagram: each instrument has a colour and a
+line of its own to every board port, and every box is a page. Below, one board port. P1 picks the instrument; E1 passes it on to the jack or ends
+it in a standard.
+
+<a href="docs/BenchRF_schematic.pdf"><img src="docs/images/schematic_port.png" alt="The circuit of board port 1: port switch P1 and end switch E1 face to face, the standards on their throws, and the jack with its ESD diode, blocking capacitor and DC tap"></a>
+
+## The case
+
+<a href="mech/README.md"><img src="docs/images/case.png" alt="The two printed halves of the case, open, with the board as a plain slab in the lower one" width="60%"></a>
+
+Two 3D-printed halves that part at the jacks' axis; the board also stands on its own on M3 standoffs. Not printed yet.
 
 ## Where things are
 
 | | |
 |---|---|
 | [`PLAN.md`](PLAN.md) | What it is, what it should do, what it costs, the first tests |
-| [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) | What can go wrong with rev A, and how many to order |
 | [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) | Why it is as it is |
-| [`docs/REVIEWS.md`](docs/REVIEWS.md) | What the reviews found, and what was done |
-| [`docs/PATHS.md`](docs/PATHS.md) | Every signal path, hop by hop, read off the board file |
-| [`docs/PIN_AUDIT.md`](docs/PIN_AUDIT.md) | Every pin against its data sheet, by a second reader |
-| [`hardware/`](hardware) | The KiCad 10 project. **Written by scripts in `gen/`: change those** |
+| [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md), [`docs/REVIEWS.md`](docs/REVIEWS.md) | What can go wrong with rev A; what the reviews found |
+| [`docs/PATHS.md`](docs/PATHS.md), [`docs/PIN_AUDIT.md`](docs/PIN_AUDIT.md) | Every signal path, read off the board file; every pin against its data sheet |
+| [`hardware/`](hardware) | The KiCad 10 project. **Written by the scripts in `gen/`: change those** |
 | [`firmware/`](firmware/README.md) | The controller's firmware, and a simulated board to try it on |
 | [`sim/`](sim/aslaid/README.md) | Field solves, and the routed board's loss, match and isolation |
-| [`mfg/`](mfg) | Makes the order for JLCPCB |
+| [`mech/`](mech/README.md), [`mfg/`](mfg) | The case; the order for JLCPCB |
 | [`docs/DATASHEETS.md`](docs/DATASHEETS.md), [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | What was read, and the sources of the first plan's figures |
-| [`HANDOFF.md`](HANDOFF.md), [`AGENTS.md`](AGENTS.md), [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md) | The state of the work, notes for coding agents, every prompt and response |
+| [`HANDOFF.md`](HANDOFF.md), [`AGENTS.md`](AGENTS.md) | The state of the work, and notes for coding agents |
 
     python3 build.py            makes everything and checks it (build.py says what it needs)
 
-## Licence
+It is one of two boards of a "self-driving bench"; the other is [BenchPower](https://github.com/gallicchio/BenchPower), an isolated USB hub and
+power unit.
 
-Open hardware and open source: CERN-OHL-P-2.0 for the hardware, MIT for the software. See [`LICENSE`](LICENSE).
+## Licence and credit
+
+CERN-OHL-P-2.0 for the hardware, MIT for the software: [`LICENSE`](LICENSE).
+
+Designed by Jason Gallicchio and Claude (Anthropic). Every prompt and response is in [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md).
+Questions, ideas or collaboration: Jason Gallicchio, jason@hmc.edu

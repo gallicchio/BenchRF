@@ -19,6 +19,7 @@ from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.join(ROOT, "gen"), os.path.join(ROOT, "tools")]
+import board_info as BI                                                 # noqa: E402
 import circuit as CI                                                    # noqa: E402
 import place as PL                                                      # noqa: E402
 import rfplan as RP                                                     # noqa: E402
@@ -129,7 +130,7 @@ def texts():
     out.append(("USB", UX + 3.5, UY, 2.8, "left"))
     out.append(("BenchRF", 0, 21.5, 8.0, "center"))
     out.append(("4 instruments to 8 board ports, 10 MHz to 6 GHz", 0, 29.5, 3.2, "center"))
-    out.append(("any jack: +30 dBm, 25 V DC at most", 0, 34.5, 3.2, "center"))
+    out.append((BI.LID_LIMITS, 0, 34.5, 3.2, "center"))
     return out
 
 

@@ -113,8 +113,8 @@ Which throw is what, for all 26 switches, read off the board: [`docs/PATHS.md`](
 - **From LibreCAL:** Touchstone sets on the unit, a read-only factory set, its command shapes. **From Opera Cake:** the LEDs, stored lists
   stepped by a timer or a trigger, the AUX jacks, stacking.
 
-**Limits at any RF jack:** +18 dBm, and 25 V DC connected before it is switched on. The loads and standards are 1/16 W, and every "all off" puts what
-arrives into a switch's own 50 ohm. +30 dBm only along a route that stays (`docs/COMMANDS.md`, "How much it stands").
+**Limits at any RF jack:** +20 dBm (+18 dBm below 100 MHz), and 25 V DC connected before it is switched on. Every "all off" puts what arrives into a
+switch's own 50 ohm, which is rated for that. +30 dBm only along a route that stays (`docs/COMMANDS.md`, "How much it stands").
 
 ---
 
@@ -140,7 +140,7 @@ Both data sheets were read (`datasheets/pe42482ds.pdf`, `datasheets/pe42582ds.pd
 | Return loss, active throw, typical (dB) | 24-25 | 23-24 | 17-24 | 15-21 | 12-26 |
 
 - **Power:** 33 dBm through above 100 MHz, about 28 dBm at 10 MHz. **Into a terminated port: 20 dBm** (absolute maximum 22). Hot switching: 20 dBm above 100 MHz.
-- **A board output must stay under +18 dBm.** CostasLink-FMC's +20 dBm transmitter is above that and needs its pad.
+- **A board output must stay at +20 dBm or less.** CostasLink-FMC's +20 dBm transmitter is right at that: put a pad on it.
 - **RF pins at 0 V DC.** Control inputs to 3.6 V. Supply 2.3 to 5.5 V, 120 uA.
 - **Switching** 227 ns; settled to 0.05 dB in 0.87 us typical, 1.4 us maximum.
 - **Pins and land pattern:** `gen/lib.py` and `gen/footprints.py`, compared with the data sheet by a second reader ([`docs/PIN_AUDIT.md`](docs/PIN_AUDIT.md)).
@@ -174,7 +174,7 @@ The standards that the instrument sees on the extras switch check the analyzer a
 | Return loss at a board jack | 12 dB to 6 GHz | 21, 14 and 15 dB at 1, 3 and 6 GHz in the middle case; 15, 9 and 8 in the worst twentieth |
 | Loss on a chained board | add about 3 dB at 6 GHz | add about 3 to 4 dB (*est.*) |
 | Repeatability of a route | 0.05 dB and 0.5 degree at 6 GHz | a guess until measured |
-| Largest level | +30 dBm through; +20 dBm into a parked port | +18 dBm at any jack (the 1/16 W loads); +30 dBm along a route that stays |
+| Largest level | +30 dBm through; +20 dBm into a parked port | +20 dBm at any jack, +18 dBm below 100 MHz (a switch's own 50 ohm); +30 dBm along a route that stays |
 
 - **The line:** 0.32 mm with 0.25 mm gaps over 0.21 mm of 7628 (JLC06161H-7628): 50.6 ohm, 0.0055, 0.0143 and 0.0266 dB/mm at 1, 3 and
   6 GHz (*solved*). Lines run up and down on the top and across on the bottom, each with its own ground plane.
@@ -208,7 +208,7 @@ probably never going to use these once we are quickly forced to do a revB, I'd o
 - **The switches' setting is read back** through the shift registers before and after every change, and all of them move together.
 - **The firmware guards the unit:** no route to a port with DC on it unless forced; the meter disconnects itself above its limit.
 - **The self-test** (`*TST?`) uses the source and its detector to check 180 of 208 throws with nothing connected.
-- **The simulated board** (`firmware/test`) is wired from the netlist, not from the firmware's tables; 156 tests pass on it. **The firmware
+- **The simulated board** (`firmware/test`) is wired from the netlist, not from the firmware's tables; 159 tests pass on it. **The firmware
   has never run on a board.**
 
 **The first tests on a real board, in order** (the characterization session on the lab's 8720ES is steps 5 to 9):
