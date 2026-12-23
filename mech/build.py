@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The printed enclosure, drawn from the board's own placement and checked against it.
 
-    ~/.local/micromamba/envs/em/bin/python mech/build.py           writes base and lid (.scad, .stl), checks both, exits 1 on a fault
+    ~/.local/micromamba/envs/em/bin/python mech/build.py           writes base, lid and buttons (.scad, .stl), checks them, exits 1 on a fault
+    ... mech/build.py --check                                      the check alone, in seconds
 
 Two halves that part at the jacks' axis, so that a board with jacks on three edges can be laid in. The solids are lists of
 slabs (z0, z1, polygon): OpenSCAD extrudes them and the check cuts the same lists with every part's box, so the two cannot
@@ -12,6 +13,7 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
@@ -37,12 +39,14 @@ HEAD_D, HEAD_SEAT = 6.4, 5.0                            # an M3 cap head's pocke
 INSERT_D, INSERT_L, INSERT_HOLE = 4.0, 4.0, 5.6         # M3 x 4 heat-set insert, 4.0 mm hole (check against the ones bought)
 LID_SCREW, BOARD_SCREW = 10.0, 6.0                      # M3 x 10 through the lid at the corners, M3 x 6 on the board elsewhere
 LED_HOLE, BUTTON_HOLE = 3.0, 3.6
+# a plunger stands on each button under its hole: the switch's top is at 2.1 and moves 0.25 (est.)
+KEY_D, KEY_FLANGE, KEY_Z = 3.0, 5.6, (2.2, 4.6, 5.5, Z_LID + 1.0)       # foot, flange from and to, top
 
 # heights over the board's top, by footprint: from the part's data sheet, or "est." with room to spare
 HEIGHT = {"0402": 0.6, "0603": 0.95, "pSemi_QFN": 0.9, "R_Array": 0.5, "WS2812B": 0.9, "DHVQFN": 1.0, "TSLP": 0.35, "TestPoint": 0.05,
           "SOT-23": 1.45, "TS-1088": 2.1, "RPi_wide": 0.6, "DSN0603": 0.35, "TSSOP": 1.2, "DFN-8": 0.8, "TYPE-C-31": 3.35, "RP2350A": 0.9,
           "AOTA": 1.05, "Crystal": 0.9, "JST_SH": 4.4, "SOIC-8": 2.2, "WSON": 0.8, "TQFN": 0.8, "SiT_PQFN": 0.9, "SMA_End": 1.4,
-          "D_SMA": 2.65}                                 # the M7 body 2.45 at most, and 0.2 under it
+          "D_SMA": 2.65, "D_SOD-123": 1.35, "0805": 0.75}                                 # the M7 body 2.45 at most, and 0.2 under it
 
 CORNERS = [h for h in PL.HOLES if abs(h[0]) > 90]
 OTHERS = [h for h in PL.HOLES if h not in CORNERS]
@@ -114,6 +118,13 @@ def lid():
              (CEIL, Z_LID, top.difference(heads))] + walls(AXIS, CEIL, [(SMA, SMA_Z), (USB, USB_Z)]))
 
 
+def buttons():
+    """The three plungers where they stand in the closed case; printed apart, flange down, before the lid goes on."""
+    foot, wide = (unary_union([circ(PL.P[r], d) for r in ("SW1", "SW2", "SW3")]) for d in (KEY_D, KEY_FLANGE))
+    a, b, c, d = KEY_Z
+    return [(a, b, foot), (b, c, wide), (c, d, foot)]
+
+
 LEDS = [r for r, p in CI.build().parts.items() if "WS2812B" in p.type.footprint]
 
 
@@ -129,8 +140,10 @@ def texts():
         out.append((n, PL.P[r][0], PL.P[r][1] + dy, 2.6, "center"))
     out.append(("USB", UX + 3.5, UY, 2.8, "left"))
     out.append(("BenchRF", 0, 21.5, 8.0, "center"))
-    out.append(("4 instruments to 8 board ports, 10 MHz to 6 GHz", 0, 29.5, 3.2, "center"))
-    out.append((BI.LID_LIMITS, 0, 34.5, 3.2, "center"))
+    out.append(("4 instruments to 8 board ports, 10 MHz to 6 GHz", 0, 28.2, 3.2, "center"))
+    for k, t in enumerate(BI.LID_LIMITS):
+        out.append((t, 0, 32.3 + 3.7 * k, 2.8, "center"))
+    out.append(("STATUS", PL.P["D123"][0], PL.P["D123"][1] + 5.3, 1.9, "center"))
     return out
 
 
@@ -219,7 +232,7 @@ def check(halves):
             for a, b, p in slabs:
                 dz = max(a - z1, z0 - b)                # their distance in height
                 d = p.distance(q)
-                touch = ref == "board" and dz >= -1e-6
+                touch = ref == "board" and dz >= -1e-6 or name == "buttons" and ref.startswith("SW") and dz > 0
                 if dz < 0 and p.intersection(q).area > 1e-6:
                     bad.append("%s: %s cuts it between z %.2f and %.2f, %.2f mm2" % (name, ref, a, b, p.intersection(q).area))
                 elif not touch:
@@ -235,6 +248,16 @@ def check(halves):
         print("%s M3 x %g: %.1f mm of thread in the insert, %.1f mm to the bottom of its hole" % (what, length, grip, room))
         if grip < 3.0 or room < 0.3:
             bad.append("%s: length" % what)
+    # the plungers: over their switch, under the lid with play, clear of every part's body
+    for a, b, p in halves["buttons"]:
+        for ref, q, z0, z1 in P:
+            if not ref.startswith("SW") and max(a - z1, z0 - b) < 0 and p.distance(q) < 0.3:
+                bad.append("buttons: %s is %.2f mm from a plunger" % (ref, p.distance(q)))
+        for za, zb, q in halves["lid"]:
+            if max(a - zb, za - b) < 0 and p.distance(q) < 0.25:
+                bad.append("buttons: %.2f mm from the lid between z %.1f and %.1f" % (p.distance(q), za, zb))
+    if not (CEIL - KEY_Z[2] >= 0.3 and KEY_Z[0] - HEIGHT["TS-1088"] < CEIL - KEY_Z[2] and KEY_FLANGE > BUTTON_HOLE + 1):
+        bad.append("buttons: the flange does not hold them, or they press the switches")
     # the lid's openings stand over what they are for, and every label clears every hole
     print("closest: %s, %.2f mm" % (least[1], least[0]))
     top = halves["lid"][3][2]
@@ -253,17 +276,23 @@ def check(halves):
 
 
 def main():
-    halves = {"base": base(), "lid": lid()}
+    halves = {"base": base(), "lid": lid(), "buttons": buttons()}
     bad = check(halves)
-    for n, s in halves.items():
-        ok, msg = scad(n, s, texts() if n == "lid" else ())
+    for x in bad:
+        print("  FAULT " + x, flush=True)
+    if "--check" in sys.argv:                           # the check alone, in seconds
+        print("%d faults, not rendered" % len(bad))
+        return 1 if bad else 0
+    with ThreadPoolExecutor(len(halves)) as pool:       # OpenSCAD takes a minute or more each: side by side
+        made = {n: pool.submit(scad, n, s, texts() if n == "lid" else ()) for n, s in halves.items()}
+    for n, f in made.items():
+        ok, msg = f.result()
         if not ok:
             bad.append("%s: OpenSCAD: %s" % (n, msg))
+            print("  FAULT " + bad[-1])
     b = OUT.bounds
     print("enclosure: %.1f x %.1f x %.1f mm outside; wall's face %.2f mm beyond a flange's" % (
         b[2] - b[0], b[3] - b[1], Z_LID - Z_FLOOR, GAP + WALL - FLANGE_T))
-    for x in bad:
-        print("  FAULT " + x)
     print("%d faults" % len(bad))
     return 1 if bad else 0
 

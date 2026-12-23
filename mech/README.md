@@ -1,9 +1,10 @@
 # The case, 3D-printed
 
 Two halves that part at the jacks' axis, so that a board with jacks on three edges can be laid in. 203.8 x 77.8 x 16.0 mm.
-**Not printed yet.** `base.stl` and `lid.stl` are made, not kept in git:
+**Not printed yet.** `base.stl`, `lid.stl` and `buttons.stl` are made, not kept in git:
 
-    ~/.local/micromamba/envs/em/bin/python mech/build.py       writes both and checks them; needs OpenSCAD and shapely
+    ~/.local/micromamba/envs/em/bin/python mech/build.py       writes all three and checks them; needs OpenSCAD and shapely (8 minutes)
+    ~/.local/micromamba/envs/em/bin/python mech/build.py --check    the check alone, in a second
     ~/.local/micromamba/envs/em/bin/python mech/view.py        a picture of each
 
 The check takes every part's height, every jack's flange, the USB plug, screws and engraved texts from the board's own placement.
@@ -17,7 +18,11 @@ Closest approach: 0.30 mm.
 
 - **Print** the base as it stands and the lid with its outside down, which should need no supports. 0.2 mm layers; PETG or PLA. The wall
   is 1.6 mm: four lines of a 0.4 mm nozzle.
+- **The three plungers** (`buttons.stl`) stand on the buttons: put each in its hole from inside, flange down, before the lid goes on. They reach
+  1 mm above the lid.
+- **Room for a wrench:** the jacks are 14 mm apart. A neighbour's nut leaves 9.4 mm from a jack's axis, so the head of the 8 mm wrench may be
+  18 mm wide at most (*computed*). Look at yours; else tighten from one end of the row to the other.
 - **Longest side 204 mm:** it fits a 220 mm bed.
-- **Order:** inserts, board, three inner screws, lid, four corners. The jacks stand through the walls with 0.3 mm round each flange, and the
+- **Order:** inserts, board, three inner screws, plungers, lid, four corners. The jacks stand through the walls with 0.3 mm round each flange, and the
   wall's face is 0.25 mm beyond the flange, so an SMA nut turns freely.
 - **Without the case:** the same seven holes take M3 standoffs. **At least 5 mm** under the board: a flange reaches 1.2 mm below the board and a cable's 8 mm nut 2.6 mm (*computed* from the jack's drawing).
