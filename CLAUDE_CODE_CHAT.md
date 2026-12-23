@@ -1,0 +1,109 @@
+# Chat with Claude about BenchRF, an RF switch matrix for a self-driving bench
+
+Every prompt is recorded here as it was typed, followed by the response. Times are US Pacific.
+
+The project grew out of one Claude Code session (Claude Fable 5.2) that planned a "self-driving bench" on 2026-12-22. It worked from `~/pcbs` and wrote its plan to `~/mudd/other/big-plans/self-driving-bench/`. The two prompts that led here are the prologue, and that session's last five prompts are Prompts 1 to 5. The same prologue and prompts open the other bench board's log, because both boards came out of them. The session's full log is `~/mudd/other/big-plans/CLAUDE_CHAT.md`, where these are Prompts 38 to 44.
+
+That session did no design work. **Prompt 6 is the first to the agent that designs this board.**
+
+The file is `CLAUDE_CODE_CHAT.md`, the name in Jason's other board repositories, although Prompt 1 calls it `CLAUDE_CHAT.md`.
+
+## Prologue A (2026-12-22, 18:12)
+
+> I want to start work on the self-driving bench from $HOME/mudd/other/big-plans/PROJECTS.md (item 33). Make a plan for this and related PCB projects. You should read any relevant parts of ~/pcbs/ai-pcb-design/ first. Feel free to modify this repo with any lessons learned that should be applied to future PCB work. Item 33 in PROJECTS.md sounds like it contains a few PCBs, each of which might become their own pcb project:
+> * an RF switch matrix to 6 GHz with calibrated paths;
+> * a relay matrix with programmable loads and switched USB power;
+> * pogo-pin fixtures generated from each board's KiCad files, by the same Python that generates the board;
+> * cameras.
+>
+> I'm more excited about the first two, which are more "design a thing and send it away for assembly" than the last two, which are more frameworks. Some ideas in this space might be more appropriate for `~/mudd/lab-instrument-control`. You should suggest other useful PCB or "build a thing" type of ideas for things that would make remote debugging of the types of circuits that I have designed in ~/pcbs/ or the types of circuits that I plan to design in $HOME/mudd/other/big-plans/PROJECTS.md. Come up with a plan for everything and I'll design which self-driving bench projet or projects to begin work on. I'll decide which are worth starting on, and once I decide, you'll start working on them. Write up your plan in $HOME/mudd/other/big-plans/ because this chat will probably go away before the agent starts working on the actual plan.
+
+**Where the answer lives:** Response 38 in `~/mudd/other/big-plans/CLAUDE_CHAT.md`, and the first version of `~/mudd/other/big-plans/self-driving-bench/PLAN.md`. In short: an RF switch matrix (A), a power and USB unit (B) and a relay matrix (C), bench software in `~/mudd/lab-instrument-control`, cameras, and a list of things to buy. Jason was to choose what to start.
+
+## Prologue B (2026-12-22, 20:22)
+
+> How similar is item A BenchRF to the Opera Cake for HackRF or LibreCAL? Can any of its ideas be incorporated? https://greatscottgadgets.com/hackrf/operacake/  and https://github.com/jankae/LibreCAL What determined the numbers (4 instrument ports to 8 board ports)? I'm fine with 10 MHz to 6 GHz, which makes sense, if it's better in some way than LibreCAL's 9kHz to 6GHz. If it's *only* a matter of part availability, I think I'd go with the 9kHz part and consign it or have JLCPCB source it. How worth it is it to design and debug the BenchRF as opposed to buying a few LibreCALs? What does BenchRF give that I cannot buy inexpensively? I do like the idea of switching attenuation,  switching short/open/load, possibly switching termination, switching dc block, measuring dc measuring power, etc.
+>
+> How much more expensive would plan for B BenchPower be if we went with more ports, up to 8 USB A and 8 USB-C ports, all on a hub, each port can be turned on or off individually? I probably don't need that many, since only things I want to actively switch will go on here. It would be good if a current limit can be set on each port to, for example, bring up boards gently. Current and power consumed on each can be read out through the single USB connection to the computer. Such a big board would take an external 12V supply of sufficient current. This must absolutely protect the computer that's it's plugged into no matter what crazy thing (within reason) the devices that we're bringing up do to their USB ports. How hard would it be to also have 12V outputs with programmable on/off and maybe programmable current limits. I realize that I'm getting closer and closer to a full HP power supply here, but this wouldn't be linear and wouldn't need to be as accurate. It would be nice to bring up boards by switching on and off 5V through USB ports and also 12V (or some range of barrel jack voltage inputs).
+>
+> I'm less convinced that C, the BenchSignal is a priority. I have many oscilloscopes, function generators, and multimeters that I can borrow as a bring up a particular board. BenchSignal would be for wiring convenience and saving desk-space, rather than something that would really unlock new remote debugging. Maybe I'm wrong, and I could be convinced that this is worth the money to start on. I'm just worried that I'll always be questioning if a strange reading is from the board under test or if we're hitting some new quirk of this BenchSignal board. The full crosspoint is appealing, as is the programmable load.
+>
+> Are there any standards for things like the "bench port"? If not, I wonder how worth it this is. If I make a bunch of open source boards for different people, I want them to have very standard interfaces -- even if that meant plugging and unplugging a few more things. As a consumer of open hardware projects, I'd be turned off by someone's custom bench port.
+>
+> I have a Networked mains strip in the lab already. I haven't used it yet with lab-instrument-control.
+>
+> Update PLAN.md with answers to these questions and put them here in the chat. Once the plan is refined, I might tell you to start work on A, B, and C in Opus 5.6 sub-agents, or I might launch those myself as top-level agents. But don't start any actual schematic of PCB design work until I give the word.
+
+**Where the answer lives:** Response 39 in `~/mudd/other/big-plans/CLAUDE_CHAT.md`; section 13 of the bench plan indexes the questions. What it said that matters for this board:
+
+- **BenchRF is closest to LibreCAL** (the same switch family, with standards on switch throws) and takes ideas from it and from Opera Cake. The comparison is in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
+- **4 is the bench's count of RF instrument connections. 8 was the switch's throw count, not a count of jacks;** counted, the RF steps use 23, 16 and 16 jacks on three boards, so boards chain.
+- **The first plan drew the calibration standards facing the wrong way.** Each board port now has an end switch whose common pin faces the analyzer.
+- **The 10 MHz and 9 kHz switches match in every row compared and share a footprint.** The difference is price and stock.
+- **Buy two LibreCALs as well;** they cannot reach 16 to 23 ports.
+- **No custom control or debug connector:** published ones only.
+
+## Prompt 1 (2026-12-22, about 22:15)
+
+> The mains strip is a Synaccess netBooter NP-05B Remote Switched PDU with 5 Power Outlets. It's currently on the LAN at 192.168.8.116. Add that to the relevant places in the lab-instrument-control. Right now, nothing of interest is connected to any of its outputs.
+>
+> On the enlarged BenchPower, I like the idea of incorporating 8 12 V outputs with on, off and a limit. Go with 8 USB (4 A + 4 C), isolation, 4 programmable supplies. Add the  Pi 3-pin debug connector for UART and SWD, and a Qwiic sockets. If I want more general IO, I can use a ADALM-2000 or one of my many syscomp_circuit_gear instruments.
+>
+>
+> If the PCB is the same, go with whichever part is in stock for the RF switch. I'll decide later to go with 2 or three BenchRF boards in the first order. That depends on how risky I think the design is. If we're sure we'll get back a useful thing, even if it's not optimal, I'm happy to do 3 or even maybe 5 in revA. If I'm probably never going to use these once we are quickly forced to do a revB, I'd only go with 2. Start the two projects in ~/pcbs/ with instructions for two different agents that will pick up there and start the actual design work. Start a CLAUDE_CHAT.md like in the other ones, with yours as prompt 1. Point to all of the relevant files on the file system, not with absolute paths, but with paths relative to $HOME. Once those directories are in place, I'll create github projects and tell the other agents to make those the remote.
+
+## Prompt 2 (while Response 1 was in progress)
+
+> I can ping 192.168.8.116. Is the problem a lack of password or something?
+
+## Prompt 3 (while Response 1 was in progress)
+
+> Oh, wait, I forgot you are on a different computer. Don't bother trying to connect to 192.168.8.116.
+
+## Prompt 4 (while Response 1 was in progress)
+
+> Just make the plans for the other agents, which will run on bell, not jyzen.
+
+## Prompt 5 (while Response 1 was in progress)
+
+> But I will unison synchronize the home directory
+
+## Response 1 to 5 2026-12-22 22:15 - 22:39 Claude Fable 5.2
+
+*Written by the session that planned the bench. It set this repository up and did no design work.*
+
+**In this repository now:**
+
+| File | What it is |
+|---|---|
+| [`HANDOFF.md`](HANDOFF.md) | Where the design agent starts: the state, a reading order, where to copy from (every path from the home directory), the order of work, and the two points where it stops for Jason |
+| [`PLAN.md`](PLAN.md) | The brief: ports, the baseline design, the switch with its data-sheet figures, calibration, targets, risks, the question of how many boards, cost, open questions |
+| [`AGENTS.md`](AGENTS.md), `CLAUDE.md` | Standing rules; `CLAUDE.md` makes Claude Code load them |
+| [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | Sources for every number, the comparison with LibreCAL and Opera Cake, and what is not verified |
+| [`docs/DATASHEETS.md`](docs/DATASHEETS.md) | What was read in each data sheet, and what was not |
+| `LICENSE`, `LICENSE-HARDWARE.txt`, `.gitignore`, `README.md` | CERN-OHL-P-2.0 and MIT, as on Jason's other boards |
+| `datasheets/`, `reference/` (on disk, ignored by git) | The PE42482, PE42582 and PE426462 data sheets, LibreCAL's command guide, Opera Cake's schematic |
+
+A local git repository with one commit; no remote.
+
+**Jason's decisions in Prompt 1, as recorded:**
+
+| About | Decision |
+|---|---|
+| The switch | The stocked part, the PE42482, on a footprint that also takes the 9 kHz PE42582 (`PLAN.md` section 5) |
+| How many boards | Open. He will choose 2, 3 or 5 from how useful rev A will be if it misses. The agent designs for that and writes `docs/REV_A_RISK.md` before the order (`PLAN.md` section 9) |
+| Starting | The word to design is given, to the agent that picks this up |
+
+**What the brief still rests on.** Only the two switch data sheets are read, and only in the rows quoted. Every loss, isolation and match target is an estimate: nothing is solved or simulated. Every other part is from a listing. `HANDOFF.md` ends with the full list.
+
+**To Prompts 2 to 5.** The planning session ran on `jyzen`, a computer that cannot reach the lab's 192.168.8.x network (no reply to a ping or to a bare TCP connection, so not a password problem). It made no further attempt after Prompt 3. These files are therefore written for an agent running on `bell`, and every pointer outside this repository is written from the home directory, which Jason keeps in step between computers with unison.
+
+**Also done in this response, outside this repository:**
+
+- **The other bench board** was set up the same way (`~/pcbs/BenchPower`, an isolated USB hub and power unit).
+- **The mains strip** is recorded in `~/mudd/lab-instrument-control` (`inventory.csv`, `AGENTS.md`, `README.md`, `MANUALS.md`), with a driver written from the manual in `synaccess/`. The driver has not talked to the strip, and nothing is committed there.
+- **The bench plan** in `~/mudd/other/big-plans/self-driving-bench/PLAN.md` has a new section 14 with these decisions.
+- **`~/pcbs/ai-pcb-design`** gained two lessons, committed locally and not pushed: Jason sets a first order's quantity from what rev A is worth if it misses; a hand-off names files from the home directory.
+
+**To start the design agent:** open Claude Code in this directory on `bell` and say "Read HANDOFF.md and start."
+

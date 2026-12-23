@@ -1,0 +1,42 @@
+# Vendors' documents: copyrighted, kept on disk only (docs/DATASHEETS.md lists each one
+# and where to download it). reference/ is for vendors' drawings, models and other
+# projects' files that are not ours to republish.
+/datasheets/
+/reference/
+
+# Scratch space for the build.
+/build/
+
+# Temporary questions and answers between Jason and the agent.
+/QUESTIONS.md
+/ANSWERS.md
+
+# JLCPCB's parts data, cached by the tools: theirs, and fetched again when stale.
+/tools/jlc_cache.json
+/mfg/jlc_footprint_cache.json
+
+# Firmware build products and fetched SDKs.
+/firmware/build*/
+/firmware/.deps/
+/firmware/external/
+
+# Simulation scratch (field dumps are large; scripts and small result summaries are committed).
+sim/**/out/
+sim/**/*.h5
+sim/**/tmp*/
+
+# KiCad writes these while a project is open.
+*.kicad_prl
+fp-info-cache
+*-backups/
+~*.lck
+*.lck
+.history/
+
+# Python.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Unison (the file sync between the owner's computers) leaves these while it works.
+.unison*
