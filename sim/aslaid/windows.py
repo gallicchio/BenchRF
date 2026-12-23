@@ -2,7 +2,7 @@
 """Windows of the routed board, solved as laid (openEMS, sim/em_lib/em3d.py): the RF via, the crosstalk of the bus's lines
 and vias, and the jack's network of capacitor, diode and tap.
 
-    ~/.local/micromamba/envs/em/bin/python sim/aslaid/windows.py list | dry NAME | run NAME [PORT] | show NAME
+    ~/.local/micromamba/envs/em/bin/python sim/aslaid/windows.py list | dry NAME | run NAME [PORT] | show NAME | keep
 
 A window's results go to sim/em_lib/data/em3d/ (ignored by git); `show` prints the summary that README.md keeps.
 """
@@ -16,10 +16,16 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 os.environ.setdefault("EM_SCRATCH", os.path.join(ROOT, "build", "em"))
 PCB = os.environ.get("EM_BOARD") or os.path.join(ROOT, "hardware", "BenchRF.kicad_pcb")       # EM_BOARD: a frozen copy, while the board is being rebuilt
 
+sys.path.insert(0, os.path.join(ROOT, "gen"))
+import rfplan as RP                                                     # noqa: E402
+VX, VY = RP.by_net()["T1_P7"].vias[1]
+
 # name: window, the fine mesh's places, ports {n: (net, edge)}, parts
 CASES = {
-    # one RF via as built, its four ground vias round it: T1_P7 from the bottom to the top at (30.8, 41.3)
-    "via": dict(rect=(26.6, 37.2, 33.4, 43.2), focus=[(30.3, 40.8, 31.3, 41.8)], ports={1: ("T1_P7", "x0"), 2: ("T1_P7", "y0")}),
+    # one RF via as built with its ground vias: T1_P7's second one, from the bottom to the top, wherever the plan has it
+    "via": dict(rect=(VX - 4.2, VY - 4.1, VX + 2.6, VY + 1.9), focus=[(VX - 0.5, VY - 0.5, VX + 0.5, VY + 0.5)], ports={1: ("T1_P7", "x0"), 2: ("T1_P7", "y0")}),
+    # The next two were solved on the board of commit 92dcf99, before the tracks were ordered again, for figures a via and a mm:
+    #     git show 92dcf99:hardware/BenchRF.kicad_pcb > build/b.kicad_pcb; EM_BOARD=build/b.kicad_pcb ... run side
     # the two nearest signal vias of different nets, one above the other
     "via_pair": dict(rect=(-1.4, 28.2, 6.0, 37.4), focus=[(2.3, 31.7, 3.3, 34.0)],
                      ports={1: ("T1_P5", "x0"), 2: ("T1_P5", "y0"), 3: ("T3_P2", "x0"), 4: ("T3_P2", "y1")}),
@@ -68,8 +74,29 @@ def show(name):
         print("  %4.1f GHz " % g + "  ".join("%6.1f" % db(S[k, a, b]) for a in range(len(ports)) for b in range(len(ports)) if a >= b))
 
 
+def keep():
+    """The via alone, for cascade.py: its two runs with the lines' lengths taken off, to via.json."""
+    import em3d
+    import json
+    import numpy as np
+    f, S = em3d.smatrix("via", [1, 2], deembed={1: 4.2 - 1.2, 2: 4.1 - 1.2})      # the ports stand 1.2 mm inside the window
+    g = [0.3, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8]
+    at = lambda c: [round(float(v), 5) for v in np.interp([q * 1e9 for q in g], f, c)]      # noqa: E731
+    d = {"f": [q * 1e9 for q in g], "what": "T1_P7's via, bottom to top, with its ground vias; planes at the via; solved, not measured"}
+    for n, a, b in (("s11", 0, 0), ("s21", 1, 0), ("s22", 1, 1)):
+        d[n + "_re"], d[n + "_im"] = at(S[:, a, b].real), at(S[:, a, b].imag)
+    json.dump(d, open(os.path.join(HERE, "via.json"), "w"), indent=1)
+    for q in (1, 3, 6):
+        k = int(np.argmin(abs(f - q * 1e9)))
+        print("  %d GHz: S11 %.1f dB, S22 %.1f dB, S21 %.2f dB at %.0f degrees; power accounted for %.3f" % (
+            q, 20 * np.log10(abs(S[k, 0, 0])), 20 * np.log10(abs(S[k, 1, 1])), 20 * np.log10(abs(S[k, 1, 0])), np.degrees(np.angle(S[k, 1, 0])),
+            abs(S[k, 0, 0]) ** 2 + abs(S[k, 1, 0]) ** 2))
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "list":
+    if sys.argv[1] == "keep":
+        keep()
+    elif sys.argv[1] == "list":
         print("\n".join(CASES))
     elif sys.argv[1] == "show":
         show(sys.argv[2])

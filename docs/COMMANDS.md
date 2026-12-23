@@ -29,6 +29,10 @@ Each section starts from `*RST`.
 Destinations: `B1` to `B8`; `EXPA`, `EXPB` (the instrument's own two expansion jacks, to the next board); `SHORT`, `OPEN`, `LOAD`, `R100` (on this
 board, before the port switches); `NONE`.
 
+**What an instrument sees when it is not connected:** 50 ohm. I1, I4, AUX and the expansion jacks get it from the switches themselves, also with no
+firmware running. I2 and I3 get it from a resistor to which the firmware sends them, at power-up and whenever they are free: `:SYSTem:SWITches?` then
+has `T2 X,X2 LOAD` for I2 and `T3 X,X3 LOAD` for I3 where it has `OFF` for the rest. Until the firmware runs, those two see an open.
+
 The AUX jacks sit on the same switches as instruments 1 (AUX1) and 4 (AUX2) and can take their places:
 
 ```
@@ -232,7 +236,7 @@ the comparison stands about 2 dB less return loss than the data sheet's typical 
 *OPC?                           → 1
 *LST?                           → *IDN?,*RST,...        # every command
 :FIRMWARE?                      → 0.1.0
-:SYSTem:SWITches?               → P1 OFF,E1 OFF,...     # all 26, read back now through the shift registers
+:SYSTem:SWITches?               → P1 OFF,E1 OFF,...,T2 X,X2 LOAD,T3 X,X3 LOAD,...     # all 26, read back now through the shift registers
 :SYSTem:VOLTage?                → 5.02,...              # USB, the source's supply
 :SYSTem:ERRor?                  → 0,"No error"
 :NONSENSE                       ✗ -113

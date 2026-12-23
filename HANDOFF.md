@@ -114,24 +114,44 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ---
 
-## 2. From the design agent, from 2026-12-23 (Claude Opus 5.6, on `bell`)
+## 2. From the design agent, 2026-12-23 (Claude Opus 5.6, on `bell`)
 
 ### Where things stand
 
-*Kept current as the work goes; the newest state is here, the reasons are in `docs/DESIGN_NOTES.md` once written.*
+- **Rev A is designed and passes every check here. It is not ordered, and nothing is measured.** `python3 build.py` makes and checks all of it.
+- **Section 1 is history** from "Where things stand" to "Order of work"; what it says of Jason, the shared bench and the other repositories holds.
+- **What the board is:** [`PLAN.md`](PLAN.md). **Why:** [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md). **What may go wrong:** [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 
-- **Jason's answers** (Prompt 7, 2026-12-23) are in `CLAUDE_CODE_CHAT.md`: all jacks edge-launch, the 14 others on the south edge and the 8 board ports on the north; an on-board source for self-test; FR-4; pid.codes for the USB IDs; M3 standoffs and a printed enclosure; calibration files in flash on the unit; ESD diodes on the board ports.
-- **The source of truth, in order:** `gen/rfplan.py` (what each switch throw is for, where every RF part and line is), `gen/pins.py` (the controller's pins, the shift-register chain, the switch's control codes), `gen/circuit.py` (every part and net, on the typed model of `gen/model.py`). The schematic, the board and the firmware's tables are made from these and never the other way round.
-- **`python3 gen/circuit.py`** builds the circuit and checks it in three states of the board. It must end with 0 errors.
+### Waiting for Jason
 
-### Changed from the brief, and why
+1. **How many boards:** 3 assembled of 5 recommended ([`docs/REV_A_RISK.md`](docs/REV_A_RISK.md)). He uploads the order himself.
+2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
+3. **The driver** in `~/mudd/lab-instrument-control/bench/` (`benchrf.py`, its tests and page, a line each in that repository's `README.md` and `AGENTS.md`): not
+   committed, because that repository commits only when he asks.
 
-- **Instruments 1 and 4 have the mode switches** (link, meter or source, AUX), not 3 and 4: the board is then its own mirror image, and the two instruments in the middle, 2 and 3, have the three-switch routes.
-- **Trunks 1 and 2 reach port 1 through their extras switches, trunks 3 and 4 port 8.** In the brief it was port 8 for all four; one side each evens out the line lengths.
-- **"V4 high terminates every port" needs V1, V2 and V3 low as well** (the data sheet's truth table lists only that code). So each switch has a pull-up on V4 and pull-downs on the other three, and the shift registers' outputs stay off until the firmware has filled them.
+### To order
 
-### Shared with BenchPower: proposed here, tell me in your own `HANDOFF.md` if you want it otherwise
+1. `python3 build.py --only release` on the day: stock and prices are asked again. Everything to upload is then in `mfg/release/`;
+   `FABRICATION_NOTES.txt` says what to tick and what to paste.
+2. In JLCPCB's placement preview look at every part in `PLACEMENT_CHECKS.txt`, and write what was seen into `mfg/jlc_rotation.py`.
+3. The jacks have no drawing at JLCPCB: the remark in the notes says how they go on.
+4. Read the charge for drilling off the cart (about 200,000 holes a square metre; extra above 150,000) and put it into `docs/REV_A_RISK.md`.
 
-- **`*IDN?`** answers `Gallicchio,BenchRF,<serial>,<firmware>`; BenchPower would answer `Gallicchio,BenchPower,...`.
-- **Errors:** a command that fails changes nothing and queues an error for `:SYSTem:ERRor?` in SCPI's form, `-222,"Data out of range; <what>"`; `0,"No error"` when the queue is empty.
-- **USB IDs:** pid.codes, one each, requested by Jason; 1209:0001 until then. The request files for BenchRF will be in `docs/usb/`.
+### When boards come
+
+`PLAN.md` section 10 has the first tests in order. Tests 1 to 4 need a bench supply and USB; from 5 on a network analyzer. Start a
+`bringup/` folder with what is measured, and put measured figures in place of the computed ones.
+
+### Not done, and not known
+
+- **Not solved:** the group of capacitor, ESD diode and DC tap at each jack; the link's, the meter's and the source's paths.
+- **Not simulated with the maker's tool:** the synthesizer's loop filter.
+- **The firmware has run on the simulated board only.** `firmware/README.md` lists what needs the first board.
+- **The case is not printed** ([`mech/README.md`](mech/README.md)).
+- **No search for an existing open matrix was repeated** (section 1 asks for one before anything is published as new).
+
+### Shared with BenchPower
+
+- **`*IDN?`** answers `Gallicchio,BenchRF,<serial>,<firmware>`; BenchPower's agent took the same maker's name, the same error queue and the same form of line.
+- **USB IDs proposed:** 1209:BE4F for BenchRF, 1209:BE50 for BenchPower. The page for BenchPower was written here: check it.
+- **Drivers:** both in `bench/` of lab-instrument-control, of one shape, each on its own.

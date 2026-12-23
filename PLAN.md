@@ -1,18 +1,19 @@
 # BenchRF: plan
 
-**Rev A. Handed over 2026-12-22 as a brief. Nothing is designed.** The agent that picks this up owns this file from here: read [`HANDOFF.md`](HANDOFF.md) first, then replace every *listing* and *est.* below with a data-sheet reading, a solved figure or a costed one before the block it belongs to is drawn.
+**Rev A, designed 2026-12-23; not ordered, not built, nothing measured.** The brief of 2026-12-22 became this page: what it estimated is
+now solved, counted or read, and where the design left the brief, section 14 says so. Why each thing is as it is:
+[`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md). State of the work: [`HANDOFF.md`](HANDOFF.md).
 
 How to read the numbers:
 
 - *owner*: Jason's words, with the prompt in [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md).
 - *counted* or *checked*: counted or read in the named file of another board's repository on 2026-12-22.
 - *survey*: read from the other boards' repositories that day by a sub-agent, and not re-checked line by line.
-- *data sheet*: read that day in the maker's data sheet, which is in `datasheets/` ([`docs/DATASHEETS.md`](docs/DATASHEETS.md)).
-- *listing*: JLCPCB's parts listing or a seller's page that day. **Not a data sheet.** The part is a candidate that is still *to read*.
-- *search summary*: a search engine's summary of a page that was not opened. Weaker than a listing.
-- *est.*: an estimate by the planning agent. Nothing has been solved or simulated.
+- *data sheet*: read in the maker's data sheet ([`docs/DATASHEETS.md`](docs/DATASHEETS.md)).
+- *solved*: a field solver's figure for this stack-up. *computed*: put together from solved and data-sheet figures by a script here.
+- *est.*: an estimate. *search summary*: a search engine's summary of a page that was not opened.
 
-Sources for each figure are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
+**No number here has been measured on this board.** Sources of the brief's figures: [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
 ---
 
@@ -37,16 +38,22 @@ Sources for each figure are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
 ---
 
-## 2. Decisions so far
+## 2. Decisions
 
 | Decision | Source |
 |---|---|
 | Build it, and buy two LibreCALs as well | *owner*, after the comparison in Prologue B |
-| "If the PCB is the same, go with whichever part is in stock for the RF switch" | *owner*, Prompt 1. That is the PE42482 (291 at JLCPCB); one footprint takes the PE42582 too (section 5) |
-| How many boards in the first order is **not** decided: "I'll decide later to go with 2 or three BenchRF boards in the first order. That depends on how risky I think the design is" | *owner*, Prompt 1. Section 9 says what he needs to decide it |
-| He likes "switching attenuation, switching short/open/load, possibly switching termination, switching dc block, measuring dc measuring power" | *owner*, Prologue B |
+| "If the PCB is the same, go with whichever part is in stock for the RF switch": the PE42482 | *owner*, Prompt 1; section 5 |
+| All 22 RF jacks edge-launch at 14 mm: the 14 that are not board ports on the south edge, the 8 board ports on the north, USB and triggers on a short side | *owner*, Prompt 7 |
+| An on-board source, off except in the self-test or by command | *owner*, Prompt 7 |
+| FR-4 for rev A | *owner*, Prompt 7 |
+| "Design the board for both M3 holes with standoffs and eventual placement in an enclosure" | *owner*, Prompt 7 |
+| Calibration files on the unit, in a 16 MB flash | *owner*, Prompt 7 |
+| ESD diodes on the board ports | *owner*, Prompt 7 |
+| USB IDs from pid.codes, one for each bench board; the test ID until then | *owner*, Prompt 7; the request is in [`docs/usb/`](docs/usb/README.md) |
 | No custom connector for control or debugging: published ones only | *owner*, Prologue B |
-| A DC feed (bias tee) on two ports: not on rev A | the planning agent's recommendation; he did not object |
+| No DC feed (bias tee) on rev A | recommended; he did not object |
+| **How many boards: open.** 3 recommended | [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) |
 
 ---
 
@@ -67,54 +74,46 @@ Sources for each figure are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
 ---
 
-## 4. Baseline design
-
-To be confirmed by field solves. Your own plan may change it; say why when it does.
+## 4. The design
 
 ```
- one route, instrument to board: three switches
+ one route, instrument to board: three switches from I2 or I3, four from I1 or I4
 
- INSTRUMENT jack --||-- [T] trunk switch --- line --- [P] port switch --- [E] end switch --||-- BOARD-PORT jack
-    (1 of 4)    block     1 to 8            (7 of      picks 1 of 4        JACK | SHORT |   DC block with
-                           | throw 8         them)     trunks. Spare       OPEN | LOAD |    DC sense
-                           v                           throws: SHORT       CHECK | THRU to
-                      [X] extras switch                and OPEN, which     the partner port
-                      port 8 | EXPAND A | EXPAND B |   the BOARD sees      (the ANALYZER
-                      SHORT | OPEN | LOAD, which                            sees these)
-                      the INSTRUMENT sees | 2 spare
+ INSTRUMENT jack --||-- [M] mode --- [T] trunk switch --- line --- [P] port switch --- [E] end switch --||--+-- BOARD jack
+    (1 of 4)           I1, I4 only    1 to 8            (7 of      picks 1 of 4        JACK | SHORT |      |   DC tap on the
+                                      | one throw       them)      trunks. Spare       OPEN | LOAD |     ESD    jack itself
+                                      v                            throws: LOAD,       R100 | R25 |     diode
+                                 [X] extras switch                 SHORT, OPEN,        THRU to the
+                                 port 1 (I1, I2) or                which the BOARD     partner port
+                                 port 8 (I3, I4) | EXPAND A |      sees                (the INSTRUMENT
+                                 EXPAND B | SHORT | OPEN |                             sees these)
+                                 LOAD | R100, for the INSTRUMENT
 
- instruments 3 and 4 also pass a mode switch [M] between the jack and [T]:
-     instrument jack | link to the other trunk through 0 to 63.5 dB | power detector | AUX jack | 50 ohm
+ mode switch of I1:  I1 | AUX1 | the link | the power meter     mode switch of I4:  I4 | AUX2 | the link | the source
 ```
 
-- **One switch part, 26 times:** 4 trunk (T), 4 extras (X), 8 port (P), 8 end (E), 2 mode (M). One footprint, one part to characterize, one coupon.
-- **22 SMA jacks:** 4 instrument, 8 expand, 8 board, 2 AUX.
-- **A standard on a switch throw is seen only from that switch's common pin.** The first plan put the standards on the port switch, whose common pin faces the board, and claimed the analyzer could use them. It could not have. The end switch's common pin faces the analyzer. **Draw which way every standard faces, and trace one route pin by pin, before believing a calibration claim** (the rule is in `~/pcbs/ai-pcb-design/guide/rf/parts-filters-and-links.md`).
-- **The end switch costs 1.1 to 1.4 dB at 6 GHz** on every route (*data sheet*, typical).
-- **A board port that is not routed sees 50 ohm.** The switch is absorptive, and with V4 high every port is terminated (*data sheet*, truth table). PhMOD's h2 output must "never [be] open, never a tee" (*checked*: `~/pcbs/AMOD-and-RFMOD/BRINGUP.md`).
-- **The parked state comes from resistors, not firmware:** V4 pulled high on every switch, so a board with no firmware terminates every port.
-- **Chaining.** Throw 8 of each trunk switch leads to the extras switch, which reaches port 8, two expand jacks, and standards that the instrument sees. An expand jack goes by a coax jumper to the same instrument jack of the next board. A route on a chained board crosses five switches; port 8 of the first board crosses four.
-- **Routes from instruments 3 and 4** cross four switches, because of the mode switch.
-- **Each board has its own USB and controller.** The PC's software knows the chain; there is no bus between boards. A trigger in and a trigger out let boards step together.
-- **An alternative to weigh:** two internal trunks in place of the mode switches (28 switches), which keeps instruments 3 and 4 at three switches a route.
+Which throw is what, for all 26 switches, read off the board: [`docs/PATHS.md`](docs/PATHS.md).
 
-### The features Jason listed
+- **200 x 74 mm, six layers,** every part on top. 26 switches of one type; 22 RF jacks and 2 trigger jacks; 467 parts of 56 types.
+- **Instruments 2 and 3 have the short routes** (three switches): put the network analyzer there. I1 and I4 pass a mode switch as well.
+- **A standard on a switch throw is seen only from that switch's common pin.** The end switches' common pins face the instrument; the port
+  switches' face the board.
+- **A board port that is not routed sees 50 ohm, with no firmware and no command:** resistors hold V4 high and V1 to V3 low on every
+  switch, the one code that terminates all throws (*data sheet*), and the shift registers' outputs stay off until they are filled.
+- **I2 and I3 enter at a common pin, which has no termination inside.** The firmware parks each on a load when idle. With no firmware an
+  instrument there sees an open.
+- **The link** joins two board ports through 0 to 63.5 dB in 0.25 dB steps (two PE43711), on the mode switches: it takes I1's and I4's places.
+- **Power:** an AD8317 behind a 12 to 13.5 dB pad on I1's mode switch: about -36 to +10 dBm at the jack.
+- **The source:** a MAX2871, 23.4 MHz to 6 GHz, on I4's mode switch, with a second AD8317 that sees what comes back.
+- **DC sense** on the 8 board ports and the 4 instruments, always on, +-25 V, through 1 Mohm.
+- **The DC block cannot be switched out:** the switches' RF pins must sit at 0 V (*data sheet*). 100 nF, 50 V, at every jack.
+- **Chaining:** a route leaves by an expand jack, over a coax jumper, to the same instrument's jack on the next board. A chain of three
+  gives 24 ports. Each board has its own USB; a trigger in and a trigger out step them together.
+- **An LED at every jack,** coloured by the instrument that is connected; two buttons that step a port through its states by hand.
+- **From LibreCAL:** Touchstone sets on the unit, a read-only factory set, its command shapes. **From Opera Cake:** the LEDs, stored lists
+  stepped by a timer or a trigger, the AUX jacks, stacking.
 
-- **Switched attenuation.** Two step attenuators join trunks 3 and 4: any board port to any other through 0 to 63.5 dB in 0.25 dB steps (2 x PE43711, *listing*). The link's own loss at "0 dB" is large: eight switches and two attenuators, perhaps 15 dB at 6 GHz (*est.*). It serves a loopback through 40 dB, a receiver sensitivity sweep and an amplitude sweep.
-- **Switched short, open, load.** Facing the analyzer on the end switch, for calibration. Facing the board on the port switch, for tests that ask what an output does into a short.
-- **Switched termination.** 50 ohm, short or open at any board port, by command.
-- **The DC block cannot be switched out.** The switch's RF pins must sit at 0 V DC (*data sheet*), so every jack has a fixed blocking capacitor. On the board's side of it:
-  - **DC sense, always on:** a high-value tap to an ADC. The tool can say "port 5 has 3.3 V on it" and refuse a route to a generator. IQ-MOD's q8 ANT jack carries 3.3 V DC by design (*checked*: `~/pcbs/AMOD-and-RFMOD/bringup/REVB.md` row 3.3). The tap also bleeds static from a cable.
-  - **The blocking capacitor's voltage rating is a limit of the jack.** CostasLink-FMC's antenna jacks can carry 10 to 15 V DC (*checked*: its `README.md`).
-- **Measured power.** A log detector on the mode switch (candidate AD8317, *listing*: 1 MHz to 10 GHz, -50 to 0 dBm, so it sits behind a pad). The unit measures a port's level before it connects that port to an instrument. CostasLink's LNA "dies at +1 dBm" and its transmitter makes +15.2 dBm at 3 GHz (*checked*: `~/pcbs/CostasLink-PYNQ-Z2/BRINGUP.md`).
-
-### Taken from LibreCAL and Opera Cake
-
-Both were read on 2026-12-22; the comparison is in `docs/EVIDENCE.md`.
-
-- **From LibreCAL:** calibration data kept on the unit as Touchstone sets, a read-only factory set and named user sets; its command shapes (`:PORT 2 THROUGH 3`, `:TEMPerature:STABLE?`, `:COEFFicient:...`); temperature reported with every reading and a "stable" flag (a heater only if rev A's drift data ask for one); two buttons that step a port through its states by hand.
-- **From Opera Cake:** an LED beside every jack, coloured by which instrument is connected; stored lists of routes stepped by a timer or a trigger; a pair of AUX jacks so that an outside filter, pad or amplifier can be put into a route; stacking, which here is chaining.
-- **Where the calibration files live is yours to settle.** The controller's own flash is 2 MB and a set of Touchstone files for 32 routes may not fit as text (*est.*). A flash chip read and written through commands is the baseline; presenting it as a USB drive, as LibreCAL does, can come later in firmware.
+**Limits at any jack:** +30 dBm and 25 V DC. **Into a port that is parked: +20 dBm** (*data sheet*).
 
 ---
 
@@ -122,12 +121,12 @@ Both were read on 2026-12-22; the comparison is in `docs/EVIDENCE.md`.
 
 Both data sheets were read (`datasheets/pe42482ds.pdf`, `datasheets/pe42582ds.pdf`).
 
-- **Fit the PE42482** (10 MHz to 8 GHz): $5.45 with 291 in stock at JLCPCB, 284 of them free (*listing*). Twenty-six a board: check the free count before every order of more than a few boards.
+- **The PE42482 is fitted** (10 MHz to 8 GHz): $4.95 at JLCPCB in this quantity, 281 free on 2026-12-23. Twenty-six a board: check before every order.
 - **The PE42582** (9 kHz to 8 GHz) matches it in every row compared: 0.7 dB loss at the bottom of the band, 1.1 dB at 6 GHz, the same isolation rows, 33 dBm, the same 24-lead 4 x 4 mm package.
-- **One footprint takes either.** Pin 7 is ground on the PE42482. On the PE42582 it is an optional external negative supply, grounded in normal use. Put pin 7 on a link so that -3 V can be added.
+- **One footprint takes either.** Pin 7 is ground on the PE42482. On the PE42582 it is an optional external negative supply, grounded in normal use, as it is here.
 - **The PE42582 costs more and is not on JLCPCB's shelf:** 1 at JLCPCB; about 2,900 each at DigiKey and Mouser at $17 to $19 in ones (*search summary*). That is $200 to $350 more a board.
 - **Measure rev A from 9 kHz on the day it arrives.** LibreCAL is sold as 9 kHz to 6 GHz, yet its switch (PE426462, the six-throw sibling) is rated from 10 MHz (*data sheet*). So the family is in use below its rated edge at analyzer levels. A coupon and one route settle whether the PE42582 is ever needed.
-- **What limits the low end with either part:** the blocking capacitors (1 uF puts a corner near 1.6 kHz, 100 nF near 16 kHz, *est.*); the detector (from 1 MHz, *listing*); and power, since below 1 MHz the PE42582 takes only about +12 to +16 dBm (*data sheet*, Figure 2).
+- **What limits the low end with either part:** the 100 nF blocking capacitors (a corner near 16 kHz, *est.*); the detector (from 1 MHz, *data sheet*); and power, since below 1 MHz the PE42582 takes only about +12 to +16 dBm (*data sheet*, Figure 2).
 - **Both parts have a spur near 5 MHz** from an internal charge pump, typically -162 dBm/Hz (*data sheet*). Only the PE42582 can remove it, with the external -3 V.
 
 ### Figures from the data sheet (PE42482, DOC-75785-5, 09/2026)
@@ -143,8 +142,8 @@ Both data sheets were read (`datasheets/pe42482ds.pdf`, `datasheets/pe42582ds.pd
 - **A board output that may be parked must stay under +20 dBm.** CostasLink-FMC's +20 dBm transmitter is on that limit and needs its pad.
 - **RF pins at 0 V DC.** Control inputs to 3.6 V. Supply 2.3 to 5.5 V, 120 uA.
 - **Switching** 227 ns; settled to 0.05 dB in 0.87 us typical, 1.4 us maximum.
-- **Pins:** 1 LS, 2 RF2, 4 RF3, 6 RF4, 7 GND, 8 VDD, 9 to 12 V1 to V4, 13 RF5, 15 RF6, 17 RF7, 19 RF8, 20 NC, 22 RFC, 24 RF1. **Read them again from the data sheet into a checked part definition;** this line is a note, not a source.
-- **Not yet read from the data sheet:** the ESD rating of the RF pins, the land pattern, and the recommended layout.
+- **Pins and land pattern:** `gen/lib.py` and `gen/footprints.py`, compared with the data sheet by a second reader ([`docs/PIN_AUDIT.md`](docs/PIN_AUDIT.md)).
+- **Not read:** the ESD rating of the RF pins, and the layout advice beyond the land pattern.
 
 ---
 
@@ -161,99 +160,122 @@ The standards that the instrument sees on the extras switch check the analyzer a
 
 ---
 
-## 7. Targets
+## 7. What it should do
 
-All *est.*, built from the data sheet and one line solved for another board.
+*Computed* on the routed board by `sim/aslaid/cascade.py`: every line's length, ground and neighbours from the copper; line, launch and via
+*solved*; the switches from their data sheet, their reflections with unknown phase.
 
-| | Target | Built from |
+| | Wanted (the brief) | Computed |
 |---|---|---|
-| Loss of a route on one board | 4 dB at 1 GHz, 8 dB at 6 GHz | three switches (3.3 to 4.2 dB at 6 GHz); 80 to 120 mm of line at 0.034 dB/mm at 5.8 GHz (CostasLink-FMC's solved 0.30 mm line over 0.21 mm of 7628, from the guide's rf topic); blocks, launches and vias 0.8 dB |
-| Loss on a chained board | add about 3 dB at 6 GHz | two more switches and a jumper |
-| Isolation between routes | 60 dB at 1 GHz, 45 dB at 6 GHz | two off switches in series allow about 90 and 60 dB; the layout will set the floor |
-| Return loss at a jack | 12 dB to 6 GHz | the switch's own 12 to 26 dB |
+| Loss of a route, typical switches | 4 dB at 1 GHz, 8 dB at 6 GHz | 3.7 to 5.8 dB at 1 GHz, 4.9 to 7.4 at 3 GHz, 6.0 to 9.5 at 6 GHz |
+| The same with the data sheet's largest losses | | at most 7.0, 11.2 and 14.8 dB at 1, 3 and 6 GHz |
+| Isolation between routes that are on together | 60 dB at 1 GHz, 45 dB at 6 GHz | 60 dB at 1 GHz for the worst of 336 pairs (one is a hair under), 94 for the middle one; 47 dB at 6 GHz for the worst, 66 for the middle one |
+| Return loss at a board jack | 12 dB to 6 GHz | 21, 14 and 11 dB at 1, 3 and 6 GHz in the middle case; 15, 8 and 6 in the worst twentieth |
+| Loss on a chained board | add about 3 dB at 6 GHz | add about 3 to 4 dB (*est.*) |
 | Repeatability of a route | 0.05 dB and 0.5 degree at 6 GHz | a guess until measured |
 | Largest level | +30 dBm through; +20 dBm into a parked port | the data sheet |
 
-**Line loss is a third of the budget:** every 35 mm of line costs as much as a switch. The layout must be compact, and a wider line over a deeper reference plane should be solved first.
+- **The line:** 0.32 mm with 0.25 mm gaps over 0.21 mm of 7628 (JLC06161H-7628): 50.6 ohm, 0.0055, 0.0143 and 0.0266 dB/mm at 1, 3 and
+  6 GHz (*solved*). Lines run up and down on the top and across on the bottom, each with its own ground plane.
+- **The switches set the match and most of the loss,** the coupling of neighbouring lines and vias the isolation.
+- **The end-launch jack:** 22 dB return loss or better to 6 GHz (*solved*).
 
 ---
 
-## 8. Risks, largest first
+## 8. Risks
 
-1. **Loss and isolation on FR-4 at 6 GHz, with about 32 lines crossing.** Guard: solve the line, the via and the launch on the chosen stack-up before placing anything; make the as-laid cascade a gate; coupons; footprints for shield frames.
-2. **The jacks set the outline.** Jason prefers SMA jacks spaced for a torque wrench: 14 mm along an edge, 16 mm between vertical jacks. Twenty-two jacks at 14 mm is 308 mm of edge. Settle edge-launch against vertical jacks, and the outline, with the first floorplan: it decides the line lengths and the board's price.
-3. **One part, 26 times.** A wrong pin or a wrong land pattern kills every route at once. The same fact means one audit covers them all: do it against the data sheet and against JLCPCB's own drawing of the part.
-4. **The switches' control pins face into the board.** 104 control lines for 26 switches, from shift registers or expanders. The guide's two switch rules apply: a switch's control pins can face into its own bank, and a multi-throw pair's geometry should do the decoding.
-5. **A DC or over-power event through a software mistake.** Guard: DC sense, the detector, firmware limits, and the jack table the PC software will hold.
-6. **Another group's attempt missed.** A University of Texas student design, 4 x 2 on Rogers RO4003C, reported that "the insertion loss did not meet our design standards".
+[`docs/REV_A_RISK.md`](docs/REV_A_RISK.md): what can miss, what the board is still good for then, what would make it dead on arrival, and
+what is still to check before the order.
 
 ---
 
-## 9. How many boards: what Jason needs from you
+## 9. How many boards
 
-His words (Prompt 1): "If we're sure we'll get back a useful thing, even if it's not optimal, I'm happy to do 3 or even maybe 5 in revA. If I'm probably never going to use these once we are quickly forced to do a revB, I'd only go with 2."
+Jason, Prompt 1: "If we're sure we'll get back a useful thing, even if it's not optimal, I'm happy to do 3 or even maybe 5 in revA. If I'm
+probably never going to use these once we are quickly forced to do a revB, I'd only go with 2."
 
-**So design rev A to be useful when it misses,** and show him that it is:
-
-- **Loss is corrected, not fatal.** Every route is measured and stored, so a route with 3 dB more loss than planned still gives right answers with less dynamic range. Say how much is left on each instrument.
-- **A rev A board stays useful beside a rev B,** as an expansion board on the low-frequency or less critical ports, if the jacks, the chaining and the commands do not change. Fix those three early and say so.
-- **It can test itself with nothing connected.** Every switch and every standard checked through internal paths against stored values. A board that passes is a board that can be used.
-- **Coupons on break-off rails:** a thru line, a via transition, a launch pair, one switch alone, one complete route. They localize a fault, and they are the first measured data from this stack-up.
-- **Nothing depends on a part that has not been read.**
-
-**Before the order, write one page** (`docs/REV_A_RISK.md`): for each way rev A can fall short (loss, isolation, match, a dead route, the control chain, the detector, the low band edge), what the board is still good for, and the evidence: the as-laid cascade with its tolerances, the audits, the simulated bench. End with your recommendation of 2, 3 or 5 and the price of each. JLCPCB's rules for how many of an order it will assemble were not looked up: check them.
+**3 assembled is the recommendation,** about US$1,480 landed; 2 are about 1,130, 5 about 2,050 (*est.*). The reasons are in
+[`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 
 ---
 
 ## 10. Commands, firmware and the simulated board
 
-- **One controller, shared with BenchPower:** an RP2354A with USB-C, taken from `~/pcbs/GPiBridge`. BenchRF runs from the USB's 5 V; the switches draw 120 uA each (*data sheet*).
-- **It speaks like an instrument:** text commands with `*IDN?` over a USB serial port, so `scpi_link.Link(serial=...)` in `~/mudd/lab-instrument-control` opens it like any other. LibreCAL's shapes where they fit.
-- **Every setting is read back** and logged with each measurement.
-- **Limits are enforced twice:** in the PC software from each board's jack table, and in firmware for the few that protect the unit itself (the detector's reading before a route closes; DC on a port).
-- **The firmware is written and building before the order.**
-- **A simulated board on a pseudo-terminal,** as `~/pcbs/GPiBridge/firmware/test/sim_board`, with planted faults: a switch that does not move, a standard that reads wrong, DC on a port.
-- **The first table of tests is the characterization session** on the lab's 8720ES: every route, hundreds of cycles, several days and temperatures; the error left after a stored correction and after a refresh, against a direct connection. Write it before the layout.
+- **The controller** is an RP2354A with USB-C, after GPiBridge's. The board runs from the USB's 5 V.
+- **Text commands** over a USB serial port, `*IDN?` first: [`docs/COMMANDS.md`](docs/COMMANDS.md), whose examples are run as tests. The maker's
+  name in `*IDN?`, the error queue and the line's form are the same on BenchPower.
+- **The switches' setting is read back** through the shift registers before and after every change, and all of them move together.
+- **The firmware guards the unit:** no route to a port with DC on it unless forced; the meter disconnects itself above its limit.
+- **The self-test** (`*TST?`) uses the source and its detector to check 180 of 208 throws with nothing connected.
+- **The simulated board** (`firmware/test`) is wired from the netlist, not from the firmware's tables; 156 tests pass on it. **The firmware
+  has never run on a board.**
+
+**The first tests on a real board, in order** (the characterization session on the lab's 8720ES is steps 5 to 9):
+
+| # | Test | Passes when |
+|---|---|---|
+| 1 | Resistance from each supply's test point to ground, before power | none under 100 ohm |
+| 2 | 5 V from a current-limited supply: each 3.3 V point | 3.3 V within 2 % |
+| 3 | Load the firmware by USB; `*IDN?`; `:SYSTem:SWITches?` | answers; all OFF |
+| 4 | Jacks empty: `:MEASure:VOLTage:ZERO`, then `*TST?` | 0 failures |
+| 5 | Every route's two-port, 10 MHz to 6 GHz: I2 and I3 first | loss within 2 dB of section 7 |
+| 6 | One route from 9 kHz | says if the PE42582 is ever needed |
+| 7 | Isolation: I3 to B7 with I4 to B1 on, and five other pairs | 60 dB at 1 GHz, 45 dB at 6 GHz |
+| 8 | A route opened and closed 300 times | the spread is the repeatability |
+| 9 | Each standard through each route, against a LibreCAL at the cable's end; again after a day and 10 degrees | the error left after a stored correction, and after a refresh |
+| 10 | The common pin's match with all throws off | settles what an idle I2 or I3 sees with no firmware |
+| 11 | The meter at each port against a power meter, 5 levels, 5 frequencies | one correction a port brings it within 1 dB |
 
 ---
 
-## 11. Candidate parts other than the switch
+## 11. Parts
 
-All *listing* (JLCPCB, 2026-12-22). None is read.
+The list with codes, stock and prices is made with the order: `mfg/release/BenchRF_bom.csv` and `cost_estimate.csv`. What cost most on 2026-12-23, for
+2 boards:
 
-| Use | Part | Code | Stock | $ at 10 | Listed as |
-|---|---|---|---|---|---|
-| Step attenuator, two in series | PE43711B-Z | C470929 | 1,058 | 3.55 | 0 to 31.75 dB in 0.25 dB; 9 kHz to 6 GHz |
-| Step attenuator, alternative | HMC624ALP4ETR | C662314 | 199 | 10.69 | 100 MHz to 6 GHz, 31.5 dB |
-| Log detector | AD8317ACPZ-R7 | C578693 | 2,465 | 11.55 | 1 MHz to 10 GHz, -50 to 0 dBm |
-| Controller | RP2354A | C41378174 | 3,920 | 1.22 | |
-| Temperature sensor | TMP117AIDRVR | C699536 | 6,008 | 1.33 | |
-| Shift register | 74HC595D | C5947 | 467,806 | 0.10 | Basic part |
-| I2C expander | PCA9555PW | C128392 | 62,044 | 0.96 | |
-| ADC for DC sense | ADS131M08IPBSR | C2862610 | 7,295 | 3.78 | 8 channels, 24 bits |
-
-No stocked row was found for the AD8318, LTC5596 or ADL5902 detectors. The SMA jack, the blocking capacitors, the standards' resistors and the flash chip are still to choose; the load's accuracy to 6 GHz deserves its own study.
+| Part | A board | US$ each | US$ a board | Free at JLCPCB |
+|---|---|---|---|---|
+| PE42482A-X, switch | 26 | 4.95 | 129 | 281 |
+| Amphenol 132322, end-launch SMA | 24 | 3.20 | 77 | 337 |
+| AD8317, detector | 2 | 13.28 | 27 | deep |
+| ADS7828, ADC | 2 | 4.97 | 10 | deep |
+| MAX2871, synthesizer | 1 | 8.66 | 9 | deep |
+| PE43711, attenuator | 2 | 4.09 | 8 | deep |
+| ESD103-B1-02EL, diode | 8 | 0.29 | 2 | 128 |
+| all 56 types | 467 | | about 276 | |
 
 ---
 
 ## 12. Cost
 
-All *est.*, from the prices above and assumed fees; replace it with a costed parts list.
-
-- **Parts a board:** about $220 (26 switches $142, 22 SMA jacks $26, detector $12, attenuators $7, controller, ADC, sensors and the rest $35).
-- **Assembled:** about $1,000 for two, $1,300 for three, perhaps $1,900 for five.
-- **Cables:** 16 phase-stable SMA, about $400.
-- **Why build:** a Mini-Circuits USB one-to-eight switch is $1,668 and a 4 x 8 takes twelve; Keysight's CalPod is roughly $12,000 a module at one distributor (*search summary*, and the planning agent's currency conversion from memory).
+- **A board, landed, about US$565, 493 or 410** when 2, 3 or 5 of the 5 are assembled: [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
+- **Cables:** 16 phase-stable SMA, about $400 (*est.*).
+- **Why build:** a Mini-Circuits USB one-to-eight switch is $1,668 and a 4 x 8 takes twelve; Keysight's CalPod is roughly $12,000 a module at one
+  distributor (*search summary*, and the planning agent's currency conversion from memory).
 
 ---
 
 ## 13. Questions for Jason
 
-Ask these with the first version of your plan, each with a recommendation. The planning agent's are given.
+1. **How many boards?** 3 recommended (section 9).
+2. **The USB ID request:** is `gallicchio` the organisation's name? He sends it ([`docs/usb/`](docs/usb/README.md)).
+3. **The name.** BenchRF is a working name. Check trademarks before a product name is used.
 
-1. **Edge-launch or vertical SMA, and how large may the board be?** *Recommend: decide from the first floorplan and the solved launch, and show him both.*
-2. **Where do calibration files live: on the unit, or on the PC keyed by the unit's serial number?** *Recommend: on the unit, in a flash chip, through commands.*
-3. **A DC feed on two ports?** *Recommend: not on rev A.*
-4. **USB identity.** GPiBridge's IDs are its own; this board needs its own. Ask once for both bench boards.
-5. **The name.** BenchRF is a working name. Check trademarks before a product name is used.
-6. **How many boards:** section 9, before the order.
+---
+
+## 14. Where the design left the brief
+
+| The brief said | It is now | Why |
+|---|---|---|
+| V4 high terminates every port | V4 high **and** V1 to V3 low | the data sheet's truth table defines no other code with V4 high |
+| Instruments 3 and 4 have the mode switches | 1 and 4 | the board is its own mirror image, and the two in the middle get the short routes |
+| Port 8 goes through the extras switch for all four | port 1 for I1 and I2, port 8 for I3 and I4 | evens out the line lengths |
+| A self-test with nothing connected | a synthesizer and a second detector were added | there was a detector and nothing for it to detect |
+| Line loss 0.034 dB/mm near 6 GHz | 0.0266 | solved for this stack-up |
+| About 200 x 105 mm | 200 x 74 mm | shorter lines |
+| Parts $220 a board, SMA jacks $26 | $276, jacks $77 | today's prices |
+| A check standard | two: 100 and 25 ohm | a throw was free, and 25 ohm reads on the other side of 50 |
+| Return loss 12 dB to 6 GHz | 11 dB in the middle case, 6 dB in the worst twentieth, at 6 GHz | three or four switches' own reflections add |
+| Parked ports see 50 ohm | about 15 to 18 dB return loss (typical) | the switch's own termination |
+| Shield frames, coupons on break-off rails | dropped; coupons can be a board of their own | solved isolation is carried by ground vias; rails cannot stand where jacks are |
+| The switches' leakage limits isolation | neighbouring lines and vias do | solved |

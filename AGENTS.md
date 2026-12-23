@@ -4,32 +4,53 @@ BenchRF is an RF switch matrix for a bench: 4 instrument ports to 8 board ports 
 chained to 16 or 24, 10 MHz to 6 GHz, with calibration standards at the far end of every
 route, a step-attenuator link, a power detector and DC sense on every port.
 
-**Rev A, not yet designed (2026-12-22).** Start with [`HANDOFF.md`](HANDOFF.md): it says
-where things stand, what to read and what to do first. [`PLAN.md`](PLAN.md) is the brief.
-Rewrite this file as the project takes shape; `~/pcbs/GPiBridge/AGENTS.md` shows what it
-should grow into.
+**Rev A is designed and checked, not ordered, and nothing is measured (2026-12-23).** Start with
+[`HANDOFF.md`](HANDOFF.md): where things stand and what is next. [`PLAN.md`](PLAN.md) says what the
+board is; [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) why.
+
+## Commands
+
+    python3 build.py                 everything, in order, each step with its check
+    python3 build.py --only checks   the built board's checks (seconds). --list names the steps
+    python3 gen/board.py --planned   placement and the fixed copper without the router (50 s)
+    python3 firmware/build.py --test firmware, simulated board, every test
+
+RF scripts run in `~/.local/micromamba/envs/em/bin/python`; KiCad's Python is found by `tools/kienv.py`.
+
+## What is made from what
+
+| Change this | And this follows |
+|---|---|
+| `gen/rfplan.py`: every RF part's place, throw and line; `gen/busplan.json` (by `gen/busplan.py`): the bus | circuit, board, firmware tables, cascade |
+| `gen/pins.py`: controller pins, shift-register chain, switch codes | circuit, schematic, firmware |
+| `gen/circuit.py`, `gen/lib.py`: parts, nets, order codes | schematic, board, order |
+| `gen/place.py`: the parts that are not RF | board, case |
+| `gen/copper.py`: fixed copper, ground vias, pours. `gen/routing.py`, `gen/router.py`: the rest | board |
+| `gen/silk.py` | silkscreen |
+| `gen/board_info.py`: name, revision, date, stack-up | title block, order |
+
+Never edit what is written by a script: `hardware/*.kicad_*`, `firmware/src/board_tables.*`, `board_pins.h`,
+`docs/PATHS.md`, `mech/*.scad`, `mfg/release/`.
 
 ## Ground rules
 
 - **The lessons shared by Jason's boards** are in
   [ai-pcb-design](https://github.com/gallicchio/ai-pcb-design) (`../ai-pcb-design` when it
-  is cloned beside this repository, as it is at `~/pcbs/ai-pcb-design`). Start at its
-  `AGENTS.md`, read what its table lists for the stage you are at, and add new lessons
-  there as its `MAINTAINING.md` says, in the session that teaches them.
+  is cloned beside this repository). Start at its `AGENTS.md`, read what its table lists for
+  the stage you are at, and add new lessons there as its `MAINTAINING.md` says, in the session
+  that teaches them.
 - **Log every prompt** verbatim in [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md), followed by
   your response with the real time range of the work.
-- **Generated, not drawn.** The KiCad files will be written by scripts in `gen/`, as on
-  Jason's other boards: change the generator and rebuild. One command builds everything.
-- **Solve before placing.** The stack-up, the line, the via and the launch are solved
-  first, and the routed board's own cascade is a gate before the order.
-- **Read the data sheet of every part before designing its block.** Only the two switches
-  are read, and only in part. Data sheets go in `datasheets/`, which git ignores;
-  [`docs/DATASHEETS.md`](docs/DATASHEETS.md) lists each one and what was read in it.
-- **Every number has its source** or is marked as an estimate.
+- **Every number has its source** or is marked as an estimate. Computed is not measured: say which.
+- **Read the data sheet of every part before designing its block.** Data sheets go in `datasheets/`,
+  which git ignores; [`docs/DATASHEETS.md`](docs/DATASHEETS.md) lists each one and what was read in it.
+- **After any change to the board, `build.py --only checks` must pass.** It holds the board file against the
+  data sheets' pins, the firmware's tables and the RF limits. A new supply pin needs a row in `tools/pin_audit/BenchRF.py`.
 - **Draw which way every calibration standard faces.** A standard on a switch throw is
-  seen only from that switch's common pin (`PLAN.md` section 4).
-- **Every board port is terminated with no firmware,** by resistors on the switches'
-  control pins.
+  seen only from that switch's common pin.
+- **Every board port is terminated with no firmware,** by resistors on the switches' control pins.
+- **Field solves read a frozen copy of the board** (`EM_BOARD=`), never the file a build may be writing.
+- **The jacks, the chaining and the commands stay as they are** in a later revision, so that a rev A board goes on working beside it.
 
 ## Other repositories
 

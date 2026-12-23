@@ -28,14 +28,15 @@ def rod(axis_z, y0, y1, r, col, x=0.0, n=28):
     p += [(x, y0, axis_z), (x, y1, axis_z)]              # the caps as triangles: KiCad draws a many-sided face with spikes
     q = [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)]
     q += [(2 * n, (k + 1) % n, k) for k in range(n)] + [(2 * n + 1, n + k, n + (k + 1) % n) for k in range(n)]
+    q = [tuple(reversed(f)) for f in q]                  # outside out
     return p, q, col
 
 
-def chip(w, l, h, dot=True, col=BLACK, r=0.25):
+def chip(w, l, h, col=BLACK, r=0.25, up=1):
+    """A body with its dot at pin 1: at the left, upper (up = 1) or lower (-1) corner, as the footprint has it."""
     s = [box(-w / 2, -l / 2, 0.02, w / 2, l / 2, h, col)]
-    if dot:
-        s.append(box(-w / 2 + 0.25, l / 2 - 0.25 - r, h, -w / 2 + 0.25 + r, l / 2 - 0.25, h + 0.02, WHITE))
-    return s
+    y = up * (l / 2 - 0.25 - r / 2)
+    return s + [box(-w / 2 + 0.25, y - r / 2, h, -w / 2 + 0.25 + r, y + r / 2, h + 0.02, WHITE)]
 
 
 def sma():
@@ -55,7 +56,7 @@ SHAPES = {
     "SMA_132322": sma(),
     "WS2812B-2020": [box(-1.1, -1.0, 0.02, 1.1, 1.0, 0.84, WHITE), box(-0.75, -0.75, 0.84, 0.75, 0.75, 0.86, CREAM)],
     "DHVQFN-16": chip(2.5, 3.5, 0.95),
-    "SiT_3225": chip(3.2, 2.5, 0.75),
+    "SiT_3225": chip(3.2, 2.5, 0.75, up=-1),
     "DSN0603": [box(-0.3, -0.15, 0.0, 0.3, 0.15, 0.3, BLACK)],
     "TSLP-2-20": [box(-0.5, -0.3, 0.0, 0.5, 0.3, 0.31, BLACK)],
     "TQFN-32_5x5": chip(5.0, 5.0, 0.75),

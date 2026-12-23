@@ -40,7 +40,8 @@ LED_HOLE, BUTTON_HOLE = 3.0, 3.6
 # heights over the board's top, by footprint: from the part's data sheet, or "est." with room to spare
 HEIGHT = {"0402": 0.6, "0603": 0.95, "pSemi_QFN": 0.9, "R_Array": 0.5, "WS2812B": 0.9, "DHVQFN": 1.0, "TSLP": 0.35, "TestPoint": 0.05,
           "SOT-23": 1.45, "TS-1088": 2.1, "RPi_wide": 0.6, "DSN0603": 0.35, "TSSOP": 1.2, "DFN-8": 0.8, "TYPE-C-31": 3.35, "RP2350A": 0.9,
-          "AOTA": 1.05, "Crystal": 0.9, "JST_SH": 4.4, "SOIC-8": 2.2, "WSON": 0.8, "TQFN": 0.8, "SiT_PQFN": 0.9, "SMA_End": 1.4}
+          "AOTA": 1.05, "Crystal": 0.9, "JST_SH": 4.4, "SOIC-8": 2.2, "WSON": 0.8, "TQFN": 0.8, "SiT_PQFN": 0.9, "SMA_End": 1.4,
+          "D_SMA": 2.65}                                 # the M7 body 2.45 at most, and 0.2 under it
 
 CORNERS = [h for h in PL.HOLES if abs(h[0]) > 90]
 OTHERS = [h for h in PL.HOLES if h not in CORNERS]

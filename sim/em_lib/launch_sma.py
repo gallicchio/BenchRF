@@ -25,7 +25,7 @@ Ports: 1, the coax, its plane at the board's top face; 2, a line port on the CPW
 (x = 1.0 mm from the pin) after de-embedding with the port's own measured line.  S-parameters to 50 ohm at both
 planes; S11 is also given with port 2 terminated in the line's own impedance (the launch's own reflection).
 
-    EM_SCRATCH=/tmp/em ~/.local/micromamba/envs/em/bin/python sim/em_lib/launch_sma.py run NAME [--set k=v ...]
+    EM_SCRATCH=build/em ~/.local/micromamba/envs/em/bin/python sim/em_lib/launch_sma.py run NAME [--set k=v ...]
     ~/.local/micromamba/envs/em/bin/python sim/em_lib/launch_sma.py show [NAME ...]
 """
 import argparse

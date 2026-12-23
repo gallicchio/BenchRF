@@ -331,7 +331,7 @@ def filled_zones():
 
 
 # what JLCPCB charges, read off ECP5-2ADC-2DAC's cart of 2026-10-09: the same six-layer stack-up, 5 boards of 15.8 x 11.9 cm,
-# ENIG, assembled (~/pcbs/CostasLink-FMC/mfg/cost_estimate.py keeps the lines). (line, US$ for 5, grows with area and count)
+# ENIG, assembled (CostasLink-FMC's mfg/cost_estimate.py keeps the lines). (line, US$ for 5, grows with area and count)
 ECP5_AREA = 15.8 * 11.9
 PCB_LINES = (("engineering fee, six layers", 33.00, False), ("board", 13.20, True), ("confirm production file", 1.05, False),
              ("surface finish, ENIG", 19.00, True), ("stack-up fee, " + BI.STACKUP, 33.08, True), ("material", 3.81, True))

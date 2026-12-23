@@ -1,6 +1,6 @@
 # Evidence behind the BenchRF plan
 
-Collected on 2026-12-22 by the planning agent. `PLAN.md` holds the numbers; this page says where each came from and how far to trust it. The same day's evidence for the whole bench is in `~/mudd/other/big-plans/self-driving-bench/EVIDENCE_2026-12-22.md`.
+Collected on 2026-12-22 by the planning agent. `PLAN.md` holds the numbers; this page says where each came from and how far to trust it. The same day's evidence for the whole bench is in the bench plan, `self-driving-bench/EVIDENCE_2026-12-22.md`.
 
 Tags: [counted] counted in the named file that day. [checked] read in the named file that day. [survey] read by a sub-agent that day and not re-checked line by line. [data sheet] read in the maker's data sheet, which is in `datasheets/`. [read] the page itself was read. [listing] a seller's or JLCPCB's page, not a data sheet. [search summary] a search engine's summary of a page that was not opened. "From memory" means not checked at all.
 
@@ -8,7 +8,7 @@ Tags: [counted] counted in the named file that day. [checked] read in the named 
 
 ## 1. The hand work, counted
 
-**AMOD-and-RFMOD's bring-up plan** [counted: `~/pcbs/AMOD-and-RFMOD/bringup/VISITS.md`, its 128 third-level headings, by the word after the board letter; `bringup/STATUS.md` of 2026-11-16 says 0 of 128 are done]
+**AMOD-and-RFMOD's bring-up plan** [counted: `AMOD-and-RFMOD/bringup/VISITS.md`, its 128 third-level headings, by the word after the board letter; `bringup/STATUS.md` of 2026-11-16 says 0 of 128 are done]
 
 | Board | v (generator, scope) | rf (network analyzer) | sa (spectrum analyzer) | every kind |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Tags: [counted] counted in the named file that day. [checked] read in the named 
 
 Steps that are nothing but a cable move: 29 + 26 + 8 = 63.
 
-**The jacks that each "rf" or "sa" step connects to an instrument** [counted by script in `~/pcbs/AMOD-and-RFMOD/BRINGUP.md`, from the tokens P1-, P2-, SA<-, G1-> and G2->]
+**The jacks that each "rf" or "sa" step connects to an instrument** [counted by script in `AMOD-and-RFMOD/BRINGUP.md`, from the tokens P1-, P2-, SA<-, G1-> and G2->]
 
 | Board | Steps | Distinct jacks | Steps with a "terminator" note | Patch-cable mentions |
 |---|---|---|---|---|
@@ -30,12 +30,12 @@ Steps that are nothing but a cable move: 29 + 26 + 8 = 63.
 
 **What can hurt a switch or a board when software picks the route** [checked in the files]
 
-- IQ-MOD q8 ANT carries 3.3 V DC by design: `~/pcbs/AMOD-and-RFMOD/bringup/REVB.md` row 3.3; `BRINGUP.md` line 216.
-- PhMOD h2 OUT "never open, never a tee"; "only ever run terminated in 50 ohm": `~/pcbs/AMOD-and-RFMOD/BRINGUP.md` lines 201 and 262.
-- AMOD inputs are a mix of 50 ohm, 1 k and 10 k, printed on only some jacks: `~/pcbs/AMOD-and-RFMOD/bringup/REVB.md` row 3.1.
-- CostasLink rev A: "the LNA dies at +1 dBm"; the transmitter makes +3.8 dBm at 5.8 GHz and +15.2 dBm at 3 GHz: `~/pcbs/CostasLink-PYNQ-Z2/BRINGUP.md` lines 31, 207, 367; `bringup/REVB.md` row 6.
-- CostasLink-FMC: "Each antenna jack has a bias tee that can put 10 to 15 V DC" on it: `~/pcbs/CostasLink-FMC/README.md` lines 90 and 119.
-- Moving CostasLink to the 8720ES "takes one to two hours": `~/pcbs/CostasLink-PYNQ-Z2/bringup/TODO.md` line 4.
+- IQ-MOD q8 ANT carries 3.3 V DC by design: `AMOD-and-RFMOD/bringup/REVB.md` row 3.3; `BRINGUP.md` line 216.
+- PhMOD h2 OUT "never open, never a tee"; "only ever run terminated in 50 ohm": `AMOD-and-RFMOD/BRINGUP.md` lines 201 and 262.
+- AMOD inputs are a mix of 50 ohm, 1 k and 10 k, printed on only some jacks: `AMOD-and-RFMOD/bringup/REVB.md` row 3.1.
+- CostasLink rev A: "the LNA dies at +1 dBm"; the transmitter makes +3.8 dBm at 5.8 GHz and +15.2 dBm at 3 GHz: `CostasLink-PYNQ-Z2/BRINGUP.md` lines 31, 207, 367; `bringup/REVB.md` row 6.
+- CostasLink-FMC: "Each antenna jack has a bias tee that can put 10 to 15 V DC" on it: `CostasLink-FMC/README.md` lines 90 and 119.
+- Moving CostasLink to the 8720ES "takes one to two hours": `CostasLink-PYNQ-Z2/bringup/TODO.md` line 4.
 
 **Other boards' RF jacks** [survey]: AMOD-N has 28 SMA, the most on one board. CostasLink-PYNQ-Z2 has 9 SMA and 28 small jacks (RF monitors at 3 to 6 GHz, -8 to -50 dBm). CostasLink-FMC has 17 SMA (TX +20 dBm peak, RX +16 dBm maximum at 5 to 6 GHz). DroneChirp-TXR has 8 SMA and 10 MMCX, with outputs to 1.875 GHz and two jacks carrying 1.88 V DC. A 1 k monitor tap reads 1/21 (-26.4 dB) into 50 ohm.
 
@@ -98,7 +98,7 @@ Steps that are nothing but a cable move: 29 + 26 + 8 = 63.
 
 ## 4. Other open RF switching found
 
-Five searches in all. "None found" would be a count of searches, not a finding (`~/pcbs/ai-pcb-design/guide/planning/`).
+Five searches in all. "None found" would be a count of searches, not a finding (`ai-pcb-design/guide/planning/`).
 
 | What | Facts | Source | Tag |
 |---|---|---|---|
@@ -112,7 +112,7 @@ Five searches in all. "None found" would be a count of searches, not a finding (
 
 ## 5. JLCPCB stock, 2026-12-22 [listing]
 
-From JLCPCB's parts search through a copy of `~/pcbs/DroneChirp-TXR/tools/jlc_api.py`, run from a scratch directory, 18:20 to 18:29 PST; the two pSemi SP8T rows again at about 20:30 with the free count. "Stock" is `stockCount`. Price is at 10 pieces. The descriptions are JLCPCB's.
+From JLCPCB's parts search through a copy of `DroneChirp-TXR/tools/jlc_api.py`, run from a scratch directory, 18:20 to 18:29 PST; the two pSemi SP8T rows again at about 20:30 with the free count. "Stock" is `stockCount`. Price is at 10 pieces. The descriptions are JLCPCB's.
 
 | Part | Code | Stock | $ | JLCPCB's description |
 |---|---|---|---|---|
@@ -150,7 +150,7 @@ From JLCPCB's parts search through a copy of `~/pcbs/DroneChirp-TXR/tools/jlc_ap
 | Mini-Circuits PWR-6GHS (USB power sensor) | $1,183.27; 1 MHz to 6 GHz, -30 to +20 dBm | https://www.minicircuits.com/WebStore/dashboard.html?model=PWR-6GHS | [search summary] |
 | LibreVNA, 2 ports, 100 kHz to 6 GHz | EUR 359.10 before tax in a promotion that ran to 2026-11-30; listed dynamic range above 95 dB below 3 GHz and above 50 dB below 6 GHz; a SCPI guide exists | https://eleshop.eu/librevna-2-ports-full-vna-100khz-6ghz.html ; https://github.com/jankae/LibreVNA/wiki | [search summary] |
 
-**Line loss used in the targets:** 0.034 dB/mm at 5.8 GHz for CostasLink-FMC's 0.30 mm grounded coplanar line over 0.21 mm of 7628, and 0.08 to 0.1 dB/cm near 1.5 GHz, both from `~/pcbs/ai-pcb-design/guide/rf/lines-launches-and-layout.md` [checked].
+**Line loss used in the targets:** 0.034 dB/mm at 5.8 GHz for CostasLink-FMC's 0.30 mm grounded coplanar line over 0.21 mm of 7628, and 0.08 to 0.1 dB/cm near 1.5 GHz, both from `ai-pcb-design/guide/rf/lines-launches-and-layout.md` [checked].
 
 ---
 
