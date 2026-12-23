@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""The whole matrix from its windows: every solved window, the switches (switch.py) and the plain pieces of line between the windows are
+joined pin to pin and plane to plane, and the board is solved as one network of about 900 ports for a state of its switches.
+
+    ~/.local/micromamba/envs/em/bin/python sim/field/chain.py          the 32 routes, the link and the standards: routes.json, and a print
+
+- A window that is not solved is taken from its mirror image (the board is close to symmetrical left to right) or, for a via or a south
+  jack, from one of its kind; both are listed in the print as "stand-in".
+- Loss: the windows have none. Each millimetre inside and between them gets the 2D solution's (sim/lines/line_study.json, 0.32 mm line,
+  0.25 mm gap, masked), and the difference in phase between the 2D solution and the solver's mesh (relative permittivity 3.12, proof.py).
+- Nothing of the capacitors' and jacks' own loss: gen/rfplan.py estimates 0.12 dB each at 6 GHz.
+"""
+import json
+import math
+import os
+import re
+import sys
+
+import numpy as np
+
+import model as FM                                                      # noqa: E402  (sets the paths)
+import rfplan as RP
+import switch as SW
+import windows as W
+
+HERE = FM.HERE
+F = np.arange(0.3e9, 8.01e9, 0.1e9)
+C0 = 299.792458e9                                                       # mm/s
+EE_MESH = 3.12
+PIN_NAME = {str(v): k for k, v in RP.SW_RF.items()}
+REF = {}                                                                # switch -> ref
+for _i in range(1, 5):
+    REF["T%d" % _i], REF["X%d" % _i] = "U1%d" % _i, "U2%d" % _i
+for _j in range(1, 9):
+    REF["P%d" % _j], REF["E%d" % _j] = "U4%d" % _j, "U5%d" % _j
+REF["M1"], REF["M4"], REF["A1"], REF["A2"] = "U31", "U34", "U61", "U62"
+NAME = {v: k for k, v in REF.items()}
+COAX = {"J%d" % j: "B%d" % j for j in range(1, 9)}
+COAX.update({"J11": "I1", "J12": "I2", "J13": "I3", "J14": "I4", "J31": "AUX1", "J32": "AUX4", "J21": "X1A", "J22": "X1B", "J23": "X2A", "J24": "X2B",
+             "J25": "X3A", "J26": "X3B", "J27": "X4A", "J28": "X4B"})
+
+
+def _line():
+    d = next(q for q in json.load(open(os.path.join(FM.ROOT, "sim", "lines", "line_study.json"))) if q["kind"] == "std" and q["w"] == 0.32 and q["s"] == 0.25 and q["mask"])
+    f = np.array(d["f"])
+    A = np.stack([np.sqrt(f), f], 1)
+    c, g = np.linalg.lstsq(A, np.array(d["db_mm"]), rcond=None)[0]
+    return c * np.sqrt(F) + g * F, np.interp(np.log(F), np.log(f), d["eeff"])
+
+
+DB_MM, EEFF = _line()
+
+
+def piece(mm):
+    """A plain piece of line, in its own impedance."""
+    return 10 ** (-DB_MM * mm / 20) * np.exp(-2j * np.pi * F * np.sqrt(EEFF) / C0 * mm)
+
+
+def correct(mm):
+    """What a window's line lacks: loss, and the phase its mesh leaves out."""
+    return 10 ** (-DB_MM * mm / 20) * np.exp(-2j * np.pi * F * (np.sqrt(EEFF) - math.sqrt(EE_MESH)) / C0 * mm)
+
+
+def place(net, layer, c):
+    """mm along the net from its first pad to the point c."""
+    s, best = 0.0, None
+    for l, pts in RP.by_net()[net].segs:
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            L = math.hypot(xb - xa, yb - ya)
+            if l == layer and L:
+                t = min(1, max(0, ((c[0] - xa) * (xb - xa) + (c[1] - ya) * (yb - ya)) / L / L))
+                d = math.hypot(xa + t * (xb - xa) - c[0], ya + t * (yb - ya) - c[1])
+                if best is None or d < best[0]:
+                    best = (d, s + t * L)
+            s += L
+    assert best and best[0] < 0.6, (net, layer, c, best)
+    return best[1]
+
+
+# ---- which window stands in for which
+def mirror_net(n):
+    n = re.sub(r"T(\d)", lambda m: "T%d" % (5 - int(m.group(1))), n)
+    n = re.sub(r"X(\d)", lambda m: "X%d" % (5 - int(m.group(1))), n)
+    n = re.sub(r"(?<![XIA])P(\d)", lambda m: "P%d" % (9 - int(m.group(1))), n) if not re.match(r"[XIA]P", n) else n
+    n = re.sub(r"^(IP|TM|LINK|AP)(\d)", lambda m: m.group(1) + str(5 - int(m.group(2))), n)
+    n = re.sub(r"^XP(\d)", lambda m: "XP%d" % (5 - int(m.group(1))), n)
+    return {"THRU12": "THRU78", "THRU78": "THRU12", "THRU34": "THRU56", "THRU56": "THRU34", "METER": "SOURCE", "SOURCE": "METER"}.get(n, n)
+
+
+def mirror_spec(s):
+    if s[0] == "line":
+        return ("line", mirror_net(s[1]), {"x0": "x1", "x1": "x0"}.get(s[2], s[2]))
+    if s[0] == "coax":
+        return s
+    r, p = s[1], s[2]
+    r = {"U31": "U34", "U34": "U31", "U61": "U62", "U62": "U61"}.get(r) or r[:2] + str((5 if r[1] in "12" else 9) - int(r[2]))
+    return ("pad", r, {"24": "19", "19": "24", "2": "17", "17": "2", "4": "15", "15": "4", "6": "13", "13": "6"}.get(p, p))
+
+
+def mirror_window(name):
+    m = re.match(r"(col|jackB)(\d)$", name)
+    if m:
+        return m.group(1) + str(9 - int(m.group(2)))
+    m = re.match(r"via(\d)_(.*)$", name)
+    if m:
+        return "via%s_%s" % (m.group(1), mirror_net(m.group(2)))
+    return {"T1M1": "T4M4", "T4M4": "T1M1", "T2": "T3", "T3": "T2", "X1": "X4", "X4": "X1", "X2": "X3S", "X3S": "X2", "jackS11": "jackS14", "jackS14": "jackS11",
+            "jackS12": "jackS13", "jackS13": "jackS12", "jackS31": "jackS32", "jackS32": "jackS31"}.get(name)
+
+
+KIND = [(r"jackB\d", ["jackB3", "jackB4"]), (r"jackS(2\d|3\d)", ["jackS21", "jackS31", "jackS23"]), (r"jackS1\d", ["jackS11", "jackS12"]), (r"via\d_", ["via2_T1_P7", "via1_T1_P7"])]
+
+
+def use_of(ref, pin):
+    """What a throw is for: LOAD, SHORT, ... by the plan's names."""
+    return RP.THROWS.get(NAME.get(ref), {}).get(PIN_NAME.get(pin), "")
+
+
+_STD = {}
+
+
+def standard(use):
+    """A standard's reflection at the switch's pad, from col3's E switch (0 where it is not solved yet, or for a line)."""
+    if not _STD:
+        w = W.window("col3")
+        _STD[""] = 0 * F + 0j
+        try:
+            f, S, z, driven = FM.solved(w)
+            for n, t in w.ports.items():
+                if t[0] == "pad" and t[1] == "U53" and driven[n - 1]:
+                    _STD[use_of(t[1], t[2])] = S[[int(round(q / 1e8)) - 1 for q in F], n - 1, n - 1]
+        except FileNotFoundError:
+            pass
+    if use in _STD:
+        return _STD[use]
+    return {"SHORT": -1 + 0j, "SHORT2": -1 + 0j, "OPEN": 1 + 0j, "OPEN2": 1 + 0j, "R100": 1 / 3 + 0j, "R25": -1 / 3 + 0j}.get(use, 0j) + 0 * F
+
+
+def ideal(w):
+    """A window as if it were nothing but line: what the switches do by themselves, and a stand-in for one that is not solved."""
+    sp = list(w.ports.values())
+    net = [w.P[n + 1]["net"] for n in range(len(sp))]
+    S = np.zeros((len(F), len(sp), len(sp)), complex)
+    for i in range(len(sp)):
+        if sp[i][0] == "pad" and sp[i][1] in NAME and use_of(sp[i][1], sp[i][2]) in ("SHORT", "SHORT2", "OPEN", "OPEN2", "R100", "R25"):
+            S[:, i, i] = {"S": -1, "O": 1}.get(use_of(sp[i][1], sp[i][2])[0], 1 / 3 if "100" in use_of(sp[i][1], sp[i][2]) else -1 / 3)
+        for j in range(len(sp)):
+            coax = sp[i][0] == "coax" or sp[j][0] == "coax"
+            if i != j and net[i] != "GND" and (net[i] == net[j] or coax):
+                a, b = (w.P[k + 1].get("c", w.P[k + 1].get("xy")) for k in (i, j))
+                mm = 14.0 if coax else RP.length(RP.by_net()[net[i]]) if net[i][:2] in ("EP", "TM") else abs(a[0] - b[0]) + abs(a[1] - b[1])
+                S[:, i, j] = np.exp(-2j * np.pi * F * math.sqrt(EE_MESH) / C0 * mm)
+    return S
+
+
+def loaded(name, only_ideal=False):
+    """(specs, planes by port, S, note): a window's result with the lines' own reflections filled in, or its stand-in's."""
+    w = W.window(name)
+    if only_ideal:
+        return w, ideal(w), ""
+    for cand in [name, mirror_window(name)] + [k for pat, ks in KIND if re.match(pat, name) for k in ks]:
+        if not cand or cand not in W.rects():
+            continue
+        v = W.window(cand)
+        if not all(os.path.exists(v.file(n)) for n in v.need):
+            continue
+        f, S, z, driven = FM.solved(v)
+        S = S[[int(round(q / 1e8)) - 1 for q in F]]
+        sp = list(v.ports.values())
+        for i, t in enumerate(sp):                                      # a standard not driven here reflects as the same one where it was
+            if t[0] == "pad" and np.isnan(S[0, i, i]) and name != "meter":
+                S[:, i, i] = standard(use_of(t[1], t[2]))
+        S = np.where(np.isnan(S), 0, S)
+        if cand == name:
+            return w, S, ""
+        mine = list(w.ports.values())
+        if re.match(r"via|jack", name):                                 # its own two ports only: near the start of the net first
+            def order(win):
+                own = win.drive if name[0] == "v" else list(win.ports)
+                return sorted((n - 1 for n in own), key=lambda k: (win.P[k + 1].get("layer") != "F.Cu", ) if name[0] == "v" else k)
+            a, b = order(w), order(v)
+            R = np.zeros((len(F), len(mine), len(mine)), complex)
+            for p, q in zip(a, b):
+                for p2, q2 in zip(a, b):
+                    R[:, p, p2] = S[:, q, q2]
+            return w, R, cand
+        ms = [mirror_spec(s) for s in sp]
+        R = np.zeros((len(F), len(mine), len(mine)), complex)
+        ix = [ms.index(s) if s in ms else None for s in mine]
+        for p, q in enumerate(ix):
+            for p2, q2 in enumerate(ix):
+                if q is not None and q2 is not None:
+                    R[:, p, p2] = S[:, q, q2]
+        return w, R, cand + "'"
+    return w, ideal(w), "ideal"
+
+
+class Net:
+    """All components and their connections. state: {switch: use of the throw that is on} as gen/rfplan.py names them ("P3": "T1")."""
+
+    def __init__(self, only_ideal=False):
+        self.S, self.names, self.notes, self.conn, ends = [], [], {}, [], {}
+        rects = W.rects()
+        for name in rects:
+            if name == "vco" or "+" in name:
+                continue
+            w, S, note = loaded(name, only_ideal)
+            if note:
+                self.notes[name] = note
+            if S is None:
+                continue
+            S = S.copy()
+            sp = w.ports
+            for n, s in sp.items():
+                net = w.P[n]["net"]
+                k = n - 1
+                if s[0] == "line" and net in RP.by_net():
+                    c = w.P[n]["c"]
+                    at = place(net, w.P[n]["layer"], c)
+                    pads = [place(net, "F.Cu", w.P[m]["xy"]) for m, t in sp.items() if t[0] == "pad" and w.P[m]["net"] == net]
+                    twin = [place(net, w.P[m]["layer"], w.P[m]["c"]) for m, t in sp.items() if t[0] == "line" and m != n and w.P[m]["net"] == net]
+                    if name.startswith("jack"):
+                        y = RP.by_net()[net].segs[0][1][0][1]           # the plan draws some of these from the jack, some to it
+                        other = 0.0 if y < 7 or y > RP.H - 7 else RP.length(RP.by_net()[net])
+                        d = abs(at - other) + 6.0                       # and the 6 mm of launch and capacitor
+                    elif pads:
+                        other = pads[0]
+                        d = abs(at - other)
+                    elif twin and n in w.drive:
+                        other = twin[0]
+                        d = abs(at - other) / 2                         # half at each end
+                    else:
+                        continue
+                    t = correct(d)
+                    S[:, k, :] *= t[:, None]
+                    S[:, :, k] *= t[:, None]
+                    ends.setdefault(net, []).append((at, other, (name, n)))
+                elif s[0] == "pad" and net in RP.by_net():
+                    twin = [m for m, t in sp.items() if t[0] == "pad" and w.P[m]["net"] == net and m != n]
+                    if twin and net[:2] in ("EP", "TM", "LI"):
+                        t = correct(RP.length(RP.by_net()[net]) / 2)
+                        S[:, k, :] *= t[:, None]
+                        S[:, :, k] *= t[:, None]
+            self.add(name, [(name, n) for n in sp], S)
+            for n, s in sp.items():                                     # the chips' pins; the meter's window has the meter's, T1M1 all others
+                if s[0] == "pad" and s[1] in NAME and (name != "meter" or s[2] == "24") and not (name == "T1M1" and s[1] == "U31" and s[2] == "24"):
+                    self.conn.append(((name, n), (NAME[s[1]], PIN_NAME.get(s[2], s[2]))))
+        self.ends = ends
+        self.plain = {}
+        for net, e in ends.items():
+            e.sort(key=lambda q: (round(q[0], 2), q[1] > q[0]))           # at one place, the window that lies before it first
+            done = set()
+            for (a, ao, pa), (b, bo, pb) in zip(e, e[1:]):              # ends that face each other: a's window lies before a, b's after b
+                if ao <= a + 1e-6 and bo >= b - 1e-6 and pa not in done and pb not in done:
+                    mm = b - a
+                    if mm < -0.02:
+                        print("OVERLAP", net, pa, pb, round(mm, 2))
+                    t = piece(max(mm, 0))
+                    q = np.zeros((len(F), 2, 2), complex)
+                    q[:, 0, 1] = q[:, 1, 0] = t
+                    self.add("line %s" % net, [("line", pa), ("line", pb)], q)
+                    self.conn += [(pa, ("line", pa)), (pb, ("line", pb))]
+                    self.plain[net] = self.plain.get(net, 0) + mm
+                    done |= {pa, pb}
+            loose = [q[2] for q in e if q[2] not in done]
+            if loose:
+                print("NOT JOINED", net, loose, [(round(q[0], 1), round(q[1], 1), q[2][0]) for q in e])
+        self.index = {p: k for k, p in enumerate(self.names)}
+        self.jacks = {COAX[W.window(n).ports[1][1]]: (n, 1) for n in rects if n.startswith("jack") and "+" not in n and (n, 1) in self.index}
+
+    def add(self, name, ports, S):
+        self.S.append(S)
+        self.names += ports
+
+    def solve(self, state, extra=None, att=0.0, x=None, jacks=None):
+        """S between the jacks, [k, n, n], and their names."""
+        if x is None:
+            x, _ = SW.load()
+        blocks, names = list(self.S), list(self.names)
+        for s in REF:
+            if s[0] == "A":
+                q = np.zeros((len(F), 2, 2), complex)
+                q[:, 0, 1] = q[:, 1, 0] = 10 ** (-(att + 1.3 + 0.5 * F / 6e9) / 20)      # est: PE43711's own loss, matched
+                blocks.append(q)
+                names += [(s, "RF1" if False else "5"), (s, "14")]
+                continue
+            on = RP.throw_of(s, state[s])
+            ex = None if extra is None else [tuple(e) for e in extra]
+            key = (on, None if ex is None else str(ex), str(x[:4]))
+            if key not in _CACHE:
+                full = SW.smatrix(x, F, on, None if ex is None else ex[SW.CLASS[on]])
+                _CACHE[key] = full
+            blocks.append(_CACHE[key])
+            names += [(s, "RFC")] + [(s, t) for t in SW.THROWS]
+        ix = {p: k for k, p in enumerate(names)}
+        N = len(names)
+        P = np.full(N, -1)
+        for a, b in self.conn:
+            if a in ix and b in ix:
+                assert P[ix[a]] == -1 and P[ix[b]] == -1, (a, b)
+                P[ix[a]], P[ix[b]] = ix[b], ix[a]
+        inner = np.where(P >= 0)[0]
+        pos = {k: q for q, k in enumerate(inner)}
+        jn = jacks or list(self.jacks)
+        ext = [ix[self.jacks[j]] for j in jn]
+        out = np.zeros((len(F), len(ext), len(ext)), complex)
+        perm = np.array([pos[P[k]] for k in inner])
+        offs = np.cumsum([0] + [b.shape[1] for b in blocks])
+        for k in range(len(F)):
+            S = np.zeros((N, N), complex)
+            for o, b in zip(offs, blocks):
+                S[o:o + b.shape[1], o:o + b.shape[1]] = b[k]
+            Sii = S[np.ix_(inner, inner)]
+            M = np.eye(len(inner), dtype=complex)
+            M = M[perm] - Sii                                           # a = P b: b_i = S_ii a_i + S_ie a_e and a_i = P b_i, so (P - S_ii) a_i = S_ie a_e
+            ai = np.linalg.solve(M, S[np.ix_(inner, ext)])
+            out[k] = S[np.ix_(ext, ext)] + S[np.ix_(ext, inner)] @ ai
+        return out, jn
+
+
+_CACHE = {}
+IDLE = {}
+for _j in range(1, 9):
+    IDLE["P%d" % _j], IDLE["E%d" % _j] = "LOAD", "JACK"                 # as the pull resistors leave them
+for _i in range(1, 5):
+    IDLE["T%d" % _i], IDLE["X%d" % _i] = "X", "LOAD"
+IDLE["M1"] = IDLE["M4"] = "LOAD"
+
+
+def state_of(pairs):
+    st = dict(IDLE)
+    for i, j in pairs:
+        for s, w in RP.route(i, j)[1]:
+            st[s] = w
+    return st
+
+
+db = lambda v: 20 * np.log10(np.abs(v) + 1e-12)                         # noqa: E731
+
+
+def main():
+    N = Net()
+    print("windows: %d; ports %d; stand-ins: %s" % (len(W.rects()) - 1, len(N.names), ", ".join("%s<%s" % q for q in sorted(N.notes.items()))))
+    x, ext = SW.load()
+    G = [1, 3, 6]
+    k = [int(np.argmin(abs(F - g * 1e9))) for g in G]
+    out = dict(routes={}, stand_ins=N.notes, plain_mm={n: round(v, 1) for n, v in N.plain.items()})
+    for i in range(1, 5):
+        for j in range(1, 9):
+            S, jn = N.solve(state_of([(i, j)]), jacks=["I%d" % i, "B%d" % j])
+            M, _ = N.solve(state_of([(i, j)]), extra=ext, jacks=["I%d" % i, "B%d" % j])
+            gd = -np.gradient(np.unwrap(np.angle(S[:, 1, 0])), 2 * np.pi * F) * 1e9
+            band = F <= 6.01e9
+            r = dict(loss=[round(-float(db(S[q, 1, 0])), 2) for q in k], loss_max=[round(-float(db(M[q, 1, 0])), 2) for q in k],
+                     rl_board=[round(-float(db(S[q, 1, 1])), 1) for q in k], rl_inst=[round(-float(db(S[q, 0, 0])), 1) for q in k],
+                     rl_board_worst=[round(-float(db(S[band, 1, 1]).max()), 1), round(float(F[band][np.argmax(db(S[band, 1, 1]))]) / 1e9, 1)],
+                     rl_inst_worst=[round(-float(db(S[band, 0, 0]).max()), 1), round(float(F[band][np.argmax(db(S[band, 0, 0]))]) / 1e9, 1)],
+                     delay_ns=[round(float(gd[band].min()), 3), round(float(np.median(gd[band])), 3), round(float(gd[band].max()), 3)])
+            out["routes"]["I%d-B%d" % (i, j)] = r
+            print("I%d-B%d  loss %5.2f %5.2f %5.2f (most %5.2f %5.2f %5.2f)  RL board %4.1f %4.1f %4.1f, worst %4.1f at %.1f | inst %4.1f %4.1f %4.1f, worst %4.1f at %.1f | delay %.3f..%.3f ns" % (
+                (i, j) + tuple(r["loss"]) + tuple(r["loss_max"]) + tuple(r["rl_board"]) + tuple(r["rl_board_worst"]) + tuple(r["rl_inst"]) + tuple(r["rl_inst_worst"]) + (r["delay_ns"][0], r["delay_ns"][2])), flush=True)
+    json.dump(out, open(os.path.join(HERE, "routes.json"), "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()
