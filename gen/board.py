@@ -23,9 +23,22 @@ sys.path.insert(0, HERE)
 if "--inside" not in sys.argv:
     import subprocess
     import kienv
-    r = subprocess.run(kienv.python() + ["-u", os.path.abspath(__file__), "--inside"] + sys.argv[1:], cwd=ROOT, text=True,
-                       stderr=subprocess.PIPE, env=dict(os.environ, PYTHONHASHSEED="0"))
-    sys.stderr.write("\n".join(l for l in r.stderr.splitlines() if "Font '" not in l))
+    import json
+    first, left = os.path.join(HERE, "route_first.json"), os.path.join(ROOT, "build", "unrouted.json")
+    for turn in range(5):
+        if os.path.exists(left):
+            os.remove(left)
+        r = subprocess.run(kienv.python() + ["-u", os.path.abspath(__file__), "--inside"] + sys.argv[1:], cwd=ROOT, text=True,
+                           stderr=subprocess.PIPE, env=dict(os.environ, PYTHONHASHSEED="0"))
+        sys.stderr.write("\n".join(l for l in r.stderr.splitlines() if "Font '" not in l))
+        lost = json.load(open(left)) if os.path.exists(left) else []
+        if not lost:
+            break
+        # a net that found no way goes before the others and the board is routed again: the list is kept, so the next build
+        # of the same board succeeds at once
+        old = json.load(open(first)) if os.path.exists(first) else []
+        json.dump(lost + [n for n in old if n not in lost], open(first, "w"))
+        print("== routed again with %s first" % ", ".join(lost), flush=True)
     sys.exit(r.returncode)
 
 import pcbnew                                                           # noqa: E402

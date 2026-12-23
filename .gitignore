@@ -41,3 +41,4 @@ __pycache__/
 # Unison (the file sync between the owner's computers) leaves these while it works.
 .unison*
 /sim/em_lib/data/
+mech/*.stl

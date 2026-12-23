@@ -308,7 +308,9 @@ def supply_copper(R, fps, c):
         leave(u, num, net, pad_at(fps, cap, 1), 0.2)
         x, y = pad_at(fps, cap, 1)
         R.via(net, x, y - (0.13 if cap == "C645" else 0.0), size=VIA)      # in the pads: filled and capped
-        R.via("GND", *pad_at(fps, cap, 2), size=VIA)
+        g = pad_at(fps, cap, 2)
+        if R.clear_of(*g, VIA[0] / 2, "GND"):           # else a line of the bus is under the pad: the fan-out finds a place
+            R.via("GND", *g, size=VIA)
     for u, num, r, k in STRAIGHT:
         leave(u, num, c.parts[u].net[str(num)], pad_at(fps, r, k), 0.15)
     a, b = pad_at(fps, "U65", 14), pad_at(fps, "U65", 16)
@@ -445,6 +447,25 @@ def fences(R):
                                 break
                             if try_via(R, x, y, what="fence"):
                                 placed.append((x, y))
+                                break
+
+
+def sparse(R, limit=3.2):
+    """No place on an RF line further than `limit` from its second nearest ground via (an eighth of a wave at 6 GHz is 3.5)."""
+    G = [(it.shape[1], it.shape[2]) for it in R.items if it.net == "GND" and it.plane and it.shape]
+    for ln in RP.LINES:
+        for _, pts in ln.segs:
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                n = max(1, round(math.hypot(x1 - x0, y1 - y0) / 0.5))
+                for k in range(n + 1):
+                    px, py = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
+                    if sum(math.hypot(a - px, b - py) < limit for a, b in G) >= 2:
+                        continue
+                    for r, a in ((r, a) for r in (0.8, 1.0, 1.25, 1.5, 1.75, 2.0, 2.3, 2.6, 2.9, 3.1) for a in range(0, 360, 15)):
+                        x, y = px + r * math.cos(math.radians(a)), py + r * math.sin(math.radians(a))
+                        if all(math.hypot(x - a, y - b) > 1.0 for a, b in G) and try_via(R, x, y, what="sparse"):
+                            G.append((x, y))
+                            if sum(math.hypot(a - px, b - py) < limit for a, b in G) >= 2:
                                 break
 
 
@@ -672,6 +693,10 @@ FIRST = ["XIN", "XOUT", "XO_12", "VREG_AVDD", "1V1", "QSPI_SS", "USB_CP", "USB_C
          "RSET", "NF", "BF", "VREG"]
 
 
+FIRST_FILE = os.path.join(HERE, "route_first.json")     # nets that found no way in an earlier build and go before the rest:
+EARLY = json.load(open(FIRST_FILE)) if os.path.exists(FIRST_FILE) else []       # gen/board.py adds to it and builds again
+
+
 def route_one(R, n, w, cost, local=False):
     ok = R.route_net(n, w, layer_cost=cost, bbox_margin=12.0)
     if not ok and w > 0.15:
@@ -701,7 +726,7 @@ def plan(R, c):
         elif n in FIRST or span < 11.0 or n in rf:
             local.append((FIRST.index(n) if n in FIRST else 100 + span, n))
         else:
-            rest.append((1, span, n))
+            rest.append((1, EARLY.index(n) - 1000 if n in EARLY else span, n))
     return [n for _, n in sorted(local)], [n for _, _, n in sorted(rest)]
 
 
@@ -757,8 +782,11 @@ def lay(board, fps, c, args):
         print("routed: %d tracks, %d vias, %.0f s" % (R.n_tracks, R.n_vias, time.time() - t0))
     with lifted(R):
         fences(R)
+        sparse(R)
         stitch(R)
     print("ground vias: %s; all vias %d; %.0f s" % (COUNT, R.n_vias, time.time() - t0))
     left = {n: R.unrouted(n) for n in R.by_net if not n.startswith("<") and R.unrouted(n) and n != "GND"}
     print("nets with unjoined pieces: %d %s" % (len(left), left))
+    if "--planned" not in args:
+        json.dump(sorted(left), open(os.path.join(os.path.dirname(HERE), "build", "unrouted.json"), "w"))
     return len(left) if "--planned" not in args else 0

@@ -5,7 +5,9 @@
 
 1. Every RF line as laid: its width, its length against the plan's, the ground plane under it, the pour's gap beside it, the
    ground vias along it and round each of its own vias.
-2. The 32 routes: launch, blocking capacitor and diode, lines, vias and switches chained as S-parameters. A switch's
+2. What leaks between two routes that are on together: the lines side by side and the vias near each other, as laid, with the
+   solved figures of windows.py, each piece's part added as if all were in phase, less the loss on the way in and out.
+3. The 32 routes: launch, blocking capacitor and diode, lines, vias and switches chained as S-parameters. A switch's
    reflections have the data sheet's typical size and an unknown phase, so each route is drawn 400 times: the middle and the
    worst twentieth are given. "At most" takes the data sheet's largest losses.
 
@@ -94,6 +96,67 @@ def audit(B):
         if nv and min(nv) < 2:
             bad.append("%s: a via with %d ground vias within 1.15 mm" % (net, min(nv)))
     return board_len, rows, bad
+
+
+# ---- between routes
+# as laid (windows.py on the board of 2026-12-23): two lines 1.3 mm apart with ground vias between them, at the far end, a mm
+# at 6 GHz, in proportion to the frequency; the near end; two signal vias 1.3 mm apart at 6 GHz, less the lines in the window
+FAR_MM, NEAR, PITCH = 0.00144, 0.0052, 1.3
+VIA_VIA = 0.0145
+TARGET = {1e9: 60.0, 6e9: 45.0}                         # PLAN.md, section 7
+TWO_OFF = {1e9: 2 * 45.0, 6e9: 2 * 29.0}                # any other way passes two open switches: the data sheet's least, the nearest throw
+
+
+def leaks(B, lens):
+    N = RP.by_net()
+    segs = {}
+    for lay, n, xa, ya, xb, yb, w in B.items["tracks"]:
+        if abs(w - stack.LINE_W) < 1e-3 and n in N:
+            segs.setdefault(n, []).append((lay, xa, ya, xb, yb))
+
+    def pair(n, m):
+        """(mm side by side reduced to a pitch of 1.3, the vias' part at 6 GHz)"""
+        mm = v = 0.0
+        for l, xa, ya, xb, yb in segs.get(n, ()):
+            La = math.hypot(xb - xa, yb - ya)
+            if La < 0.3:
+                continue
+            ux, uy = (xb - xa) / La, (yb - ya) / La
+            for k, xc, yc, xd, yd in segs.get(m, ()):
+                Lb = math.hypot(xd - xc, yd - yc)
+                if k != l or Lb < 0.3 or abs(ux * (yd - yc) - uy * (xd - xc)) > 0.05 * Lb:
+                    continue
+                s1, s2 = sorted(((xc - xa) * ux + (yc - ya) * uy, (xd - xa) * ux + (yd - ya) * uy))
+                p = abs((xc - xa) * uy - (yc - ya) * ux)
+                o = min(La, s2) - max(0.0, s1)
+                if o > 0 and p < 4.0:
+                    mm += o * (PITCH / max(p, 1.0)) ** 3     # est.: the cube of the distance over a near ground
+        for a in N[n].vias:
+            for b in N[m].vias:
+                d = math.dist(a, b)
+                if d < 5.0:
+                    v += VIA_VIA * (PITCH / max(d, 1.0)) ** 2    # est.: the square
+        return mm, v
+    cache, out = {}, []
+    R = [(i, j) for i in range(1, 5) for j in range(1, 9)]
+    for x, (i, j) in enumerate(R):
+        for (k, l) in R[x + 1:]:
+            if i == k or j == l:
+                continue
+            for f in TARGET:
+                tot = 0.0
+                for n in RP.route(i, j)[0]:
+                    for m in RP.route(k, l)[0]:
+                        key = (n, m) if n < m else (m, n)
+                        if key not in cache:
+                            cache[key] = pair(*key)
+                        mm, v = cache[key]
+                        tot += (FAR_MM * mm + v) * f / 6e9
+                tot += 10 ** (-TWO_OFF[f] / 20)
+                # in at an instrument's jack, over at the bus, out at the other's: half of each route's loss, less at least
+                lose = 0.5 * (RP.loss(i, j, f)[2] + RP.loss(k, l, f)[2])
+                out.append((round(lose - 20 * math.log10(tot), 1), f, "I%d-B%d" % (i, j), "I%d-B%d" % (k, l)))
+    return sorted(out)
 
 
 # ---- S-parameters, (n, 2, 2) over the draws
@@ -201,6 +264,12 @@ def main():
                                                                    max(r[3] for r in rows), len(vias), min(vias), max(vias)))
     for b in bad:
         print("  FINDING " + b)
+    iso = {}
+    for f, want in TARGET.items():
+        L = [x for x in leaks(B, lens) if x[1] == f]
+        iso["%g" % (f / 1e9)] = dict(worst=L[:6], under=sum(x[0] < want for x in L), pairs=len(L))
+        print("between routes on together, at %g GHz: worst %.0f dB (%s with %s), middle %.0f dB; %d of %d pairs under the wanted %.0f dB"
+              % (f / 1e9, L[0][0], L[0][2], L[0][3], L[len(L) // 2][0], sum(x[0] < want for x in L), len(L), want))
     rng = np.random.default_rng(1)
     out = []
     db = lambda x: 20 * np.log10(np.abs(x))                             # noqa: E731
@@ -220,7 +289,7 @@ def main():
             print("%s %6.1f   %d     %d     | " % (r["route"], r["mm"], r["vias"], r["switches"])
                   + "   ".join("%5.2f /%5.2f /%5.2f" % tuple(r["loss" + g]) for g in ("1", "3", "6"))
                   + "  | " + "  ".join("%4.1f" % r["rl" + g][1] for g in ("1", "3", "6")))
-    json.dump(dict(routes=out, findings=bad, via="solved" if os.path.exists(VIA) else "est."), open(os.path.join(HERE, "routes.json"), "w"), indent=1)
+    json.dump(dict(routes=out, findings=bad, isolation=iso, via="solved" if os.path.exists(VIA) else "est."), open(os.path.join(HERE, "routes.json"), "w"), indent=1)
     for g in ("1", "3", "6"):
         print("at %s GHz: loss %.1f to %.1f dB typical, at most %.1f; return loss at the board's jack %.0f dB in the middle, %.0f dB in the worst case shown"
               % (g, min(r["loss" + g][0] for r in out), max(r["loss" + g][0] for r in out), max(r["loss" + g][2] for r in out),

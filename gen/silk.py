@@ -356,7 +356,7 @@ def reserved():
     out = []
     for t, y, h in BLOCK:
         w = 0.5 * len(t) * h * (0.8 if len(t) > 40 else 1.0) + 0.6
-        out.append((BLOCK_X - w, y - h * 0.62, BLOCK_X + w, y + h * 0.68))
+        out.append((BLOCK_X - w, y - h * 0.7, BLOCK_X + w, y + h * 0.9))
     for name in CI.JACK:
         north = name[0] == "B"
         x = (RP.PORT_X[int(name[1:])] if north else RP.SOUTH_X[name]) - 5.1
@@ -367,8 +367,8 @@ def reserved():
 
 
 WHAT = {"U1": "RP2354A", "U2": "3.3 V logic", "U3": "3.3 V RF", "U4": "3.3 V synth", "U5": "trigger", "U61": "ATT 1",
-        "U62": "ATT 2", "U63": "meter AD8317", "U64": "reflection AD8317", "U65": "MAX2871", "U91": "ADC B1-B8",
-        "U92": "ADC I1-I4", "U93": "TMP117", "U94": "calibration flash", "Y2": "25 MHz", "Y1": "12 MHz"}
+        "U62": "ATT 2", "U63": "meter AD8317", "U64": "refl AD8317", "U65": "MAX2871", "U91": "ADC B",
+        "U92": "ADC I", "U93": "TMP117", "U94": "calibration flash", "Y2": "25 MHz", "Y1": "12 MHz"}
 
 
 def apply(board, fps, P, B):

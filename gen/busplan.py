@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The bus between the trunk switches and the port switches: which throw serves which port, and on which track.
 
-    python3 gen/busplan.py [--iters 400000] [--seed 1]      searches, and writes gen/busplan.json (committed)
+    python3 gen/busplan.py [--iters 150000] [--seeds 16]    searches, and writes gen/busplan.json (committed)
+    python3 gen/busplan.py --order                          keeps the throws and slots, and only orders the tracks again
 
 The lines run north-south on F.Cu on a grid of 1.4 mm (the 14 mm of the jacks is ten slots) and east-west on B.Cu on
 tracks 1.3 mm apart, with one through via where a line turns. The ground vias stand at the centres of the grid's cells,
@@ -14,6 +15,11 @@ A riser (from a trunk switch, south) covers its slot from the south edge of the 
 switch, north) covers its slot from the north to its track. Two lines that share a slot need the riser's track south of
 the drop's. Two lines on one track need their ends two slots apart. The total of the vertical lengths does not depend on
 the tracks, so what is minimised is the number of tracks, then the horizontal length, then the longest line.
+
+Then the order of the tracks (order()). Two lines of different instruments and different ports can carry signals at once,
+and what leaks between them where they run side by side passes no switch: as laid, 0.00144 a mm at 6 GHz at the far end
+(sim/aslaid/windows.py, "side"), -26 dB over the 35 mm of the first order. Lines of one instrument, or of one port, are
+never both on. So the tracks are put in the order that keeps lines that can be on together apart; no length changes.
 """
 import argparse
 import json
@@ -143,17 +149,104 @@ def search(iters, seed):
     return best
 
 
+# slots and tracks between two signal vias: what they couple, as mm of lines side by side. The first is solved (1.3 mm apart:
+# -35 dB at 6 GHz, windows.py "via_pair"); the others are est. from it by the square of the distance
+VIA_MM = {(0, 1): 12.0, (1, 0): 10.0, (1, 1): 5.5, (0, 2): 3.0, (1, 2): 2.4, (2, 0): 2.6, (2, 1): 2.1}
+
+
+def together(a, b):
+    return a[0] != b[0] and a[1] != b[1]
+
+
+def side_by_side(r, d, t):
+    """{(net, net): mm} for lines that can be on together: on neighbouring tracks, two tracks apart (est. an eighth of the
+    coupling), or a riser in the slot beside a drop; and their vias."""
+    N = sorted(r)
+    p = {}
+    for x, a in enumerate(N):
+        for b in N[x + 1:]:
+            if not together(a, b):
+                continue
+            o = max(0, min(max(r[a], d[a]), max(r[b], d[b])) - max(min(r[a], d[a]), min(r[b], d[b]))) * PX
+            v = {1: o, 2: 0.12 * o}.get(abs(t[a] - t[b]), 0.0)
+            if abs(r[a] - d[b]) == 1:
+                v += max(0, t[b] - t[a]) * PY
+            if abs(r[b] - d[a]) == 1:
+                v += max(0, t[a] - t[b]) * PY
+            for sa in (r[a], d[a]):                     # two signal vias near each other, as millimetres of line
+                for sb in (r[b], d[b]):
+                    v += VIA_MM.get((abs(sa - sb), abs(t[a] - t[b])), 0.0)
+            if v:
+                p[(a, b)] = v
+    return p
+
+
+def broken(r, d, t):
+    n = 0
+    for a in t:
+        for b in t:
+            if a != b and d[b] == r[a] and t[b] >= t[a]:
+                n += 1
+            if a < b and t[a] == t[b] and max(min(r[a], d[a]), min(r[b], d[b])) < min(max(r[a], d[a]), max(r[b], d[b])) + END_GAP:
+                n += 1
+    return n
+
+
+def order_once(job):
+    r, d, t, count, iters, seed = job
+    rnd = random.Random(seed)
+    N = sorted(r)
+
+    def cost2(t):
+        v = side_by_side(r, d, t).values()
+        return 400 * broken(r, d, t) + 8 * max(v, default=0) + sum(x * x for x in v) / 20
+    c = cost2(t)
+    best = (c, dict(t))
+    for k in range(iters):
+        T = 60.0 * (0.3 / 60.0) ** (k / iters)
+        u, q = dict(t), rnd.random()
+        if q < 0.5:
+            u[rnd.choice(N)] = rnd.randrange(count)
+        elif q < 0.75:
+            a, b = rnd.sample(N, 2)
+            u[a], u[b] = u[b], u[a]
+        else:
+            a, b = rnd.sample(range(count), 2)
+            u = {n: {a: b, b: a}.get(x, x) for n, x in u.items()}
+        c2 = cost2(u)
+        if c2 < c or rnd.random() < math.exp((c - c2) / T):
+            t, c = u, c2
+            if c < best[0] - 1e-9 and not broken(r, d, t):
+                best = (c, dict(t))
+    return best
+
+
+def order(r, d, t, ex, iters=60000, seeds=16):
+    count = max(t.values()) + 1
+    best = min(ex.map(order_once, [(r, d, t, count, iters, s) for s in range(seeds)]), key=lambda b: b[0])[1]
+    assert not broken(r, d, best)
+    for name, x in (("before", t), ("after", best)):
+        v = sorted(((round(mm, 1), "T%d_P%d" % a, "T%d_P%d" % b) for (a, b), mm in side_by_side(r, d, x).items()), reverse=True)
+        print("side by side and on together, %s: %.0f mm in all, longest %s" % (name, sum(q[0] for q in v), v[:3]))
+    return best
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--order", action="store_true")
     ap.add_argument("--iters", type=int, default=150000)
     ap.add_argument("--seeds", type=int, default=16)
     a = ap.parse_args()
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(8) as ex:
-        res = list(ex.map(search, [a.iters] * a.seeds, range(a.seeds)))
-    best = min(res, key=lambda b: b[0])
-    c, r, d, t = best
-    print("costs:", " ".join("%.0f" % b[0] for b in sorted(res, key=lambda b: b[0])))
+        if a.order:
+            old = json.load(open(OUT))["lines"]
+            r, d, t = ({(x["trunk"], x["port"]): x[k] for x in old} for k in ("riser", "drop", "track"))
+        else:
+            res = list(ex.map(search, [a.iters] * a.seeds, range(a.seeds)))
+            c, r, d, t = min(res, key=lambda b: b[0])
+            print("costs:", " ".join("%.0f" % b[0] for b in sorted(res, key=lambda b: b[0])))
+        t = order(r, d, t, ex)
     print("tracks %d (density %d), horizontal %.0f mm in all, longest %.1f mm" % (
         max(t.values()) + 1, density(r, d), sum(abs(r[n] - d[n]) for n in r) * PX, max(abs(r[n] - d[n]) for n in r) * PX))
     lines = []
