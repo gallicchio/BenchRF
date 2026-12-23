@@ -57,7 +57,12 @@ class Netlist:
         return self
 
     def short(self, a, b, ohms=0.1):
-        self.extra.append((a, b, ohms))
+        """A bridge of solder makes one net of two. Between supplies it stays a resistor: board.c looks at what hangs on a supply through one."""
+        if ohms < 1 and not any(n == "GND" or re.match(r"\dV|V[A-Z]+$|\dV_|USB_5V", n) for n in (a, b)):
+            for d in self.pins.values():
+                d.update({p: a for p, n in d.items() if n == b})
+        else:
+            self.extra.append((a, b, ohms))
         self.planted.append("short %s %s" % (a, b))
         return self
 

@@ -269,9 +269,12 @@ class Emu:
     def until(self, what, seconds, step=0.0002):
         end = self.us + seconds * 1e6
         while not what():
-            if self.us >= end:
+            was = self.us
+            if was >= end:
                 return False
             self.run(step)
+            if self.us == was:                                          # the board has no power any more
+                return bool(what())
         return True
 
     # ---- the host's side of USB

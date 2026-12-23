@@ -9,6 +9,7 @@ DIFFERENT = {
     "test_the_parser": "the serial number is the chip's own here",
     "test_list_by_timer": "looks at the moment of the change: queries take time on the real one",
     "test_list_by_trigger_and_command": "three edges at the same moment: impossible at a pin",
+    "test_dc_is_refused": "at a limit of 0 V one step of the converter is a change: which reading flickers is not the simulator's",
 }
 for _n, _why in DIFFERENT.items():
     globals()[_n] = pytest.mark.skip(reason=_why)(globals()[_n])

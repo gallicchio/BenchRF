@@ -8,7 +8,7 @@
 
 #define STEP_US 100
 
-typedef struct { char name[40]; double v, to, v0, tau, cap, cpar; u64 t0, float_since, bad_since; bool stiff, floating, moving; int cl, lis, res; event ev; double held; } net_t;
+typedef struct { char name[40]; double v, to, v0, tau, cap, cpar; u64 t0, float_since, bad_since; bool stiff, floating, moving; int cl, lis, res; event ev; } net_t;
 typedef struct { int a, b; double g; int next_a, next_b; } res_t;
 typedef struct { int net, next; double v, g; part *p; int pin; bool follows; } drv_t;     /* follows: its level is its part's supply */
 /* what moves on the nets that are watched: time, net, level, for emu.py's wave() */
@@ -238,11 +238,15 @@ static void stiff_from(int net, double v, int source)
         int o = r->a == net ? r->b : r->a;
         if (r->g > 0.5) {
             if (!strcmp(N[o].name, "GND")) { finding("supply", "supply %s is shorted to GND", n->name); n->v = n->to = 0; }
-            else if (N[o].stiff && fabs(N[o].v - v) > 0.3 && N[o].held > 0.5 && source_of[o] != source + 1) finding("supply", "supplies %s (%.1f V) and %s (%.1f V) are shorted", n->name, v, N[o].name, N[o].v);
+            else if (N[o].stiff && fabs(N[o].v - v) > 0.3 && N[o].v > 0.5 && source_of[o] != source + 1) finding("supply", "supplies %s (%.1f V) and %s (%.1f V) are shorted", n->name, v, N[o].name, N[o].v);
             else if (fabs(N[o].v - n->v) > 1e-9 || !N[o].stiff) stiff_from(o, n->v, source);
         }
     }
-    n->held = n->v;
+}
+void stiff_set(int net, double v)
+{
+    if (net < 0 || (N[net].stiff && N[net].v == v)) return;
+    stiff_from(net, v, net);
     if (in_stiff || !built) return;
     in_stiff = true;
     for (int i = 0; i < n_parts; i++) {
@@ -259,8 +263,6 @@ static void stiff_from(int net, double v, int source)
     }
     for (int c = 0; c < nC; c++) if (C[c].dirty) solve(c, 0);
 }
-
-void stiff_set(int net, double v) { stiff_from(net, v, net); }
 
 /* ---- what is looked at every 100 us */
 static void audit(void)

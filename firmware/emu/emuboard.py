@@ -56,6 +56,7 @@ class Board(Emu):
         super().__init__(self.netlist() if self.netlist else None, flash=flash, start=False)
         for f in faults:
             self.side(f)
+        CLOCK.board = self
         self.boot()
         self.lib.emu_usb_refuse(1)                                      # the PC takes no more than its buffer holds until a test reads it
 
@@ -151,7 +152,7 @@ class Board(Emu):
             while n < (n := self.lib.emu_usb_got()) < 4096:
                 self.run(0.05)
         if self.lib.emu_usb_got() >= 4096:                              # the host's buffer is full and nobody reads: the simulator answers when the command is over
-            self.run(5)
+            self.run(3)                                                 # it gives up after 2 s
         v, oe = self.levels(), self.lib.emu_oe()
         b = (ct.c_int * 6)()
         self.lib.emu_breaches(b, 0)
@@ -307,6 +308,21 @@ class Board(Emu):
         self.variable("sw_latches", ct.c_long).value = self.variable("trig_out", ct.c_long).value = 0
         self.variable("chip_fed_gap", ct.c_uint64).value = 0
         self.lib.emu_model(4, ct.c_double.in_dll(self.lib, "S_over_dbm").value, 0, 0)
+
+
+class Clock:
+    """time.monotonic() for the tests that measure how long the board takes: its own time."""
+    board = None
+
+    def __getattr__(self, name):
+        import time
+        return getattr(time, name)
+
+    def monotonic(self):
+        return self.board.us / 1e6
+
+
+CLOCK = Clock()
 
 
 def install():
