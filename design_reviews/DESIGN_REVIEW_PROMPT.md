@@ -101,7 +101,8 @@ test is cabled once, and software makes every RF connection after that. It exist
 - **All of it is made by scripts** in `gen/`: read them as well as what they make. `AGENTS.md` has the table of what is made from what.
 
 Read in this order: `README.md`, `docs/BenchRF_schematic.pdf` (page 1 is the block diagram), `PLAN.md`, `docs/DESIGN_NOTES.md`, `docs/COMMANDS.md`,
-`docs/REV_A_RISK.md`. `CLAUDE_CODE_CHAT.md` has every request of the owner, Jason, and every answer.
+`docs/REV_A_RISK.md`. `CLAUDE_CODE_CHAT.md` has every request of the owner, Jason, and every answer: **read it only up to
+Prompt 10.** From Prompt 11 on, and in `HANDOFF.md` and the commit messages after 2026-12-23 10:41, it tells what other reviewers of this round found.
 
 **The claim to break.** Order 5 boards, 3 assembled, from `mfg/release/`. Then:
 
