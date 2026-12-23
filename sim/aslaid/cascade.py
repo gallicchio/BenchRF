@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""The gate before an order: the routed board's own copper, measured, then every route's loss and match from it.
+
+    ~/.local/micromamba/envs/em/bin/python sim/aslaid/cascade.py         prints both, writes routes.json; exits 1 on a finding
+
+1. Every RF line as laid: its width, its length against the plan's, the ground plane under it, the pour's gap beside it, the
+   ground vias along it and round each of its own vias.
+2. The 32 routes: launch, blocking capacitor and diode, lines, vias and switches chained as S-parameters. A switch's
+   reflections have the data sheet's typical size and an unknown phase, so each route is drawn 400 times: the middle and the
+   worst twentieth are given. "At most" takes the data sheet's largest losses.
+
+Measured by nothing: the switches' figures are pSemi's (DOC-75785-5, Table 3), the rest is solved or marked est.
+"""
+import json
+import math
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+for d in ("gen", "tools", "sim/em_lib"):
+    sys.path.insert(0, os.path.join(ROOT, d))
+import board_geom                                                       # noqa: E402
+import launch_geom as LG                                                # noqa: E402
+import rfplan as RP                                                     # noqa: E402
+import stack                                                            # noqa: E402
+from shapely.geometry import LineString, Point, box                     # noqa: E402
+from shapely.ops import unary_union                                     # noqa: E402
+
+PCB = os.path.join(ROOT, "hardware", "BenchRF.kicad_pcb")
+FREQS = (1e9, 3e9, 6e9)
+BANDS = (0.1e9, 1e9, 2e9, 4e9, 6e9)                     # the data sheet's rows end here: 10-100 MHz, to 1, 2, 4, 6 GHz
+# by throw: typical loss, largest loss, return loss at the throw, at the common (typical), one figure a band
+SWITCH = {"RF1": ((0.7, 0.8, 0.9, 0.9, 1.1), (0.9, 1.0, 1.2, 1.5, 1.9), (25, 24, 24, 21, 26), (25, 23, 24, 23, 24)),
+          "RF2": ((0.8, 0.9, 0.9, 1.0, 1.3), (1.0, 1.1, 1.3, 1.6, 2.3), (24, 23, 20, 18, 15), (24, 23, 21, 19, 20)),
+          "RF3": ((0.8, 0.9, 1.0, 1.1, 1.2), (1.0, 1.1, 1.3, 1.7, 2.2), (24, 23, 18, 15, 12), (24, 23, 19, 16, 13)),
+          "RF4": ((0.9, 1.1, 1.2, 1.3, 1.4), (1.1, 1.3, 1.6, 1.9, 2.2), (24, 23, 17, 15, 16), (24, 22, 18, 16, 17))}
+for a, b in (("RF8", "RF1"), ("RF7", "RF2"), ("RF6", "RF3"), ("RF5", "RF4")):
+    SWITCH[a] = SWITCH[b]
+C_DIODE = (0.13e-12, 0.20e-12)                          # ESD103-B1-02EL: typical, largest
+C_PADS = 0.05e-12                                       # est.: the capacitor's and the tap's pads beyond the line's own width
+DRAWS = 400
+
+
+# ---- the copper
+def audit(B):
+    bad, rows = [], []
+    planes = {l: unary_union([g for (L, n, g) in B.items["fills"] if L == l and n == "GND"]) for l in ("In1.Cu", "In4.Cu", "F.Cu", "B.Cu")}
+    gnd = [(v[0], v[1]) for v in B.items["vias"] if v[4] == "GND"] + [p[7] for p in B.items["pads"] if p[2] == "GND" and p[5]]
+    G = np.array(gnd)
+    edge = [box(x - LG.VOID_W / 2 - 0.01, y0, x + LG.VOID_W / 2 + 0.01, y1) for x, y0, y1 in
+            [(RP.PORT_X[j], -1, LG.VOID_LEN + 0.01) for j in RP.PORT_X] + [(x, RP.H - LG.VOID_LEN - 0.01, RP.H + 1) for x in RP.SOUTH_X.values()]]
+    edge = unary_union(edge)
+    board_len = {}
+    by_net = {}
+    for ln in RP.LINES:
+        by_net.setdefault(RP.NET_OF.get(ln.net, ln.net), []).append(ln)
+    for net, lines in sorted(by_net.items()):
+        tr = [t for t in B.items["tracks"] if t[1] == net]
+        want = sum(RP.length(l) for l in lines)
+        # planned segments are laid first and whole; anything else on the net is the router's own (a tap)
+        rf = [t for t in tr if abs(t[6] - stack.LINE_W) < 1e-3]
+        L = sum(math.hypot(t[4] - t[2], t[5] - t[3]) for t in rf)
+        board_len[net] = L
+        if abs(L - want) > 0.05:
+            bad.append("%s: %.2f mm on the board, %.2f in the plan" % (net, L, want))
+        least_cover, most_gap, far = 1.0, 0.0, 0.0
+        for (lay, n, xa, ya, xb, yb, w) in rf:
+            s = LineString([(xa, ya), (xb, yb)])
+            ref = planes["In1.Cu" if lay == "F.Cu" else "In4.Cu"]
+            under = s.buffer(0.5, cap_style=2).difference(edge)          # the field's foot: the line and 1.6 times its height beside it
+            if under.area > 0.05:
+                holes = under.difference(ref)
+                # a via's antipad at the line's own end is part of the via (solved with it)
+                holes = holes.difference(unary_union([Point(v[0], v[1]).buffer(0.6) for v in B.items["vias"] if v[4] == net] or [Point(0, -99)]))
+                least_cover = min(least_cover, 1 - holes.area / under.area)
+            for k in range(int(s.length / 0.5) + 1):
+                p = s.interpolate(min(s.length, 0.5 * k))
+                if edge.contains(p):
+                    continue
+                d = np.sort(np.hypot(G[:, 0] - p.x, G[:, 1] - p.y))[1]   # the second nearest: one on each side, or two on one
+                far = max(far, d)
+        nv = []
+        for v in B.items["vias"]:
+            if v[4] == net and any(math.dist((v[0], v[1]), q) < 0.01 for l in lines for q in l.vias):
+                nv.append(int((np.hypot(G[:, 0] - v[0], G[:, 1] - v[1]) < 1.15).sum()))
+        rows.append((net, L, least_cover, far, nv))
+        if least_cover < 0.90:
+            bad.append("%s: only %.0f %% of the ground under it" % (net, 100 * least_cover))
+        if far > 3.5:                                       # an eighth of a wave at 6 GHz
+            bad.append("%s: a place %.1f mm from its second nearest ground via" % (net, far))
+        if nv and min(nv) < 2:
+            bad.append("%s: a via with %d ground vias within 1.15 mm" % (net, min(nv)))
+    return board_len, rows, bad
+
+
+# ---- S-parameters, (n, 2, 2) over the draws
+def to_t(S):
+    s11, s12, s21, s22 = S[:, 0, 0], S[:, 0, 1], S[:, 1, 0], S[:, 1, 1]
+    T = np.empty_like(S)
+    T[:, 0, 0], T[:, 0, 1] = (s12 * s21 - s11 * s22) / s21, s11 / s21
+    T[:, 1, 0], T[:, 1, 1] = -s22 / s21, 1 / s21
+    return T
+
+
+def of_t(T):
+    S = np.empty_like(T)
+    S[:, 0, 0], S[:, 0, 1] = T[:, 0, 1] / T[:, 1, 1], T[:, 0, 0] - T[:, 0, 1] * T[:, 1, 0] / T[:, 1, 1]
+    S[:, 1, 0], S[:, 1, 1] = 1 / T[:, 1, 1], -T[:, 1, 0] / T[:, 1, 1]
+    return S
+
+
+def const(a, b, c, d):
+    return np.broadcast_to(np.array([[a, b], [c, d]], complex), (DRAWS, 2, 2)).copy()
+
+
+def line(mm, f, scale=1.0):
+    z = stack.LINE_Z0
+    a = np.interp(f, sorted(stack.LINE_LOSS), [stack.LINE_LOSS[k] for k in sorted(stack.LINE_LOSS)]) * scale / 8.686
+    g = a + 2j * math.pi * f * math.sqrt(stack.LINE_EEFF) / 2.998e11
+    r, e = (z - 50) / (z + 50), np.exp(-g * mm)
+    d = 1 - r * r * e * e
+    return const(r * (1 - e * e) / d, e * (1 - r * r) / d, e * (1 - r * r) / d, r * (1 - e * e) / d)
+
+
+def shunt_c(c, f):
+    y = 2j * math.pi * f * c * 50
+    return const(-y / (2 + y), 2 / (2 + y), 2 / (2 + y), -y / (2 + y))
+
+
+def switch(rf, f, rng, worst, common_first):
+    k = next(i for i, b in enumerate(BANDS) if f <= b)
+    t = SWITCH[rf]
+    il = t[1 if worst else 0][k]
+    r1, r2 = 10 ** (-t[2][k] / 20), 10 ** (-t[3][k] / 20)
+    if common_first:
+        r1, r2 = r2, r1
+    S = np.empty((DRAWS, 2, 2), complex)
+    S[:, 0, 0] = r1 * np.exp(2j * math.pi * rng.random(DRAWS))
+    S[:, 1, 1] = r2 * np.exp(2j * math.pi * rng.random(DRAWS))
+    S[:, 0, 1] = S[:, 1, 0] = 10 ** (-il / 20) * np.exp(2j * math.pi * rng.random(DRAWS))
+    return S
+
+
+def two_port(path):
+    d = np.load(path)
+    return d
+
+
+LAUNCH = np.load(os.path.join(ROOT, "sim", "launch", "el_In1In2In3In4_w3.0_l4.25_t0.25.npz"))
+VIA = os.path.join(HERE, "via.json")
+
+
+def launch(f):
+    k = int(np.argmin(abs(LAUNCH["f"] - f)))
+    a, t = complex(LAUNCH["s11"][k]), complex(LAUNCH["s21"][k])
+    return const(a, t, t, a)                            # reciprocal, and taken as alike from both ends
+
+
+def via(f):
+    if os.path.exists(VIA):
+        d = json.load(open(VIA))
+        s = [np.interp(f, d["f"], d[k + "_re"]) + 1j * np.interp(f, d["f"], d[k + "_im"]) for k in ("s11", "s21", "s22")]
+        return const(s[0], s[1], s[1], s[2])
+    a = np.interp(f, [1e9, 6e9], [0.01, 0.07])          # est. until the via is solved
+    return const(a, math.sqrt(1 - a * a), math.sqrt(1 - a * a), a)
+
+
+COMMON_FIRST = {"M": False, "T": True, "X": True, "P": False, "E": True}
+
+
+def route_s(i, j, f, lens, worst, rng):
+    nets, sw = RP.route(i, j)
+    N = RP.by_net()
+    scale = 1.2 if worst else 1.0
+    cap = shunt_c(C_PADS, f)
+    chain = [launch(f), line(lens[nets[0]], f, scale), cap]
+    for k, net in enumerate(nets[1:-1]):
+        parts = [line(lens[net] / (len(N[net].vias) + 1), f, scale)]
+        for _ in N[net].vias:
+            parts += [via(f), parts[0]]
+        chain += parts
+        if k < len(sw):
+            s, w = sw[k]
+            chain.append(switch(RP.throw_of(s, w), f, rng, worst, COMMON_FIRST[s[0]]))
+    chain += [cap, shunt_c(C_DIODE[worst], f), line(lens[nets[-1]], f, scale), launch(f)]
+    T = to_t(chain[0])
+    for c in chain[1:]:
+        T = T @ to_t(c)
+    return of_t(T)
+
+
+def main():
+    B = board_geom.Board(PCB)
+    lens, rows, bad = audit(B)
+    vias = [n for r in rows for n in r[4]]
+    print("lines as laid: %d nets, %.0f mm; ground under each at least %.0f %%; second nearest ground via at most %.1f mm away; "
+          "%d RF vias with %d to %d ground vias within 1.15 mm" % (len(rows), sum(r[1] for r in rows), 100 * min(r[2] for r in rows),
+                                                                   max(r[3] for r in rows), len(vias), min(vias), max(vias)))
+    for b in bad:
+        print("  FINDING " + b)
+    rng = np.random.default_rng(1)
+    out = []
+    db = lambda x: 20 * np.log10(np.abs(x))                             # noqa: E731
+    print("route    mm   vias  switches | loss, dB: typical / worst twentieth / with the largest losses at 1, 3, 6 GHz | return loss at the board's jack, worst twentieth")
+    for i in range(1, 5):
+        for j in range(1, 9):
+            nets, sw = RP.route(i, j)
+            r = dict(route="I%d-B%d" % (i, j), mm=round(sum(lens[n] for n in nets), 1), vias=sum(len(RP.by_net()[n].vias) for n in nets), switches=len(sw))
+            for f in FREQS:
+                S = route_s(i, j, f, lens, False, rng)
+                W = route_s(i, j, f, lens, True, rng)
+                g = "%g" % (f / 1e9)
+                r["loss" + g] = [round(float(np.median(-db(S[:, 1, 0]))), 2), round(float(np.percentile(-db(S[:, 1, 0]), 95)), 2),
+                                 round(float(np.percentile(-db(W[:, 1, 0]), 95)), 2)]
+                r["rl" + g] = [round(float(np.median(-db(S[:, 1, 1]))), 1), round(float(np.percentile(-db(S[:, 1, 1]), 5)), 1)]
+            out.append(r)
+            print("%s %6.1f   %d     %d     | " % (r["route"], r["mm"], r["vias"], r["switches"])
+                  + "   ".join("%5.2f /%5.2f /%5.2f" % tuple(r["loss" + g]) for g in ("1", "3", "6"))
+                  + "  | " + "  ".join("%4.1f" % r["rl" + g][1] for g in ("1", "3", "6")))
+    json.dump(dict(routes=out, findings=bad, via="solved" if os.path.exists(VIA) else "est."), open(os.path.join(HERE, "routes.json"), "w"), indent=1)
+    for g in ("1", "3", "6"):
+        print("at %s GHz: loss %.1f to %.1f dB typical, at most %.1f; return loss at the board's jack %.0f dB in the middle, %.0f dB in the worst case shown"
+              % (g, min(r["loss" + g][0] for r in out), max(r["loss" + g][0] for r in out), max(r["loss" + g][2] for r in out),
+                 np.median([r["rl" + g][0] for r in out]), min(r["rl" + g][1] for r in out)))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

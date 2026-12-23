@@ -330,19 +330,58 @@ class lifted:
 
 def try_via(R, x, y, what="stitch"):
     """A ground via at (x, y) if every layer has room for it. Only inside lifted(R)."""
-    k = R.g.k(x, y)
-    if not (-W / 2 + 0.7 < x < W / 2 - 0.7 and 0.7 < y < H - 0.7) or R.g.novia[k]:
+    if not (-W / 2 + 0.7 < x < W / 2 - 0.7 and 0.7 < y < H - 0.7):
         return False
+    k = R.g.k(x, y)
     if any(a - 0.25 < x < c + 0.25 and b - 0.25 < y < d + 0.25 for a, b, c, d in TEXTS):
         return False
-    if any(R.g.g[(L, "via")][k] or R.g.keep[L][k] for L in range(GR.NL)):
+    if any(R.g.keep[L][k] for L in range(GR.NL)):
         return False
-    if not R.clear_of(x, y, VIA[0] / 2 + 0.13, "GND"):  # (x, y) is not on the grid: the last 0.05 mm exactly
+    b = LOGIC_BOX                                       # the controller's copper has shapes that only the grid knows
+    if b[0] < x < b[2] and b[1] < y < b[3] and (R.g.novia[k] or any(R.g.g[(L, "via")][k] for L in range(GR.NL))):
+        return False
+    if not R.clear_of(x, y, VIA[0] / 2, "GND") or not hole_room(R, x, y):
         return False
     R.via("GND", x, y, size=VIA)
     R.g.sub(R.items[-1].stamp)                          # lifted like the rest
     bump(what)
     return True
+
+
+def hole_room(R, x, y):
+    """0.25 mm between drills, and no via in or against a ground pad of a part (solder would run off into it)."""
+    for i in (int((x - 0.6) // 2), int((x + 0.6) // 2)):
+        for j in (int((y - 0.6) // 2), int((y + 0.6) // 2)):
+            for it in R.tiles.get((i, j), ()):
+                s = it.shape
+                if it.net != "GND" and it.what != "npth":
+                    continue
+                if it.what == "via" and math.hypot(x - s[1], y - s[2]) < 0.27 + VIA[1]:
+                    return False
+                if it.what not in ("via", "track") and s[0] == "rect":
+                    ca, sa = math.cos(math.radians(s[5])), math.sin(math.radians(s[5]))
+                    ux, uy = (x - s[1]) * ca + (y - s[2]) * sa, -(x - s[1]) * sa + (y - s[2]) * ca
+                    if math.hypot(max(0.0, abs(ux) - s[3]), max(0.0, abs(uy) - s[4])) < VIA[0] / 2 + 0.05:
+                        return False
+                if it.what not in ("via", "track") and s[0] != "rect" and math.hypot(x - s[1], y - s[2]) < s[3 if s[0] == "disc" else 5] + VIA[0] / 2 + 0.2:
+                    return False
+    return True
+
+
+def via_rings(R):
+    """Ground vias round every RF via that is not on the bus's grid: up to four, spread round it, as near as the line lets them."""
+    for ln in RP.LINES:
+        for vx, vy in ln.vias:
+            got = [(it.shape[1], it.shape[2]) for it in R.items if it.net == "GND" and it.plane and it.shape
+                   and math.hypot(it.shape[1] - vx, it.shape[2] - vy) < 1.15]
+            for r in (0.8, 0.9, 1.0, 1.1):
+                for k in range(16):
+                    if len(got) >= 4:
+                        break
+                    a = math.radians(45 + 22.5 * k)
+                    x, y = vx + r * math.cos(a), vy + r * math.sin(a)
+                    if all(math.hypot(x - p, y - q) > 0.75 for p, q in got) and try_via(R, x, y, what="ring"):
+                        got.append((x, y))
 
 
 def bus_vias(R):
@@ -698,6 +737,7 @@ def lay(board, fps, c, args):
     tap_copper(R, fps, c)
     print("planned: %d tracks, %d vias, %.0f s" % (R.n_tracks, R.n_vias, time.time() - t0))
     with lifted(R):
+        via_rings(R)
         bus_vias(R)
     local, rest = plan(R, c)
     if "--planned" not in args:

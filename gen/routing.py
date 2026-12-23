@@ -33,12 +33,13 @@ class Item:
     inner: where a routed track may end on it (a pad's cells far enough
     inside that a track ending there crosses the pad's edge at full width;
     any cell of a track, via or zone)."""
-    __slots__ = ("net", "cells", "stamp", "plane", "what", "inner", "shape")
+    __slots__ = ("net", "cells", "stamp", "plane", "what", "inner", "shape", "clear")
 
     def __init__(self, net, cells, stamp, plane, what, inner=None):
         self.net, self.cells, self.stamp, self.plane, self.what = net, cells, stamp, plane, what
         self.inner = inner if inner is not None else cells
         self.shape = None
+        self.clear = R.CLEAR
 
 
 class Router:
@@ -62,7 +63,7 @@ class Router:
         stamp = self.g.obstacle(shape, layers, clear)
         self.g.add(stamp)
         it = Item(net, cells, stamp, plane, what, {L: set(inner) for L in layers} if inner is not None else None)
-        it.shape = shape
+        it.shape, it.clear = shape, clear
         xs = [shape[1]] + ([shape[3]] if shape[0] == "seg" else [])
         ys = [shape[2]] + ([shape[4]] if shape[0] == "seg" else [])
         r = {"disc": lambda s: s[3], "seg": lambda s: s[5], "rect": lambda s: math.hypot(s[3], s[4])}[shape[0]](shape)
@@ -74,10 +75,12 @@ class Router:
         return it
 
     def clear_of(self, x, y, r, net):
-        """No other net's copper within r of (x, y), on any layer, by the shapes themselves."""
+        """Room for a disc of radius r at (x, y) on every layer: each other net's copper at its own clearance, by the
+        shapes themselves, not by the grid (whose rounding refuses half of the places that just fit)."""
         seen = set()
-        for i in range(int((x - r) // 2), int((x + r) // 2) + 1):
-            for j in range(int((y - r) // 2), int((y + r) // 2) + 1):
+        m = r + 0.3                             # as far as the largest clearance reaches
+        for i in range(int((x - m) // 2), int((x + m) // 2) + 1):
+            for j in range(int((y - m) // 2), int((y + m) // 2) + 1):
                 for it in self.tiles.get((i, j), ()):
                     if it.net == net or id(it) in seen:
                         continue
@@ -93,7 +96,7 @@ class Router:
                         ca, sa = math.cos(math.radians(s[5])), math.sin(math.radians(s[5]))
                         ux, uy = (x - s[1]) * ca + (y - s[2]) * sa, -(x - s[1]) * sa + (y - s[2]) * ca
                         d = math.hypot(max(0.0, abs(ux) - s[3]), max(0.0, abs(uy) - s[4]))
-                    if d < r:
+                    if d < r + it.clear - 1e-6:
                         return False
         return True
 
