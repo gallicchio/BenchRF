@@ -126,6 +126,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Waiting for Jason
 
+0. **The push:** all of rev A is committed on `bell` and not on GitHub. The SSH key forwarded from his login was gone by the morning: `git push -u origin main`.
 1. **How many boards:** 3 assembled of 5 recommended ([`docs/REV_A_RISK.md`](docs/REV_A_RISK.md)). He uploads the order himself.
 2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
 3. **The driver** in `~/mudd/lab-instrument-control/bench/` (`benchrf.py`, its tests and page, a line each in that repository's `README.md` and `AGENTS.md`): not

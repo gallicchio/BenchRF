@@ -144,7 +144,7 @@ A local git repository with one commit; no remote.
 | Where should calibration files live? | **On the unit, in flash** (the recommendation): 16 MB, read and written by commands |
 | Static and live DC on the board ports? | **Fit ESD diodes on the board ports** (the recommendation). The largest signal there drops from +30 dBm to about +23 to +25 dBm (*est.*, to be checked against the diode's data sheet). Instrument ports are left without |
 
-## Response 7 2026-12-23 00:57 - 06:45 Claude Opus 5.6
+## Response 7 2026-12-23 00:57 - 06:43 Claude Opus 5.6
 
 **BenchRF rev A is designed: schematic, routed board, firmware, case and order files. Every check passes. It is not ordered, nothing has been measured, and the firmware has only run on a simulated board.**
 
@@ -191,4 +191,4 @@ The board is 200 x 74 mm on six layers, with 22 SMA jacks and 26 RF switches. `p
 - A Python driver, `bench/benchrf.py` in `~/mudd/lab-instrument-control`, passes its tests against the simulated board. It is not committed, because that repository commits only when you ask.
 - Two commits of lessons in `~/pcbs/ai-pcb-design` are local and not pushed.
 
-This repository is pushed to GitHub.
+**The push to GitHub failed, so nothing of tonight is there yet.** Everything is committed here. The session was using the SSH key forwarded from your login, and that login has ended. When you are logged in again, run `git push -u origin main` in `~/pcbs/BenchRF`. I checked the files first for vendors' documents and machine paths.
