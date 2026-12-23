@@ -18,17 +18,23 @@ Each section starts from `*RST`.
 
 | Where | At most | Because |
 |---|---|---|
-| **Any RF jack, whatever the board does** | **+20 dBm from 100 MHz, +18 dBm below** | a port that is off ends in 50 ohm inside its switch, which takes 20 dBm from 100 MHz and 18.5 dBm at 10 MHz; the switches may change over under 20 dBm (above 100 MHz; not specified below). The 50 ohm loads, 0.105 W, get about 70 mW of it at most |
-| **DC on any RF jack** | **25 V, connected before it is switched on** | plugged in live, it charges the 10 nF at the jack through the switch. Up to 5 V may be plugged in live (estimate) |
+| **Any RF jack, while the board has power** | **+20 dBm from 100 MHz, +18 dBm below, from a 50 ohm source** | a port that is off ends in 50 ohm inside its switch, which takes 20 dBm from 100 MHz and 18.5 dBm at 10 MHz; above 100 MHz the switches may change over under 20 dBm. Every standard holds it too: of 100 mW the 50 ohm loads and the 100 ohm (0.105 W) and 25 ohm (0.1 W) get 100 and 89 mW at the most, less the loss on the way |
+| **DC on any RF jack** | **25 V, connected before it is switched on** | plugged in live, it charges the 10 nF at the jack through the switch. **Up to 5 V may be plugged in live, 12 V may not:** the switch then gets 4 to 8 V for well under a microsecond, or 12 to 21 V (computed, `sim/spice/NOTES.md`; its limit is 12.6 V) |
 | From one jack to another, on a route that stays | +30 dBm from 100 MHz, +28 dBm at 10 MHz, into a good match | the switches' data sheet. See below |
 | A port that the source is connected to | about +5 dBm coming in | the source's chip |
 | TRIG IN | 0 to 5 V | |
+| **TRIG OUT** | **nothing: it is an output** | 3.3 V logic behind 50 ohm: 3.3 V into a high impedance, about 1.4 V into 50 ohm. Another output on it, 5 V or a short can destroy its driver |
 
-**Above that, switch the RF off before every command and before the USB cable is pulled.** Whatever goes wrong or changes, the board turns all
-switches off, for a moment or for good: a new route, a step of a list, `*RST`, `*TST?`, the meter's limit, a watchdog reset, lost power. The signal
+**What nobody has given a number for.** The switches' data sheet rates them with their supply on and into 50 ohm. It says nothing about these, and
+nothing here has been measured yet, so **have the RF off for them**, or at 0 dBm at the most (an estimate):
+
+- **no power at the board:** the USB cable pulled, or a computer that switches it off. The switches are then neither on nor terminated;
+- **switching at 100 MHz and below:** every command that changes a route, every step of a list;
+- **a bad match:** an open or a short, on the board or at the end of a cable, doubles the voltage or the current that the figures above allow for.
+
+**Above +20 dBm, switch the RF off before every command and before the USB cable is pulled.** Whatever goes wrong or changes, the board turns all
+switches off, for a moment or for good: a new route, a step of a list, `*RST`, `*TST?`, the meter's limit, a watchdog reset. The signal
 then ends in a switch's own 50 ohm, which 22 dBm destroys. `:METer`, `:MEASure:POWer?`, `:LINK` and every standard hold to +20 dBm.
-
-TRIG OUT is a 3.3 V logic level behind 50 ohm, for a high-impedance input.
 
 ## Routes: which instrument is where
 
@@ -39,7 +45,7 @@ TRIG OUT is a 3.3 V logic level behind 50 ohm, for a high-impedance input.
 :ROUTe?                         → B3,B5,EXPA,NONE,NONE,NONE     # I1, I2, I3, I4, AUX1, AUX2
 :ROUTe 4,B3                     ✗ -221     # one port, one instrument
 :ROUTe:CLEar 3                  # one of them off
-:ROUTe:CLEar                    # everything off: routes, link, meter, the source's port
+:ROUTe:CLEar                    # all routes, the link, the meter and the source's port. Not the source, and not the standards
 ```
 
 Destinations: `B1` to `B8`; `EXPA`, `EXPB` (the instrument's own two expansion jacks, to the next board); `SHORT`, `OPEN`, `LOAD`, `R100` (on this
@@ -48,6 +54,19 @@ board, before the port switches); `NONE`.
 **What an instrument sees when it is not connected:** 50 ohm. I1, I4, AUX and the expansion jacks get it from the switches themselves, also with no
 firmware running. I2 and I3 get it from a resistor to which the firmware sends them, at power-up and whenever they are free: `:SYSTem:SWITches?` then
 has `T2 X,X2 LOAD` for I2 and `T3 X,X3 LOAD` for I3 where it has `OFF` for the rest. Until the firmware runs, those two see an open.
+
+**What each command leaves.** Only `*RST` leaves nothing: it is the one to park the board with. Six times `NONE` from `:ROUTe?` does not say that the
+source is off, or that no board port is at a short.
+
+| | routes, link, meter | the source | its port | standards (`:PORT`, `:BOARd`) | limits, lists |
+|---|---|---|---|---|---|
+| `:ROUTe:CLEar` | off | **stays on** | off | **stay** | stay |
+| `:SOURce:STATe OFF` | stay | off | **stays connected** | stay | stay |
+| `:SOURce:PORT NONE` | stay | **stays on** | off | stay | stay |
+| `*TST?` | come back, if they are still allowed | off | comes back, the same | come back | stay |
+| `*RST`, `:BOOTloader` | off | off | off | off | as at power-up |
+
+A port with the source's chip on it is no place for a transmitter, also while the source is off: `:SOURce:PORT NONE` takes it away.
 
 The AUX jacks sit on the same switches as instruments 1 (AUX1) and 4 (AUX2) and can take their places:
 
@@ -60,26 +79,34 @@ The AUX jacks sit on the same switches as instruments 1 (AUX1) and 4 (AUX2) and 
 ```
 
 **DC:** no instrument, link or source is connected to a port with more than the limit on it (0.5 V, either sign) unless the command ends in
-`FORCE`. A jack with nothing on it floats to +1.25 V through the board's own resistors, so **anything from 0.95 to 1.55 V is taken for an empty jack**
+`FORCE`. A jack with nothing on it floats to +1.25 V through the board's own resistors, so **anything from 1.11 to 1.39 V is taken for an empty jack**
 and let through. That does the switches no harm, because every jack has a 50 V blocking capacitor: but do not read `OPEN` as "nothing is there".
 
 ```
 :LIMit:DC 1.2                   # volts, 0 to 25
 :LIMit:DC?                      → 1.200
-:MEASure:VOLTage? B4            → 1...,OPEN     # an empty jack; or for example 3.312,DC. Also I1 to I4
+:MEASure:VOLTage? B4            → 1...,OPEN     # an empty jack; or for example 3.312,DC, or 29.8,OVER. Also I1 to I4
 :ROUTe 1,B4,FORCE               # whatever is there
 ```
 
-**Zero the DC readings once on every new board.** The resistors' 1 % moves a jack's reading by up to 0.26 V, which is half the limit. With **nothing
-plugged in at any jack**, what each should read is known:
+It reads from -27.5 to +30 V. `OVER`: within 1 % of an end, where the converter says the same for anything beyond; such a port counts as one with DC,
+whatever the limit. The reading follows the jack with 0.5 ms.
+
+**Then it is watched,** at both ends of the connection: the port's jack and the instrument's. If it moves by more than the limit from what it was when
+the connection was made, the connection is taken off, within about 15 ms, with error 101; a running list stops (103). Not so what was connected with
+`FORCE`. An empty jack counts as 0 V here, so that a cable may be plugged in and out. An instrument's own DC is never refused, only its change.
+The meter is not watched, nor are the AUX and the expansion jacks. It is no fuse: what a step does to the switches is done in a microsecond.
+
+**Zero the DC readings once on every new board.** The resistors' 0.1 % and the offsets behind them move a jack's reading by up to 0.10 V (computed), a
+fifth of the limit. With **nothing plugged in at any jack**, what each should read is known:
 
 ```
 :MEASure:VOLTage:ZERO           # reads all twelve and keeps what they are off by, in the flash: for good, not until *RST
-:MEASure:VOLTage:ZERO?          → 0.052,...     # what is taken off now, in volts: B1 to B8, I1 to I4. All 0.000: never zeroed
+:MEASure:VOLTage:ZERO?          → 0.014,...     # what is taken off now, in volts: B1 to B8, I1 to I4. All 0.000: never zeroed
 :MEASure:VOLTage:ZERO:CLEar
 ```
 
-It refuses (101), and keeps what it had, if any jack reads more than 0.30 V from 1.25 V. A bias of 1 to 1.5 V on a jack would pass for its zero.
+It refuses (101), and keeps what it had, if any jack reads more than 0.14 V from 1.25 V. A bias of 1.15 to 1.35 V on a jack would pass for its zero.
 
 ## Standards: what a port shows
 
@@ -87,7 +114,7 @@ It refuses (101), and keeps what it had, if any jack reads more than 0.30 V from
 :PORT 3 SHORT                   # what the instrument at port 3 sees: JACK, SHORT, OPEN, LOAD, R100, R25, THRU
 :PORT? 3                        → SHORT
 :PORT 3 JACK                    # back to the board. FORCE if there is DC
-:PORT 5 THRU                    # joins ports 5 and 6 (1-2, 3-4, 5-6, 7-8) on the board's side; sets both
+:PORT 5 THRU                    # joins what is at ports 5 and 6 (1-2, 3-4, 5-6, 7-8); both jacks are disconnected. Sets both
 :PORT? 6                        → THRU
 :PORTS?                         → 8
 :BOARd 2 OPEN                   # what the board at port 2 sees while no instrument is there: TERM, SHORT, OPEN, LOAD
@@ -95,8 +122,11 @@ It refuses (101), and keeps what it had, if any jack reads more than 0.30 V from
 :ROUTe 1,B2                     ✗ -221
 ```
 
-`TERM` is the switch's own 50 ohm and what every port shows with no firmware running (without power: the data sheet does not say). `LOAD` is a resistor of its own. While an instrument
-sees a standard, the board's jack is terminated.
+**`THRU` joins the two instruments, not the two jacks.** What is routed to port 5 then meets what is routed to port 6, inside the board, and the
+jacks B5 and B6 end in 50 ohm. So switch off whatever transmits before a `THRU`: nothing checks two instruments against each other.
+
+`TERM` is the switch's own 50 ohm and what every port shows with no firmware running (without power: the data sheet does not say). `LOAD` is a
+resistor of its own. While an instrument sees a standard, the board's jack is terminated.
 
 ## The link: two board ports through 0 to 63.5 dB
 
@@ -109,9 +139,22 @@ sees a standard, the board's jack is terminated.
 :LINK?                          → NONE
 ```
 
-The figure is what the attenuators are set to. The path itself adds 12 to 14 dB at 1 GHz and 18 to 22 dB at 6 GHz (computed). The attenuators cannot be read back.
+The figure is what the attenuators are set to. The path itself adds 11 to 14 dB at 1 GHz and 20 to 24 dB at 6 GHz, the most from port 1 to port 8
+(computed from typical losses, without mismatch). The attenuators cannot be read back.
 
-**How far it can be trusted.** Some of the signal goes round the attenuators, from one half of the link to the other. For less than 1 dB of error (computed, not measured):
+**How far it can be trusted.** Two errors add up. The first is the attenuators' own, both together, by their data sheet, at 25 degrees C and into
+50 ohm:
+
+| | steps that are specified | at most, of a setting of A dB |
+|---|---|---|
+| to 2.2 GHz | 0.25 dB | 0.3 dB + 1.5 % of A |
+| to 3 GHz | 0.25 dB | 0.3 dB + 2.5 % of A |
+| to 4 GHz | 0.25 dB | 0.5 dB + 3.5 % of A |
+| to 5 GHz | 0.5 dB | 0.5 dB + 3.5 % of A |
+| to 6 GHz | **1 dB, up to 62 dB** | 0.5 dB + 6 % of A |
+
+The second is what goes round the attenuators, from one half of the link to the other. For less than 1 dB of error from that alone (computed, not
+measured):
 
 | | a middling pair of ports | the worst pair, B4 and B5 |
 |---|---|---|
@@ -138,27 +181,46 @@ After the comma: `UNCAL` in range, by the AD8317's data sheet (typical slope and
 and of the path: expect 3 to 4 dB of error; `CORR` the same with your correction; `UNDER`, `OVER` outside what the
 detector tells within 1 dB. At the jack the range is about -36 to +10 dBm at 1 GHz.
 
+Power is read at a port's `JACK` and nowhere else (-221), because the losses are those of the way to the jack; and from 10 MHz to 6 GHz (-222).
+
+```
+:PORT 4 SHORT
+:MEASure:POWer? 4,1GHz          ✗ -221
+:MEASure:POWer? 3,7GHz          ✗ -222
+```
+
 ## The self-test source
 
 ```
 :SOURce:FREQuency 2.45GHz       # 23.4375 MHz to 6 GHz
-:SOURce:FREQuency?              → 2450000000    # what it really gives, to the nearest 6.25 kHz or better
+:SOURce:FREQuency?              → 2450000000    # what it is programmed to: the nearest it has, 6.25 kHz apart or less
 :SOURce:POWer 2                 # the chip's setting: -4, -1, 2 or 5 dBm by its data sheet. About 10 dB less at the switches
 :SOURce:POWer?                  → 2
-:SOURce:STATe ON
-:SOURce:STATe?                  → ON
-:SOURce:LOCKed?                 → TRUE
 :SOURce:PORT 6                  # to a board port. Takes instrument 4's place. Refused with DC there (101), or RF (104). FORCE
 :SOURce:PORT?                   → B6
+:SOURce:STATe ON                # looks and listens at its port once more, each time that it goes on. ON,FORCE
+:SOURce:STATe?                  → ON
+:SOURce:LOCKed?                 → TRUE
 :SOURce:REFLectometer?          → ...,UNCAL     # dBm at its detector: the source plus what comes back, so the ripple tells
 :SOURce:STATe OFF
+:SOURce:PORT NONE
+:ROUTe 1,B2
+:SOURce:PORT 6                  ✗ 104           # instrument 1 is where the meter would have to be: nobody can listen
+:SOURce:PORT 6,FORCE            # on your word that nothing transmits there
 ```
 
-It is off after power-up, after `*RST` and after every self-test.
+It is off after power-up, after `*RST` and after every self-test. Its frequency is as good as its oscillator, 25 ppm: up to 61 kHz off at 2.45
+GHz and 150 kHz at 6 GHz. Its output is off while a new frequency or level settles (about 0.6 ms), and nothing comes out until its loop has been
+locked for 0.2 ms. If it loses its lock it goes off, with error -240.
 
-**A board that transmits can destroy the source's chip.** Before the source goes to a jack, the meter listens there and refuses it from about +5 dBm. It
-cannot while instrument 1 or AUX1 is routed, because it needs their place: then nothing is checked. The self-test listens at every board port and
-passes over one that transmits; it cannot listen at the instruments' jacks, so **switch the instruments' outputs off before `*TST?`**.
+**A board that transmits can destroy the source's chip.** So before the source goes to a jack, and whenever it is switched on with one, the meter
+listens there and refuses it from about +5 dBm (104). What it cannot hear it refuses as well:
+
+- while instrument 1 or AUX1 is routed, because the meter needs their place;
+- when the source's port is at `THRU` and an instrument is at the other port of the pair.
+
+`FORCE` connects it unheard. The meter listens for a moment, not for good: what begins to transmit later is not noticed, and with the source off its
+chip is still connected. While the meter listens, what is in its way is disconnected for about a millisecond; nothing new is connected for that.
 
 ## Lists
 
@@ -184,8 +246,9 @@ passes over one that transmits; it cannot listen at the instruments' jacks, so *
 :LIST:CLEar
 ```
 
-After each step, when the switches have settled, TRIG OUT gives a pulse of 10 us. A step takes about 0.3 ms, and 0.5 ms more for each port that an
-instrument comes to (computed). A port with DC stops the list.
+After each step, when the switches have settled, TRIG OUT gives a pulse of 10 us. A step takes about 0.4 ms, and 0.5 ms more for each port that
+an instrument comes to (computed). A port with DC stops the list (101, then 103), and so does the source's where there is RF or nobody can listen
+(104, then 103): all stays as the step before had it.
 
 ## Temperature, LEDs, buttons
 
@@ -198,9 +261,9 @@ instrument comes to (computed). A port with DC stops the list.
 :LED:BLANk?                     → ON
 ```
 
-Colours: I1 red, I2 green, I3 blue, I4 amber, at the instrument and at its port. By the USB connector: green, amber if an error is waiting, red if the
-switches do not answer. Buttons: PORT steps the port (it blinks white), STATE steps what is there: nothing, I1, I2, I3, I4. A button
-never forces.
+Colours: I1 red, I2 green, I3 blue, I4 amber, at the instrument and at its port. The one marked STATUS, beside B1 at the end of the row: green,
+amber if an error is waiting, red if the switches do not answer. Buttons: PORT steps the port (it blinks white), STATE steps what is there:
+nothing, I1, I2, I3, I4. A button never forces.
 
 ## Calibration files
 
@@ -229,9 +292,9 @@ if the power goes, the old one stays. LibreCAL's commands, where they fit.
 ## The self-test
 
 ```
-*TST?                           → 0             # failures; takes a few seconds. Disconnects everything, and puts it back
+*TST?                           → 0             # failures; takes a few seconds. Disconnects everything meanwhile
 :SELFtest:SUMMary?              → PASS,180,0,0,0,28     # throws: passed, failed, suspect, untested, out of reach
-:SELFtest:FAILures?             → NONE          # or for example E3 SHORT,T2 STILL,P8 STILL?,E8 STILL?
+:SELFtest:FAILures?             → NONE          # or for example E3 SHORT,T2 STILL,P8 STILL?,E8 STILL?,STEP 64
 :SELFtest:UNTESTED?             → NONE
 :SELFtest:RESult? E3            → LOAD PASS,THRU PASS,SHORT PASS,OPEN2 PASS,JACK PASS,OPEN PASS,R25 PASS,R100 PASS
 :SELFtest:UNREACHable?          → X1 LOAD,...
@@ -240,21 +303,37 @@ if the power goes, the old one stays. LibreCAL's commands, where they fit.
 :SELFtest:REFerence?            → LEARNED       # COMPUTED: compared with what the layout ought to give, which is coarser
 ```
 
-**Unplug the board ports first.** The source goes out of the jacks one after another at about -6 dBm. A jack that is not at "open" DC is
-passed over (`UNTESTED`), but one that is AC-coupled looks empty.
+**Unplug every RF cable first,** at the board ports, the instruments, AUX and the expansion jacks. The source goes out of the jacks one after
+another at about -6 dBm, and what comes in goes to its chip. The board looks before it connects: a jack whose DC is not that of an empty one, or
+where it hears RF, is passed over with everything that is tested by it (`UNTESTED`). That is a net for a mistake and no more, because it does not
+know enough:
 
-`STILL`: the switch does not move. `?`: it is this one or another with a `?`, which no reading can tell apart. A `LOAD` that passes is neither open
-nor shorted; it reads the same as a switch that is off. 28 of the 208 throws are out of the source's reach: M4 except SOURCE, and X1, X2 and X3
-except their ways to a port. The attenuators cannot be tested either: the link takes the switches that the source and the meter are on.
+- the AUX and the expansion jacks are not looked at at all, and I1 only for DC;
+- a jack behind a capacitor looks empty, and RF is listened for once, before the first step.
 
-**`:SELFtest:FIT?`** is what the reflections say of the board as a whole: the lines' delay and the loss over what was computed from the layout, ns through
-one switch, and how many reflections agree with these three, out of how many. The delay is good to about 0.03 if the lines are as long as drawn; 3.15 times its
-square is the laminate's effective permittivity. The loss has the detector's slope in it. `*TST?` judges by these numbers unless readings were
-learned, and so passes a good board whose delay is within 10 % and whose loss is within 30 % of the computed ones (simulated).
+**Afterwards** what was connected comes back only if it would be allowed now: if a port has DC or RF now, also one that you had connected with
+`FORCE`, it stays off, with everything else, and the queue has the reason (101, 104) and then 105. The source is off in any case.
 
-**A computed comparison finds what is absent, shorted, open or turned over, not what is a little off:** a `SHORT` of 12 ohm passes, a `LOAD` of 100 ohm
-too, and one of 200 may. After `:SELFtest:LEARn` they do not. If a new board fails with several `LOAD`, `R25` or `R100` at once, look at the switches' own match first:
-the comparison stands about 2 dB less return loss than the data sheet's typical 15 dB. A switch that is stuck at the only throw the source gets to (X1, X2, X3: the way to a port; M4: `SOURCE`) does not show.
+`STILL`: the switch does not move. `?`: it is this one or another with a `?`, which no reading can tell apart. `STEP 64`: this reading (row 64 of
+`st_steps` in `firmware/src/board_tables.c`) is wrong, and other readings show every switch on its way to be good: run it again, and look for a
+bad joint or a source of interference. It counts as a failure and makes the summary `FAIL` with all throws passed. So does a test that broke off,
+and the queue says why. A `LOAD` that passes is neither open nor shorted; it reads the same as a switch that is off. 28 of the 208 throws are out
+of the source's reach: M4 except SOURCE, and X1, X2 and X3 except their ways to a port. The attenuators cannot be tested either: the link takes
+the switches that the source and the meter are on.
+
+**`:SELFtest:FIT?`** is what the reflections say of the board as a whole: the lines' delay and the loss over what was computed from the layout,
+ns through one switch, and how many reflections agree with these three, out of how many. The delay is good to about 0.03 if the lines are as long
+as drawn; 3.15 times its square is the laminate's effective permittivity. The loss has the detector's slope in it. `*TST?` judges by these
+numbers unless readings were learned, and so passes a good board whose delay is within 10 % and whose loss is within 30 % of the computed ones
+(simulated).
+
+**A computed comparison finds what is absent, shorted, open or turned over, not what is a little off:** a `SHORT` of 12 ohm passes, a `LOAD` of
+100 ohm too, and one of 200 may; and so may a standard whose throw never closes, half of the time an `R25` or `R100` and nearly always a `LOAD`,
+because an open switch is 50 ohm itself. (A `SHORT`, an `OPEN` or a jack never does.) After `:SELFtest:LEARn` the first three fail; of the throws
+that never close, 4 % at an `R25` or `R100` and 38 % at a `LOAD` still pass (all simulated). `:SELFtest:LEARn` keeps nothing (-330) from a test
+that failed (`FORCE` does), nor, `FORCE` or not, from one that broke off, passed over a jack or has a `STEP`. If a new board fails with several
+`LOAD`, `R25` or `R100` at once, look at the switches' own match first: the comparison stands about 2 dB less return loss than the data sheet's
+typical 15 dB. A switch that is stuck at the only throw the source gets to (X1, X2, X3: the way to a port; M4: `SOURCE`) does not show.
 
 ## The system
 
@@ -263,7 +342,7 @@ the comparison stands about 2 dB less return loss than the data sheet's typical 
 *OPC?                           → 1
 *LST?                           → *IDN?,*RST,...        # every command
 :FIRMWARE?                      → 0.1.0
-:SYSTem:SWITches?               → P1 OFF,E1 OFF,...,T2 X,X2 LOAD,T3 X,X3 LOAD,...     # all 26, read back now through the shift registers
+:SYSTem:SWITches?               → P1 OFF,E1 OFF,...,T2 X,X2 LOAD,T3 X,X3 LOAD,...     # what the shift registers hold for all 26, read back now
 :SYSTem:VOLTage?                → 5.02,...              # USB, the source's supply
 :SYSTem:ERRor?                  → 0,"No error"
 :NONSENSE                       ✗ -113
@@ -273,18 +352,28 @@ the comparison stands about 2 dB less return loss than the data sheet's typical 
 :BOOTloader                     # to the USB drive that takes a .uf2. Everything is disconnected first
 ```
 
+`:SYSTem:SWITches?` shows that the registers and the lines to them work, not that a switch has moved: that is for `*TST?`. The USB voltage is
+taken behind the board's own 0.47 ohm and is up to 0.16 V under the connector's.
+
+**When the board's 3.3 V for the switches fails,** the firmware sees that its ADCs and thermometer are silent. It looks before each command that
+switches and once a second. It then holds the lines to that side low, so that no part there is fed through an input, and reports -240; the next
+command that connects something tries again. Once a second it also reads the shift registers back: a gap in that supply leaves anything in them,
+and is found so. A supply that is only low, 2.4 to 3 V, it cannot tell: nothing on the board measures it.
+
 | Error | Means |
 |---|---|
 | -102, -104, -108, -109, -113 | cannot be read; not a number; too many; too few parameters; no such command |
-| -221 | needs a switch that something else is using |
+| -221 | needs a switch that something else is using; or power at a port that is not at its `JACK` |
 | -222, -224 | out of range; not one of the choices |
 | -223, -363 | too long: a list, a comment; a line |
 | -230 | no self-test yet |
-| -240 | hardware: the shift registers, an ADC, the source. After a chain error everything may be terminated: ask `:ROUTe?` |
+| -240 | hardware: the shift registers, their supply, an ADC, the source. After an error of the first two everything may be terminated: ask `:ROUTe?` |
 | -250, -254, -256, -257, -258 | flash: failed or a wrong checksum; full; no such file; a bad name; read-only |
-| -330 | the self-test failed, so its readings were not kept |
+| -330 | the self-test's readings were not kept: it failed, broke off, or left something out |
 | -350 | more than 16 errors: the later ones are lost |
-| 101 | DC on the port |
+| -365 | the computer took nothing for 2 s in the middle of a reply: the rest of it is lost, and the next reply starts on a new line |
+| 101 | DC on the port; or it has moved since the port was connected, which is therefore disconnected |
 | 102 | the meter was disconnected: too much power |
 | 103 | the list stopped, for the reason given just before |
-| 104 | RF comes in at a port that the source was to be connected to |
+| 104 | RF comes in where the source was to go, or nobody can listen there |
+| 105 | what was connected before the self-test is not connected again, for the reason given just before |
