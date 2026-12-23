@@ -43,8 +43,8 @@ should grow into.
 
 ## Git
 
-- This is its own repository and will be public. Commit often. There is no remote until
-  Jason gives one; after that, push at milestones.
+- This is its own repository and will be public. Commit often. The remote is `origin`,
+  `git@github.com:gallicchio/BenchRF.git`. Push at milestones.
 - **A push publishes.** Before each one check for vendors' files (`datasheets/` and
   `reference/` are ignored: keep them so), and for anything that names a place on one
   machine: `git grep -I -n -E '/home/|/Users/|/tmp/|/mnt/'`. Paths outside this repository
