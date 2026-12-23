@@ -9,6 +9,7 @@
 #include "flashdev.h"
 #include "hal.h"
 #include "judge.h"
+#include "meter.h"
 #include "setup.h"
 #include "source.h"
 #include "store.h"
@@ -79,6 +80,8 @@ static bool to_jack(const st_step *s, int *jack)
     return *jack >= 0;
 }
 
+static bool rf_in[N_PORT + 1];                      /* RF comes in at the jack: the source must not be connected to it */
+
 static bool measure(void)
 {
     static float base[ST_STEPS];
@@ -94,6 +97,8 @@ static bool measure(void)
         for (int i = 1; i <= N_INST; i++)
             busy[j] |= jack_of_end[i] == j;
         busy[j] = busy[j] && !(dc_read(j, &v, &open) && open);
+        for (int j2 = 1; j2 <= N_PORT; j2++)
+            busy[j] |= jack_of_port[j2] == j && rf_in[j2];
     }
     for (int f = 0; f < ST_NF && ok; f++) {
         double hz = st_freq_mhz[f] * 1e6;
@@ -158,15 +163,19 @@ static void parts(void)
 static bool source_there(void)
 {
     double hz = st_freq_mhz[0] * 1e6;
-    float dbm;
+    float dbm, silent;
     uint8_t off[N_SWITCH] = {0};
     selftest_part[PART_SOURCE] = R_FAIL;
-    if (!switches_set(off) || !synth_on(&hz, ST_POWER))
+    synth_off();                                    /* the user may have had it on; its supply takes 2 ms to fall */
+    hal_delay_us(20000);
+    if (!switches_set(off) || !level(ADC_DET_SOURCE, hz, &silent) || !synth_on(&hz, ST_POWER))
         return false;
     if (synth_die() != 7)
         return err(E_HARDWARE, "the source's chip does not give its number");
     hal_delay_us(500);
-    if (!level(ADC_DET_SOURCE, hz, &dbm) || fabsf(dbm - (SOURCE_DBM(ST_POWER) - 6)) > 6)
+    /* About -4 to -7 dBm are due here, and one AD8317 differs from the next by +6 to -3 dB (its intercept, 12 to 21 dBm): what
+     * counts is that the detector hears the source at all. Too little of it, and the readings that follow would be noise. */
+    if (!level(ADC_DET_SOURCE, hz, &dbm) || dbm < -20 || dbm < silent + 10)
         return err(E_HARDWARE, "the source's detector does not hear it");
     selftest_part[PART_SOURCE] = R_PASS;
     return true;
@@ -187,6 +196,10 @@ int selftest_run(void)
     setup_default(&none);
     setup_apply_internal(&none);
     parts();
+    for (int j = 1; j <= N_PORT; j++) {
+        float dbm;
+        rf_in[j] = selftest_part[PART_ADC] == R_PASS && selftest_part[PART_CHAIN] == R_PASS && meter_listen(&none, j, &dbm) != RF_QUIET;
+    }
     bool read = selftest_part[PART_ADC] == R_PASS && selftest_part[PART_CHAIN] == R_PASS && source_there() && measure();
     synth_off();
     if (read) {

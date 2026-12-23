@@ -14,6 +14,22 @@ Each section starts from `*RST`.
 - **The switches move together:** all that change go to "off, everything terminated" on one edge, and to their new throws on a second one, about
   0.1 ms later. The pattern is read back through the shift registers before and after each edge.
 
+## How much it stands
+
+| Where | At most | Because |
+|---|---|---|
+| **Any RF jack, whatever the board does** | **+18 dBm** | the standards and the loads of an idle I2 and I3 are 1/16 W; a port that is off takes 18.5 dBm at 10 MHz and 20 dBm from 100 MHz |
+| **DC on any RF jack** | **25 V, connected before it is switched on** | plugged in live, it charges the 10 nF at the jack through the switch. Up to 5 V may be plugged in live (estimate) |
+| From one jack to another, on a route that stays | +30 dBm from 100 MHz, +28 dBm at 10 MHz, into a good match | the switches' data sheet. See below |
+| A port that the source is connected to | about +5 dBm coming in | the source's chip |
+| TRIG IN | 0 to 5 V | |
+
+**Above +18 dBm, switch the RF off before every command and before the USB cable is pulled.** Whatever goes wrong or changes, the board turns all
+switches off, for a moment or for good: a new route, a step of a list, `*RST`, `*TST?`, the meter's limit, a watchdog reset, lost power. The signal
+then ends in a switch's own 50 ohm, which 22 dBm destroys. `:METer`, `:MEASure:POWer?`, `:LINK` and every standard hold to +18 dBm.
+
+TRIG OUT is a 3.3 V logic level behind 50 ohm, for a high-impedance input.
+
 ## Routes: which instrument is where
 
 ```
@@ -79,7 +95,7 @@ It refuses (101), and keeps what it had, if any jack reads more than 0.30 V from
 :ROUTe 1,B2                     ✗ -221
 ```
 
-`TERM` is the switch's own 50 ohm and what every port shows with no power and no firmware. `LOAD` is a resistor of its own. While an instrument
+`TERM` is the switch's own 50 ohm and what every port shows with no firmware running (without power: the data sheet does not say). `LOAD` is a resistor of its own. While an instrument
 sees a standard, the board's jack is terminated.
 
 ## The link: two board ports through 0 to 63.5 dB
@@ -107,12 +123,12 @@ The figure is what the attenuators are set to. The path itself adds 12 to 14 dB 
 :METer:POWer?                   → ...,UNDER
 :METer:CORRection 3,-1.5        # dB added to what is read at port 3, -30 to 30
 :METer:CORRection? 3            → -1.50
-:LIMit:POWer 0                  # dBm at the meter: above it, it is disconnected at once, with error 102. -30 to 6.5
+:LIMit:POWer 0                  # dBm at the meter: above it, it is disconnected at once, with error 102. -30 to 5.5
 :LIMit:POWer?                   → 0.00
 ```
 
-After the comma: `UNCAL` in range, by the AD8317's data sheet (typical slope and intercept) and by the computed losses of the pad (12.0 dB at 0.9 GHz,
-13.5 dB at 5.8 GHz) and of the path: expect 3 to 4 dB of error; `CORR` the same with your correction; `UNDER`, `OVER` outside what the
+After the comma: `UNCAL` in range, by the AD8317's data sheet (typical slope and intercept) and by the computed losses of the pad (11.9 dB)
+and of the path: expect 3 to 4 dB of error; `CORR` the same with your correction; `UNDER`, `OVER` outside what the
 detector tells within 1 dB. At the jack the range is about -36 to +10 dBm at 1 GHz.
 
 ## The self-test source
@@ -120,18 +136,22 @@ detector tells within 1 dB. At the jack the range is about -36 to +10 dBm at 1 G
 ```
 :SOURce:FREQuency 2.45GHz       # 23.4375 MHz to 6 GHz
 :SOURce:FREQuency?              → 2450000000    # what it really gives, to the nearest 6.25 kHz or better
-:SOURce:POWer 2                 # -4, -1, 2 or 5 dBm at the chip: 6 dB less at the switches
+:SOURce:POWer 2                 # the chip's setting: -4, -1, 2 or 5 dBm by its data sheet. About 10 dB less at the switches
 :SOURce:POWer?                  → 2
 :SOURce:STATe ON
 :SOURce:STATe?                  → ON
 :SOURce:LOCKed?                 → TRUE
-:SOURce:PORT 6                  # to a board port. Takes instrument 4's place; the DC limit holds
+:SOURce:PORT 6                  # to a board port. Takes instrument 4's place. Refused with DC there (101), or RF (104). FORCE
 :SOURce:PORT?                   → B6
 :SOURce:REFLectometer?          → ...,UNCAL     # dBm at its detector: the source plus what comes back, so the ripple tells
 :SOURce:STATe OFF
 ```
 
 It is off after power-up, after `*RST` and after every self-test.
+
+**A board that transmits can destroy the source's chip.** Before the source goes to a jack, the meter listens there and refuses it from about +5 dBm. It
+cannot while instrument 1 or AUX1 is routed, because it needs their place: then nothing is checked. The self-test listens at every board port and
+passes over one that transmits; it cannot listen at the instruments' jacks, so **switch the instruments' outputs off before `*TST?`**.
 
 ## Lists
 
@@ -260,3 +280,4 @@ the comparison stands about 2 dB less return loss than the data sheet's typical 
 | 101 | DC on the port |
 | 102 | the meter was disconnected: too much power |
 | 103 | the list stopped, for the reason given just before |
+| 104 | RF comes in at a port that the source was to be connected to |

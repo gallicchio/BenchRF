@@ -103,17 +103,18 @@ Which throw is what, for all 26 switches, read off the board: [`docs/PATHS.md`](
 - **I2 and I3 enter at a common pin, which has no termination inside.** The firmware parks each on a load when idle. With no firmware an
   instrument there sees an open.
 - **The link** joins two board ports through 0 to 63.5 dB in 0.25 dB steps (two PE43711), on the mode switches: it takes I1's and I4's places.
-- **Power:** an AD8317 behind a 12 to 13.5 dB pad on I1's mode switch: about -36 to +10 dBm at the jack.
+- **Power:** an AD8317 behind a 12 dB pad on I1's mode switch: about -36 to +10 dBm at the jack.
 - **The source:** a MAX2871, 23.4 MHz to 6 GHz, on I4's mode switch, with a second AD8317 that sees what comes back.
 - **DC sense** on the 8 board ports and the 4 instruments, always on, +-25 V, through 1 Mohm.
-- **The DC block cannot be switched out:** the switches' RF pins must sit at 0 V (*data sheet*). 100 nF, 50 V, at every jack.
+- **The DC block cannot be switched out:** the switches' RF pins must sit at 0 V (*data sheet*). 10 nF, 50 V, at every jack.
 - **Chaining:** a route leaves by an expand jack, over a coax jumper, to the same instrument's jack on the next board. A chain of three
   gives 24 ports. Each board has its own USB; a trigger in and a trigger out step them together.
 - **An LED at every jack,** coloured by the instrument that is connected; two buttons that step a port through its states by hand.
 - **From LibreCAL:** Touchstone sets on the unit, a read-only factory set, its command shapes. **From Opera Cake:** the LEDs, stored lists
   stepped by a timer or a trigger, the AUX jacks, stacking.
 
-**Limits at any jack:** +30 dBm and 25 V DC. **Into a port that is parked: +20 dBm** (*data sheet*).
+**Limits at any RF jack:** +18 dBm, and 25 V DC connected before it is switched on. The loads and standards are 1/16 W, and every "all off" puts what
+arrives into a switch's own 50 ohm. +30 dBm only along a route that stays (`docs/COMMANDS.md`, "How much it stands").
 
 ---
 
@@ -126,7 +127,7 @@ Both data sheets were read (`datasheets/pe42482ds.pdf`, `datasheets/pe42582ds.pd
 - **One footprint takes either.** Pin 7 is ground on the PE42482. On the PE42582 it is an optional external negative supply, grounded in normal use, as it is here.
 - **The PE42582 costs more and is not on JLCPCB's shelf:** 1 at JLCPCB; about 2,900 each at DigiKey and Mouser at $17 to $19 in ones (*search summary*). That is $200 to $350 more a board.
 - **Measure rev A from 9 kHz on the day it arrives.** LibreCAL is sold as 9 kHz to 6 GHz, yet its switch (PE426462, the six-throw sibling) is rated from 10 MHz (*data sheet*). So the family is in use below its rated edge at analyzer levels. A coupon and one route settle whether the PE42582 is ever needed.
-- **What limits the low end with either part:** the 100 nF blocking capacitors (a corner near 16 kHz, *est.*); the detector (from 1 MHz, *data sheet*); and power, since below 1 MHz the PE42582 takes only about +12 to +16 dBm (*data sheet*, Figure 2).
+- **What limits the low end with either part:** the 10 nF blocking capacitors (a corner near 160 kHz, *est.*); the detector (from 1 MHz, *data sheet*); and power, since below 1 MHz the PE42582 takes only about +12 to +16 dBm (*data sheet*, Figure 2).
 - **Both parts have a spur near 5 MHz** from an internal charge pump, typically -162 dBm/Hz (*data sheet*). Only the PE42582 can remove it, with the external -3 V.
 
 ### Figures from the data sheet (PE42482, DOC-75785-5, 09/2026)
@@ -139,7 +140,7 @@ Both data sheets were read (`datasheets/pe42482ds.pdf`, `datasheets/pe42582ds.pd
 | Return loss, active throw, typical (dB) | 24-25 | 23-24 | 17-24 | 15-21 | 12-26 |
 
 - **Power:** 33 dBm through above 100 MHz, about 28 dBm at 10 MHz. **Into a terminated port: 20 dBm** (absolute maximum 22). Hot switching: 20 dBm above 100 MHz.
-- **A board output that may be parked must stay under +20 dBm.** CostasLink-FMC's +20 dBm transmitter is on that limit and needs its pad.
+- **A board output must stay under +18 dBm.** CostasLink-FMC's +20 dBm transmitter is above that and needs its pad.
 - **RF pins at 0 V DC.** Control inputs to 3.6 V. Supply 2.3 to 5.5 V, 120 uA.
 - **Switching** 227 ns; settled to 0.05 dB in 0.87 us typical, 1.4 us maximum.
 - **Pins and land pattern:** `gen/lib.py` and `gen/footprints.py`, compared with the data sheet by a second reader ([`docs/PIN_AUDIT.md`](docs/PIN_AUDIT.md)).
@@ -167,13 +168,13 @@ The standards that the instrument sees on the extras switch check the analyzer a
 
 | | Wanted (the brief) | Computed |
 |---|---|---|
-| Loss of a route, typical switches | 4 dB at 1 GHz, 8 dB at 6 GHz | 3.7 to 5.8 dB at 1 GHz, 4.9 to 7.4 at 3 GHz, 6.0 to 9.5 at 6 GHz |
-| The same with the data sheet's largest losses | | at most 7.0, 11.2 and 14.8 dB at 1, 3 and 6 GHz |
+| Loss of a route, typical switches | 4 dB at 1 GHz, 8 dB at 6 GHz | 3.8 to 5.8 dB at 1 GHz, 4.9 to 7.4 at 3 GHz, 6.1 to 9.6 at 6 GHz |
+| The same with the data sheet's largest losses | | at most 7.1, 11.1 and 14.8 dB at 1, 3 and 6 GHz |
 | Isolation between routes that are on together | 60 dB at 1 GHz, 45 dB at 6 GHz | 60 dB at 1 GHz for the worst of 336 pairs (one is a hair under), 94 for the middle one; 47 dB at 6 GHz for the worst, 66 for the middle one |
-| Return loss at a board jack | 12 dB to 6 GHz | 21, 14 and 11 dB at 1, 3 and 6 GHz in the middle case; 15, 8 and 6 in the worst twentieth |
+| Return loss at a board jack | 12 dB to 6 GHz | 21, 14 and 15 dB at 1, 3 and 6 GHz in the middle case; 15, 9 and 8 in the worst twentieth |
 | Loss on a chained board | add about 3 dB at 6 GHz | add about 3 to 4 dB (*est.*) |
 | Repeatability of a route | 0.05 dB and 0.5 degree at 6 GHz | a guess until measured |
-| Largest level | +30 dBm through; +20 dBm into a parked port | the data sheet |
+| Largest level | +30 dBm through; +20 dBm into a parked port | +18 dBm at any jack (the 1/16 W loads); +30 dBm along a route that stays |
 
 - **The line:** 0.32 mm with 0.25 mm gaps over 0.21 mm of 7628 (JLC06161H-7628): 50.6 ohm, 0.0055, 0.0143 and 0.0266 dB/mm at 1, 3 and
   6 GHz (*solved*). Lines run up and down on the top and across on the bottom, each with its own ground plane.
@@ -275,7 +276,7 @@ The list with codes, stock and prices is made with the order: `mfg/release/Bench
 | About 200 x 105 mm | 200 x 74 mm | shorter lines |
 | Parts $220 a board, SMA jacks $26 | $276, jacks $77 | today's prices |
 | A check standard | two: 100 and 25 ohm | a throw was free, and 25 ohm reads on the other side of 50 |
-| Return loss 12 dB to 6 GHz | 11 dB in the middle case, 6 dB in the worst twentieth, at 6 GHz | three or four switches' own reflections add |
+| Return loss 12 dB to 6 GHz | 14 dB or better in the middle case, 8 dB in the worst twentieth | three or four switches' own reflections add |
 | Parked ports see 50 ohm | about 15 to 18 dB return loss (typical) | the switch's own termination |
 | Shield frames, coupons on break-off rails | dropped; coupons can be a board of their own | solved isolation is carried by ground vias; rails cannot stand where jacks are |
 | The switches' leakage limits isolation | neighbouring lines and vias do | solved |

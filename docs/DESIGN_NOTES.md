@@ -11,7 +11,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 - **The line is 0.32 mm with 0.25 mm gaps,** 50.6 ohm. A wider line over a deeper plane was solved first, because the brief thought loss
   the first problem (`sim/lines/line_study.py`). It saves little on this laminate, where the dielectric loses most, and its vias and
   neighbours cost more.
-- **FR-4** is Jason's choice for rev A. At 6 GHz the line is 1 to 3.5 dB of a route's 6 to 9; the switches are most of the rest.
+- **FR-4** is Jason's choice for rev A. At 6 GHz the line is 1 to 3.5 dB of a route's 6 to 9.6; the switches are most of the rest.
 - **Vias stand in pads,** filled and capped, which JLCPCB does free on six layers.
 
 ## Where the RF parts stand
@@ -37,6 +37,10 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 - **Off between two settings.** Every change goes by "all off" for about 0.1 ms, so that no two instruments ever meet through a port.
 - **The ESD diode is behind the blocking capacitor,** at 0 V. In front of it a jack with DC on it would sit nearer the diode's limit, and
   could not take 25 V. ESD103-B1-02EL works to +-15 V: +30 dBm is 10 V peak, so it costs no level. 0.13 pF.
+- **10 nF blocks, not 100:** a DC level plugged in live charges the capacitor through the switch, whose ESD rating is about 0.1 uC. 10 nF at 5 V is half
+  of that, at 25 V 2.5 times: hence "connect DC first". The price is 1.6 ohm at 10 MHz.
+- **The limit on the board is +18 dBm,** not the +30 dBm that a route stands: the loads and standards are 1/16 W, and every "all off" (a new route, a fault, a
+  pulled USB cable) puts what arrives into a switch's own 50 ohm, absolute maximum 22 dBm. An independent review found it; the first text said +30.
 - **The DC tap is 1 Mohm on the jack itself** and a divider to half the ADC's reference: -25 to +25 V fits the ADC, and an empty jack floats to
   +1.25 V, which is how the board knows it is empty. The price: a true bias between 0.95 and 1.55 V looks like nothing.
 - **Three 3.3 V supplies:** logic, RF, and the source's own, which is off except when it is used.

@@ -337,7 +337,7 @@ SW_LOSS = {                                             # PE42482 data sheet, ty
     1e9: {"RF1": 0.8, "RF8": 0.8, "RF2": 1.0, "RF7": 1.0, "RF3": 1.0, "RF6": 1.0, "RF4": 1.1, "RF5": 1.1},
     6e9: {"RF1": 1.1, "RF8": 1.1, "RF2": 1.3, "RF7": 1.3, "RF3": 1.2, "RF6": 1.2, "RF4": 1.4, "RF5": 1.4}}
 VIA_LOSS = {1e9: 0.01, 6e9: 0.05}                       # est: a transition's own loss beside its mismatch
-CAP_LOSS = {1e9: 0.03, 6e9: 0.12}                       # est: 100 nF 0402
+CAP_LOSS = {1e9: 0.03, 6e9: 0.12}                       # est: 10 nF 0402
 JACK_LOSS = {1e9: 0.03, 6e9: 0.12}                      # est: the end launch and half its mated pair
 
 

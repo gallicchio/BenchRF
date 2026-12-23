@@ -84,7 +84,7 @@ def draw(c, which):
     y = 71.12 + 2 * 56 * G - 9 * G
     zero, slope, lo, hi = dc_range("I%d" % which[0])
     note(20.32, y,
-         "Every line here is 50 ohm, AC coupled at its jack (100 nF, 50 V): the switches' RF pins must stay at 0 V DC (PE42482 data sheet, front "
+         "Every line here is 50 ohm, AC coupled at its jack (10 nF, 50 V): the switches' RF pins must stay at 0 V DC (PE42482 data sheet, front "
          "page).\n- Loss at 4 to 6 GHz: 1.1 to 1.4 dB typical in each switch (Table 3).\n- With no firmware the 10 k resistors hold V4 "
          "high and V3 V2 V1 low, which ends every throw of every switch in 50 ohm (Table 5).", cols=66)
     note(20.32 + 62 * G, y,

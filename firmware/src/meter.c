@@ -89,3 +89,21 @@ bool meter_visit(int port, double hz, float *dbm, int *range)
         ok = setup_apply_internal(&was) && ok;
     return ok;
 }
+
+int meter_listen(const setup *with, int port, float *dbm)
+{
+    setup was = *setup_now(), s = *with;
+    float v, limit = detector_guard_volts(RF_LIMIT_DBM, 0);
+    s.source = 0;
+    s.meter = (uint8_t)port;
+    s.end[port] = U_JACK;
+    if (!setup_fits(&s))
+        return RF_NOT_FREE;
+    bool ok = setup_apply_internal(&s);
+    hal_delay_us(SETTLE_US);
+    ok = ok && adc_read(ADC_DET_METER, 0, READINGS, &v);
+    if (!setup_apply_internal(&was) || !ok)
+        return RF_FAILED;
+    *dbm = detector_dbm(v, 1e9, &(int){0});
+    return v < limit ? RF_HEARD : RF_QUIET;
+}

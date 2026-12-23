@@ -144,9 +144,9 @@ def par(*z):
 
 
 def pad_db(det, f_ghz, zin):
-    """What the pad takes off: dB from the power a 50 ohm line brings to the pad's input to the reading at INHI, which
-    the data sheet counts as volts into 50 ohm. The pad was cut for a 50 ohm load; what loads it is the detector's own
-    input and whatever resistors the circuit puts there."""
+    """What the pad takes off: dB between the power a 50 ohm line brings to the pad's input and the power that would give
+    the same volts at INHI in the data sheet's own circuit, for which its slope and intercept hold: a 50 ohm source and
+    52.3 ohm across the input. The detector's own loading is in both, and as both drive it from about 26 ohm it cancels."""
     src, out, inhi = pad_nodes(det)
     series = sum(1 / o for o, other in resistors(out) if other == src)
     load = [complex(o) for o, other in resistors(out) + resistors(inhi) if other == "GND"]
@@ -156,7 +156,8 @@ def pad_db(det, f_ghz, zin):
     shunt = [complex(o) for o, other in resistors(src) if other == "GND"]
     zi = par(*(shunt + [1 / series + zl]))
     v = 2 * zi / (50 + zi) * zl / (zl + 1 / series)                      # against a matched line's voltage
-    return -20 * math.log10(abs(v))
+    zd = par(52.3, *load[-2:])
+    return -20 * math.log10(abs(v / (2 * zd / (50 + zd))))
 
 
 # ---- losses ---------------------------------------------------------------------------------------------------

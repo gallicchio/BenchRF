@@ -26,7 +26,7 @@ static const char *serial = "SIM00001";
 static const char help[] =
     "state | trace JACK | dc JACK VOLTS|open | rf JACK DBM MHZ|off | temp C\\n"
     "stuck_switch NAME THROW|off (0: terminated) | stuck_shift CHIP BIT LEVEL|off | stuck_output CHIP BIT LEVEL|off\\n"
-    "standard NAME THROW OHMS|off | i2c_dead ADDRESS|off | rail_dead 0|1 | synth_dead 0|1 | flash_dead 0|1\\n"
+    "standard NAME THROW OHMS|off | i2c_dead ADDRESS|off | rail_dead 0|1 | synth_dead 0|1 | source_level DB | flash_dead 0|1\\n"
     "flash_die N (the power goes in the middle of the Nth program or erase from now) | flash_spoil ADDRESS (flips a bit)\\n"
     "model DELAY LOSS SWITCH_NS (factors on what was computed, a switch's delay) | lengths MM SEED (every line off by up to this)\\n"
     "mismatch CLOSED OFF SEED (what a switch itself reflects, 0 to 1)\\n"
@@ -181,6 +181,8 @@ static bool side(char *line)
             S.dead[strtol(v[1], NULL, 0) & 127] = true;
     } else if (!strcmp(v[0], "rail_dead") && n == 2) {
         S.rail_dead = x != 0;
+    } else if (!strcmp(v[0], "source_level") && n == 2) {
+        S.source_level = x;
     } else if (!strcmp(v[0], "synth_dead") && n == 2) {
         S.synth_dead = x != 0;
     } else if (!strcmp(v[0], "flash_dead") && n == 2) {

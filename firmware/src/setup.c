@@ -5,6 +5,7 @@
 #include "adc.h"
 #include "atten.h"
 #include "errors.h"
+#include "meter.h"
 #include "switches.h"
 #include "util.h"
 
@@ -191,6 +192,22 @@ bool port_dc_ok(int port, bool say)
     return say ? err(E_DC, "port %d is at %s V; FORCE connects anyway", port, fmt_fixed(t, v, 2)) : false;
 }
 
+/* A board that transmits into the source's chip can destroy it. Where instrument 1 is in use the meter cannot listen, and the
+ * source is connected unheard, as the command page says. */
+static bool port_rf_ok(const setup *s, int port)
+{
+    float dbm;
+    char t[24];
+    switch (meter_listen(s, port, &dbm)) {
+    case RF_HEARD:
+        return err(E_RF, "about %s dBm comes in at port %d; FORCE connects the source anyway", fmt_fixed(t, dbm, 0), port);
+    case RF_FAILED:
+        return err(E_HARDWARE, "port %d cannot be listened to; FORCE connects without", port);
+    default:
+        return true;
+    }
+}
+
 /* An instrument, the link or the source at a port's jack, as sw has it. The meter is behind the port's blocking capacitor
  * and has nothing to lose: it is let through. */
 static bool at_jack(const setup *s, const uint8_t sw[N_SWITCH], int port)
@@ -245,5 +262,8 @@ bool setup_apply(const setup *s, bool force)
         if (at_jack(s, sw, j) && !(at_jack(&now, switches_now(), j) && setup_user(s, j) == setup_user(&now, j)))
             if (!port_dc_ok(j, true))
                 return false;
+    int j = s->source;
+    if (j && !force && at_jack(s, sw, j) && !(now.source == j && at_jack(&now, switches_now(), j)) && !port_rf_ok(s, j))
+        return false;
     return commit(s, sw);
 }

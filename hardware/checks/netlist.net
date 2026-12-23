@@ -1236,11 +1236,11 @@
 		)
 		(comp
 			(ref "C1211")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -1257,7 +1257,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -1296,11 +1296,11 @@
 		)
 		(comp
 			(ref "C1212")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -1317,7 +1317,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -1356,11 +1356,11 @@
 		)
 		(comp
 			(ref "C1221")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -1377,7 +1377,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -1416,11 +1416,11 @@
 		)
 		(comp
 			(ref "C1222")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -1437,7 +1437,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -1476,11 +1476,11 @@
 		)
 		(comp
 			(ref "C1223")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -1497,7 +1497,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -1536,11 +1536,11 @@
 		)
 		(comp
 			(ref "C1224")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -1557,7 +1557,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -1596,11 +1596,11 @@
 		)
 		(comp
 			(ref "C1231")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -1617,7 +1617,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -4411,11 +4411,11 @@
 		)
 		(comp
 			(ref "C1213")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -4432,7 +4432,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -4471,11 +4471,11 @@
 		)
 		(comp
 			(ref "C1214")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -4492,7 +4492,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -4531,11 +4531,11 @@
 		)
 		(comp
 			(ref "C1225")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -4552,7 +4552,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -4591,11 +4591,11 @@
 		)
 		(comp
 			(ref "C1226")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -4612,7 +4612,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -4651,11 +4651,11 @@
 		)
 		(comp
 			(ref "C1227")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -4672,7 +4672,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -4711,11 +4711,11 @@
 		)
 		(comp
 			(ref "C1228")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -4732,7 +4732,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -4771,11 +4771,11 @@
 		)
 		(comp
 			(ref "C1232")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -4792,7 +4792,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -7946,11 +7946,11 @@
 		)
 		(comp
 			(ref "C1201")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -7967,7 +7967,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -8006,11 +8006,11 @@
 		)
 		(comp
 			(ref "C1202")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -8027,7 +8027,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -8066,11 +8066,11 @@
 		)
 		(comp
 			(ref "C1203")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -8087,7 +8087,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -8126,11 +8126,11 @@
 		)
 		(comp
 			(ref "C1204")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -8147,7 +8147,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -13074,11 +13074,11 @@
 		)
 		(comp
 			(ref "C1205")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -13095,7 +13095,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -13134,11 +13134,11 @@
 		)
 		(comp
 			(ref "C1206")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -13155,7 +13155,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -13194,11 +13194,11 @@
 		)
 		(comp
 			(ref "C1207")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -13215,7 +13215,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -13254,11 +13254,11 @@
 		)
 		(comp
 			(ref "C1208")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -13275,7 +13275,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -19837,11 +19837,11 @@
 		)
 		(comp
 			(ref "C666")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -19858,7 +19858,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -19897,11 +19897,11 @@
 		)
 		(comp
 			(ref "C667")
-			(value "100n 50V")
+			(value "10n 50V")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C307331")
+					(name "LCSC") "C15195")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
 				(field
@@ -19918,7 +19918,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C307331")
+				(value "C15195")
 			)
 			(property
 				(name "Sheetname")
@@ -46320,7 +46320,7 @@
 		(net
 			(code "335")
 			(name "VLED")
-			(class "Default")
+			(class "Power")
 			(node
 				(ref "C1000")
 				(pin "1")

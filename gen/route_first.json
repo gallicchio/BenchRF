@@ -1,1 +1,1 @@
-["DET_SOURCE", "RF_DAT", "RF_CLK"]
+["SR_8", "SR_1", "SYN_PWR_EN", "SR_LATCH", "SR_CLK", "SR_OE_N", "DET_SOURCE", "RF_DAT", "RF_CLK"]

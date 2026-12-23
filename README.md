@@ -9,14 +9,15 @@ standards at the far end of every route. A board is cabled once; after that, sof
 sheet, and the firmware has run on a simulated board only.**
 
 - **4 instrument ports to 8 board ports,** any to any, four routes at once. Boards chain to 16 or 24 ports.
-- **10 MHz to 6 GHz.** A route loses about 4 to 6 dB at 1 GHz and 6 to 9 dB at 6 GHz (computed); each is measured once and corrected.
+- **10 MHz to 6 GHz.** A route loses about 4 to 6 dB at 1 GHz and 6 to 9.6 dB at 6 GHz (computed); each is measured once and corrected.
 - **Short, open, load, 100 ohm and 25 ohm on every board port,** facing the analyzer, so that a calibration can be refreshed with nobody in the room.
 - **A link** between any two board ports through 0 to 63.5 dB, a **power meter**, a **source** for the self-test, **DC sense** on every port.
-- **Every port that is not routed sees 50 ohm,** the board ports also with no power and no firmware.
+- **Every port that is not routed sees 50 ohm,** the board ports also with no firmware running.
 - **It speaks like an instrument:** text commands over a USB serial port ([`docs/COMMANDS.md`](docs/COMMANDS.md)).
 - **200 x 74 mm, six layers,** 22 SMA jacks, all parts fitted by JLCPCB. A printed case ([`mech/`](mech/README.md)).
 
-**At any jack: +30 dBm and 25 V DC at most. Into a port that is not routed: +20 dBm.**
+**At any RF jack: +18 dBm and 25 V DC at most, the DC connected before it is switched on.** What more a steady route stands, and why no more:
+[`docs/COMMANDS.md`](docs/COMMANDS.md#how-much-it-stands).
 
 It is one of two boards of a "self-driving bench"; the other is [BenchPower](https://github.com/gallicchio/BenchPower), an isolated USB hub and
 power unit.
@@ -28,6 +29,7 @@ power unit.
 | [`PLAN.md`](PLAN.md) | What it is, what it should do, what it costs, the first tests |
 | [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) | What can go wrong with rev A, and how many to order |
 | [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) | Why it is as it is |
+| [`docs/REVIEWS.md`](docs/REVIEWS.md) | What the reviews found, and what was done |
 | [`docs/PATHS.md`](docs/PATHS.md) | Every signal path, hop by hop, read off the board file |
 | [`docs/PIN_AUDIT.md`](docs/PIN_AUDIT.md) | Every pin against its data sheet, by a second reader |
 | [`hardware/`](hardware) | The KiCad 10 project. **Written by scripts in `gen/`: change those** |

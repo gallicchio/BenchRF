@@ -51,7 +51,7 @@ extern const adc_channel adc_channels[];
 typedef struct { float ghz, slope_mv, intercept_dbm, pad_db, max_dbm, min_dbm; } detector_point;  /* max, min: at the pad */
 extern const detector_point detector_table[];
 #define N_DETECTOR 6
-#define METER_MAX_DBM 6.5f                       /* above this, at some frequency, the detector no longer tells how much */
+#define METER_MAX_DBM 5.5f                       /* above this, at some frequency, the detector no longer tells how much */
 
 /* dB from a board jack to the meter's pad at two frequencies: a straight line between and beyond them */
 #define LOSS_F1_GHZ 1.0f

@@ -100,12 +100,13 @@ def switches(c):
 
 def jacks(c):
     """Every jack has a blocking capacitor (the switches' RF pins must sit at 0 V DC); the board ports have an ESD diode
-    on the switch side of it as well. Board ports and instruments have a DC tap on the jack's side."""
+    on the switch side of it as well. 10 nF and not more: a DC level plugged in live charges it through the switch
+    (design_reviews/2026-12-23_Claude-Opus-5.6_values, finding 4). 1.6 ohm at 10 MHz. Board ports and instruments have a DC tap on the jack's side."""
     for name, ref in JACK.items():
         c.block = "ports" if name[0] == "B" else "trunk"
         jn, pn = JACK_NETS[name]
         c.add(ref, lib.sma(), SIG=jn, GND="GND")
-        c.two("C12%s" % ref[1:].zfill(2), C("100n 50V"), jn, pn)
+        c.two("C12%s" % ref[1:].zfill(2), C("10n 50V"), jn, pn)
         if name[0] == "B":
             c.two("D%s" % ref[1:], lib.esd_rf(), pn, "GND")
 
@@ -213,8 +214,8 @@ def source(c):
     # open-collector outputs: 50 ohm to the supply at each, flat from the bottom of the band to the top
     c.two("R657", R("49R9 0.1%"), rail, "RFA_P")
     c.two("R658", R("49R9 0.1%"), rail, "RFA_N")
-    c.two("C666", C("100n 50V"), "RFA_P", "SRC_A")
-    c.two("C667", C("100n 50V"), "RFA_N", "SRC_B")
+    c.two("C666", C("10n 50V"), "RFA_P", "SRC_A")
+    c.two("C667", C("10n 50V"), "RFA_N", "SRC_B")
     c.two("R659", R("49R9 0.1%"), "SRC_B", "GND")
     c.two("R660", R("16R5"), "SRC_A", "SRC_STAR")       # the splitter: 16.5 ohm in each arm, 6 dB to each
     c.two("R661", R("16R5"), "SRC_STAR", "SOURCE")

@@ -10,4 +10,6 @@ bool source_set(double hz, int power);      /* checked by the caller; on at once
 bool source_reflectometer(float *dbm, int *range);
 double source_hz(void);
 int source_power(void);                     /* 0 to 3 */
-#define SOURCE_DBM(p) (-4 + 3 * (p))        /* at the chip; 6 dB less after the splitter */
+/* The chip's own figures, which its data sheet gives with a choke to the supply (MAX2871 p. 5, note 4). This board has 50 ohm there,
+ * which takes 3 to 6 dB, and the splitter takes 6: at its largest setting about -4 to -7 dBm reach the switches. Not measured. */
+#define SOURCE_DBM(p) (-4 + 3 * (p))

@@ -347,8 +347,8 @@ BLOCK_X = 78.5                                          # who, what, when: the n
 BLOCK = [(BI.TITLE, 6.6, 3.0)]
 for _k, (_t, _h) in enumerate((("4 instruments to 8 board ports, 10 MHz to 6 GHz", 0.9), ("by " + BI.AUTHORS, 0.9), (BI.URL, 0.9),
                                ("rev %s  %s" % (BI.REV, BI.DATE), 0.8), ("CERN-OHL-P-2.0 hardware, MIT firmware", 0.8),
-                               ("RF jacks: +30 dBm, 25 V DC at most", 1.0),
-                               ("a port that is not routed: +20 dBm", 1.0), ("trigger jacks: 0 to 5 V", 1.0))):
+                               ("RF jacks: +18 dBm, 25 V DC at most", 1.0),
+                               ("connect DC first, then switch it on", 1.0), ("trigger jacks: 0 to 5 V", 1.0))):
     BLOCK.append((_t, 10.2 + 1.7 * _k, _h))
 
 

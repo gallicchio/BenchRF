@@ -28,7 +28,7 @@ read in it.
 | Xinglight XL-1615RGBC | `datasheets/xl1615rgbc_C41413180.pdf` | lcsc.com | 2026-12-23 | Compared with the above and not used |
 | ST USBLC6-2SC6 | `datasheets/usblc6.pdf` | st.com, by way of another of his boards | 2026-12-23 | Figure 1 (pins) |
 | Amphenol RF 132322, end-launch SMA | `datasheets/amphenol_132322_C42394535.pdf` | lcsc.com | 2026-12-23 | The drawing: the land, the pin's length, the slot for a 1.57 mm board, 50 ohm, VSWR 1.3 at most to 18 GHz |
-| Samsung CL05B104KB54, 100 nF 50 V 0402 | `datasheets/cl05b104kb54_C307331.pdf` | lcsc.com | 2026-12-23 | Voltage, tolerance, size. **It has no S-parameters: the blocking capacitors' loss at 6 GHz is an estimate** |
+| Samsung CL05B103KB5NNNC, 10 nF 50 V 0402, and the maker's catalogue | `datasheets/cl05b104kb54_C307331.pdf` (the catalogue) | lcsc.com | 2026-12-23 | The part number by the catalogue's code: X7R, 10 nF, 10 %, 50 V. The part's own sheet at LCSC did not download. **It has no S-parameters: the blocking capacitors' loss at 6 GHz is an estimate** |
 | Yageo RT0402, thin film | `datasheets/rt0402_C852809.pdf` | lcsc.com | 2026-12-23 | Tolerance, power, size. **No high-frequency data: the standards' residuals are to be characterized on the board** |
 | 4 x 10 k array | `datasheets/rarray4x10k_C25725.pdf` | lcsc.com | 2026-12-23 | Pins, size |
 | HRO TYPE-C-31-M-12, USB-C jack | `datasheets/usbc_type-c-31-m-12_C165948.pdf` | lcsc.com | 2026-12-23 | By the pin auditor: the drawing, pad order, the board's edge |

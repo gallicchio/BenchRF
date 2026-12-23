@@ -118,8 +118,14 @@ def launches(R, board):
         m = 0.2                                         # a track's half width and the grid's step past the void's edge
         y0, y1 = sorted((Y(0), Y(LG.VOID_LEN + m)))
         R.keepout(x - hw - m, y0, x + hw + m, y1, [IN2, IN3], via=True)
+        y2, y3 = sorted((Y(LG.PAD_LEN), Y(b + 0.1)))    # no via where the top pour stands back round the taper
+        R.keepout(x - g0 - 0.25, y2, x + g0 + 0.25, y3, [], via=True)
         R.keepout(x - hw - m, y0, x + hw + m, y1, [BK], via=False)
         ground_pads(R, [(x + s * LG.PITCH, Y(d)) for s in (-1, 1) for d in LG.GND_VIAS_X])
+        for x0, d0, x1, d1 in LG.group(name):
+            y0, y1 = sorted((Y(d0), Y(d1)))
+            rule_area(board, ["In1.Cu"], [(x + x0, y0), (x + x1, y0), (x + x1, y1), (x + x0, y1)], name="group " + name)
+            R.keepout(x + x0 - m, y0 - m, x + x1 + m, y1 + m, [IN2], via=True)
     for ref in ("J41", "J42"):
         jx, jy, _ = PL.P[ref]
         ground_pads(R, [(jx + d, jy + s * LG.PITCH) for s in (-1, 1) for d in LG.GND_VIAS_X])

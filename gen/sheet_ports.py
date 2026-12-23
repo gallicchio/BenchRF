@@ -71,7 +71,7 @@ def draw(c, ports):
     zero, slope, lo, hi = dc_range("B%d" % ports[0])
     note(20.32 + 62 * G, y,
          "The jacks\n"
-         "- 50 ohm, AC coupled: the switches' RF pins must stay at 0 V DC (PE42482 data sheet, front page), so every jack has a 100 nF, 50 V "
+         "- 50 ohm, AC coupled: the switches' RF pins must stay at 0 V DC (PE42482 data sheet, front page), so every jack has a 10 nF, 50 V "
          "capacitor.\n"
          "- The ESD diode, ESD103-B1, stands behind the capacitor, where a board's DC does not reach it: 15 V working, 21 V "
          "trigger, 0.13 pF typical (its data sheet).\n"

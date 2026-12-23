@@ -40,6 +40,7 @@ typedef struct {
     double temp;
     bool dead[128];                 /* I2C addresses that do not answer */
     bool rail_dead, synth_dead;
+    double source_level;        /* dB more or less from the source than it should give, or that its detector reads */
     sim_breaches breach;
     long latches;                   /* latch edges that changed a switch */
     long trig_out, trig_in, led_frames;

@@ -29,6 +29,7 @@ enum {
     E_DC = 101,               /* DC on a port that an instrument was to be connected to */
     E_METER_LEFT = 102,       /* the meter was disconnected: too much power */
     E_LIST_STOPPED = 103,
+    E_RF = 104,               /* RF comes in at a port that the source was to be connected to */
 };
 
 /* Queue an error; detail (printf-style) follows the standard text after a semicolon. Returns false, so that a command can

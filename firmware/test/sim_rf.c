@@ -135,6 +135,10 @@ void sim_trace(int jack, char *out, size_t size)
         snprintf(out + n, size - n, " > %s", w.kind < 0 ? "TERM" : w.kind == W_JACK ? sim_jack_name[l->sw] : kind_name[w.kind]);
 }
 
+/* From the chip's setting to the switches and to its detector: 6 dB in the splitter, and 3 to 6 dB because its outputs have 50 ohm
+ * to the supply where the data sheet's figures have a choke. */
+#define SRC_DOWN_DB 10.5
+
 static double mw(double dbm) { return pow(10, dbm / 10); }
 
 double sim_meter_dbm(void)
@@ -145,7 +149,7 @@ double sim_meter_dbm(void)
     if (y.hz > 0 && pin_of(W_SOURCE, 0, -1, &sw, &pin)) {
         walk_end w = walk(sw, pin, y.hz, NULL, 0);
         double db = S.mm[sw][pin] * between(sim_mm_loss, y.hz) * S.loss_is + w.db;
-        sum += mw(y.dbm - 6 - (w.kind == W_METER ? db : LEAK_DB));
+        sum += mw(y.dbm + S.source_level - SRC_DOWN_DB - (w.kind == W_METER ? db : LEAK_DB));
     }
     for (int j = 0; j < N_JK; j++)
         if (isfinite(S.rf_dbm[j]) && pin_of(W_JACK, j, -1, &sw, &pin)) {
@@ -179,7 +183,7 @@ double sim_way(double hz, double *db, double *ns)
 double sim_reflectometer_dbm(void)
 {
     sim_synth y = sim_synth_now();
-    return y.hz <= 0 ? FLOOR_DBM : y.dbm - 6 + 20 * log10(cabs(1 + 0.5 * from_source(y.hz).back));
+    return y.hz <= 0 ? FLOOR_DBM : y.dbm + S.source_level - SRC_DOWN_DB + 20 * log10(cabs(1 + 0.5 * from_source(y.hz).back));
 }
 
 /* The AD8317 by the two output voltages its data sheet (Rev. D, table 1) gives at each frequency, for -10 and -40 dBm: the

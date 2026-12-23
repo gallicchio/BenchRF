@@ -90,7 +90,7 @@ coils; diodes. Its 69 quotations were looked up again by a script. Nine faults p
   its regulator off until GPIO19 goes high. I2C addresses 0x48, 0x49 and 0x4A. Flash /WP and /HOLD high.
 - *Supplies:* each supply pin has its capacitor. Apart from U91 (finding 5) the farthest are U1's pins 6, 11, 20 and 23, at
   4.5 to 5.2 mm.
-- *RF pins at 0 V DC:* every jack and the synthesizer's output are blocked by 100 nF, 50 V.
+- *RF pins at 0 V DC:* every jack and the synthesizer's output are blocked by a capacitor, 50 V (100 nF at the audit, 10 nF since).
 - *LEDs:* DO to DI from D101 to D123; D101 to D122 each sit 5.2 mm from the jack that `led_order` in the firmware names.
 - *Diodes:* all are bidirectional or arrays. The trigger jacks' PESD5V0R1BSF is for 5 V signals at most.
 

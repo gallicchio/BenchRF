@@ -21,4 +21,17 @@ VOID_LAYERS = tuple(stack.INNER)       # every inner layer voided under the pad:
 VOID_W, VOID_LEN = 3.0, PAD_LEN
 TAPER = 0.25                           # pad to line: 22.5 dB or better to 6 GHz; at 0.6 mm only 17.5 (sim/launch/README.md)
 GND_VIAS_X = (0.9, 2.1, 3.3)           # down each ground pad, distance from the edge
+# In1's ground is opened under the parts behind each jack, so that their pads, wider than the line, do not load it; In2 has a
+# patch of ground there and no tracks. x from the line's middle (a DC tap is on +x), y from the board's edge.
+# Solved in sim/aslaid/jack_group.py (its board_g, inst_a and aux_d), by kind of jack
+GROUP = {"board": [(-0.90, 4.70, 1.05, 6.60), (-0.90, 6.60, 0.30, 7.90)],       # odd ports: the diode's ground pad is on +x
+         "even": [(-0.90, 4.70, 1.05, 6.60), (-0.30, 6.60, 0.90, 7.90)],        # even ports: it is on -x (gen/place.py)
+         "inst": [(-0.45, 4.90, 1.05, 6.50)], "aux": [(-0.35, 4.90, 0.35, 6.50)]}
+
+
+def group(name):
+    """The openings under jack `name`'s parts."""
+    return GROUP["inst" if name[0] == "I" else "aux" if name[0] != "B" else "board" if int(name[1:]) % 2 else "even"]
+
+
 STUB = 0.3                             # the line's start beyond the taper, for the router to meet

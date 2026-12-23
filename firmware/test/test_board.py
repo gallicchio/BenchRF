@@ -15,7 +15,7 @@ from simboard import Board                                              # noqa: 
 import rfplan as RP                                                     # noqa: E402
 
 CONFLICT, RANGE, ILLEGAL, HARDWARE, STORAGE, PROTECTED = -221, -222, -224, -240, -250, -258
-DC, METER_LEFT, LIST_STOPPED = 101, 102, 103
+DC, METER_LEFT, LIST_STOPPED, RF = 101, 102, 103, 104
 JACKS = ["B%d" % k for k in range(1, 9)] + ["I%d" % k for k in range(1, 5)] + ["AUX1", "AUX2"] + \
         ["E%d%s" % (i, c) for i in range(1, 5) for c in "AB"]
 OHMS = {"SHORT": "SHORT", "OPEN": "OPEN", "LOAD": "49.9", "R100": "100", "R25": "24.9"}
@@ -352,7 +352,7 @@ def test_meter_limit_at_any_frequency(b):
         b.errors()
         b.side("rf B2 off")
         b.do(":METer:FREQuency UNKNOWN")
-        b.do(":LIMit:POWer 6")
+        b.do(":LIMit:POWer 5")
 
 
 def test_meter_without_its_adc(b):
@@ -833,3 +833,39 @@ def test_selftest_passes_over_a_jack_in_use(b):
     b.side("advance 0.1")
     assert b.ask("*TST?") == "0" and b.ask(":SELFtest:UNTESTED?") == "E4 JACK"
     assert b.ask(":SELFtest:SUMMary?") == "PASS,179,0,0,1,28"
+
+
+# ---- RF coming in where the source is to go -----------------------------------------------------------------------
+
+def test_source_is_kept_from_a_board_that_transmits(b):
+    b.do(":ROUTe 2,B1")
+    b.do(":SOURce:STATe ON")
+    b.side("rf B6 10 2400")
+    before = b.ask(":SYSTem:SWITches?")
+    assert b.fails(":SOURce:PORT 6") == RF
+    assert b.ask(":SYSTem:SWITches?") == before and b.ask(":SOURce:PORT?") == "NONE" and b.ask(":METer:PORT?") == "NONE"
+    b.do(":SOURce:PORT 6,FORCE")
+    assert b.trace("B6") == "SOURCE"
+    b.do(":SOURce:PORT NONE")
+    b.side("rf B6 -20 2400")
+    b.do(":SOURce:PORT 6")
+    assert b.trace("B6") == "SOURCE" and b.trace("I2") == "B1" and b.ask(":METer:PORT?") == "NONE"
+    b.do("*RST")
+    b.do(":ROUTe 1,B2")                                 # the meter's place is taken: nothing is known, and it goes on
+    b.side("rf B6 10 2400")
+    b.do(":SOURce:PORT 6")
+    assert b.trace("I1") == "B2"
+
+
+def test_selftest_keeps_the_source_from_a_board_that_transmits(b):
+    b.side("rf B5 12 2400")
+    assert b.ask("*TST?") == "0" and b.ask(":SELFtest:UNTESTED?") == "E5 JACK"
+
+
+def test_selftest_hears_the_source_whatever_its_detector(b):
+    """The detector's intercept is 12 to 21 dBm where 15 is typical, and the source gives 3 to 6 dB less than its setting."""
+    for db in (-9, 0, 5):
+        b.side("source_level %g" % db)
+        assert b.ask("*TST?") == "0", db
+    b.side("source_level -30")
+    assert b.ask("*TST?") != "0" and "SOURCE" in failures(b)

@@ -13,7 +13,7 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 
 - **Why not 2:** your test was "sure we'll get back a useful thing, even if it's not optimal". The likely ways to miss leave a useful board
   (the table below), and the third costs about $350.
-- **Why not 5:** the faults that would make boards useless are shared by all of them, and no one outside this project has reviewed it.
+- **Why not 5:** the faults that would make boards useless are shared by all of them, and no person and no other model has reviewed it.
   About one chance in eight that something needs a wire or a new board before it works at all (judgement).
 - **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
   charge: JLCPCB adds one above 150,000 holes a square metre, and this board has about 200,000. Read it off the cart.
@@ -24,13 +24,13 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 
 | What misses | How likely (judgement) | What the board is still good for | Evidence |
 |---|---|---|---|
-| **More loss than computed** | likely, by 1 to 3 dB at 6 GHz | Everything: each route is measured once and corrected. An analyzer loses twice the route's loss from its range when it measures through two routes: with 10 dB each, 80 dB are left of 100 | Computed 4 to 6 dB at 1 GHz, 6 to 9 at 6 GHz; with the data sheet's worst switches 7 and 15 |
-| **Poor match at 6 GHz** | certain in part | Below 3 GHz as intended. Above, the correction does its work only if the switches repeat, which they should | Computed at a board jack: 21, 14, 11 dB at 1, 3, 6 GHz in the middle case; 15, 8, 6 dB in the worst twentieth. The switches' own reflections make it |
+| **More loss than computed** | likely, by 1 to 3 dB at 6 GHz | Everything: each route is measured once and corrected. An analyzer loses twice the route's loss from its range when it measures through two routes: with 10 dB each, 80 dB are left of 100 | Computed 4 to 6 dB at 1 GHz, 6 to 9.6 at 6 GHz; with the data sheet's worst switches 7 and 15 |
+| **Poor match at 6 GHz** | certain in part | Below 3 GHz as intended. Above, the correction does its work only if the switches repeat, which they should | Computed at a board jack: 21, 14, 15 dB at 1, 3, 6 GHz in the middle case; 15, 9, 8 dB in the worst twentieth. The switches' own reflections make it |
 | **Isolation** | possible at 6 GHz | Neighbouring routes leak at about -47 dB at worst. Measure a small signal with the neighbour off, or choose ports apart | Computed: 1 of 336 pairs under 60 dB at 1 GHz, none under 45 dB at 6 GHz; the coupling of lines and vias is solved |
 | **A dead route or standard** (an open joint on one of 26 QFNs) | likely on one board of several | 7 other ports. The self-test names the switch | `*TST?` checks 180 of 208 throws with nothing connected; tried on the simulated board only |
 | **The control chain** | unlikely | Nothing: every port stays at 50 ohm. One chain of 13 registers is one point of failure | 104 of 104 lines agree with the firmware's tables on the routed board (`docs/PATHS.md`). A break shows where: the chain is read back |
 | **The detector** is off by some dB | certain until corrected | Everything but absolute power. It is there to stop accidents and for the self-test | 3 to 4 dB of error expected; one correction a port fixes most of it |
-| **The band's low end** | unknown below 10 MHz | 10 MHz up | The switch is rated from 10 MHz; the 100 nF blocks put the corner at 16 kHz. The PE42582 fits the same pads |
+| **The band's low end** | unknown below 10 MHz | 10 MHz up | The switch is rated from 10 MHz; the 10 nF blocks put the corner at 160 kHz. The PE42582 fits the same pads |
 | **The self-test source** | possible | Everything but the self-test's RF part | The loop filter was calculated, not simulated |
 | **An instrument that needs a load** on I2 or I3 with no firmware running | certain, by design | Those two see an open until the firmware parks them | Found by the pin audit; the firmware does it at power-up |
 
@@ -53,5 +53,7 @@ In order, with what stands against each:
 ## Still open before the order
 
 - [ ] Look at every part in JLCPCB's placement preview (`mfg/release/PLACEMENT_CHECKS.txt`).
-- [ ] The jack's group of capacitor, ESD diode and tap was estimated, not solved.
-- [ ] An outside review. None has been done but the pin audit.
+- [x] The jack's group of capacitor, ESD diode and tap: solved, and the ground opened under it (`sim/aslaid/README.md`).
+- [x] A review of values, ratings and RF layout by a second agent of the same model, which had not seen the author's reasons
+  (`design_reviews/2026-12-23_Claude-Opus-5.6_values/`): nothing that stops the board, 4 high findings, all acted on; `docs/REVIEWS.md`.
+- [ ] A review by a different model or a person. None has been done. Both reviews so far found faults the author had not.

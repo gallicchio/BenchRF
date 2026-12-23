@@ -42,7 +42,6 @@ SWITCH = {"RF1": ((0.7, 0.8, 0.9, 0.9, 1.1), (0.9, 1.0, 1.2, 1.5, 1.9), (25, 24,
 for a, b in (("RF8", "RF1"), ("RF7", "RF2"), ("RF6", "RF3"), ("RF5", "RF4")):
     SWITCH[a] = SWITCH[b]
 C_DIODE = (0.13e-12, 0.20e-12)                          # ESD103-B1-02EL: typical, largest
-C_PADS = 0.05e-12                                       # est.: the capacitor's and the tap's pads beyond the line's own width
 DRAWS = 400
 
 
@@ -54,7 +53,9 @@ def audit(B):
     G = np.array(gnd)
     edge = [box(x - LG.VOID_W / 2 - 0.01, y0, x + LG.VOID_W / 2 + 0.01, y1) for x, y0, y1 in
             [(RP.PORT_X[j], -1, LG.VOID_LEN + 0.01) for j in RP.PORT_X] + [(x, RP.H - LG.VOID_LEN - 0.01, RP.H + 1) for x in RP.SOUTH_X.values()]]
-    edge = unary_union(edge)
+    for name, x, Y in [("B%d" % j, x, lambda d: d) for j, x in RP.PORT_X.items()] + [(n, x, lambda d: RP.H - d) for n, x in RP.SOUTH_X.items()]:
+        edge += [box(x + a, min(Y(b), Y(d)), x + c, max(Y(b), Y(d))).buffer(0.01) for a, b, c, d in LG.group(name)]
+    edge = unary_union(edge)                            # where In1 is open on purpose: the launches and the parts behind each jack
     board_len = {}
     by_net = {}
     for ln in RP.LINES:
@@ -214,6 +215,7 @@ def two_port(path):
 
 LAUNCH = np.load(os.path.join(ROOT, "sim", "launch", "el_In1In2In3In4_w3.0_l4.25_t0.25.npz"))
 VIA = os.path.join(HERE, "via.json")
+GROUP = json.load(open(os.path.join(HERE, "jack.json")))   # jack_group.py keep: the capacitor, the diode and the tap, solved
 
 
 def launch(f):
@@ -231,6 +233,13 @@ def via(f):
     return const(a, math.sqrt(1 - a * a), math.sqrt(1 - a * a), a)
 
 
+def group(kind, f):
+    """The parts behind a jack, from the jack's side to the switches' side, between the capacitor's two pads."""
+    d = GROUP[kind]
+    s = [np.interp(f, GROUP["f"], d[k + "_re"]) + 1j * np.interp(f, GROUP["f"], d[k + "_im"]) for k in ("s11", "s21", "s22")]
+    return const(s[0], s[1], s[1], s[2])
+
+
 COMMON_FIRST = {"M": False, "T": True, "X": True, "P": False, "E": True}
 
 
@@ -238,8 +247,7 @@ def route_s(i, j, f, lens, worst, rng):
     nets, sw = RP.route(i, j)
     N = RP.by_net()
     scale = 1.2 if worst else 1.0
-    cap = shunt_c(C_PADS, f)
-    chain = [launch(f), line(lens[nets[0]], f, scale), cap]
+    chain = [launch(f), line(lens[nets[0]], f, scale), group("inst", f)]
     for k, net in enumerate(nets[1:-1]):
         parts = [line(lens[net] / (len(N[net].vias) + 1), f, scale)]
         for _ in N[net].vias:
@@ -248,7 +256,9 @@ def route_s(i, j, f, lens, worst, rng):
         if k < len(sw):
             s, w = sw[k]
             chain.append(switch(RP.throw_of(s, w), f, rng, worst, COMMON_FIRST[s[0]]))
-    chain += [cap, shunt_c(C_DIODE[worst], f), line(lens[nets[-1]], f, scale), launch(f)]
+    if worst:                                           # the solve has the typical diode
+        chain.append(shunt_c(C_DIODE[1] - C_DIODE[0], f))
+    chain += [group("board", f)[:, ::-1, ::-1], line(lens[nets[-1]], f, scale), launch(f)]
     T = to_t(chain[0])
     for c in chain[1:]:
         T = T @ to_t(c)

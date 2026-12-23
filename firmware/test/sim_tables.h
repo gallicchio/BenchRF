@@ -83,7 +83,7 @@ static const sim_adc sim_adcs[] = {
 };
 
 /* what the meter's pad takes off, GHz and dB, calculated and not measured: its resistors loaded by the AD8317's own input */
-static const float sim_pad[][2] = {{0.9, 11.815}, {1.9, 11.948}, {2.2, 12.010}, {3.6, 12.516}, {5.8, 13.509}, {8, 18.469}};
+static const float sim_pad[][2] = {{0.9, 11.852}, {1.9, 11.855}, {2.2, 11.857}, {3.6, 11.867}, {5.8, 11.881}, {8, 11.951}};
 
 /* losses in dB at 1 and 6 GHz: a switch by throw, a mm of line, a via (gen/rfplan.py, gen/stack.py) */
 static const float sim_sw_loss[9][2] = {{0, 0}, {0.8, 1.1}, {1, 1.3}, {1, 1.2}, {1.1, 1.4}, {1.1, 1.4}, {1, 1.2}, {1, 1.3}, {0.8, 1.1}};
