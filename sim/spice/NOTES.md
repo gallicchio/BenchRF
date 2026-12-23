@@ -1,6 +1,6 @@
 # SPICE notes, in the order they were found
 
-Of the frozen board and netlist of commit 0f6db4b. Computed, not measured. "est." marks a value without a source.
+Of the frozen board and netlist of commit 0f6db4b, unless a section says otherwise. Computed, not measured. "est." marks a value without a source.
 
 ## a. DC taps (`dctap.py`)
 
@@ -51,3 +51,56 @@ Of the frozen board and netlist of commit 0f6db4b. Computed, not measured. "est.
 - **Plain unplugging is safe.** A host that switches the port off is at the limit, a short is far over it.
 - **One Schottky diode (SS14's class) from VBUS to the three regulators' inputs, with C21, C31 and C41 behind it, ends all of it:** 0.01 V in every case, and IN stays
   above 4.0 V at VBUS 4.5. Leave D100 on VBUS itself. The Schottky alone does not stop the ringing at plug-in: it needs the 0.47 ohm of b.
+
+## c. The controller's lines into parts on 3V3_RF (`chain.py`)
+
+**330 ohm at the controller in each of SR_CLK, SR_LATCH, SR_OE_N, SR_DAT, RF_CLK, RF_DAT, ATT1_LE and ATT2_LE, and 330 ohm at U83 in SR_RD.** One value; R702 and
+R703 change from 33. As laid (297, 328 and 319 mm with 13 loads; RF_* and ATT*_LE about 100 mm). The controller's pad is not specified as a source, so three
+were run: 25 ohm and 1 ns ("fast"), 45 ohm and 2.5 ns ("usual"), 110 ohm and 5 ns ("slow"), all est.
+
+| Series R, fast driver | SR_CLK steps back near the threshold | SR_LATCH | SR_OE_N |
+|---|---|---|---|
+| 0 (as SR_OE_N is) | 0.40 V | 0.34 | 0.32 |
+| 33 (as clock and latch are) | **0.21 V for 2.8 ns, 4 of 26 edges** | 0.07 | 0.17 |
+| 68 / 100 | 0.16 / 0.21 | 0.40 / 0.26 | 0.21 / 0.09 |
+| 220 | 0.08 | 0.04 | 0.02 |
+| **330** | **0.00** | **0.03** | **0.01** |
+
+- **A clock edge that steps back can clock a register twice.** The 74HC595 has no hysteresis in its data sheet. With the usual driver 33 ohm is clean, so this
+  may never show; with a fast one it would, now and then. Matching the line (33 to 100 ohm) does not cure it: the branches reflect. 330 ohm makes the
+  line's 90 pF the slow part, so it does not depend on how the new board is routed.
+- **What 330 ohm costs:** clock edges arrive after 20 to 30 ns and pass the undefined band in 26 to 37 ns (183 allowed). The firmware's half clock is 150 ns: enough.
+  The next register is clocked at most 0.3 ns later, 5 ns if two thresholds differ by 0.2 V; the data it takes change 19 ns after the clock (typical). SR_OE_N's
+  low rises to 0.28 V against R701 (0.99 allowed). **Do not shorten the half clock under 100 ns.**
+- **FAULT: RF_CLK, RF_DAT and the two LE lines have nothing in series and overshoot by 1.1 V with the fast driver: 4.4 V at the PE43711, 3.6 V absolute maximum.**
+  With the usual driver 0.1 V. 33 ohm or more ends it.
+- **3V3_RF shorted while the controller drives high:** SR_DAT 50 mA into one pin (20 allowed), SR_OE_N 94 mA from one controller pin, clock and latch 43. With 330 ohm
+  7 mA each. 3V3_RF merely off: 1 to 2 mA a line, and the lines hold it up at 2.6 V (2.4 with 330 ohm): **the switches are then half alive.** The firmware should drive
+  these lines low if 3V3_RF is missing. SR_RD with 3V3_D missing: about 30 mA into the controller, 7 with 330 ohm (by hand).
+- Lines side by side: at most 0.13 V (SYN_CLK to SYN_LE, 58 mm at 0.15 mm), SR_CLK to SR_LATCH 0.11 V: harmless.
+
+## d. I2C at 400 kHz (`i2c.py`)
+
+**2k2.** SDA (198 mm, 28 pF, five pins) rises in 202 ns with 4k7 and usual pins (5 pF, est.), in **360 ns with 10 pF pins: over the 300 allowed.** With 2k2: 95 and 153 ns. Low level at
+most 0.18 V (0.4 allowed), 1.5 mA. SCL: 286 ns with 4k7 at worst, 125 with 2k2. 3k3 passes too (239 ns) with less to spare.
+
+## a, b and e again, with the parts as they are drawn now
+
+Netlist made from `gen/circuit.py` as it was at 13:47 on 2026-12-23 (R908, D90, R1000, U96 to U98, new C906, C1000, taps). **Everything passes.** `dctap.py netlist`, `power.py`.
+
+| | now | limit | before |
+|---|---|---|---|
+| Plug-in ringing: regulators' input / VBUS / VLED, 5.5 V | 4.98 / 5.33 / 4.56 V | 6.5 / - / 5.3 | 7.0 / 7.0 / 6.0 |
+| Plug-in charge, first 50 us, capacitors as marked | 51 uC = 9.8 uF | 10 uF | 17 uF |
+| OUT above IN, any collapse or short, back current | 0.01 V, 16 mA for microseconds | 0.3 V, 15 mA | 2.2 V, 12 A |
+| VLED in the dark from 5.5 V | 5.11 V | 5.3 | 5.50 |
+| Regulators' input at 4.4 V on the connector, 299 mA, worst diode | 3.89 V | 3.50 | |
+| VLED then, all light, before its track's 0.09 V | 3.45 V | 3.3 | |
+| Empty jack | +-0.07 V | +-0.30 | +-1.32 |
+| ADC sample steady within | 0.8 us | 2.5 us | never |
+| After 3.3 V is connected, seen after | 0.08 ms | | 0.68 ms |
+| +-25 V, 3.3 V on, off or falling in 10 ms: into the op amp's diodes | 16 uA a jack | 10 mA | 19 uA into the ADC |
+
+- **TLV9004** (its data sheet): 2 mV at most from -40 to 125 C, 5 pA, 1 MHz, 1.2 k open loop. The model overshoots as its figure 7-24: 25 % at 200 pF (20 there), 11 at 100, 0 at 40.
+  The ADC's 25 pF and 10 pF of track (est.) are harmless. **Keep a test probe or anything over 100 pF off the ADC_x nets.**
+- The least margin is VLED at a weak port with all light on: 0.06 V after the track. The LEDs only dim or miss a colour there; the firmware's limit of 78 mA must stay.

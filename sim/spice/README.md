@@ -11,3 +11,5 @@ track lengths, layers and widths. A part without a model stops the run. **Nothin
 | `deck.py`, `parts_ic.py`, `ngspice_lib.py` | decks from the files; models of the parts, each value with its source or "est." |
 | `dctap.py` | the DC taps: accuracy, 25 V, supplies off, settling |
 | `power.py` | plug-in, unplugging, the regulators, the LEDs' rail |
+| `chain.py` | the shift registers' and attenuators' lines as laid: edges, skew, crosstalk, a dead rail |
+| `i2c.py` | the I2C lines as laid, by pull-up |

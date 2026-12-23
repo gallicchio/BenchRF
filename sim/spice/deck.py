@@ -58,6 +58,8 @@ C_MODEL = {
 D_MODEL = {
     # M7: 1.1 V at most at 1 A (its data sheet), 0.93 typical; n and Is fitted to 0.93 V at 1 A and an estimated 0.45 V at 25 uA (25 C)
     "M7": (".model DM7 D(Is=6e-9 N=1.9 Rs=0.03 Cjo=30p Tt=4u BV=1000)", "DM7"),
+    # B5819W: 0.6 V at most at 1 A, 0.9 at 3 A; 1 mA at most of leakage at 40 V. Typical est.: 0.33 V at 0.1 A, 0.45 at 1 A; 110 pF
+    "B5819W": (".model DB5819 D(Is=2e-6 N=1.08 Rs=0.08 Cjo=110p BV=40)", "DB5819"),
     # ESD103-B1: 21 V trigger, 20 V at 1 A, 1.8 ohm; 0.13 pF. Drawn as a clamp in each direction (no snap-back below 20 V)
     "ESD103-B1": (".model DESD D(Is=1e-15 N=1 Rs=0.9 BV=20 IBV=1m Cjo=0.26p)", "DESD"),
     # PESD5V0R1BSF: 6 V at least at 1 mA, 10 typical; 0.45 ohm; 0.1 pF
@@ -148,7 +150,9 @@ class Copper:
                     on.append((s, j))
             on.sort()
             for (s0, i), (s1, j) in zip(on, on[1:]):
-                if i != j:
+                if s1 - s0 < 1e-3:                      # one place: as a piece of 1e-14 mm its resistance would ruin the matrix
+                    parent[find(j)] = find(i)
+                elif i != j:
                     edges.append((i, j, "track", t["layer"], t["w"], s1 - s0))
         edges = [(find(e[0]), find(e[1])) + e[2:] for e in edges]
         edges = [e for e in edges if e[0] != e[1]]
@@ -225,6 +229,8 @@ class Deck:
         return [(r, p) for r, p in self.nets[net] if re.match(start + r"\d", r)]
 
     def copper(self, net, longest=4.0):
+        """The net's tracks and vias. Across each inductance a resistor of its reactance at 10 GHz: lossless, the shortest pieces ring at tens of
+        GHz, no edge here excites that, and the solver would follow it with picosecond steps (83,000 for 100 ns; the results agree to 0.02 V)."""
         edges, pads = copper().graph(net)
         self.laid[net] = pads
         s, k = san(net), 0
@@ -233,7 +239,10 @@ class Deck:
             if e[2] == "via":                           # an isolated barrel's formula, and 0.3 pF through the planes' openings: estimates
                 h = max(e[3], 0.05)
                 nH = 0.2 * h * (math.log(4 * h / 0.25) + 1)
-                self.add("Lv_%s_%d %s %s %.4gn" % (s, k, a, b, max(nH, .02)), "Cv_%s_%d %s 0 %.4gp" % (s, k, a, .3 * h / 1.5))
+                # 5 mohm at least in every piece: nothing beside 60 ohm, and with less the DC solution loses its digits
+                self.add("Lv_%s_%d %s %s_v%d_m %.4gn" % (s, k, a, s, k, max(nH, .02)), "Rv_%s_%d %s_v%d_m %s 5m" % (s, k, s, k, b),
+                         "Rw_%s_%d %s %s %.4g" % (s, k, a, b, 62.8 * max(nH, .02)),
+                         "Cv_%s_%d %s 0 %.4gp" % (s, k, a, .3 * h / 1.5))
                 k += 1
                 continue
             r = copper().line(e[3], e[4])
@@ -241,8 +250,9 @@ class Deck:
             mm, p = e[5] / n, a
             for i in range(n):
                 q = b if i == n - 1 else "%s_x%d_%d" % (s, k, i)
-                self.add("Rt_%s_%d_%d %s %s_m %.4g" % (s, k, i, p, "%s_y%d_%d" % (s, k, i), r["R_100M_ohm_mm"] * mm),
+                self.add("Rt_%s_%d_%d %s %s_m %.4g" % (s, k, i, p, "%s_y%d_%d" % (s, k, i), max(r["R_100M_ohm_mm"] * mm, .005)),
                          "Lt_%s_%d_%d %s_m %s %.4gn" % (s, k, i, "%s_y%d_%d" % (s, k, i), q, r["L_nH_mm"] * mm),
+                         "Rd_%s_%d_%d %s_m %s %.4g" % (s, k, i, "%s_y%d_%d" % (s, k, i), q, 62.8 * r["L_nH_mm"] * mm),
                          "Ct_%s_%d_%d %s 0 %.4gp" % (s, k, i, p, r["C_pF_mm"] * mm / 2),
                          "Cu_%s_%d_%d %s 0 %.4gp" % (s, k, i, q, r["C_pF_mm"] * mm / 2))
                 p = q
@@ -289,7 +299,7 @@ class Deck:
             text, m = D_MODEL[v]
             self.model(text)
             a, b = self.pin(ref, 1), self.pin(ref, 2)
-            if v == "M7":
+            if v in ("M7", "B5819W"):
                 self.add("D%s %s %s %s" % (ref, b, a, m))           # pin 1 is the cathode
             else:
                 self.add("D%s_a %s %s_m %s" % (ref, a, ref, m), "D%s_b %s %s_m %s" % (ref, b, ref, m), "R%s_m %s_m 0 1e12" % (ref, ref))
@@ -326,7 +336,7 @@ class Deck:
 
     def tran(self, step, stop, start=0, most=None, uic=False, options="", want=None):
         ng = self.run("tran %g %g %g %g%s" % (step, stop, start, most or step, " uic" if uic else ""), options=options)
-        names = want or [v for v in ng.vectors() if not re.search(r"_x\d+_\d+$|_y\d+_\d+_m$|#branch$|_[12]$", v)] + \
+        names = want or [v for v in ng.vectors() if not re.search(r"_x\d+_\d+$|_y\d+_\d+_m$|_v\d+_m$|#branch$|_[12]$", v)] + \
             [v for v in ng.vectors() if v.endswith("#branch") and v.startswith("v")]
         r = {}
         for v in set(names) | {"time"}:
@@ -336,6 +346,15 @@ class Deck:
     def op(self, options=""):
         ng = self.run("op", options=options)
         return {re.sub(r"^v\((.*)\)$", r"\1", v.lower()).replace("#branch", ".i"): float(ng.vec(v)[0].real) for v in ng.vectors()}
+
+    def level(self, net, volts, tol=0.02):
+        """Stops the run unless every pad of a laid net stands at this voltage at DC: the check that found pieces of no length."""
+        o = self.op()
+        for (r, p), n in self.laid[net].items():
+            v = o["%s__%d" % (san(net).lower(), n)]
+            if abs(v - volts) > tol:
+                raise RuntimeError("%s: %s.%s of %s stands at %.2f V and not at %.2f: the deck is wrong" % (self.title, r, p, net, v, volts))
+        return self
 
     def ac(self, spec, want, options=""):
         ng = self.run("ac " + spec, options=options)
