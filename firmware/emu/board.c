@@ -223,10 +223,12 @@ double pin_ohms(part *p, int pin)
 
 /* ---- supplies */
 static bool in_stiff;
-void stiff_set(int net, double v)
+static int source_of[MAX_NET];      /* the net whose source feeds this one, plus 1 */
+static void stiff_from(int net, double v, int source)
 {
     net_t *n = &N[net];
     if (net < 0) return;
+    source_of[net] = source + 1;
     if (n->stiff && n->v == v) return;
     if (!strcmp(n->name, "GND")) { if (v > 0.2) finding("supply", "a supply of %.1f V is shorted to GND", v); return; }
     n->stiff = true;
@@ -236,8 +238,8 @@ void stiff_set(int net, double v)
         int o = r->a == net ? r->b : r->a;
         if (r->g > 0.5) {
             if (!strcmp(N[o].name, "GND")) { finding("supply", "supply %s is shorted to GND", n->name); n->v = n->to = 0; }
-            else if (N[o].stiff && fabs(N[o].v - v) > 0.3 && N[o].held > 0.5) finding("supply", "supplies %s (%.1f V) and %s (%.1f V) are shorted", n->name, v, N[o].name, N[o].v);
-            else if (fabs(N[o].v - n->v) > 1e-9 || !N[o].stiff) stiff_set(o, n->v);
+            else if (N[o].stiff && fabs(N[o].v - v) > 0.3 && N[o].held > 0.5 && source_of[o] != source + 1) finding("supply", "supplies %s (%.1f V) and %s (%.1f V) are shorted", n->name, v, N[o].name, N[o].v);
+            else if (fabs(N[o].v - n->v) > 1e-9 || !N[o].stiff) stiff_from(o, n->v, source);
         }
     }
     n->held = n->v;
@@ -258,6 +260,8 @@ void stiff_set(int net, double v)
     for (int c = 0; c < nC; c++) if (C[c].dirty) solve(c, 0);
 }
 
+void stiff_set(int net, double v) { stiff_from(net, v, net); }
+
 /* ---- what is looked at every 100 us */
 static void audit(void)
 {
@@ -268,7 +272,7 @@ static void audit(void)
         if (p->net[l->pin] < 0) continue;
         double vc = vcc_of(p);
         if (!p->on) {
-            if (n->v > vc + 0.5 && l->pin && p->vcc) finding("dead part driven", "%s pin %d (%s) is at %.2f V while its supply is at %.2f V, behind %.0f ohm", p->ref, l->pin, n->name, n->v, vc, pin_ohms(p, l->pin));
+            if (n->v > vc + 0.5 && l->pin && p->vcc && pin_ohms(p, l->pin) < 1e8) finding("dead part driven", "%s pin %d (%s) is at %.2f V while its supply is at %.2f V, behind %.0f ohm", p->ref, l->pin, n->name, n->v, vc, pin_ohms(p, l->pin));
             continue;
         }
         if (p->type == T_CHIP && !chip_listens(l->pin)) continue;

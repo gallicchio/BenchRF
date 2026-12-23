@@ -52,11 +52,21 @@ class Board(Emu):
                 flash = o.pop(0)
             elif k == "--serial":
                 o.pop(0)
-        self.laters, self.ended, self.p, self.i2c_planted = [], None, Ended(self), False
+        self.laters, self.ended, self.p, self.i2c_planted, self.rf_was_dead, self.asked = [], None, Ended(self), False, False, False
         super().__init__(self.netlist() if self.netlist else None, flash=flash, start=False)
         for f in faults:
             self.side(f)
         self.boot()
+        self.lib.emu_usb_refuse(1)                                      # the PC takes no more than its buffer holds until a test reads it
+
+    def send(self, line):
+        super().send(line)
+        self.asked = "?" in line
+
+    def ask(self, line, seconds=120):                                   # of the board's time: 512 files take the flash 50 s
+        self.send(line)
+        self.asked = False
+        return self.line(seconds)
 
     def run(self, seconds):
         end = self.us + seconds * 1e6
@@ -134,11 +144,19 @@ class Board(Emu):
         return out if isinstance(out, dict) else {}
 
     def _state(self):
+        if self.asked:                                                  # a query whose reply nobody has taken yet
+            self.asked = False
+            self.until(self.lib.emu_usb_got, 2, 0.01)
+            n = -1
+            while n < (n := self.lib.emu_usb_got()) < 4096:
+                self.run(0.05)
+        if self.lib.emu_usb_got() >= 4096:                              # the host's buffer is full and nobody reads: the simulator answers when the command is over
+            self.run(5)
         v, oe = self.levels(), self.lib.emu_oe()
         b = (ct.c_int * 6)()
         self.lib.emu_breaches(b, 0)
         br = dict(zip(BREACH, b))
-        other = [f for f in self.findings() if len(f) == 4 and f[0] not in BENIGN and f[1] not in KNOWN]
+        other = [f for f in self.findings() if len(f) == 4 and f[0] not in BENIGN and f[1] not in KNOWN and not (self.rf_was_dead and "SR_RD" in f[1])]
         br["timing"] += sum(f[0] == "timing" for f in other)
         br["flash"] = sum(f[0] == "flash" for f in other)
         br["what"] = not self.i2c_planted and [f[1:3] for f in other if f[0] in ("timing", "flash", "switch", "synthesizer")]
@@ -202,11 +220,15 @@ class Board(Emu):
     def ldo(self, index, dead):
         self.variable("plant_ldo_dead").value = index if int(dead) else -1
         self.lib.ldo_again(index)
+        if not int(dead) and self.us > 1e5:
+            self.run(0.06)                                              # the simulator's rail is there at once; a regulator takes 1 ms, and an
+                                                                        # empty jack 11 ms (1.1 M and its 10 nF) time and again to come to 1.25 V
 
     def _rail_dead(self, on):
         self.ldo(2, on)
 
     def _rf_rail_dead(self, on):
+        self.rf_was_dead = self.i2c_planted = True                      # the registers, the ADCs and the pull-ups are on it: SR_RD hangs, the bus is dead
         self.ldo(1, on)
 
     def _synth_dead(self, on):

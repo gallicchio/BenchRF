@@ -601,6 +601,7 @@ static void ldo_pin(part *p, int pin, int level) { (void)pin; (void)level; ldo_l
 void ldo_again(int k) { part *p = only(T_LDO, k); if (p && ((ldo_t *)p->s)->state) { ldo_t *s = p->s; s->state = 0; ldo_look(p); } }
 
 /* ---- TLV9004: four CMOS amplifiers, rail to rail. SBOS833, TSSOP-14 */
+double amp_offset_mv = 0.4;         /* the typical size of it; every section has its own sign */
 static void amp_tick(part *p)
 {
     static const u8 out[4] = {1, 7, 8, 14}, neg[4] = {2, 6, 9, 13}, pos[4] = {3, 5, 10, 12};
@@ -608,7 +609,7 @@ static void amp_tick(part *p)
     for (int i = 0; i < 4; i++) {
         if (p->net[out[i]] < 0) continue;
         double a = pin_volts(p, pos[i]), o;
-        if (p->net[neg[i]] == p->net[out[i]]) o = a;
+        if (p->net[neg[i]] == p->net[out[i]]) o = a + ((i ^ p->index) & 1 ? -1e-3 : 1e-3) * amp_offset_mv;
         else { o = a > pin_volts(p, neg[i]) ? vp : vm; finding("amplifier", "%s: section %d has no feedback", p->ref, i + 1); }
         pin_drive(p, out[i], fmax(vm + 0.01, fmin(vp - 0.01, o)), p->on ? 5 : 0);
     }
