@@ -1,0 +1,530 @@
+{
+ "key": "pe43711",
+ "value": "PE43711",
+ "mpn": "PE43711B-Z",
+ "maker": "pSemi (a Murata company)",
+ "lcsc": "C470929",
+ "datasheet": {
+  "file": "datasheets/rf/pe43711.pdf",
+  "text": "datasheets/txt/pe43711.txt",
+  "doc": "DOC-84940-8.01",
+  "date": "2026-10",
+  "url": "https://www.psemi.com/pdf/datasheets/pe43711ds.pdf",
+  "cite": "L45: DOC-84940-8.01 — (10/2026)",
+  "note": "fetched 2026-11-25; newer than the earlier board's copy (DOC-84940-8, 05/2026, 31 pages; this one 27 pages). The graphs, the pin drawing, the package drawing and the name of pin 3 are images or drawn symbols: read from rendered pages"
+ },
+ "package": {
+  "name": "24-lead QFN, 4 x 4 x 0.85 mm, 0.5 mm pitch, exposed pad 2.70 mm square",
+  "pins": 24,
+  "exposed_pad": "ground ('Ground for proper operation')",
+  "kicad_footprint": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm",
+  "kicad_note": "exists in the installed KiCad 10 library. The drawing (Figure 36, an image on page 25) reads: body 4.00 x 4.00, pitch 0.50, exposed pad 2.70 +/- 0.05 square, terminals 0.25 x 0.40; the maker's recommended land pattern has 0.30 x 0.60 pads, a 2.75 pad land and 4.40 over the pads",
+  "cite": [
+   "L884: PE43711B-Z PE43711 digital step attenuator Green 24-lead 4 × 4 × 0.85 mm QFN 3000 units/T&R",
+   "L843: Figure 36. Package mechanical drawing for the 24-lead 4 × 4 × 0.85 mm QFN package",
+   "L17: Packaging: 24-lead 4 × 4 × 0.85 mm QFN"
+  ]
+ },
+ "pins": [
+  {
+   "num": "1",
+   "name": "C0.25",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": [
+    "L776: 1 C0.25 (D0)(1) Attenuation control bit, 0.25",
+    "L812: 1. Ground C0.25, C0.5, C1, C2, C4, C8, and C16 if not in use."
+   ],
+   "note": "parallel control bit; ground if not used (and always in serial mode); D0"
+  },
+  {
+   "num": "2",
+   "name": "VDD",
+   "kind": "pwr",
+   "domain": null,
+   "cite": "L779: 2 VDD Supply voltage"
+  },
+  {
+   "num": "3",
+   "name": "P/S",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": [
+    "L781: 3 Serial/parallel mode select",
+    "L345: = low selects the parallel interface.",
+    "L346: = high selects the serial interface."
+   ],
+   "note": "the name (P-bar/S) is a drawn symbol missing from the text; read from the rendered page 24: 'P/S' with the bar over P. Low = parallel, high = serial"
+  },
+  {
+   "num": "4",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L783: 4, 6–13, 15 GND Ground"
+  },
+  {
+   "num": "5",
+   "name": "RF1",
+   "kind": "ana",
+   "domain": null,
+   "cite": [
+    "L785: 5 RF1(2) RF1 port (RF input)",
+    "L813: 2. RF pins 5 and 14 must be at 0 VDC. These RF pins do not"
+   ],
+   "note": "must sit at 0 V dc; no blocking capacitor needed if it does"
+  },
+  {
+   "num": "6",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L783: 4, 6–13, 15 GND Ground"
+  },
+  {
+   "num": "7",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L783: 4, 6–13, 15 GND Ground"
+  },
+  {
+   "num": "8",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L783: 4, 6–13, 15 GND Ground"
+  },
+  {
+   "num": "9",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L783: 4, 6–13, 15 GND Ground"
+  },
+  {
+   "num": "10",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L783: 4, 6–13, 15 GND Ground"
+  },
+  {
+   "num": "11",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L783: 4, 6–13, 15 GND Ground"
+  },
+  {
+   "num": "12",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L783: 4, 6–13, 15 GND Ground"
+  },
+  {
+   "num": "13",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L783: 4, 6–13, 15 GND Ground"
+  },
+  {
+   "num": "14",
+   "name": "RF2",
+   "kind": "ana",
+   "domain": null,
+   "cite": [
+    "L787: 14 RF2(2) RF2 port (RF output)",
+    "L813: 2. RF pins 5 and 14 must be at 0 VDC. These RF pins do not"
+   ],
+   "note": "must sit at 0 V dc; no blocking capacitor needed if it does"
+  },
+  {
+   "num": "15",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L783: 4, 6–13, 15 GND Ground"
+  },
+  {
+   "num": "16",
+   "name": "LE",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": [
+    "L789: 16 LE Serial interface Latch",
+    "L790: Enable input"
+   ],
+   "note": "also the latch enable of the parallel interface: high = direct parallel (transparent)"
+  },
+  {
+   "num": "17",
+   "name": "CLK",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": "L792: 17 CLK Serial interface Clock input"
+  },
+  {
+   "num": "18",
+   "name": "SI",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": "L794: 18 SI Serial interface Data input"
+  },
+  {
+   "num": "19",
+   "name": "C16",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": [
+    "L796: 19 C16 (D6)(1) Parallel control bit, 16 dB",
+    "L812: 1. Ground C0.25, C0.5, C1, C2, C4, C8, and C16 if not in use."
+   ],
+   "note": "parallel control bit; ground if not used (and always in serial mode); D6"
+  },
+  {
+   "num": "20",
+   "name": "C8",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": [
+    "L798: 20 C8 (D5)(1) Parallel control bit, 8 dB",
+    "L812: 1. Ground C0.25, C0.5, C1, C2, C4, C8, and C16 if not in use."
+   ],
+   "note": "parallel control bit; ground if not used (and always in serial mode); D5"
+  },
+  {
+   "num": "21",
+   "name": "C4",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": [
+    "L800: 21 C4 (D4)(1) Parallel control bit, 4 dB",
+    "L812: 1. Ground C0.25, C0.5, C1, C2, C4, C8, and C16 if not in use."
+   ],
+   "note": "parallel control bit; ground if not used (and always in serial mode); D4"
+  },
+  {
+   "num": "22",
+   "name": "C2",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": [
+    "L802: 22 C2 (D3)(1) Parallel control bit, 2 dB",
+    "L812: 1. Ground C0.25, C0.5, C1, C2, C4, C8, and C16 if not in use."
+   ],
+   "note": "parallel control bit; ground if not used (and always in serial mode); D3"
+  },
+  {
+   "num": "23",
+   "name": "C1",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": [
+    "L804: 23 C1 (D2)(1) Parallel control bit, 1 dB",
+    "L812: 1. Ground C0.25, C0.5, C1, C2, C4, C8, and C16 if not in use."
+   ],
+   "note": "parallel control bit; ground if not used (and always in serial mode); D2"
+  },
+  {
+   "num": "24",
+   "name": "C0.5",
+   "kind": "in",
+   "domain": "VDD",
+   "cite": [
+    "L806: 24 C0.5 (D1)(1) Parallel control bit, 0.5 dB",
+    "L812: 1. Ground C0.25, C0.5, C1, C2, C4, C8, and C16 if not in use."
+   ],
+   "note": "parallel control bit; ground if not used (and always in serial mode); D1"
+  },
+  {
+   "num": "EP",
+   "name": "GND",
+   "kind": "gnd",
+   "domain": null,
+   "cite": [
+    "L808: Pad GND Exposed pad. Ground for",
+    "L809: proper operation."
+   ]
+  }
+ ],
+ "supplies": {
+  "VDD": {
+   "vmin": 2.3,
+   "vmax": 5.5,
+   "absmax": 5.5,
+   "cite": [
+    "L104: Supply voltage, VDD 2.3 – 5.5 V",
+    "L68: Power supply voltage, VDD -0.3 5.5 V"
+   ],
+   "note": "the recommended maximum and the absolute maximum are the same 5.5 V"
+  }
+ },
+ "logic": [
+  {
+   "pins": [
+    "C0.25",
+    "C0.5",
+    "C1",
+    "C2",
+    "C4",
+    "C8",
+    "C16",
+    "P/S",
+    "LE",
+    "CLK",
+    "SI"
+   ],
+   "domain": "VDD",
+   "vih": {
+    "v": 1.17
+   },
+   "vil": {
+    "v": 0.6
+   },
+   "voh": null,
+   "vol": null,
+   "abs_v": 3.6,
+   "above_rail": null,
+   "off_state": "not stated",
+   "clamp_ma": null,
+   "note": "inputs only; the levels are fixed voltages that do not scale with VDD: high 1.17 V to 3.6 V, low -0.3 V to 0.6 V, input current 17.5 uA maximum. The 3.6 V limit (recommended and absolute) holds whatever VDD is, so 5 V logic is not allowed even on a 5 V supply. '1.8V control voltage' is supported.",
+   "cite": [
+    "L108: Digital input high 1.17 – 3.6 V",
+    "L110: Digital input low -0.3 – 0.6 V",
+    "L112: Digital input current – – 17.5 µA",
+    "L70: Digital input voltage -0.3 3.6 V",
+    "L30: range from 9 kHz to 6 GHz. It features glitch-less attenuation state transitions and supports a 1.8V control voltage and an"
+   ]
+  }
+ ],
+ "current": {
+  "VDD": {
+   "typ_ma": 0.15,
+   "max_ma": 0.2,
+   "cond": "IDD 150 uA typical, 200 uA maximum, over the recommended operating conditions",
+   "cite": "L106: Supply current, IDD – 150 200 µA"
+  }
+ },
+ "defaults": "maximum attenuation (31.75 dB) at power-up in serial and in latched-parallel mode, held until the first word is latched. In direct-parallel mode (LE high) the state follows the control pins about 400 us after power-up, passing through 31.75 dB first; with those pins floating it goes to minimum attenuation; L381: The PE43711 always initializes to the maximum attenuation setting (31.75 dB) on power-up for both serial and latched parallel; L384: 400-µs delay between the time the DSA is powered-up and the time the preferred state is set. During this power-up delay, the; L386: floating in this mode during power-up, the device defaults to the minimum attenuation setting (the insertion loss state).",
+ "sequencing": "no supply sequencing is stated. One rule at power-up for the interface mode: powered up in serial mode (P/S high), all parallel inputs must be low, and the part must be programmed serially with D7 low before P/S is ever toggled to parallel; powered up in parallel mode, the parallel pins must be low before toggling to serial and held low until it has been programmed serially. In serial mode the parallel inputs are grounded; L388: all the parallel control inputs DI[6:0] must be set to logic low. Before; L389: toggling to parallel mode, program the DSA serially to ensure that D[7] is set to logic low.; L392: The sequencing is only required once during power-up. After power-up, you can toggle the DSA between serial and parallel; L369: When using the DSA in serial mode, ground all parallel control inputs.",
+ "traps": [
+  "L813: 2. RF pins 5 and 14 must be at 0 VDC. These RF pins do not -- require blocking capacitors only if that holds (L814): any stage that puts dc on the line (a bias tee, a self-biased amplifier pin) needs a capacitor between it and the attenuator",
+  "The digital inputs are limited to 3.6 V whatever the supply: with VDD at 5 V a 5 V logic high is beyond the absolute maximum. L70: Digital input voltage -0.3 3.6 V; L108: Digital input high 1.17 – 3.6 V",
+  "L381: The PE43711 always initializes to the maximum attenuation setting (31.75 dB) on power-up for both serial and latched parallel -- modes: the path is 31.75 dB down (plus 2.4 dB insertion loss) until software writes it",
+  "L386: floating in this mode during power-up, the device defaults to the minimum attenuation setting (the insertion loss state). -- in direct-parallel mode (LE high) floating control pins give minimum attenuation, the opposite of the serial default",
+  "L369: When using the DSA in serial mode, ground all parallel control inputs. -- and the serial word's eighth bit D7 must be low (L389); data is clocked in LSB first (L363)",
+  "At 5.8 GHz only 1 dB steps are specified: the 0.25 dB step table stops at 4 GHz and the 0.5 dB step table at 5 GHz, and the error limit above 5 GHz is +/-(0.25 dB + 6% of the setting). L12: Monotonicity: 0.25 dB up to 4 GHz, 0.5 dB up to 5 GHz,; L195: 0–31 dB >5.0–6.0 GHz – – ±(0.25+6.0% of attenuation dB",
+  "The operating RF input limit is +23 dBm CW (+28 dBm pulsed), well under the +31 dBm of the 0.1 dB compression point and of the absolute maximum. L116: - 48 MHz–6 GHz +23; L235: Note: * The input 0.1-dB compression point is a linearity figure of merit. For the operating RF input power (50Ω), see Table 2.",
+  "L97: Table 2 lists the PE43711 recommended operating conditions. Do not operate devices outside the operating conditions listed -- below (L98); the supply's recommended maximum equals its absolute maximum, 5.5 V (L104, L68)",
+  "A spur near 8.5 MHz at -165 dBm/Hz comes from the part itself. L239: The PE43711 typical spurious performance is -165 dBm/Hz. The spur fundamental occurs around 8.5 MHz.",
+  "The name of pin 3 (P-bar/S) and every graph are images: the text file has a blank where the name should be. L781: 3 Serial/parallel mode select"
+ ],
+ "figures": {
+  "insertion loss at 5.8 GHz": {
+   "value": 2.4,
+   "unit": "dB",
+   "typ": 2.4,
+   "max": 2.8,
+   "cond": "4.0 to 6.0 GHz band of Table 3 (the band 5.8 GHz falls in); +25 C, VDD = 3.3 V, 50 ohm",
+   "cite": [
+    "L160: 4.0–6.0 GHz – 2.4 2.8",
+    "L154: Insertion loss – 9 kHz–1.0 GHz – 1.3 1.5 dB"
+   ]
+  },
+  "insertion loss at 5.8 GHz over temperature": {
+   "value": "2.0 at -40 C, 2.2 at +25 C, 2.5 at +85 C and +105 C",
+   "unit": "dB",
+   "cond": "read from figure 6 at 5.8 GHz, +/- 0.1 dB, VDD = 3.3 V",
+   "cite": "L506: Figure 6. Insertion loss vs. temperature"
+  },
+  "attenuation error at 5.8 GHz, limit": {
+   "value": "+/-(0.25 + 6.0% of the attenuation setting)",
+   "unit": "dB",
+   "max": "0.31 at 1 dB, 1.21 at 16 dB, 2.11 at 31 dB (computed from the formula)",
+   "cond": "1 dB steps, 0 to 31 dB, >5.0 to 6.0 GHz; maximum. No limit is given above 5 GHz for 0.5 dB steps (table ends at 5.0 GHz) or above 4 GHz for 0.25 dB steps",
+   "cite": [
+    "L184: 1-dB step",
+    "L195: 0–31 dB >5.0–6.0 GHz – – ±(0.25+6.0% of attenuation dB",
+    "L196: setting)",
+    "L181: 0–31.5 dB >3.0–5.0 GHz – – ±(0.25+3.5% of attenuation dB",
+    "L170: 0–31.75 dB >3.0–4.0 GHz – – ±(0.25+3.5% of attenuation dB"
+   ]
+  },
+  "attenuation error at 5.8 GHz, typical": {
+   "value": "+0.10 at 1 dB, +0.18 at 4 dB, +0.35 at 8 dB, +0.48 at 16 dB, +0.76 at 31 dB",
+   "unit": "dB",
+   "cond": "read from the graphs on page 20 between their 5 GHz and 6 GHz points, +/- 0.1 dB: the error is positive (more attenuation than set) and grows with setting and frequency (31 dB state: 0.52 dB at 5 GHz, 0.82 dB at 6 GHz). The two captions on that page appear exchanged: the plot captioned figure 29 is against frequency, the one captioned figure 30 against setting",
+   "cite": [
+    "L672: Figure 29. 1 dB major state bit error vs. attenuation setting",
+    "L677: Figure 30. 1 dB attenuation error vs. frequency"
+   ]
+  },
+  "attenuation range and steps": {
+   "value": "0 to 31.75 in 0.25 steps; 0 to 31.5 in 0.5 steps; 0 to 31 in 1 steps",
+   "unit": "dB",
+   "cond": "7 bits; monotonic in 0.25 dB steps to 4 GHz, 0.5 dB to 5 GHz, 1 dB to 6 GHz",
+   "cite": [
+    "L148: Attenuation range 0.25-dB step – 0.00 – 31.75 dB",
+    "L150: 0.5-dB step 0.00 – 31.50",
+    "L152: 1-dB step 0.00 – 31.00",
+    "L12: Monotonicity: 0.25 dB up to 4 GHz, 0.5 dB up to 5 GHz,",
+    "L13: and 1 dB up to 6 GHz"
+   ]
+  },
+  "switching time": {
+   "value": 275,
+   "unit": "ns",
+   "typ": 275,
+   "cond": "50% of control to 90% or 10% of RF; typical only",
+   "cite": [
+    "L229: Switching time 50% CTRL to 90% – – 275 – ns",
+    "L230: or 10% RF"
+   ]
+  },
+  "RF rise and fall time": {
+   "value": 200,
+   "unit": "ns",
+   "typ": 200,
+   "cond": "10%/90% RF",
+   "cite": "L224: RF TRISE/TFALL 10%/90% RF – – 200 – ns"
+  },
+  "settling time": {
+   "value": 1.6,
+   "unit": "us",
+   "typ": 1.6,
+   "cond": "RF settled to within 0.05 dB of final value",
+   "cite": [
+    "L226: Settling time RF settled to within – – 1.6 – µs",
+    "L227: 0.05 dB of final value"
+   ]
+  },
+  "attenuation transient (glitch)": {
+   "value": 0.3,
+   "unit": "dB",
+   "typ": 0.3,
+   "cond": "envelope, at 2 GHz",
+   "cite": "L232: Attenuation transient – 2 GHz – 0.3 – dB"
+  },
+  "input P1dB": {
+   "value": null,
+   "unit": "dBm",
+   "cond": "not given: the data sheet gives the input 0.1 dB compression point instead (next figure) and calls it a figure of merit, with the operating limit in Table 2",
+   "cite": "L235: Note: * The input 0.1-dB compression point is a linearity figure of merit. For the operating RF input power (50Ω), see Table 2."
+  },
+  "input 0.1 dB compression point": {
+   "value": 31,
+   "unit": "dBm",
+   "typ": 31,
+   "cond": "48 MHz to 6 GHz, typical",
+   "cite": [
+    "L217: Input 0.1-dB – 48 MHz–6 GHz – 31 – dBm",
+    "L218: compression point(*)"
+   ]
+  },
+  "input IP3 at 6 GHz": {
+   "value": 56,
+   "unit": "dBm",
+   "typ": 56,
+   "cond": "two tones at +18 dBm, 20 MHz spacing; 57 dBm at 4 GHz",
+   "cite": [
+    "L222: spacing 6 GHz – 56 –",
+    "L220: Input IP3 Two tones at +18 4 GHz – 57 – dBm"
+   ]
+  },
+  "RF input power, operating maximum": {
+   "value": 23,
+   "unit": "dBm",
+   "max": 23,
+   "cond": "CW, 100% duty, 48 MHz to 6 GHz, 50 ohm; +28 dBm pulsed (5% duty of a 4620 us period); below 48 MHz derated by figure 5 (about +9.4 dBm at and below 0.5 MHz, read from the graph)",
+   "cite": [
+    "L114: RF input power, CW:(1)",
+    "L116: - 48 MHz–6 GHz +23",
+    "L120: - 48 MHz–6 GHz +28",
+    "L126: 2. Pulsed, 5% duty cycle of 4620-µs period, 50Ω.",
+    "L487: Figure 5. Power derating curve, 9 kHz–6 GHz, -40 °C to +125 °C ambient, 50Ω"
+   ]
+  },
+  "RF input power, absolute maximum": {
+   "value": 31,
+   "unit": "dBm",
+   "max": 31,
+   "cond": "peak, 50 ohm, 48 MHz to 6 GHz",
+   "cite": [
+    "L72: Peak RF input power, 50Ω",
+    "L74: - 48 MHz–6 GHz +31"
+   ]
+  },
+  "return loss at 5.8 GHz": {
+   "value": 16,
+   "unit": "dB",
+   "typ": 16,
+   "cond": "input or output port, 4 to 6 GHz band, typical; figure 7 shows the input return loss between about 22 and 27 dB at 5.8 GHz over the attenuation settings (read from the graph, +/- 3 dB)",
+   "cite": [
+    "L211: 4–6 GHz – 16 –",
+    "L198: Return loss Input port or output 9 kHz–4 GHz – 14 – dB",
+    "L511: Figure 7. Input return loss vs. attenuation setting"
+   ]
+  },
+  "relative phase": {
+   "value": 48,
+   "unit": "degrees",
+   "typ": 48,
+   "cond": "all states, 4 to 6 GHz: the insertion phase changes by up to this much with the attenuation setting",
+   "cite": [
+    "L215: 4–6 GHz – 48 –",
+    "L213: Relative phase All states 9 kHz–4 GHz – 31 – deg"
+   ]
+  },
+  "logic levels": {
+   "value": "high 1.17 V minimum (3.6 V maximum); low 0.6 V maximum",
+   "unit": "V",
+   "cond": "fixed levels, independent of VDD (2.3 V to 5.5 V); input current 17.5 uA maximum",
+   "cite": [
+    "L108: Digital input high 1.17 – 3.6 V",
+    "L110: Digital input low -0.3 – 0.6 V",
+    "L104: Supply voltage, VDD 2.3 – 5.5 V"
+   ]
+  },
+  "power-up state": {
+   "value": "31.75 dB (maximum attenuation) in serial and latched-parallel modes",
+   "unit": "",
+   "cond": "direct-parallel mode: the pins' state after a 400 us delay, minimum attenuation if they float",
+   "cite": [
+    "L381: The PE43711 always initializes to the maximum attenuation setting (31.75 dB) on power-up for both serial and latched parallel",
+    "L384: 400-µs delay between the time the DSA is powered-up and the time the preferred state is set. During this power-up delay, the"
+   ]
+  },
+  "serial interface": {
+   "value": "8-bit word, LSB first, D7 low, attenuation = word/4 dB; clock 10 MHz maximum; latched by LE high then low",
+   "unit": "",
+   "cond": "clock high and low 30 ns minimum; data setup and hold 10 ns; last clock edge to LE rise 10 ns; LE pulse 30 ns; parallel data and P/S setup and hold 100 ns",
+   "cite": [
+    "L360: The serial interface is an 8-bit serial-in, parallel-out shift register buffered by a transparent latch. The eight bits make up the",
+    "L363: to be serially entered into the shift register. Serial data is clocked in LSB first.",
+    "L365: data into the DSA, toggle the LE input high and then low again.",
+    "L324: The attenuation word derives directly from the value of the attenuation state. To find the attenuation word, multiply the value of the",
+    "L427: Serial clock frequency FCLK – 10 MHz",
+    "L429: Serial clock high time TCLKH 30 – ns",
+    "L433: Last serial clock rising edge setup time to Latch Enable rising edge TLESU 10 – ns",
+    "L435: Latch Enable minimum pulse width TLEPW 30 – ns",
+    "L441: Parallel data setup time TDISU 100 – ns"
+   ]
+  },
+  "supply": {
+   "value": "2.3 to 5.5",
+   "unit": "V",
+   "min": 2.3,
+   "max": 5.5,
+   "cond": "IDD 150 uA typical, 200 uA maximum; -40 C to +125 C",
+   "cite": [
+    "L104: Supply voltage, VDD 2.3 – 5.5 V",
+    "L106: Supply current, IDD – 150 200 µA",
+    "L122: Operating temperature range -40 +25 +125 °C"
+   ]
+  }
+ },
+ "notes": "Table 3 holds at +25 C and VDD = 3.3 V; L139: Table 3 lists the PE43711 key electrical specifications at +25 °C, VDD = 3.3V, RF1 = RFIN, RF2 = RFOUT (ZS = ZL = 50Ω), unless"
+}

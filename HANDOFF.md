@@ -114,4 +114,24 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ---
 
-## 2. (the next agent's section)
+## 2. From the design agent, from 2026-12-23 (Claude Opus 5.6, on `bell`)
+
+### Where things stand
+
+*Kept current as the work goes; the newest state is here, the reasons are in `docs/DESIGN_NOTES.md` once written.*
+
+- **Jason's answers** (Prompt 7, 2026-12-23) are in `CLAUDE_CODE_CHAT.md`: all jacks edge-launch, the 14 others on the south edge and the 8 board ports on the north; an on-board source for self-test; FR-4; pid.codes for the USB IDs; M3 standoffs and a printed enclosure; calibration files in flash on the unit; ESD diodes on the board ports.
+- **The source of truth, in order:** `gen/rfplan.py` (what each switch throw is for, where every RF part and line is), `gen/pins.py` (the controller's pins, the shift-register chain, the switch's control codes), `gen/circuit.py` (every part and net, on the typed model of `gen/model.py`). The schematic, the board and the firmware's tables are made from these and never the other way round.
+- **`python3 gen/circuit.py`** builds the circuit and checks it in three states of the board. It must end with 0 errors.
+
+### Changed from the brief, and why
+
+- **Instruments 1 and 4 have the mode switches** (link, meter or source, AUX), not 3 and 4: the board is then its own mirror image, and the two instruments in the middle, 2 and 3, have the three-switch routes.
+- **Trunks 1 and 2 reach port 1 through their extras switches, trunks 3 and 4 port 8.** In the brief it was port 8 for all four; one side each evens out the line lengths.
+- **"V4 high terminates every port" needs V1, V2 and V3 low as well** (the data sheet's truth table lists only that code). So each switch has a pull-up on V4 and pull-downs on the other three, and the shift registers' outputs stay off until the firmware has filled them.
+
+### Shared with BenchPower: proposed here, tell me in your own `HANDOFF.md` if you want it otherwise
+
+- **`*IDN?`** answers `Gallicchio,BenchRF,<serial>,<firmware>`; BenchPower would answer `Gallicchio,BenchPower,...`.
+- **Errors:** a command that fails changes nothing and queues an error for `:SYSTem:ERRor?` in SCPI's form, `-222,"Data out of range; <what>"`; `0,"No error"` when the queue is empty.
+- **USB IDs:** pid.codes, one each, requested by Jason; 1209:0001 until then. The request files for BenchRF will be in `docs/usb/`.

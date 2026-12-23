@@ -1,0 +1,400 @@
+{
+ "key": "ad8317",
+ "value": "AD8317",
+ "mpn": "AD8317ACPZ-R7",
+ "maker": "Analog Devices",
+ "lcsc": "C578693",
+ "datasheet": {
+  "file": "datasheets/rf/ad8317.pdf",
+  "text": "datasheets/txt/ad8317.txt",
+  "doc": "AD8317 Rev. D (D05541-0-9/19(D))",
+  "date": "2019-09",
+  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/AD8317.pdf",
+  "cite": [
+   "L102: Rev. D | Page 2 of 19",
+   "L84: 9/2019—Rev. C to Rev. D",
+   "L1317: D05541-0-9/19(D)"
+  ]
+ },
+ "package": {
+  "name": "CP-8-23, 8-lead LFCSP, 2 mm x 3 mm body, 0.75 mm high, 0.50 mm pitch",
+  "pins": 8,
+  "exposed_pad": "ground, by a low impedance path (it is internally connected to COMM)",
+  "kicad_footprint": "Package_DFN_QFN:DFN-8-1EP_2x3mm_P0.5mm_EP0.61x2.2mm",
+  "kicad_note": "the drawing (figure 40) gives a 3.00 x 2.00 mm body, 0.50 mm pitch and an exposed pad of 1.74 x 0.45 mm (1.59 to 1.89 by 0.30 to 0.60); the library's only 3 x 2 mm LFCSP-8, Package_DFN_QFN:LFCSP-8-1EP_3x2mm_P0.5mm_EP1.6x1.65mm, has a 1.6 x 1.65 mm pad, which is not this package's | 2026-11-25: footprint chosen against the package drawing, docs/research/APPLICATION_FACTS_BB.md, Footprints part 1",
+  "cite": [
+   "L1304: AD8317ACPZ-R7 −40°C to +85°C 8-Lead LFCSP, 7” Tape and Reel CP-8-23 Q1",
+   "L1297: Figure 40. 8-Lead Lead Frame Chip Scale Package [LFCSP]",
+   "L1298: 2 mm × 3 mm Body and 0.75 mm Package Height",
+   "L1278: 0.50 BSC IN D IC AT O R AR E A OP T IO N S",
+   "L279: EPAD Exposed Pad. Exposed pad must be connected to ground via a low impedance path."
+  ]
+ },
+ "pins": [
+  {
+   "num": "1",
+   "name": "INHI",
+   "kind": "ana",
+   "domain": null,
+   "cite": "L267: 1 INHI RF Input. Nominal input range of −50 dBm to 0 dBm, referenced to 50 Ω; ac-coupled RF input."
+  },
+  {
+   "num": "2",
+   "name": "COMM",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L268: 2 COMM Device Common. Connect to a low impedance ground plane."
+  },
+  {
+   "num": "3",
+   "name": "CLPF",
+   "kind": "ana",
+   "domain": null,
+   "cite": "L269: 3 CLPF Loop Filter Capacitor. In measurement mode, this capacitor sets the pulse response time and video bandwidth."
+  },
+  {
+   "num": "4",
+   "name": "VSET",
+   "kind": "ana",
+   "domain": null,
+   "cite": "L271: 4 VSET Setpoint Control Input for Controller Mode or Feedback Input for Measurement Mode."
+  },
+  {
+   "num": "5",
+   "name": "VOUT",
+   "kind": "ana",
+   "domain": null,
+   "cite": "L272: 5 VOUT Measurement and Controller Output. In measurement mode, VOUT provides a decreasing linear-in-dB"
+  },
+  {
+   "num": "6",
+   "name": "TADJ",
+   "kind": "ana",
+   "domain": "VPOS",
+   "note": "a resistor to ground sets the temperature compensation; pulled to VPOS it disables the part",
+   "cite": "L275: 6 TADJ Temperature Compensation Adjustment. Frequency-dependent temperature compensation is set by connecting"
+  },
+  {
+   "num": "7",
+   "name": "VPOS",
+   "kind": "pwr",
+   "domain": null,
+   "cite": "L277: 7 VPOS Positive Supply Voltage: 3.0 V to 5.5 V."
+  },
+  {
+   "num": "8",
+   "name": "INLO",
+   "kind": "ana",
+   "domain": null,
+   "cite": "L278: 8 INLO RF Common for INHI. AC-coupled RF common."
+  },
+  {
+   "num": "EP",
+   "name": "EPAD",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L279: EPAD Exposed Pad. Exposed pad must be connected to ground via a low impedance path."
+  }
+ ],
+ "supplies": {
+  "VPOS": {
+   "vmin": 3.0,
+   "vmax": 5.5,
+   "absmax": 5.7,
+   "cite": [
+    "L207: Supply Voltage 3.0 5.5 V",
+    "L226: Supply Voltage, VPOS 5.7 V"
+   ]
+  }
+ },
+ "logic": [
+  {
+   "pins": [
+    "TADJ"
+   ],
+   "domain": "VPOS",
+   "vih": {
+    "below": 0.4
+   },
+   "vil": null,
+   "voh": null,
+   "vol": null,
+   "abs_v": null,
+   "above_rail": null,
+   "off_state": "not stated",
+   "clamp_ma": null,
+   "note": "not a logic pin: an analog pin with a disable threshold. The table gives one threshold, VPOS - 0.4 V (typical, condition 'TADJ = open'), and the disabled current with TADJ = VPOS. No low level is given; in use the pin carries the RTADJ resistor to ground. No absolute maximum is given for TADJ.",
+   "cite": [
+    "L205: Disable Threshold Voltage TADJ = open VPOS − 0.4 V",
+    "L210: Disable Current TADJ = VPOS 200 μA"
+   ]
+  }
+ ],
+ "current": {
+  "VPOS": {
+   "typ_ma": 22,
+   "min_ma": 18,
+   "max_ma": 30,
+   "cond": "quiescent, VPOS = 3 V, 25 C; rises 60 uA/C over -40 to +85 C; 0.2 mA typical when disabled (TADJ = VPOS)",
+   "cite": [
+    "L208: Quiescent Current 18 22 30 mA",
+    "L209: vs. Temperature −40°C ≤ TA ≤ +85°C 60 μA/°C",
+    "L210: Disable Current TADJ = VPOS 200 μA",
+    "L106: VPOS = 3 V, CLPF = 1000 pF, TA = 25°C, 52.3 Ω termination resistor at INHI, unless otherwise noted."
+   ]
+  }
+ },
+ "defaults": "no registers; the part runs whenever VPOS is applied and TADJ is below its disable threshold, and draws 200 uA with TADJ = VPOS; L205: Disable Threshold Voltage TADJ = open VPOS − 0.4 V; L210: Disable Current TADJ = VPOS 200 μA",
+ "sequencing": "not stated in the data sheet (looked for sequence, power-up, power-on, before, unpowered: only the caption of figure 16, a power-on/power-off response photograph); L562: Figure 16. Power-On/Power-Off Response Time; VPOS = 3.0 V;",
+ "traps": [
+  "L35: VOUT, that is a decreasing linear-in-dB function of the RF input -- the output falls as the input power rises: about 0.59 V at -10 dBm and 1.27 V at -40 dBm at 5.8 GHz (L170, L171), slope -22 mV/dB",
+  "The RF input must be AC-coupled. L702: The RF input (INHI) is single-ended and must be ac-coupled.",
+  "INLO must also be AC-coupled to ground, not tied to it: both inputs sit about a diode drop below VPOS. L705: The INLO (input common) must be ac-coupled to ground.",
+  "Both inputs sit about one diode drop below VPOS, so a DC path from either input to ground upsets the bias. L716: INLO is approximately one diode voltage drop below VPOS.",
+  "The absolute maximum supply is 5.7 V, only 0.2 V above the 5.5 V operating maximum. L226: Supply Voltage, VPOS 5.7 V",
+  "The absolute maximum RF input is 12 dBm (single-ended, referenced to 50 ohm). L230: Input Power (Single-Ended, Referenced 12 dBm",
+  "VSET must stay between 0 V and VPOS, so it must not be driven with the supply off. L228: VSET Voltage 0 V to VPOS",
+  "TADJ pulled to VPOS switches the part off (200 uA); at 5.8 GHz TADJ wants 500 ohm to ground. L210: Disable Current TADJ = VPOS 200 μA; L817: 5.8 GHz 500 Ω",
+  "Every table figure is at VPOS = 3 V with a 52.3 ohm termination at INHI; no table is given for a 5 V supply. L106: VPOS = 3 V, CLPF = 1000 pF, TA = 25°C, 52.3 Ω termination resistor at INHI, unless otherwise noted.",
+  "The 6 ns/10 ns response needs CLPF open and a 150 ohm load on VOUT; with CLPF = 8 pF it is 18 ns/20 ns, and the fall is an RC of the load against an internal 1.6 kohm pull-down. L192: CLPF = open, ROUT = 150 Ω; L190: CLPF = 8 pF",
+  "L1034: The AD8317 is specified for operation up to 8 GHz, but it provides -- 5.8 GHz is inside the specified range; above 8 GHz the dynamic range shrinks",
+  "The exposed pad must be soldered to ground. L279: EPAD Exposed Pad. Exposed pad must be connected to ground via a low impedance path."
+ ],
+ "figures": {
+  "dynamic range at 5.8 GHz, +/-1 dB error, 25 C": {
+   "value": 50,
+   "unit": "dB",
+   "cond": "typical; measurement mode (VOUT shorted to VSET), VPOS = 3 V, RTADJ = 500 ohm, 52.3 ohm termination at INHI, sine input",
+   "cite": [
+    "L164: ±1 dB Dynamic Range TA = 25°C 50 dB",
+    "L162: f = 5.8 GHz RTADJ = 500 Ω"
+   ]
+  },
+  "dynamic range at 5.8 GHz, +/-1 dB error, -40 to +85 C": {
+   "value": 48,
+   "unit": "dB",
+   "cond": "typical, same conditions",
+   "cite": "L165: < TA < +85°C 48 dB"
+  },
+  "maximum input level at 5.8 GHz, +/-1 dB error": {
+   "value": -4,
+   "unit": "dBm",
+   "cond": "typical",
+   "cite": "L166: Maximum Input Level ±1 dB error −4 dBm"
+  },
+  "minimum input level at 5.8 GHz, +/-1 dB error": {
+   "value": -54,
+   "unit": "dBm",
+   "cond": "typical",
+   "cite": "L167: Minimum Input Level ±1 dB error −54 dBm"
+  },
+  "dynamic range, +/-3 dB error": {
+   "value": 55,
+   "unit": "dB",
+   "cond": "the front page's statement, 'up to 8 GHz'; not repeated in the table per frequency",
+   "cite": "L10: 55 dB dynamic range up to 8 GHz ± 3 dB error"
+  },
+  "slope at 5.8 GHz": {
+   "value": -22,
+   "unit": "mV/dB",
+   "cond": "typical (no minimum or maximum is given at 5.8 GHz); best-fit line between -40 and -10 dBm; VOUT tied to VSET",
+   "cite": [
+    "L168: Slope1 −22 mV/dB",
+    "L212: Slope and intercept are determined by calculating the best-fit line between the power levels of −40 dBm and −10 dBm at"
+   ]
+  },
+  "intercept at 5.8 GHz": {
+   "value": 16,
+   "unit": "dBm",
+   "cond": "typical (no minimum or maximum at 5.8 GHz); referenced to 50 ohm, sine input",
+   "cite": "L169: Intercept1 16 dBm"
+  },
+  "output voltage at 5.8 GHz, PIN = -10 dBm": {
+   "value": 0.59,
+   "unit": "V",
+   "cond": "typical",
+   "cite": "L170: Output Voltage, High Power In PIN = −10 dBm 0.59 V"
+  },
+  "output voltage at 5.8 GHz, PIN = -40 dBm": {
+   "value": 1.27,
+   "unit": "V",
+   "cond": "typical",
+   "cite": "L171: Output Voltage, Low Power In PIN = −40 dBm 1.27 V"
+  },
+  "RTADJ at 5.8 GHz": {
+   "value": 500,
+   "unit": "ohm",
+   "cond": "recommended, TADJ to ground (table 4); the 5.8 GHz table figures are measured with it",
+   "cite": [
+    "L817: 5.8 GHz 500 Ω",
+    "L162: f = 5.8 GHz RTADJ = 500 Ω"
+   ]
+  },
+  "response time, fall, CLPF open": {
+   "value": 6,
+   "unit": "ns",
+   "cond": "typical; input from no signal to -10 dBm, 90% to 10%, CLPF open, ROUT = 150 ohm. Not stated per frequency; figure 17 shows it with a 0.1 GHz pulsed input",
+   "cite": [
+    "L191: Input level = no signal to −10 dBm, 90% to 10%, 6 ns",
+    "L192: CLPF = open, ROUT = 150 Ω",
+    "L600: Figure 17. VOUT Pulse Response Time; Pulsed RF Input 0.1 GHz, −10 dBm;"
+   ]
+  },
+  "response time, rise, CLPF open": {
+   "value": 10,
+   "unit": "ns",
+   "cond": "typical; input from -10 dBm to no signal, 10% to 90%, CLPF open, ROUT = 150 ohm",
+   "cite": [
+    "L195: Input level = −10 dBm to no signal, 10% to 90%, 10 ns",
+    "L196: CLPF = open, ROUT = 150 Ω"
+   ]
+  },
+  "response time, fall, CLPF = 8 pF": {
+   "value": 18,
+   "unit": "ns",
+   "cond": "typical; no signal to -10 dBm, 90% to 10%",
+   "cite": [
+    "L189: Fall Time Input level = no signal to −10 dBm, 90% to 10%, 18 ns",
+    "L190: CLPF = 8 pF"
+   ]
+  },
+  "response time, rise, CLPF = 8 pF": {
+   "value": 20,
+   "unit": "ns",
+   "cond": "typical; -10 dBm to no signal, 10% to 90%",
+   "cite": [
+    "L193: Rise Time Input level = −10 dBm to no signal, 10% to 90%, 20 ns",
+    "L194: CLPF = 8 pF"
+   ]
+  },
+  "video (envelope) bandwidth": {
+   "value": 50,
+   "unit": "MHz",
+   "cond": "typical",
+   "cite": "L197: Video Bandwidth (or Envelope Bandwidth) 50 MHz"
+  },
+  "small-signal bandwidth, CLPF to VOUT": {
+   "value": 140,
+   "unit": "MHz",
+   "cond": "typical; RFIN = -10 dBm",
+   "cite": "L186: Small Signal Bandwidth RFIN = −10 dBm, from CLPF to VOUT 140 MHz"
+  },
+  "power-on response time": {
+   "value": 2,
+   "unit": "us",
+   "cond": "read from figure 16 (4 us per division, VPOS = 3.0 V, 10 pF input coupling capacitors, CLPF open): the output reaches its level within about half a division of the first movement, +/- 1 us; no number is printed",
+   "cite": "L562: Figure 16. Power-On/Power-Off Response Time; VPOS = 3.0 V;"
+  },
+  "input impedance at 5.8 GHz": {
+   "value": "110 ohm in parallel with 0.05 pF",
+   "unit": "ohm || pF",
+   "cond": "typical, at INHI, without the termination resistor (de-embedded to the pins, figure 15); the 52.3 ohm external shunt in parallel with it is what the data sheet calls 'an adequate broadband 50 ohm match'",
+   "cite": [
+    "L163: Input Impedance 110||0.05 Ω||pF",
+    "L534: Figure 15. Input Impedance vs. Frequency; No Termination Resistor on INHI",
+    "L739: An external 52.3 Ω shunt resistor (connected on"
+   ]
+  },
+  "input DC level": {
+   "value": "VPOS - 0.6",
+   "unit": "V",
+   "cond": "typical DC common-mode voltage at INHI",
+   "cite": "L112: DC Common-Mode Voltage VPOS − 0.6 V"
+  },
+  "input coupling capacitors": {
+   "value": 47,
+   "unit": "nF",
+   "cond": "suggested, ceramic 0402, on INHI and on INLO, for 1 MHz to 10 GHz; high-pass corner about 68 kHz",
+   "cite": [
+    "L706: Suggested coupling capacitors are 47 nF ceramic 0402-style",
+    "L661: Using the typical value of 47 nF, this high-pass"
+   ]
+  },
+  "absolute maximum RF input power": {
+   "value": 12,
+   "unit": "dBm",
+   "cond": "single-ended, referenced to 50 ohm",
+   "cite": "L230: Input Power (Single-Ended, Referenced 12 dBm"
+  },
+  "nominal input range": {
+   "value": "-50 to 0",
+   "unit": "dBm",
+   "cond": "pin description of INHI, referenced to 50 ohm",
+   "cite": "L267: 1 INHI RF Input. Nominal input range of −50 dBm to 0 dBm, referenced to 50 Ω; ac-coupled RF input."
+  },
+  "supply voltage": {
+   "value": 3.0,
+   "min": 3.0,
+   "max": 5.5,
+   "unit": "V",
+   "cond": "operating range; the tables are at 3 V",
+   "cite": [
+    "L207: Supply Voltage 3.0 5.5 V",
+    "L106: VPOS = 3 V, CLPF = 1000 pF, TA = 25°C, 52.3 Ω termination resistor at INHI, unless otherwise noted."
+   ]
+  },
+  "supply current": {
+   "value": 22,
+   "min": 18,
+   "max": 30,
+   "unit": "mA",
+   "cond": "quiescent, VPOS = 3 V, 25 C",
+   "cite": "L208: Quiescent Current 18 22 30 mA"
+  },
+  "disabled supply current": {
+   "value": 0.2,
+   "unit": "mA",
+   "cond": "typical, TADJ = VPOS",
+   "cite": "L210: Disable Current TADJ = VPOS 200 μA"
+  },
+  "output swing, high": {
+   "value": "VPOS - 0.1",
+   "unit": "V",
+   "cond": "typical; VSET = 0 V, RF input open",
+   "cite": "L183: Voltage Swing VSET = 0 V, RFIN = open VPOS − 0.1 V"
+  },
+  "output swing, low": {
+   "value": 0.01,
+   "unit": "V",
+   "cond": "typical; VSET = 1.7 V, RF input open",
+   "cite": "L184: VSET = 1.7 V, RFIN = open 10 mV"
+  },
+  "output current drive": {
+   "value": 10,
+   "unit": "mA",
+   "cond": "typical; VSET = 0 V, RF input open",
+   "cite": "L185: Output Current Drive VSET = 0 V, RFIN = open 10 mA"
+  },
+  "output pull-down resistor": {
+   "value": 1.6,
+   "unit": "kohm",
+   "cond": "internal, at VOUT; an external load below it shortens the fall time (under 7 ns with 150 ohm)",
+   "cite": [
+    "L689: internal pull-down resistor of 1.6 kΩ. A resistive load at VOUT",
+    "L710: For example, with an external load of 150 Ω, the"
+   ]
+  },
+  "output noise": {
+   "value": 90,
+   "unit": "nV/rtHz",
+   "cond": "typical; 2.2 GHz input at -10 dBm, 100 kHz, CLPF open",
+   "cite": "L187: Output Noise RFIN = 2.2 GHz, −10 dBm, fNOISE = 100 kHz, 90 nV/√Hz"
+  },
+  "VSET input resistance": {
+   "value": 40,
+   "unit": "kohm",
+   "cond": "typical; controller mode, VSET = 1 V, RFIN = -20 dBm",
+   "cite": "L202: Input Resistance RFIN = −20 dBm, controller mode, VSET = 1 V 40 kΩ"
+  },
+  "thermal resistance, junction to ambient": {
+   "value": 55,
+   "unit": "C/W",
+   "cond": "absolute maximum table; maximum junction temperature 125 C",
+   "cite": [
+    "L233: θJA 55°C/W",
+    "L234: Maximum Junction Temperature 125°C"
+   ]
+  }
+ },
+ "notes": "Table 1 is at VPOS = 3 V only. The response times are not specified against RF frequency. The figure for power-on time is a reading of an oscilloscope photograph. Typical values only are given at 5.8 GHz for slope and intercept (minima and maxima are given at 900 MHz and 1.9 GHz: slope -25 to -19.5 mV/dB); L121: Slope1 −25 −22 −19.5 mV/dB"
+}

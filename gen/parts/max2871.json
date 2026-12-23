@@ -1,0 +1,794 @@
+{
+ "key": "max2871",
+ "value": "MAX2871",
+ "mpn": "MAX2871ETJ+T",
+ "maker": "Analog Devices (Maxim Integrated)",
+ "lcsc": "C7458627",
+ "datasheet": {
+  "file": "datasheets/rf/max2871.pdf",
+  "text": "datasheets/txt/max2871.txt",
+  "doc": "19-7106; Rev 4",
+  "date": "2020-06",
+  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX2871.pdf",
+  "cite": [
+   "L76: 19-7106; Rev 4; 6/20",
+   "L1774: 4 6/20 Updated Detailed Description section 13"
+  ],
+  "note": "fetched 2026-11-25; byte-identical to the copy the earlier board used. The ordering table lists MAX2871ETJ+ (the +T suffix of the ordered part, tape and reel, is not in the data sheet)"
+ },
+ "package": {
+  "name": "32 TQFN-EP, 5 mm x 5 mm, package code T3255+5 (outline 21-0140, land pattern 90-0013); 0.5 mm pitch and 3.10 mm exposed pad per the outline document",
+  "pins": 32,
+  "exposed_pad": "board ground (the GND_ pins go to the ground plane separately, not to the paddle)",
+  "kicad_footprint": "Package_DFN_QFN:TQFN-32-1EP_5x5mm_P0.5mm_EP3.1x3.1mm",
+  "kicad_note": "the data sheet gives only the package code and the outline number. Maxim outline 21-0140 rev AM (fetched from pdfserv.maximintegrated.com/package_dwgs/21-0140.PDF, saved as datasheets/rf/max2871_outline_21-0140.pdf; its tables are drawings, read from rendered pages 2 and 3) gives for 32L 5x5: D = E = 5.00 BSC, e = 0.50 BSC, b 0.20/0.25/0.30, L 0.30/0.40/0.50, and for T3255+5: D2 = E2 = 3.00/3.10/3.20. The named footprint exists in the installed KiCad 10 library and matches those.",
+  "cite": [
+   "L1733: MAX2871ETJ+ -40°C to +85°C 32 TQFN-EP*",
+   "L1750: 32 TQFN-EP T3255+5 21-0140 90-0013",
+   "L30: in a lead-free, RoHS-compliant, 5mm x 5mm, 32-pin TQFN"
+  ]
+ },
+ "pins": [
+  {
+   "num": "1",
+   "name": "CLK",
+   "kind": "in",
+   "domain": "VCC_DIG",
+   "cite": [
+    "L739: 1 CLK",
+    "L738: Serial Clock Input. The data is latched into the 32-bit shift register on the rising edge of the"
+   ]
+  },
+  {
+   "num": "2",
+   "name": "DATA",
+   "kind": "in",
+   "domain": "VCC_DIG",
+   "cite": "L741: 2 DATA Serial Data Input. The serial data is loaded MSB first. The 3 LSBs identify the register address."
+  },
+  {
+   "num": "3",
+   "name": "LE",
+   "kind": "in",
+   "domain": "VCC_DIG",
+   "cite": [
+    "L743: 3 LE",
+    "L742: Load Enable Input. When LE goes high the data stored in the shift register is loaded into the"
+   ]
+  },
+  {
+   "num": "4",
+   "name": "CE",
+   "kind": "in",
+   "domain": "VCC_DIG",
+   "cite": "L745: 4 CE Chip Enable. A logic-low powers the part down and the charge pump becomes high impedance."
+  },
+  {
+   "num": "5",
+   "name": "SW",
+   "kind": "ana",
+   "domain": null,
+   "cite": [
+    "L747: 5 SW",
+    "L746: Fast-Lock Switch. Connect to the loop filter when using the fast-lock mode. No connect in"
+   ],
+   "note": "switched from high impedance to ground during fast-lock; open when fast-lock is not used"
+  },
+  {
+   "num": "6",
+   "name": "VCC_CP",
+   "kind": "pwr",
+   "domain": null,
+   "cite": "L749: 6 VCC_CP Power Supply for Charge Pump. Place decoupling capacitors as close as possible to the pin."
+  },
+  {
+   "num": "7",
+   "name": "CP_OUT",
+   "kind": "ana",
+   "domain": null,
+   "cite": "L750: 7 CP_OUT Charge-Pump Output. Connect to external loop filter input."
+  },
+  {
+   "num": "8",
+   "name": "GND_CP",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L751: 8 GND_CP Ground for Charge-Pump. Connect to board ground, not to the paddle.",
+   "note": "to the board ground plane, not directly to the paddle"
+  },
+  {
+   "num": "9",
+   "name": "GND_PLL",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L752: 9 GND_PLL Ground for PLL. Connect to board ground, not to the paddle.",
+   "note": "to the board ground plane, not directly to the paddle"
+  },
+  {
+   "num": "10",
+   "name": "VCC_PLL",
+   "kind": "pwr",
+   "domain": null,
+   "cite": "L753: 10 VCC_PLL Power Supply for PLL. Place decoupling capacitors as close as possible to the pin."
+  },
+  {
+   "num": "11",
+   "name": "GND_RF",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L754: 11 GND_RF Ground for RF Outputs. Connect to board ground plane, not to the paddle.",
+   "note": "to the board ground plane, not directly to the paddle"
+  },
+  {
+   "num": "12",
+   "name": "RFOUTA_P",
+   "kind": "ana",
+   "domain": null,
+   "cite": [
+    "L756: 12 RFOUTA_P",
+    "L755: Open Collector Positive RF Output A. See RFOUTA± and RFOUTB± section in Detailed"
+   ],
+   "note": "open collector: needs a choke or 50 ohm to VCC_RF"
+  },
+  {
+   "num": "13",
+   "name": "RFOUTA_N",
+   "kind": "ana",
+   "domain": null,
+   "cite": [
+    "L759: 13 RFOUTA_N",
+    "L758: Open Collector Negative RF Output A. See RFOUTA± and RFOUTB± section in Detailed"
+   ],
+   "note": "open collector: needs a choke or 50 ohm to VCC_RF"
+  },
+  {
+   "num": "14",
+   "name": "RFOUTB_P",
+   "kind": "ana",
+   "domain": null,
+   "cite": [
+    "L772: 14 RFOUTB_P",
+    "L771: Open Collector Positive RF Output B. See RFOUTA± and RFOUTB± section in Detailed"
+   ],
+   "note": "open collector; tie both B pins directly to VCC_RF if output B is unused"
+  },
+  {
+   "num": "15",
+   "name": "RFOUTB_N",
+   "kind": "ana",
+   "domain": null,
+   "cite": [
+    "L775: 15 RFOUTB_N",
+    "L774: Open Collector Negative RF Output B. See RFOUTA± and RFOUTB± section in Detailed"
+   ],
+   "note": "open collector; tie both B pins directly to VCC_RF if output B is unused"
+  },
+  {
+   "num": "16",
+   "name": "VCC_RF",
+   "kind": "pwr",
+   "domain": null,
+   "cite": [
+    "L778: 16 VCC_RF",
+    "L777: Power Supply for RF Output and Dividers. Place decoupling capacitors as close as possible to"
+   ]
+  },
+  {
+   "num": "17",
+   "name": "VCC_VCO",
+   "kind": "pwr",
+   "domain": null,
+   "cite": "L780: 17 VCC_VCO VCO Power Supply. Place decoupling capacitors to the analog ground plane."
+  },
+  {
+   "num": "18",
+   "name": "GND_VCO",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L781: 18 GND_VCO Ground for VCO. Connect to main board ground plane, not directly to the paddle.",
+   "note": "to the board ground plane, not directly to the paddle"
+  },
+  {
+   "num": "19",
+   "name": "NOISE_FILT",
+   "kind": "ana",
+   "domain": null,
+   "cite": "L782: 19 NOISE_FILT VCO Noise Decoupling. Place a 1µF capacitor to ground."
+  },
+  {
+   "num": "20",
+   "name": "TUNE",
+   "kind": "ana",
+   "domain": null,
+   "cite": "L783: 20 TUNE Control Input to the VCO. Connect to external loop filter."
+  },
+  {
+   "num": "21",
+   "name": "GND_TUNE",
+   "kind": "gnd",
+   "domain": null,
+   "cite": [
+    "L785: 21 GND_TUNE",
+    "L784: Ground for Control Input to the VCO. Connect to main board ground plane, not directly to the"
+   ],
+   "note": "to the board ground plane, not directly to the paddle"
+  },
+  {
+   "num": "22",
+   "name": "RSET",
+   "kind": "ana",
+   "domain": null,
+   "cite": [
+    "L788: 22 RSET",
+    "L787: Charge-Pump Current Range Input. Connect an external resistor to ground to set the minimum",
+    "L789: CP current. ICP = 1.63/RSET x (1 + CP[3:0])"
+   ]
+  },
+  {
+   "num": "23",
+   "name": "BIAS_FILT",
+   "kind": "ana",
+   "domain": null,
+   "cite": "L790: 23 BIAS_FILT VCO Noise Decoupling. Place a 1µF capacitor to ground."
+  },
+  {
+   "num": "24",
+   "name": "REG",
+   "kind": "ana",
+   "domain": null,
+   "cite": "L791: 24 REG Reference Voltage Compensation. Place a 1µF capacitor to ground."
+  },
+  {
+   "num": "25",
+   "name": "LD",
+   "kind": "out",
+   "domain": "VCC_DIG",
+   "cite": [
+    "L793: 25 LD",
+    "L792: Lock Detect Output. Logic-high when locked, and logic-low when unlocked. See register"
+   ],
+   "note": "push-pull in digital lock detect (LD = 01); open drain needing a 10 kohm pull-up in analog lock detect (LD = 10)"
+  },
+  {
+   "num": "26",
+   "name": "RFOUT_EN",
+   "kind": "in",
+   "domain": "VCC_DIG",
+   "cite": "L795: 26 RFOUT_EN RF Output Enable. A logic-low disables the RF outputs."
+  },
+  {
+   "num": "27",
+   "name": "GND_DIG",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L796: 27 GND_DIG Ground for Digital Circuitry. Connect to main board ground plane, not directly to the paddle.",
+   "note": "to the board ground plane, not directly to the paddle"
+  },
+  {
+   "num": "28",
+   "name": "VCC_DIG",
+   "kind": "pwr",
+   "domain": null,
+   "cite": "L797: 28 VCC_DIG Power Supply for Digital Circuitry. Place decoupling capacitors as close as possible to pin."
+  },
+  {
+   "num": "29",
+   "name": "REF_IN",
+   "kind": "ana",
+   "domain": null,
+   "cite": [
+    "L799: 29 REF_IN",
+    "L798: Reference Frequency Input. This is a high-impedance input with a nominal bias voltage of VCC_",
+    "L800: DIG/2. AC-couple to reference signal."
+   ],
+   "note": "a clock input with no logic thresholds: CMOS inverter self-biased at VCC_DIG/2, to be ac-coupled, 0.7 V p-p minimum"
+  },
+  {
+   "num": "30",
+   "name": "MUX",
+   "kind": "io",
+   "domain": "VCC_DIG",
+   "cite": "L801: 30 MUX Multiplexed I/Os. See Table 5.",
+   "note": "three-state, test outputs, lock detect, register 6 read-back data, or sync input, by MUX[3:0]"
+  },
+  {
+   "num": "31",
+   "name": "GND_SD",
+   "kind": "gnd",
+   "domain": null,
+   "cite": [
+    "L803: 31 GND_SD",
+    "L802: Ground for Sigma-Delta Modulator. Connect to main board ground plane, not directly to"
+   ],
+   "note": "to the board ground plane, not directly to the paddle"
+  },
+  {
+   "num": "32",
+   "name": "VCC_SD",
+   "kind": "pwr",
+   "domain": null,
+   "cite": [
+    "L806: 32 VCC_SD",
+    "L805: Power Supply for Sigma-Delta Modulator. Place decoupling capacitors as close as possible",
+    "L725: VDD_SD 32"
+   ],
+   "note": "the pin drawing labels this pin VDD_SD; the pin table says VCC_SD"
+  },
+  {
+   "num": "EP",
+   "name": "EP",
+   "kind": "gnd",
+   "domain": null,
+   "cite": "L808: — EP Exposed Pad. Connect to board ground."
+  }
+ ],
+ "supplies": {
+  "VCC_CP": {
+   "vmin": 3.0,
+   "vmax": 3.6,
+   "absmax": 3.9,
+   "cite": [
+    "L104: Supply Voltage 3 3.3 3.6 V",
+    "L81: VCC_ to GND_. .....................................................-0.3V to +3.9V"
+   ]
+  },
+  "VCC_PLL": {
+   "vmin": 3.0,
+   "vmax": 3.6,
+   "absmax": 3.9,
+   "cite": [
+    "L104: Supply Voltage 3 3.3 3.6 V",
+    "L81: VCC_ to GND_. .....................................................-0.3V to +3.9V"
+   ]
+  },
+  "VCC_RF": {
+   "vmin": 3.0,
+   "vmax": 3.6,
+   "absmax": 3.9,
+   "cite": [
+    "L104: Supply Voltage 3 3.3 3.6 V",
+    "L81: VCC_ to GND_. .....................................................-0.3V to +3.9V"
+   ]
+  },
+  "VCC_VCO": {
+   "vmin": 3.0,
+   "vmax": 3.6,
+   "absmax": 3.9,
+   "cite": [
+    "L104: Supply Voltage 3 3.3 3.6 V",
+    "L81: VCC_ to GND_. .....................................................-0.3V to +3.9V"
+   ]
+  },
+  "VCC_DIG": {
+   "vmin": 3.0,
+   "vmax": 3.6,
+   "absmax": 3.9,
+   "cite": [
+    "L104: Supply Voltage 3 3.3 3.6 V",
+    "L81: VCC_ to GND_. .....................................................-0.3V to +3.9V"
+   ]
+  },
+  "VCC_SD": {
+   "vmin": 3.0,
+   "vmax": 3.6,
+   "absmax": 3.9,
+   "cite": [
+    "L104: Supply Voltage 3 3.3 3.6 V",
+    "L81: VCC_ to GND_. .....................................................-0.3V to +3.9V"
+   ]
+  }
+ },
+ "logic": [
+  {
+   "pins": [
+    "CLK",
+    "DATA",
+    "LE",
+    "CE",
+    "RFOUT_EN"
+   ],
+   "domain": "VCC_DIG",
+   "vih": {
+    "v": 1.5
+   },
+   "vil": {
+    "v": 0.4
+   },
+   "voh": null,
+   "vol": null,
+   "abs_v": null,
+   "above_rail": 0.3,
+   "off_state": "not stated; the absolute maximum of every non-supply pin is VCC_ + 0.3 V, so with the supplies at 0 V a pin may not be driven above 0.3 V",
+   "clamp_ma": null,
+   "note": "the data sheet prints 0.4 V and 1.5 V in the TYP column, with nothing under MIN or MAX (confirmed on the rendered page 4). It calls the part 'compatible with 1.8V control logic'. Input current +/-1 uA, 1 pF. The data sheet writes VCC_ for the supply; VCC_DIG is taken here as the digital pins' domain (all VCC_ pins are one 3.3 V supply).",
+   "cite": [
+    "L213: SERIAL INTERFACE INPUTS (CLK, DATA, LE, CE, RFOUT_EN)",
+    "L214: Input Logic-Level Low VIL 0.4 V",
+    "L215: Input Logic-Level High VIH 1.5 V",
+    "L216: Input Current IIH/IIL -1 +1 µA",
+    "L82: All Other Pins to GND_..............................-0.3V to VCC_ + 0.3V",
+    "L28: is compatible with 1.8V control logic. The device is available"
+   ]
+  },
+  {
+   "pins": [
+    "MUX",
+    "LD"
+   ],
+   "domain": "VCC_DIG",
+   "vih": null,
+   "vil": null,
+   "voh": {
+    "below": 0.4
+   },
+   "vol": {
+    "v": 0.4
+   },
+   "abs_v": null,
+   "above_rail": 0.3,
+   "off_state": "not stated",
+   "clamp_ma": null,
+   "note": "outputs swing to VCC - 0.4 V (about 2.9 V on 3.3 V) at 0.3 mA: they are 3.3 V outputs, not 1.8 V ones. 'Output Current Level High' 0.5 mA (TYP column). MUX can also be an input (sync input, MUX = 0111), for which no separate thresholds are given; LD is open drain in analog lock detect mode.",
+   "cite": [
+    "L218: SERIAL INTERFACE OUTPUTS (MUX, LD)",
+    "L219: Output Logic-Level Low 0.3mA sink current 0.4 V",
+    "L221: Output Logic-Level High 0.3mA source current V",
+    "L220: VCC -",
+    "L223: Output Current Level High 0.5 mA",
+    "L977: LD is an open-drain output and requires an external"
+   ]
+  }
+ ],
+ "current": {
+  "VCC_VCO": {
+   "typ_ma": 122,
+   "max_ma": null,
+   "cond": "ICCVCO + ICCRF, the VCC_VCO and VCC_RF pins together (not split further): both outputs enabled at maximum power, fREF 100 MHz, fPFD 25 MHz, RF output 6000 MHz (Note 3), 3.3 V, 25 C",
+   "cite": [
+    "L114: power ICCVCO + ICCRF (Note 3) 122",
+    "L248: Note 3: fREF_IN = 100MHz, phase detector frequency = 25MHz, RF output = 6000MHz."
+   ]
+  },
+  "VCC_RF": {
+   "typ_ma": null,
+   "max_ma": null,
+   "cond": "included in the VCC_VCO entry (ICCVCO + ICCRF = 122 mA). Each RFOUT_ channel draws 9 mA at minimum and 25 mA at maximum output power, through its pull-up to VCC_RF",
+   "cite": [
+    "L114: power ICCVCO + ICCRF (Note 3) 122",
+    "L105: IRFOUT_, minimum output power, single channel 9",
+    "L107: IRFOUT_, maximum output power, single channel 25"
+   ]
+  },
+  "VCC_CP": {
+   "typ_ma": null,
+   "max_ma": null,
+   "cond": "not given for this pin alone. The data sheet gives the total of all supply pins (165 mA typical, 200 mA maximum, both outputs at maximum power, 6 GHz) and ICCVCO + ICCRF (122 mA); the other four pins together are therefore 43 mA typical, by subtraction",
+   "cite": "L109: 165 200"
+  },
+  "VCC_PLL": {
+   "typ_ma": null,
+   "max_ma": null,
+   "cond": "not given for this pin alone. The data sheet gives the total of all supply pins (165 mA typical, 200 mA maximum, both outputs at maximum power, 6 GHz) and ICCVCO + ICCRF (122 mA); the other four pins together are therefore 43 mA typical, by subtraction",
+   "cite": "L109: 165 200"
+  },
+  "VCC_DIG": {
+   "typ_ma": null,
+   "max_ma": null,
+   "cond": "not given for this pin alone. The data sheet gives the total of all supply pins (165 mA typical, 200 mA maximum, both outputs at maximum power, 6 GHz) and ICCVCO + ICCRF (122 mA); the other four pins together are therefore 43 mA typical, by subtraction",
+   "cite": "L109: 165 200"
+  },
+  "VCC_SD": {
+   "typ_ma": null,
+   "max_ma": null,
+   "cond": "not given for this pin alone. The data sheet gives the total of all supply pins (165 mA typical, 200 mA maximum, both outputs at maximum power, 6 GHz) and ICCVCO + ICCRF (122 mA); the other four pins together are therefore 43 mA typical, by subtraction",
+   "cite": "L109: 165 200"
+  }
+ },
+ "defaults": "register contents after power-up are not guaranteed: every register must be written. The listed default of register 4 (6180B23C hex) decodes to RFOUTA enabled at the +5 dBm setting and RFOUTB disabled (decoded here from the bit table: bit 5 = 1, bits 4:3 = 11, bit 8 = 0). The RFOUT_EN pin low disables both outputs whatever the registers hold; L1133: Defaults are not guaranteed upon power-up and are; L832: The user must program all register values after power-up.; L1443: Table 7. Register 4 (Address: 100, Default: 6180B23CHEX) (continued); L795: 26 RFOUT_EN RF Output Enable. A logic-low disables the RF outputs.",
+ "sequencing": "no order among the six supply pins is stated (one 3 V to 3.6 V supply through a star, or three LDOs, is shown). No pin may exceed VCC_ + 0.3 V. After power-up the registers are written twice, 20 ms apart, in the order 5, 4, 3, 2, 1, 0, with the outputs kept off (register 4 bits 5 and 8 = 0) until the second pass; L82: All Other Pins to GND_..............................-0.3V to VCC_ + 0.3V; L836: twice with at least a 20ms pause between cycle of; L848: ● Register 5, Address 0X05. Wait 20ms; L849: ● Register 4, set bit 5 and 8 to 0 to keep RFOUT disable.; L826: Register programming order should be address 0x05,",
+ "traps": [
+  "L82: All Other Pins to GND_..............................-0.3V to VCC_ + 0.3V -- the SPI, CE, RFOUT_EN, MUX and REF_IN pins may not be above VCC_ + 0.3 V at any time, which includes a controller driving them high before the 3.3 V rail is up; the data sheet has no other statement about pins driven with the supply off",
+  "The input thresholds 0.4 V and 1.5 V are printed in the TYP column, with no minimum VIH or maximum VIL. L214: Input Logic-Level Low VIL 0.4 V; L215: Input Logic-Level High VIH 1.5 V",
+  "MUX (register read-back, lock detect) and LD are 3.3 V outputs: high is VCC - 0.4 V. '1.8V control logic' applies to the inputs only; a 1.8 V receiver needs a level shifter or a divider. L221: Output Logic-Level High 0.3mA source current V; L220: VCC -; L28: is compatible with 1.8V control logic. The device is available",
+  "After power-up the registers must be written twice, at least 20 ms apart: the first pass only enables the device, the second starts the VCO selection. L834: Upon power-up, the registers should be programmed; L836: twice with at least a 20ms pause between cycle of; L838: write. The first write ensures that the device is enabled,",
+  "L1133: Defaults are not guaranteed upon power-up and are -- provided for reference only (L1134): the outputs' state before programming is undefined. Hold RFOUT_EN low if RF must be off at power-up",
+  "L751: 8 GND_CP Ground for Charge-Pump. Connect to board ground, not to the paddle. -- the same is said of GND_PLL, GND_RF, GND_VCO, GND_TUNE, GND_DIG and GND_SD: each to the ground plane by its own via, not strapped to the exposed pad",
+  "L1063: differential output is unused then those RFOUT pins should -- be directly connected to VCC_RF, pin 16 (L1064). With one side of a pair used single-ended, the other side must be fed and terminated the same way (L1060 to L1062)",
+  "L1045: The device has dual differential open-collector RF out- -- puts that need a choke or 50 ohm to the supply on every used pin (L1046); the data sheet says different pull-up elements are needed across the frequency range (L1059) and specifies output power only at 3000 MHz with 27 nH (Note 4)",
+  "Output power is specified at 3000 MHz only; no figure or graph gives it at 5.8 GHz. L159: Maximum Output Power fRFOUT_ = 3000MHz (Note 4) 5 dBm",
+  "The first page says -1 dBm to +8 dBm differential; the register table and the text give four settings from -4 dBm to +5 dBm. L24: can be independently programmed to deliver -1dBm to; L1055: ferential output power settings are from -4dBm to +5dBm,",
+  "L798: Reference Frequency Input. This is a high-impedance input with a nominal bias voltage of VCC_ -- DIG/2, to be ac-coupled (L800); it needs 0.7 V p-p at least (L124), and its limit falls to 105 MHz with the doubler on (L928)",
+  "L980: factors. The lock detect output is not valid during VCO -- auto selection, nor until the TUNE voltage has settled (L984)",
+  "L1098: The state machine clock, fBS, must be set to 50kHz. This -- is BS = fPFD/50kHz (L1102), to be recomputed whenever the PFD frequency changes, or the VCO auto-selection fails",
+  "Fractional-N allows N from 19 to 4091 only (integer-N 16 to 65535). L1148: Value from 0 to 15 are not allowed. Integer values from 19 to 4091 are allowed",
+  "Pin 32 is VDD_SD on the pin drawing and VCC_SD in the pin table: one pin, two names. L725: VDD_SD 32; L806: 32 VCC_SD",
+  "The POR read-back bit has the same text for 0 and for 1. L1518: 0 = Power has not been cycled since last read; L1520: 1 = Power has not been cycled since last read. All registers have been"
+ ],
+ "figures": {
+  "reference input frequency range": {
+   "value": "10 to 210",
+   "unit": "MHz",
+   "min": 10,
+   "max": 210,
+   "cond": "doubler off; with the reference doubler on (DBR = 1) the maximum is 105 MHz",
+   "cite": [
+    "L123: REF_IN Input Frequency Range 10 210 MHz",
+    "L927: (DBR = 1), the maximum reference input frequency is lim-",
+    "L928: ited to 105MHz. When the doubler is disabled, the refer-",
+    "L929: ence input frequency is limited to 210MHz. The minimum"
+   ]
+  },
+  "reference input level": {
+   "value": 0.7,
+   "unit": "V p-p",
+   "min": 0.7,
+   "max": "VCC_",
+   "cond": "'REF_IN Input Sensitivity': 0.7 V p-p minimum, VCC_ maximum; ac-coupled into a CMOS inverter biased at VCC_DIG/2; 2 pF, +/-60 uA",
+   "cite": [
+    "L124: REF_IN Input Sensitivity 0.7 VCC_ VP-P",
+    "L125: REF_IN Input Capacitance 2 pF",
+    "L126: REF_IN Input Current -60 +60 µA",
+    "L921: The reference input stage is configured as a CMOS",
+    "L800: DIG/2. AC-couple to reference signal."
+   ]
+  },
+  "is a 10 MHz reference allowed": {
+   "value": "yes: 10 MHz is the stated minimum reference frequency",
+   "unit": "",
+   "cond": "table minimum and text agree",
+   "cite": [
+    "L930: reference frequency is 10MHz. The minimum R counter",
+    "L123: REF_IN Input Frequency Range 10 210 MHz"
+   ]
+  },
+  "phase detector frequency, maximum": {
+   "value": "140 integer-N, 125 fractional-N",
+   "unit": "MHz",
+   "max": 140,
+   "cond": "the table prints 140 and 125 between the TYP and MAX columns; the text calls them maxima",
+   "cite": [
+    "L128: Integer-N mode 140",
+    "L130: Fractional-N mode 125",
+    "L941: 1023). The maximum fPFD is 125MHz for frac-N mode and",
+    "L916: 140MHz for int-N mode. The R-divider can be held in reset"
+   ]
+  },
+  "phase detector frequency, minimum": {
+   "value": null,
+   "unit": "MHz",
+   "cond": "no minimum is stated. fPFD = fREF x (1 + DBR) / (R x (1 + RDIV2)) with R from 1 to 1023; the band-select text provides for fPFD below 50 kHz (BS = 1)",
+   "cite": [
+    "L934: fPFD = fREF x [(1 + DBR)/(R x (1 + RDIV2))]",
+    "L931: divide ratio is 1, and the maximum divide ratio is 1023.",
+    "L1106: lated BS is higher than 1023, then set BS = 1023. If fPFD",
+    "L1107: is lower than 50kHz, then set BS = 1. The time needed to"
+   ]
+  },
+  "phase detector frequency from a 10 MHz reference (computed)": {
+   "value": "10 with R = 1; 20 with the doubler; 10/R otherwise",
+   "unit": "MHz",
+   "cond": "arithmetic on the data sheet's formula, not a data-sheet figure. At 20 MHz, 5.8 GHz is N = 290",
+   "cite": "not in the data sheet: computed from L934 (fPFD formula)"
+  },
+  "N divider range": {
+   "value": "16 to 65535 integer-N; 19 to 4091 fractional-N",
+   "unit": "",
+   "cond": "",
+   "cite": [
+    "L1146: Integer Division values from 16 to 65,535 are allowed for integer mode. Integer values",
+    "L1148: Value from 0 to 15 are not allowed. Integer values from 19 to 4091 are allowed"
+   ]
+  },
+  "supply current, total": {
+   "value": 165,
+   "unit": "mA",
+   "typ": 165,
+   "max": 200,
+   "cond": "all supply pins and both RFOUT channels, both channels enabled at maximum output power, fREF 100 MHz, fPFD 25 MHz, RF output 6000 MHz (Note 3); 3.3 V, 25 C typical, maximum over 3 V to 3.6 V and -40 C to +85 C",
+   "cite": [
+    "L109: 165 200",
+    "L108: Total, including RFOUT, both",
+    "L110: Both channels channel (Note 3)",
+    "L248: Note 3: fREF_IN = 100MHz, phase detector frequency = 25MHz, RF output = 6000MHz."
+   ]
+  },
+  "supply current, VCO and RF rails": {
+   "value": 122,
+   "unit": "mA",
+   "typ": 122,
+   "cond": "ICCVCO + ICCRF, same conditions (Note 3); the only split by rail the data sheet gives",
+   "cite": "L114: power ICCVCO + ICCRF (Note 3) 122"
+  },
+  "supply current, the other four rails together (computed)": {
+   "value": 43,
+   "unit": "mA",
+   "cond": "arithmetic: 165 - 122. VCC_CP, VCC_PLL, VCC_DIG and VCC_SD are not given separately",
+   "cite": "not in the data sheet: computed from L109 (total 165) and L114 (ICCVCO + ICCRF 122)"
+  },
+  "RFOUT channel current": {
+   "value": "9 at minimum output power, 25 at maximum",
+   "unit": "mA",
+   "typ": 25,
+   "cond": "IRFOUT_, single channel, drawn through the pull-ups from VCC_RF; each output divide-by-2 stage in use adds 8 mA",
+   "cite": [
+    "L105: IRFOUT_, minimum output power, single channel 9",
+    "L107: IRFOUT_, maximum output power, single channel 25",
+    "L111: enabled, Each output divide-by-2 8"
+   ]
+  },
+  "supply current, one channel at 6 GHz": {
+   "value": 133,
+   "unit": "mA",
+   "cond": "read from the graph 'SUPPLY CURRENT vs. FREQUENCY (ONE CHANNEL ACTIVE, MAXIMUM OUTPUT POWER)' (toc14) at its 6 GHz end, +/- 8 mA, the three temperature curves within about 8 mA; two channels (toc16) about 175 mA",
+   "cite": [
+    "L416: SUPPLY CURRENT vs. FREQUENCY",
+    "L456: SUPPLY CURRENT vs. FREQUENCY"
+   ]
+  },
+  "supply current, sleep": {
+   "value": 1,
+   "unit": "mA",
+   "max": 1,
+   "cond": "low-power sleep mode (SHDN = 1 or CE low); all blocks except SPI are off and register values are retained",
+   "cite": [
+    "L115: Low-power sleep mode 1",
+    "L853: ic-low. In low-power mode, all blocks except SPI are off."
+   ]
+  },
+  "output power settings": {
+   "value": "APWR/BPWR 00 = -4, 01 = -1, 10 = +2, 11 = +5",
+   "unit": "dBm",
+   "cond": "single-ended, per output, with a choke to the supply; register 4 bits 4:3 (A) and 7:6 (B). The same four steps differentially with 50 ohm pull-ups",
+   "cite": [
+    "L1453: RFOUTA Output 00 = -4dBm",
+    "L1455: Power 01 = -1dBm",
+    "L1456: 10 = +2dBm",
+    "L1457: 11 = +5dBm",
+    "L1451: Sets RFOUTA single-ended output power. See the RFOUTA± and",
+    "L1057: single-ended output power ranges from -4dBm to +5dBm",
+    "L1056: in 3dB steps with 50Ω pullup to supply. The available"
+   ]
+  },
+  "output power, maximum and minimum": {
+   "value": "5 at the highest setting, -4 at the lowest",
+   "unit": "dBm",
+   "typ": 5,
+   "cond": "at fRFOUT = 3000 MHz only, single-ended with 27 nH to VCC_RF into 50 ohm, one output enabled (Note 4); varies 1 dB over -40 C to +85 C and 0.2 dB over 3 V to 3.6 V; muted -40 dBm",
+   "cite": [
+    "L159: Maximum Output Power fRFOUT_ = 3000MHz (Note 4) 5 dBm",
+    "L160: Minimum Output Power fRFOUT_ = 3000MHz (Note 4) -4 dBm",
+    "L161: -40°C ≤ TA ≤ +85°C 1",
+    "L163: 3V ≤ VCC_ ≤ 3.6V 0.2",
+    "L164: Muted Output Power (Note 4) -40 dBm",
+    "L250: Note 4: Measured single ended with 27nH to VCC_RF into 50Ω load. Power measured with single output enabled. Unused output"
+   ]
+  },
+  "output power at 5.8 GHz": {
+   "value": null,
+   "unit": "dBm",
+   "cond": "not given: the table specifies output power at 3000 MHz only and no graph of output power against frequency is in the data sheet (looked through the Typical Operating Characteristics, toc01 to toc17)",
+   "cite": "L159: Maximum Output Power fRFOUT_ = 3000MHz (Note 4) 5 dBm"
+  },
+  "rule about SPI activity before the supplies are up": {
+   "value": "no explicit rule. What the data sheet does say: no pin above VCC_ + 0.3 V (absolute maximum), and all registers must be written after power-up, twice, at least 20 ms apart",
+   "unit": "",
+   "cond": "looked for 'power-up', 'power on', 'supply', 'before', 'sequence', 'ramp': only the passages cited",
+   "cite": [
+    "L82: All Other Pins to GND_..............................-0.3V to VCC_ + 0.3V",
+    "L832: The user must program all register values after power-up.",
+    "L834: Upon power-up, the registers should be programmed",
+    "L836: twice with at least a 20ms pause between cycle of",
+    "L838: write. The first write ensures that the device is enabled,",
+    "L844: For a clean clock at start up, after power on, follow this"
+   ]
+  },
+  "delay after leaving low-power mode": {
+   "value": 20,
+   "unit": "ms",
+   "min": 20,
+   "cond": "for the external capacitors to charge before the final VCO frequency is programmed",
+   "cite": [
+    "L916: After exiting low-power mode, allow at least 20ms for",
+    "L917: external capacitors to charge to their final values before"
+   ]
+  },
+  "phase noise at 5.8 GHz": {
+   "value": null,
+   "unit": "dBc/Hz",
+   "cond": "not given at 5.8 GHz. The nearest figures are at 6000 MHz: the open-loop VCO table and the 6.0 GHz closed-loop graph, below",
+   "cite": "L178: VCO at 6000MHz"
+  },
+  "VCO phase noise, open loop, at 6000 MHz": {
+   "value": "-71 at 10 kHz, -101 at 100 kHz, -128 at 1 MHz, -144 at 5 MHz",
+   "unit": "dBc/Hz",
+   "cond": "typical, measured open loop (Note 5). At 4500 MHz: -77, -106, -132, -147",
+   "cite": [
+    "L176: 10kHz offset -71",
+    "L177: 100kHz offset -101",
+    "L178: VCO at 6000MHz",
+    "L179: 1MHz offset -128",
+    "L180: 5MHz offset -144",
+    "L252: Note 5: VCO phase noise is measured open loop."
+   ]
+  },
+  "closed-loop phase noise at 6.0 GHz": {
+   "value": "-94 at 1 kHz, -90 at 10 kHz, -88 peak near 25 kHz, -98 at 100 kHz, -127 at 1 MHz, -150 at 10 MHz",
+   "unit": "dBc/Hz",
+   "cond": "read from the graph '6.0GHZ CLOSED-LOOP PHASE NOISE vs. FREQUENCY' (toc06), DIV1 curve, +/- 2 dB; maker's EV kit, fREF 50 MHz, fPFD 25 MHz, loop bandwidth 40 kHz, 3.3 V, 25 C",
+   "cite": [
+    "L310: 6.0GHZ CLOSED-LOOP PHASE NOISE",
+    "L313: vs. FREQUENCY toc06",
+    "L542: 6.0GHz 80000141,",
+    "L544: 50 25 40k"
+   ]
+  },
+  "in-band noise, normalized": {
+   "value": -230,
+   "unit": "dBc/Hz",
+   "typ": -230,
+   "cond": "normalized in-band noise floor (Note 6); 1/f noise -122 dBc/Hz normalized to 10 kHz offset and 1 GHz (Note 7: add 10log(10kHz/fOFFSET) + 20log(fRF/1GHz)); in-band phase noise -102 dBc/Hz at 2113.5 MHz, 10 kHz offset, fPFD 25 MHz (Note 8)",
+   "cite": [
+    "L181: In-Band Noise Floor Normalized (Note 6) -230 dBc/Hz",
+    "L182: 1/f Noise Normalized (Note 7) -122 dBc/Hz",
+    "L183: In-Band Phase Noise (Note 8) -102 dBc/Hz",
+    "L256: Note 7: 1/f noise contribution to the in-band phase noise is computed by using 1/f noise + 10log(10kHz/fOFFSET) +",
+    "L258: Note 8: fREF_IN = 50MHz; fPFD = 25MHz; offset frequency = 10kHz; VCO frequency = 4227MHz, output divide-by-2 enabled."
+   ]
+  },
+  "integrated RMS jitter": {
+   "value": 0.2,
+   "unit": "ps",
+   "typ": 0.2,
+   "cond": "at 4400 MHz, fPFD 50 MHz, loop bandwidth 65 kHz (Note 9); not given at 5.8 GHz",
+   "cite": [
+    "L184: Integrated RMS Jitter (Note 9) 0.2 ps",
+    "L260: Note 9: fREF_IN = 50MHz; fPFD = 50MHz; VCO frequency = 4400MHz, fRFOUT_ = 4400MHz; loop BW = 65kHz. Register setting:"
+   ]
+  },
+  "VCO sensitivity, pushing, pulling": {
+   "value": "100 MHz/V; pushing 0.8 MHz/V; pulling 70 kHz into 2:1 VSWR",
+   "unit": "",
+   "cond": "typical, open loop; tune voltage 0.5 V to VCC_ - 0.5 V",
+   "cite": [
+    "L152: VCO Sensitivity 100 MHz/V",
+    "L153: Frequency Pushing Open loop 0.8 MHz/V",
+    "L154: Frequency Pulling Open loop into 2:1 VSWR 70 kHz",
+    "L200: VCO Tune Voltage 0.5 V"
+   ]
+  },
+  "harmonics at the fundamental": {
+   "value": "2nd -40, 3rd -34",
+   "unit": "dBc",
+   "cond": "fundamental VCO output (no divider), typical",
+   "cite": [
+    "L155: 2nd Harmonic Fundamental VCO output -40 dBc",
+    "L156: 3rd Harmonic Fundamental VCO output -34 dBc"
+   ]
+  },
+  "SPI timing": {
+   "value": "CLK period 50 min; CLK low 25, high 25; LE setup 20, hold 10, high 20; DATA setup 25, hold 25; MUX valid 10 max after CLK rise",
+   "unit": "ns",
+   "cond": "minimums (20 MHz clock at most)",
+   "cite": [
+    "L237: CLK Clock Period tCP 50 ns",
+    "L239: CLK Pulse-Width Low tCL 25 ns",
+    "L241: LE Setup Time tLES 20 ns",
+    "L242: LE Hold Time tLEH 10 ns",
+    "L243: LE Minimum Pulse-Width High tLEW 20 ns",
+    "L244: DATA Setup Time tDS 25 ns",
+    "L245: DATA Hold Time tDH 25 ns",
+    "L246: MUX Valid tDOT MUX transition valid after CLK rise 10 ns"
+   ]
+  },
+  "thermal": {
+   "value": 29,
+   "unit": "C/W junction to ambient",
+   "cond": "JESD51-7 four-layer board; junction to case 1.7 C/W; junction 150 C maximum; continuous dissipation 2758.6 mW at 70 C",
+   "cite": [
+    "L93: Junction-to-Ambient Thermal Resistance (θJA)...........29°C/W Junction-to-Case Thermal Resistance (θJC)...............1.7°C/W",
+    "L85: (derate 34.5mW/°C above +70°C)..........................2758.6mW"
+   ]
+  }
+ },
+ "notes": "Table limits: production tested at 25 C, cold and hot by design and characterization; L247: Note 2: Production tested at TA = +25°C. Cold and hot are guaranteed by design and characterization."
+}
