@@ -92,12 +92,12 @@ Netlist made from `gen/circuit.py` as it was at 13:47 on 2026-12-23 (R908, D90, 
 |---|---|---|---|
 | Plug-in ringing: regulators' input / VBUS / VLED, 5.5 V | 4.98 / 5.33 / 4.56 V | 6.5 / - / 5.3 | 7.0 / 7.0 / 6.0 |
 | Plug-in charge, first 50 us, capacitors as marked | 51 uC = 9.8 uF | 10 uF | 17 uF |
-| OUT above IN, any collapse or short, back current | 0.01 V, 16 mA for microseconds | 0.3 V, 15 mA | 2.2 V, 12 A |
+| OUT above IN, any collapse or short, back current | 0.01 V, 16 mA through the channel, not the diode | 0.3 V, 15 mA (TI's rule for the diode) | 2.2 V, 12 A |
 | VLED in the dark from 5.5 V | 5.11 V | 5.3 | 5.50 |
 | Regulators' input at 4.4 V on the connector, 299 mA, worst diode | 3.89 V | 3.50 | |
 | VLED then, all light, before its track's 0.09 V | 3.45 V | 3.3 | |
 | Empty jack | +-0.07 V | +-0.30 | +-1.32 |
-| ADC sample steady within | 0.8 us | 2.5 us | never |
+| ADC's sampling charge at an empty jack | none left after 0.8 us | 2.5 us | 0.22 V of drift |
 | After 3.3 V is connected, seen after | 0.08 ms | | 0.68 ms |
 | +-25 V, 3.3 V on, off or falling in 10 ms: into the op amp's diodes | 16 uA a jack | 10 mA | 19 uA into the ADC |
 
