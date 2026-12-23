@@ -121,3 +121,16 @@ A local git repository with one commit; no remote.
 - **Not checked:** whether the GitHub project is public. `gh` is not installed on `jyzen`.
 - **Files changed to match:** [`HANDOFF.md`](HANDOFF.md) (the state, the command to set the remote again if the sync does not carry it to `bell`, and that the next entry is Prompt 7), [`AGENTS.md`](AGENTS.md) (Git), and this log's header. Committed locally.
 - **The same was done in `~/pcbs/BenchPower`.**
+
+## Prompt 7 (2026-12-23, 00:57)
+
+> Start designing the project (schematic and PCB) as described here. If you ask questions in the next 30 minutes or so, I'll be able to answer them. Otherwise, I'll probably be asleep and you should just keep going. Log this, like other prompts and our responses, in CLAUDE_CODE_CHAT.md. Your responses there should be as close as possible to your responses here in the chat.
+
+### Questions asked at 01:00, with Jason's answers
+
+| Question | Answer |
+|---|---|
+| How large may the board be, and how should its 22 SMA jacks sit? | **About 200 x 150 mm**, all 22 jacks edge-launch at 14 mm (the recommendation). Offered instead: compact, about 160 x 100 mm with the expand and AUX jacks as MMCX; or whatever is best for RF, up to about 250 x 200 mm |
+| Add an on-board RF source? The plan promises a self-test with nothing connected, but it has only a power detector and no source, so as drawn the board cannot test itself | **Yes, add the synthesizer** (MAX2871 class, 23.5 MHz to 6 GHz, about $15 a board, *est.*), powered off except during self-test (the recommendation). Offered instead: a clock chip to about 200 MHz; no source |
+| Pay for a low-loss RF laminate on rev A? | **FR-4 for rev A** (the recommendation). Offered instead: low-loss if under about $300 extra; low-loss whatever it costs |
+| Which USB identity for BenchRF and BenchPower? | **Apply to pid.codes for two** (the recommendation): the request files are prepared here, Jason submits them, and both boards use the test ID 1209:0001 until then |
