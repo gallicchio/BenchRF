@@ -44,10 +44,27 @@ def test_the_tables_are_what_gen_says_now():
 
 # ---- routes ---------------------------------------------------------------------------------------------------------
 
+PARKED = {"T2": 8, "X2": 1, "T3": 1, "X3": 1}           # an idle I2 or I3 on its load: their trunk switches' common pins have no termination
+
+
+def idle(b, but=()):
+    """Every jack but these is terminated: by its switch, or, I2 and I3, by the load they are parked on."""
+    return all(b.trace(j) == ("49.9" if j in ("I2", "I3") else "TERM") for j in JACKS if j not in but)
+
+
+def all_off(b):
+    """With no setting at all (no firmware, or a chain that has failed) I2 and I3 end at an open switch's common pin."""
+    return all(b.trace(j) == ("COMMON" if j in ("I2", "I3") else "TERM") for j in JACKS)
+
+
+def on(b):
+    return {s: t for s, t in b.state()["switches"].items() if t}
+
+
 def test_starts_with_everything_terminated(b):
     s = b.state()
-    assert s["oe"] and set(s["switches"].values()) == {0} and s["att"] == [31.75, 31.75] and s["synth"]["rail"] == 0
-    assert all(b.trace(j) == "TERM" for j in JACKS)
+    assert s["oe"] and on(b) == PARKED and s["att"] == [31.75, 31.75] and s["synth"]["rail"] == 0
+    assert idle(b)
     assert b.errors() == []
 
 
@@ -56,11 +73,11 @@ def test_every_route(b):
         b.do(":ROUTe %d,B%d" % (i, j))
         assert b.ask(":ROUTe? %d" % i) == "B%d" % j
         assert b.trace("I%d" % i) == "B%d" % j and b.trace("B%d" % j) == "I%d" % i
-        assert all(b.trace(k) == "TERM" for k in JACKS if k not in ("I%d" % i, "B%d" % j)), (i, j)
+        assert idle(b, ("I%d" % i, "B%d" % j)), (i, j)
         # and by the switches that the copper's own plan names
-        now = b.state()["switches"]
         want = {s: int(RP.throw_of(s, w)[2]) for s, w in RP.route(i, j)[1]}
-        assert {s: t for s, t in now.items() if t} == want
+        want.update({s: t for s, t in PARKED.items() if s[1] != str(i)})
+        assert on(b) == want
         b.do(":ROUTe:CLEar %d" % i)
 
 
@@ -70,7 +87,7 @@ def test_four_instruments_at_once(b):
         for i, j in enumerate(ports):
             assert b.trace("I%d" % (i + 1)) == "B%d" % j
     b.do(":ROUTe:CLEar")
-    assert set(b.state()["switches"].values()) == {0}
+    assert on(b) == PARKED
 
 
 def test_other_destinations(b):
@@ -161,7 +178,7 @@ def test_no_two_instruments_at_one_port(b):
         assert b.fails(":ROUTe %d,B4" % i) == CONFLICT
     assert b.fails(":ROUTe 2,B5,3,B5") == CONFLICT and b.fails(":ROUTe 2,B5,2,B6") == CONFLICT
     assert b.fails(":LINK 4,5,10") == CONFLICT and b.fails(":METer:PORT 4") == CONFLICT and b.fails(":SOURce:PORT 4") == CONFLICT
-    assert b.trace("B4") == "I1" and b.trace("I2") == "TERM"
+    assert b.trace("B4") == "I1" and b.trace("I2") == "49.9"
 
 
 def test_dc_is_refused(b):
@@ -653,7 +670,7 @@ def test_a_stuck_register_bit_is_caught(chip, bit, level):
     fault = "stuck_shift %d %d %d" % (chip, bit, level)
     with Board("--fault", fault) as b:              # from the start: the outputs never go on
         assert [e[0] for e in b.errors()][:1] == [HARDWARE] and not b.state()["oe"]
-        assert b.fails(":ROUTe 1,B3") == HARDWARE and all(b.trace(j) == "TERM" for j in JACKS)
+        assert b.fails(":ROUTe 1,B3") == HARDWARE and all_off(b)
         assert b.fails(":SYSTem:SWITches?") == HARDWARE
         assert not b.breaches()
         b.side("stuck_shift off")                   # and once it is well again, the next command starts it
@@ -664,16 +681,17 @@ def test_a_stuck_register_bit_is_caught(chip, bit, level):
         was = b.state()["switches"]
         b.side(fault)
         assert b.fails(":ROUTe 2,B4") == HARDWARE
-        assert b.state()["switches"] == was and b.trace("I2") == "TERM"
+        assert b.state()["switches"] == was and b.trace("I2") == "49.9"
         assert b.fails(":SYSTem:SWITches?") == HARDWARE
-        assert not b.state()["oe"] and all(b.trace(j) == "TERM" for j in JACKS) and b.ask(":ROUTe? 1") == "NONE"
+        assert not b.state()["oe"] and all_off(b) and b.ask(":ROUTe? 1") == "NONE"
         assert not b.breaches()
 
 
 def test_switches_query(b):
     b.do(":ROUTe 1,B3")
     got = dict(x.split() for x in b.ask(":SYSTem:SWITches?").split(","))
-    assert len(got) == 26 and {k: v for k, v in got.items() if v != "OFF"} == {"M1": "JACK", "T1": "P3", "P3": "T1", "E3": "JACK"}
+    assert len(got) == 26 and {k: v for k, v in got.items() if v != "OFF"} == {"M1": "JACK", "T1": "P3", "P3": "T1", "E3": "JACK", "T2": "X", "X2": "LOAD",
+                                                                                "T3": "X", "X3": "LOAD"}
 
 
 # ---- the synthesizer's rule ------------------------------------------------------------------------------------------------
@@ -798,7 +816,8 @@ def test_selftest_finds_a_stuck_output(b):
 
 
 @pytest.mark.parametrize("fault,part", [("synth_dead 1", "SOURCE"), ("rail_dead 1", "SOURCE"), ("flash_dead 1", "FLASH"), ("i2c_dead 0x4a", "TEMPERATURE"),
-                                        ("i2c_dead 0x48", "ADC"), ("i2c_dead 0x49", "ADC"), ("stuck_shift 3 3 1", "CHAIN")])
+                                        ("i2c_dead 0x48", "ADC"), ("i2c_dead 0x49", "ADC"), ("stuck_shift 3 3 1", "CHAIN"), ("stuck_shift 3 3 0", "CHAIN"),
+                                        ("stuck_shift 12 7 1", "CHAIN"), ("stuck_shift 0 0 0", "CHAIN")])
 def test_selftest_finds_a_dead_part(b, fault, part):
     b.side(fault)
     assert b.ask("*TST?") != "0" and part in failures(b)

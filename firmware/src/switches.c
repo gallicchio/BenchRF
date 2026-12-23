@@ -120,3 +120,21 @@ bool switches_verify(void)
     pattern(now, p);
     return shift(p, p) || shift(p, p) || lost();
 }
+
+/* What is in the shift registers reaches the switches only with a latch pulse, so any pattern may pass. A bit that is stuck at
+ * the level the present setting has there shows with the other level only. */
+bool switches_test(void)
+{
+    uint8_t a[N_CHAIN], b[N_CHAIN], p[N_CHAIN];
+    if (fault)
+        return false;
+    for (int c = 0; c < N_CHAIN; c++) {
+        a[c] = c & 1 ? 0x33 : 0x55;
+        b[c] = (uint8_t)~a[c];
+    }
+    pattern(now, p);
+    shift(a, NULL);
+    bool ok = shift(b, a);
+    ok = shift(p, b) && ok;
+    return shift(p, p) && ok;                           /* and the present setting stands in the registers again */
+}

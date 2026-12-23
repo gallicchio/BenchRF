@@ -223,6 +223,8 @@ def power():
     put("U3", -70.0, 53.6, 0)                           # the RF side's
     put("C31", -72.8, 53.6, 90)
     put("C32", -67.1, 53.0, 90)
+    put("D100", -70.0, 46.5, 180)                       # the LEDs' supply: the anode towards the USB's end
+    put("C1000", -65.4, 46.5, 0)
     put("TP1", -86.5, 54.5, 0)
     put("TP2", -74.4, 50.0, 0)
     put("TP3", -65.0, 49.5, 0)
@@ -246,7 +248,7 @@ def trigger():
 
 def sensing():
     put("U91", -28.0, 10.8, 90)
-    put("C911", -29.0, 15.7, 0)
+    put("C911", -29.1, 5.72, 0)                       # at pin 16, the supply
     put("C912", -26.9, 15.7, 0)
     put("U92", -13.8, 64.2, 0)
     put("C921", -10.4, 60.9, 0)

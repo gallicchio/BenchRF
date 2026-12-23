@@ -137,9 +137,11 @@ class Circuit:
         error again)."""
         self.expected[net] = taker
 
-    def filtered(self, node, parent, drop=0.05):
-        """A supply node behind a ferrite or a small resistor: `parent` less at most `drop` volts."""
+    def filtered(self, node, parent, drop=0.05, least=0.0):
+        """A supply node behind a ferrite, a small resistor or a diode: `parent` less at most `drop` and at least `least` volts."""
         self.derived[node] = (parent, drop)
+        self.least = getattr(self, "least", {})
+        self.least[node] = least
 
     def add(self, ref, ptype, dnp=False, value=None, **conn):
         if ref in self.parts:
@@ -200,8 +202,9 @@ class Circuit:
 
     def rail_range(self, net, state):
         """(lo, hi) of a supply net in a state of the board, None if it is not a supply, (0, 0) if it is off."""
-        drop = 0.0
+        drop = least = 0.0
         while net in self.derived:
+            least += self.least[net]
             net, d = self.derived[net]
             drop += d
         if net == "GND":
@@ -219,7 +222,7 @@ class Circuit:
             up = self.rails[up].parent if up in self.rails else None
         r = self.rails[net]
         lo, hi = state.get("set", {}).get(net, (r.lo, r.hi))
-        return (lo - drop, hi)
+        return (lo - drop, hi - least)
 
     def supply_of(self, inst, pin, state):
         """The range of the supply that powers a logic pin."""

@@ -200,6 +200,13 @@ def esd_io():
     return p
 
 
+def led_diode():
+    """M7: an ordinary 1 A silicon rectifier in the LEDs' supply. Not a Schottky: dark LEDs draw microamps, and the drop is
+    wanted then too. KiCad's D_SMA: pad 1 is the cathode."""
+    return PartType("M7", [Pin(1, "K", PAS), Pin(2, "A", PAS)], mpn="M7", lcsc="C95872", footprint="Diode_SMD:D_SMA",
+                    prefix="D", provisional=False, cite="JLCPCB's listing: 1 A, 1 kV, 1.1 V at 1 A", desc="rectifier diode")
+
+
 def usblc6():
     return PartType("USBLC6-2SC6", [Pin(1, "IO1", ANA), Pin(2, "GND", GND), Pin(3, "IO2", ANA), Pin(4, "IO2B", ANA),
                                     Pin(5, "VBUS", ANA), Pin(6, "IO1B", ANA)], mpn="USBLC6-2SC6", lcsc="C7519",

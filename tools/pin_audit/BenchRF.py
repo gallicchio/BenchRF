@@ -27,6 +27,8 @@ RAILS = {
     # MEMORY: 4.75 to 5.25 V is USB 2.0's range at a host's connector. USB-C allows a source 5.5 V (MEMORY as well): see
     # docs/PIN_AUDIT.md, the finding on the LEDs' supply.
     'VBUS': (4.75, 5.25),
+    # behind D100, a silicon diode (added after the audit): 5.5 V less 0.3 V (est., dark LEDs) to 4.5 V less 1.1 V (1 A)
+    'VLED': (3.4, 5.2),
     '3V3_D': _V33,                    # U2
     '3V3_RF': _V33,                   # U3
     '3V3_S': _V33,                    # U4 while SYN_PWR_EN is high; 0 V otherwise

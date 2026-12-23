@@ -140,6 +140,13 @@ bool setup_compile(const setup *s, uint8_t sw[N_SWITCH])
         claim_port(&c, 4, s->source, "the source");
         claim_end(&c, s, s->source, "the source");
     }
+    /* I2 and I3 come in at their trunk switch's common pin, which nothing terminates when all its throws are off (I1, I4 and
+     * every other jack come in at a throw, and the switch terminates those). An idle one is parked on its load. */
+    for (int t = 2; t <= 3; t++)
+        if (!sw[sw_T[t]] && !sw[sw_X[t]]) {
+            sw[sw_T[t]] = throw_for(sw_T[t], U_X);
+            sw[sw_X[t]] = throw_for(sw_X[t], U_LOAD);
+        }
     return c.ok;
 }
 

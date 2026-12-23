@@ -138,7 +138,7 @@ static void parts(void)
     uint8_t reg = 0x0f, id[2] = {0, 0};
     memset(selftest_part, R_FAIL, sizeof selftest_part);
     selftest_part[PART_SOURCE] = R_UNTESTED;
-    if (!switches_fault())
+    if (switches_test())
         selftest_part[PART_CHAIN] = R_PASS;
     if (hal_i2c(I2C_TEMP, &reg, 1, id, 2) && (id[0] & 15) == 0x01 && id[1] == 0x17)     /* TMP117: 0117h, a revision above */
         selftest_part[PART_TEMP] = R_PASS;

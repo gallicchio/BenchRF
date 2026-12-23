@@ -17,5 +17,6 @@ bool switches_init(void);
 bool switches_set(const uint8_t want[N_SWITCH]);
 
 bool switches_verify(void);     /* read the chain back now, changing nothing; an error is queued if it differs */
+bool switches_test(void);       /* both levels through every register bit, nothing latched: the switches do not move. Queues nothing */
 const uint8_t *switches_now(void);
 bool switches_fault(void);

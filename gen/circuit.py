@@ -44,7 +44,8 @@ LED_ORDER = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "E4B", "E4A", "E3B"
 
 
 def rails(c):
-    c.rail("VBUS", 5.0, lo=4.5, hi=5.25, source="USB, at the board's connector")
+    c.rail("VBUS", 5.0, lo=4.5, hi=5.5, source="USB-C, at the board's connector")
+    c.filtered("VLED", "VBUS", 1.1, least=0.3)          # D100, silicon: 1.1 V at 1 A; est. 0.3 at microamps, so that 5.5 V stays under the LEDs' 5.3
 
 
 def throw_net(sw, what):
@@ -241,7 +242,7 @@ def chain(c):
               OE="SR_OE_N", MR="3V3_RF", **q)
         c.two("C%s1" % ref[1:], C("100n"), "3V3_RF", "GND")
         data = nxt
-    c.two("R701", R("10k"), "3V3_RF", "SR_OE_N")
+    c.two("R701", R("4k7"), "3V3_RF", "SR_OE_N")            # against the RP2354A's own pull-down at reset, 36k at least
     c.two("R702", R("33R"), "SR_CLK_MCU", "SR_CLK")
     c.two("R703", R("33R"), "SR_LATCH_MCU", "SR_LATCH")
 
@@ -250,12 +251,14 @@ def leds(c):
     c.block = "leds"
     data = "LED_IN"
     c.two("R704", R("100R"), "LED_DAT", "LED_IN")
+    c.add("D100", lib.led_diode(), K="VLED", A="VBUS")
+    c.two("C1000", C("4u7"), "VLED", "GND")
     for k, name in enumerate(LED_ORDER):
         n = k + 1
         last = k == len(LED_ORDER) - 1
         out = None if last else "LED_%d" % n
-        c.add("D1%02d" % n, lib.ws2812(), VDD="VBUS", GND="GND", DI=data, DO=out)
-        c.two("C10%02d" % n, C("100n"), "VBUS", "GND")
+        c.add("D1%02d" % n, lib.ws2812(), VDD="VLED", GND="GND", DI=data, DO=out)
+        c.two("C10%02d" % n, C("100n"), "VLED", "GND")
         data = out
 
 

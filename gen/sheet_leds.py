@@ -15,7 +15,7 @@ def draw(c):
     leds = [r for r, i in c.parts.items() if i.type.value == "WS2812B-2020"]
     title(20.32, 20.32, "The LEDs: one beside each jack shows the route that is set; one data wire through all %d" % len(leds))
     x0, y0, dx, dy = 66.04, 63.5, 23 * G, 18 * G
-    caps = [r for r in between("VBUS", "GND", "C") if r.startswith("C10")]
+    caps = [r for r in between("VLED", "GND", "C") if r != "C1000"]
     assert len(caps) == len(leds)
     for k, (ref, cap, name) in enumerate(zip(leds, caps, circuit.LED_ORDER)):
         row, col = divmod(k, PER_ROW)
@@ -36,7 +36,13 @@ def draw(c):
             tag(dout[0] + G, dout[1], out, up=False, size=0.8)
         finish(u, size=1.0)
         word(din[0] - 0.5 * G, din[1] - 4.7 * G, name, size=1.8, bold=True)
+    x, y = x0 + 5 * dx - 6 * G, y0 + 3 * dy + 2 * G         # after the last LED
+    flag("VBUS", x, y, rot=0)
+    e = ser("D100", x, y, lead=2 * G)
+    W(e, (e[0] + 9 * G, y))
+    down("C1000", e[0] + 4 * G, y)
+    flag("VLED", e[0] + 9 * G, y, rot=0)
     note(20.32, y0 + 4 * dy - 2 * G,
-         "WS2812B-2020, RGB LED with its driver inside, on 5 V.\n- Each takes the first 24 bits it hears and passes the rest on. The order "
-         "is circuit.py's LED_ORDER: once round the board, the status LED last.\n- A 3.3 V high is enough: at 5 V it "
-         "asks for 0.55 x VDD = 2.75 V (data sheet).", cols=72)
+         "WS2812B-2020, RGB LED with its driver inside, on 5 V less a diode.\n- Each takes the first 24 bits it hears and passes the rest on. The order "
+         "is circuit.py's LED_ORDER: once round the board, the status LED last.\n- A 3.3 V high is enough: it asks for "
+         "0.55 x VDD (data sheet), 2.86 V at most.\n- D100: a USB-C source may give 5.5 V and the LEDs take 5.3 V. A silicon diode drops 0.3 V even when they are dark, 1 V when they are bright.", cols=72)

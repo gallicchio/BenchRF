@@ -313,6 +313,17 @@ def supply_copper(R, fps, c):
             R.via("GND", *g, size=VIA)
     for u, num, r, k in STRAIGHT:
         leave(u, num, c.parts[u].net[str(num)], pad_at(fps, r, k), 0.15)
+    for num in ("18", "21", "27", "31"):                # the synthesizer's ground pins: its data sheet wants more than the paddle's way
+        x, y = pad_at(fps, "U65", num)
+        cx, cy = PL.P["U65"][:2]
+        for d in (0.55, 0.65, 0.75, 0.85, 1.0, 1.15, 1.3):
+            q = (x + math.copysign(d, x - cx), y) if abs(x - cx) > abs(y - cy) else (x, y + math.copysign(d, y - cy))
+            if R.clear_of(*q, SMALL[0] / 2 + 0.03, "GND"):
+                R.track("GND", F, (x, y), q, 0.2)
+                R.via("GND", *q, size=SMALL)
+                break
+        else:
+            print("   U65 pin %s: no room for its own ground via" % num)
     a, b = pad_at(fps, "U65", 14), pad_at(fps, "U65", 16)
     R.polyline("3V3_S", F, [a, (a[0], a[1] + 0.35), (b[0], b[1] + 0.35), b], 0.2)
 
@@ -681,7 +692,7 @@ def heal(board, fill):
 
 
 def widths(net):
-    if net == "VBUS":
+    if net in ("VBUS", "VLED"):
         return 0.4
     if net in ("3V3_D", "3V3_RF", "3V3_S", "1V1"):
         return 0.3
@@ -720,7 +731,7 @@ def plan(R, c):
             continue
         pts = [PL.P[r] for r, _ in c.nets[n]]
         span = max(p[0] for p in pts) - min(p[0] for p in pts) + max(p[1] for p in pts) - min(p[1] for p in pts)
-        supply = n in ("VBUS", "3V3_D", "3V3_RF", "3V3_S")
+        supply = n in ("VBUS", "VLED", "3V3_D", "3V3_RF", "3V3_S")
         if supply:
             rest.append((0, span, n))
         elif n in FIRST or span < 11.0 or n in rf:

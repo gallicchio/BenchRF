@@ -41,7 +41,7 @@ CLASSES = [
     ("Power", 0.3, 0.127, 0.45, 0.25, 0.3, 0.2),
     ("RF50", stack.LINE_W, 0.127, stack.VIA_D, stack.VIA_DRILL, stack.LINE_W, 0.2),     # its 0.25 mm gap: the rule below
 ]
-PATTERNS = [("Power", n) for n in ("VBUS", "3V3_D", "3V3_RF", "3V3_S", "1V1")] + [("RF50", n) for n in RF_NETS]
+PATTERNS = [("Power", n) for n in ("VBUS", "VLED", "3V3_D", "3V3_RF", "3V3_S", "1V1")] + [("RF50", n) for n in RF_NETS]
 
 DRU = '''(version 1)
 # Written by gen/project.py.  Edit that, not this.

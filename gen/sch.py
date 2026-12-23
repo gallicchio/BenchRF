@@ -36,14 +36,15 @@ ETYPE = {PWR: "power_in", GND: "power_in", IN: "input", LVDS_IN: "input", OUT: "
          IO: "bidirectional", OD: "open_collector", PAS: "passive", ANA: "passive", NC: "no_connect"}
 SHAPE = {IN: "input", LVDS_IN: "input", OUT: "output", LVDS_OUT: "output", IO: "bidirectional", OD: "output"}
 # KiCad's own two-pin symbols, copied into the project's library under the project's name
-# (every two-pin D here is a two-way ESD diode, so it is drawn as one)
+# (a two-pin D here is a two-way ESD diode and is drawn as one, but for the rectifiers named in ONE_WAY)
 STOCK_FROM = {"R": "Device:R", "C": "Device:C", "L": "Device:L", "D": "Device:D_TVS", "J": "Connector:Conn_Coaxial",
-              "TP": "Connector:TestPoint"}
+              "TP": "Connector:TestPoint", "D1": "Device:D"}
 STOCK = {k: "%s:%s" % (NAME, v.split(":")[1]) for k, v in STOCK_FROM.items()}
 STOCK["SW"] = NAME + ":Button"                              # drawn by define_button()
 FOOT = {("R", "0402"): "Resistor_SMD:R_0402_1005Metric", ("R", "0603"): "Resistor_SMD:R_0603_1608Metric",
         ("C", "0402"): "Capacitor_SMD:C_0402_1005Metric", ("C", "0603"): "Capacitor_SMD:C_0603_1608Metric",
         ("C", "0805"): "Capacitor_SMD:C_0805_2012Metric", ("C", "1206"): "Capacitor_SMD:C_1206_3216Metric"}
+ONE_WAY = ("M7",)
 POLAR = ("D",)                  # two-pin parts drawn with pin 1 on the model's pin-1 net (KiCad's symbol lies down)
 
 S = None                        # the kisch.Sch being drawn
@@ -78,7 +79,7 @@ def lib_id(ptype):
 
 
 # nets that are not rails of the model but read as one, drawn with a flag: the controller's own core supply
-FLAG_AS_RAIL = {"1V1"}
+FLAG_AS_RAIL = {"1V1", "VLED"}                           # supplies no regulator of the model makes: the controller's own, and the one behind D100
 
 
 def is_supply(net):
@@ -487,7 +488,7 @@ def _two(ref, x, y, rot, text, fsize, **kw):
     if ref in FLIP and inst.type.prefix not in POLAR:
         rot = (rot + 180) % 360                           # the same picture, the pins' numbers swapped (KiCad's parity)
     assert len(inst.type.pins) == 2, "%s has %d pins" % (ref, len(inst.type.pins))
-    sym = STOCK[inst.type.prefix]
+    sym = STOCK["D1" if inst.type.value in ONE_WAY else inst.type.prefix]
     dx = 2.8 if inst.type.prefix in ("C", "D", "SW") else 1.9
     if text == "right":
         kw.setdefault("ref_at", (x + dx, y - 0.35))

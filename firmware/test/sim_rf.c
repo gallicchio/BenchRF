@@ -129,6 +129,8 @@ void sim_trace(int jack, char *out, size_t size)
     const sim_wire *l = &sim_wires[w.sw][w.pin];
     if (w.kind == W_OHMS)
         snprintf(out + n, size - n, " > %g", (double)l->ohms);
+    else if (w.kind < 0 && !w.pin)                  /* the common pin of a switch with every throw off: its data sheet terminates throws */
+        snprintf(out + n, size - n, " > COMMON");
     else
         snprintf(out + n, size - n, " > %s", w.kind < 0 ? "TERM" : w.kind == W_JACK ? sim_jack_name[l->sw] : kind_name[w.kind]);
 }

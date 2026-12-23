@@ -33,6 +33,23 @@ RESULT: PASS (as built: 0 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0
 KiCad's netlist export prints "schematic has annotation errors". There are none in fact: 470 references, all different, and
 the rule check finds 0.
 
+## What was done about them
+
+By the design's author, the same night; the audit's table was run again on the changed netlist.
+
+| # | answer |
+|---|---|
+| 1 | The firmware parks an idle I2 or I3 on its 49.9 ohm load (`setup_compile`), tested. With no firmware the two stay as found: an instrument left connected sees an open. The common pin's behaviour with all throws off is on the list to measure. |
+| 2, 3 | D100, a silicon diode, now feeds the LEDs (`VLED`, 3.4 to 5.2 V): under their limit at a USB-C source's 5.5 V, and the first LED asks for 2.86 V at most. |
+| 4 | Pins 21, 27 and 31 have ground vias of their own; there is no room for one at pin 18. |
+| 5 | C911 stands beside pin 16, 2.3 mm from it. |
+| 6 | Nothing: one of the two outputs is off here, and the supply is on during the self-test and as a source only. |
+| 7 | R701 is 4.7 k: 2.88 V against the 2.33 V needed. |
+| 8 | Open: read the SiT1602A sheet before the order. |
+| 9 to 13 | Nothing on rev A. U1's RUN: unplug and plug in again. The case leaves room for the USB jack as it stands. |
+
+USBLC6-2SC6 (D51) is specified to 5.25 V working, and a 5.5 V source is over that by a little; its breakdown starts at 6 V.
+
 ## What was checked
 
 **By the table** (`tools/pin_audit/BenchRF.py`): 525 supply, ground and strap pins on 78 parts, each against its data
