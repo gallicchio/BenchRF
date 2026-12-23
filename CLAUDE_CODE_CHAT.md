@@ -229,3 +229,7 @@ Nothing is measured yet.
 1. Push both repositories: `git push -u origin main` in `~/pcbs/BenchRF`, and `git push` in `~/pcbs/ai-pcb-design` (7 commits, some from BenchPower's session).
 2. Say how many boards to order. I still recommend 3 assembled.
 3. The driver in `lab-instrument-control` has the new limit and is still not committed. Say so if you want it committed.
+
+## Prompt 9 (2026-12-23, 08:15)
+
+> Both pushed. commit lab-instrument-control. Write a prompt for other LLMs to do a design review, as the ai-pcb-design suggests. This should all go into a single directory to keep the number of files in the top-level small so that people who visit in github don't need to scroll down past things like design review documents to see the rendering. Once you've written the top-to-bottom design review, do the review yourself, as if you're seeing this board for he first time.

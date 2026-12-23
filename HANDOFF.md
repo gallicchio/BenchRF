@@ -153,7 +153,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Not done, and not known
 
-- **Reviewed twice by agents, by no person and no other model:** [`docs/REVIEWS.md`](docs/REVIEWS.md). Both found faults the author had missed.
+- **Reviewed twice by agents, by no person and no other model:** [`design_reviews/`](design_reviews/README.md). Both found faults the author had missed.
 - **Not solved:** the link's, the meter's and the source's paths.
 - **The switch's limit for a DC level plugged in live is not published.** 10 nF blocks and the text on the board lower the risk; they do not remove it.
 - **Not simulated with the maker's tool:** the synthesizer's loop filter.

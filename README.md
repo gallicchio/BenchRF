@@ -53,7 +53,8 @@ Two 3D-printed halves that part at the jacks' axis; the board also stands on its
 |---|---|
 | [`PLAN.md`](PLAN.md) | What it is, what it should do, what it costs, the first tests |
 | [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) | Why it is as it is |
-| [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md), [`docs/REVIEWS.md`](docs/REVIEWS.md) | What can go wrong with rev A; what the reviews found |
+| [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) | What can go wrong with rev A, and how many to order |
+| [`design_reviews/`](design_reviews/README.md) | The brief for reviewers, their reports, and what was done about them |
 | [`docs/PATHS.md`](docs/PATHS.md), [`docs/PIN_AUDIT.md`](docs/PIN_AUDIT.md) | Every signal path, read off the board file; every pin against its data sheet |
 | [`hardware/`](hardware) | The KiCad 10 project. **Written by the scripts in `gen/`: change those** |
 | [`firmware/`](firmware/README.md) | The controller's firmware, and a simulated board to try it on |
