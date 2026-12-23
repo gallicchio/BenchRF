@@ -289,3 +289,20 @@ BenchRF, `lab-instrument-control` and `ai-pcb-design` still need your push. Afte
 ## Prompt 11 (2026-12-23, 10:41)
 
 > You launch the design reviews yourself through github copilot as you did for CostasLink-FMC. I've increased the budget to $400.
+
+## Response 11 2026-12-23 10:41 - 10:50 Claude Opus 5.6
+
+**GPT-6.3 Astra has been reviewing the board since 10:48,** at its highest effort, capped at 9,000 credits ($90). Grok 4.7 follows when Astra is done and the money is
+counted. I will be woken when Astra ends, and will check its findings against the data sheets before changing anything. No board file changes until then.
+
+**The first test showed a hole in the sandbox, now closed.** Copilot could write in BenchRF's own files; CostasLink-FMC was protected only because its exact path was in
+Copilot's settings. I added three read-only entries to `~/.copilot/settings.json` (BenchRF, its `.git`, and `/usr/include` for the firmware tests), and tested again:
+every write outside the reviewer's own directory is refused. The test left three small files in the main tree; I removed them. The launcher now refuses to start
+without those entries.
+
+**The reviewers have no web access.** Copilot blocks its web tool along with the network, and did on CostasLink-FMC too. Every data sheet the brief needs is on disk, and
+the brief now says so.
+
+**The budget is shared.** The BenchPower session and the radar beacon boards' session were also told $400, on the same account. CostasLink-FMC used $100 beyond the plan this
+month, so I take it that about $300 is left. The three sessions agreed to spend at most $230 together: one Astra run each, then Grok if there is room. No Kimi ($85 last time)
+unless Jason asks. I cannot see GitHub's billing page.
