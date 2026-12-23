@@ -74,13 +74,13 @@ def leds():
     for k, name in enumerate(CI.LED_ORDER):
         n = k + 1
         if name == "STATUS":
-            x, y, rot, c = -56.5, 5.0, 0, (-54.6, 5.0, 90)
+            x, y, rot, c = -56.5, 5.0, 0, (-54.2, 5.0, 90)
         elif name[0] == "B":
             x, y, rot = RP.PORT_X[int(name[1:])] + 5.2, 2.5, 180
-            c = (x + 2.3, y, 90)
+            c = (x + 1.8, y, 90)
         else:
             x, y, rot = RP.SOUTH_X[name] + 5.2, H - 2.5, 0
-            c = (x + 2.3, y, 90)
+            c = (x + 1.8, y, 90)
         put("D1%02d" % n, x, y, rot)
         put("C10%02d" % n, *c)
 
@@ -100,7 +100,7 @@ def link():
     for ref, x in (("61", 0), ("62", 1)):
         c = (-6.6, 56.75) if not x else (0.3, 54.6)         # the second's stand north of the gap its control lines need
         put("C%s2" % ref, c[0], c[1], 180)
-        put("C%s1" % ref, c[0], c[1] - 1.05, 180)
+        put("C%s1" % ref, c[0], c[1] - (1.3 if not x else 1.05), 180)
         put("R%s1" % ref, -3.3 if not x else 3.3, 53.6, 0)
 
 

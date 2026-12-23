@@ -24990,12 +24990,12 @@
 		(comp
 			(ref "C12")
 			(value "4u7")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "BenchRF:C_0402_RPi_wide")
 			(fields
 				(field
 					(name "LCSC") "C23733")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "BenchRF:C_0402_RPi_wide")
 				(field
 					(name "Datasheet")
 				)
@@ -25050,12 +25050,12 @@
 		(comp
 			(ref "C13")
 			(value "4u7")
-			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(footprint "BenchRF:C_0402_RPi_wide")
 			(fields
 				(field
 					(name "LCSC") "C23733")
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+					(name "Footprint") "BenchRF:C_0402_RPi_wide")
 				(field
 					(name "Datasheet")
 				)

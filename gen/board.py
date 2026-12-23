@@ -126,6 +126,7 @@ def place_parts(board, c):
         board.Add(ni)
         netinfo[name] = ni
     fps = {}
+    names = {i.type: {p.num: p.name for p in i.type.pins} for i in c.parts.values()}
     for ref in sorted(c.parts):
         inst = c.parts[ref]
         seed(ref)
@@ -149,6 +150,12 @@ def place_parts(board, c):
                 n = "GND"
             if n:
                 pad.SetNet(netinfo[n])
+            elif pad.GetNumber() in names[inst.type]:   # an open pin: the name the schematic gives it
+                q = "unconnected-(%s-%s-Pad%s)" % (ref, names[inst.type][pad.GetNumber()].replace("/", "{slash}"), pad.GetNumber())
+                if q not in netinfo:
+                    netinfo[q] = pcbnew.NETINFO_ITEM(board, q)
+                    board.Add(netinfo[q])
+                pad.SetNet(netinfo[q])
         fps[ref] = fp
     for k, (x, y) in enumerate(PL.HOLES):
         seed("H%d" % (k + 1))
@@ -223,6 +230,21 @@ def fill(board):
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 
 
+def prune(board):
+    """The planned vias the router had no use for, and the ends of track that lead nowhere: taken off until none is left.
+    Only what KiCad itself finds loose at one end, so nothing that joins two things goes."""
+    total = 0
+    while True:
+        board.BuildConnectivity()
+        cn = board.GetConnectivity()
+        loose = [t for t in board.GetTracks() if t.GetNetname() != "GND" and cn.TestTrackEndpointDangling(t, False)]
+        if not loose:
+            return total
+        for t in loose:
+            board.Remove(t)
+        total += len(loose)
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "--inside"]
     pcbnew.KIID.SeedGenerator(2026)
@@ -246,6 +268,9 @@ def main():
         seed("pours")
         copper.pours(board)
         fill(board)
+        if "--planned" not in args:
+            print("pruned: %d loose vias and track ends" % prune(board))
+            failed += copper.heal(board, fill)
     import silk
     seed("silk")
     silk.apply(board, fps, P, B)

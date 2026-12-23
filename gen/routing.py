@@ -33,11 +33,12 @@ class Item:
     inner: where a routed track may end on it (a pad's cells far enough
     inside that a track ending there crosses the pad's edge at full width;
     any cell of a track, via or zone)."""
-    __slots__ = ("net", "cells", "stamp", "plane", "what", "inner")
+    __slots__ = ("net", "cells", "stamp", "plane", "what", "inner", "shape")
 
     def __init__(self, net, cells, stamp, plane, what, inner=None):
         self.net, self.cells, self.stamp, self.plane, self.what = net, cells, stamp, plane, what
         self.inner = inner if inner is not None else cells
+        self.shape = None
 
 
 class Router:
@@ -45,6 +46,7 @@ class Router:
         self.board, self.P, self.B = board, P, B
         self.g = R.Grid(w, h, x0=x0, y0=y0)
         self.items = []
+        self.tiles = {}                         # 2 mm squares: the items whose bounds meet each
         self.by_net = {}
         self.nets = {}
         for name, ni in board.GetNetsByName().items():
@@ -60,9 +62,40 @@ class Router:
         stamp = self.g.obstacle(shape, layers, clear)
         self.g.add(stamp)
         it = Item(net, cells, stamp, plane, what, {L: set(inner) for L in layers} if inner is not None else None)
+        it.shape = shape
+        xs = [shape[1]] + ([shape[3]] if shape[0] == "seg" else [])
+        ys = [shape[2]] + ([shape[4]] if shape[0] == "seg" else [])
+        r = {"disc": lambda s: s[3], "seg": lambda s: s[5], "rect": lambda s: math.hypot(s[3], s[4])}[shape[0]](shape)
+        for i in range(int((min(xs) - r) // 2), int((max(xs) + r) // 2) + 1):
+            for j in range(int((min(ys) - r) // 2), int((max(ys) + r) // 2) + 1):
+                self.tiles.setdefault((i, j), []).append(it)
         self.items.append(it)
         self.by_net.setdefault(net, []).append(len(self.items) - 1)
         return it
+
+    def clear_of(self, x, y, r, net):
+        """No other net's copper within r of (x, y), on any layer, by the shapes themselves."""
+        seen = set()
+        for i in range(int((x - r) // 2), int((x + r) // 2) + 1):
+            for j in range(int((y - r) // 2), int((y + r) // 2) + 1):
+                for it in self.tiles.get((i, j), ()):
+                    if it.net == net or id(it) in seen:
+                        continue
+                    seen.add(id(it))
+                    s = it.shape
+                    if s[0] == "disc":
+                        d = math.hypot(x - s[1], y - s[2]) - s[3]
+                    elif s[0] == "seg":
+                        dx, dy = s[3] - s[1], s[4] - s[2]
+                        t = min(1.0, max(0.0, ((x - s[1]) * dx + (y - s[2]) * dy) / max(dx * dx + dy * dy, 1e-12)))
+                        d = math.hypot(x - s[1] - t * dx, y - s[2] - t * dy) - s[5]
+                    else:
+                        ca, sa = math.cos(math.radians(s[5])), math.sin(math.radians(s[5]))
+                        ux, uy = (x - s[1]) * ca + (y - s[2]) * sa, -(x - s[1]) * sa + (y - s[2]) * ca
+                        d = math.hypot(max(0.0, abs(ux) - s[3]), max(0.0, abs(uy) - s[4]))
+                    if d < r:
+                        return False
+        return True
 
     def lift(self, net):
         for i in self.by_net.get(net, []):
@@ -82,6 +115,10 @@ class Router:
         w, h = pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)
         kind = pad.GetShape(pcbnew.F_Cu)
         ang = -pad.GetOrientationDegrees()
+        if kind == pcbnew.PAD_SHAPE_CUSTOM:             # its GetSize is only the anchor's: some packages' corner pads
+            b = pad.GetBoundingBox()
+            bx, by = B(b.GetCenter())
+            return ("rect", bx, by, pcbnew.ToMM(b.GetWidth()) / 2, pcbnew.ToMM(b.GetHeight()) / 2, 0.0)
         if kind == pcbnew.PAD_SHAPE_CIRCLE or (kind == pcbnew.PAD_SHAPE_OVAL and abs(w - h) < 1e-6):
             return ("disc", x, y, w / 2)
         if kind == pcbnew.PAD_SHAPE_OVAL:
@@ -185,7 +222,7 @@ class Router:
         self.board.Add(v)
         self.n_vias += 1
         self._item(net, ("disc", x, y, size[0] / 2), list(ALL), plane=True, what="via")
-        self._novia(x, y, size[1] / 2 + VIA[1] / 2 + 0.25)
+        self._novia(x, y, size[1] / 2 + VIA[1] / 2 + 0.27)      # (0.25, and the grid's rounding)
         return v
 
     def zone(self, net, layer, pts, priority=0, clearance=0.15, min_width=0.15, connect="thermal",
@@ -337,11 +374,37 @@ class Router:
                 self.failed.append((net, "from %s at (%.1f, %.1f): %s"
                                     % (what or "a track", x, y, getattr(self.g, "last_why", "?"))))
                 return False
+            old = len(self.items)
             self.lay(net, path, width)
+            for L, k in (path[0], path[-1]):
+                self.snap(net, L, k, width, old)
             tries += 1
             if tries > 60:
                 self.failed.append((net, "too many pieces"))
                 return False
+
+    def snap(self, net, L, k, width, old):
+        """KiCad joins a track to a via at the via's centre (on an inner layer its pad may not be there at all) and to a
+        track on its line: from the grid's point the last tenth of a millimetre to one of them, inside their copper."""
+        x, y = self.g.pos(k)
+        best = None
+        for i in self.by_net.get(net, []):
+            it = self.items[i]
+            if i >= old or it.what not in ("via", "track") or k not in it.cells.get(L, ()):
+                continue
+            s = it.shape
+            if s[0] == "disc":
+                q = (s[1], s[2])
+            else:
+                dx, dy = s[3] - s[1], s[4] - s[2]
+                t = ((x - s[1]) * dx + (y - s[2]) * dy) / max(dx * dx + dy * dy, 1e-12)
+                t = min(1.0, max(0.0, t))
+                q = (s[1] + t * dx, s[2] + t * dy)
+            d = math.hypot(q[0] - x, q[1] - y)
+            if best is None or d < best[0]:
+                best = (d, q)
+        if best and best[0] > 1e-4:
+            self.track(net, L, (x, y), best[1], width)
 
     def lay(self, net, path, width):
         segs, vias = R.simplify(path, self.g.nx, self.g.x0, self.g.y0)
@@ -451,6 +514,26 @@ class Router:
             if not lifted:
                 self.drop(net)
         return None
+
+
+def pieces(board, net):
+    """The net's copper in groups that touch, by KiCad's own connectivity, zones as filled: [[item]], the largest first."""
+    cn = board.GetConnectivity()
+    code = board.GetNetcodeFromNetname(net)
+    left = {i.m_Uuid.AsString(): i for i in list(board.GetTracks()) + list(board.GetPads()) if i.GetNetCode() == code}
+    out = []
+    while left:
+        k, first = next(iter(left.items()))
+        del left[k]
+        group, todo = [first], [first]
+        while todo:
+            for j in cn.GetConnectedItems(todo.pop()):
+                u = j.m_Uuid.AsString()
+                if u in left:
+                    group.append(left.pop(u))
+                    todo.append(group[-1])
+        out.append(group)
+    return sorted(out, key=len, reverse=True)
 
 
 def stamp(R, net, width, x0, y0, x1, y1):

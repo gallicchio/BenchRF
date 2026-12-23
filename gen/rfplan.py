@@ -131,7 +131,7 @@ PLACE["A2"] = (3.3, ATT_Y, 0)
 
 
 METER_Y = YM - 1.3                                      # the meter detector's line, a little south of M1's corner pins
-STAR = (31.5, YM - 1.9)                                 # the source's splitter, beside M4 (gen/place.py: reflectometer)
+STAR = (33.4, YM - 1.9)                                 # the source's splitter, beside M4 (gen/place.py: reflectometer)
 SRC_CAP = (67.2, 43.08)                                 # the synthesizer's blocking capacitor, its outer pad
 
 
@@ -237,7 +237,7 @@ def build():
             y1, xv = 56.3, X_X[i] - s * 5.0
             xa = a[0] + s * 2.2
             yb = YX + 4.0                               # past the inner extras switch, south of its paddle's vias
-            xq = X_X[2 if i == 1 else 3] - s * 6.6
+            xq = X_X[2 if i == 1 else 3] - s * 7.2
             line("T%d_X%d" % (i, i), (F, [a, (a[0], a[1] + 0.95), (xa, a[1] + 0.95), (xa, y1)]),
                  (B, [(xa, y1), (xq, y1), (xq + s * (yb - y1), yb), (xv - s * (yb - c[1]), yb), (xv, c[1])]),
                  (F, [(xv, c[1]), c]), what="trunk to extras")
@@ -312,7 +312,7 @@ def build():
     line("REFL_PAD", (F, [(x, y - 4.38), (x, y - 5.94)]), what="source")
     line("REFL_IN", (F, [(x, y - 6.90), (x, y - 7.96)]), what="source")
     cx, cy = SRC_CAP
-    line("SRC_A", (F, [(x + 1.44, y), (36.3, y)]), (B, [(36.3, y), (45.5, y), (45.5, 49.1), (57.2, 49.1)]),
+    line("SRC_A", (F, [(x + 1.44, y), (36.55, y), (37.2, y + 0.65)]), (B, [(37.2, y + 0.65), (46.7, y + 0.65), (46.7, 49.1), (57.2, 49.1)]),
          (F, [(57.2, 49.1), (cx, 49.1), (cx, cy)]), what="source")
 
 

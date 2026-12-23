@@ -6,3 +6,7 @@
 (rule "no other track or via inside an RF line's gap"
     (constraint clearance (min 0.2mm))
     (condition "A.NetClass == 'RF50' && A.Type == 'Track' && (B.Type == 'Track' || B.Type == 'Via') && A.NetName != B.NetName"))
+(rule "the end-launch jacks' pads reach the board's edge"
+    (severity ignore)
+    (constraint edge_clearance (min 0mm))
+    (condition "A.Type == 'Pad' && A.memberOfFootprint('J*')"))

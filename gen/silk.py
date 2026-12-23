@@ -23,7 +23,7 @@ REF_W = 0.7
 EDGE = 0.2
 PAD_GAP = 0.15
 GAP = 0.12
-PASSIVE_FOOTPRINTS = ("R_0402", "C_0402", "R_0603", "C_0603", "R_Array", "Infineon_TSLP", "Nexperia_DSN")
+PASSIVE_FOOTPRINTS = ("R_0402", "C_0402", "R_0603", "C_0603", "R_Array", "Infineon_TSLP", "Nexperia_DSN", "LED_WS2812B-2020")
 
 
 def ref_sides(ref):
@@ -73,9 +73,9 @@ class Silk:
             for pad in fp.Pads():
                 r = self.box(pad.GetBoundingBox(), PAD_GAP)
                 tht = pad.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)
-                if tht or not back:
+                if tht or pad.IsOnLayer(pcbnew.F_Cu):
                     self.blocked[top].append(r + ("%s pad %s" % (ref, pad.GetNumber()),))
-                if tht or back:
+                if tht or pad.IsOnLayer(pcbnew.B_Cu):   # (an end-launch jack has ground pads there too)
                     self.blocked[bot].append(r + ("%s pad %s" % (ref, pad.GetNumber()),))
             # the body: its fab outline (what sits on the board), else the courtyard
             fab = [it for it in fp.GraphicalItems() if it.GetLayer() in (pcbnew.F_Fab, pcbnew.B_Fab)
@@ -105,6 +105,10 @@ class Silk:
             name = fp.GetFPIDAsString().split(":")[-1]
             for it in list(fp.GraphicalItems()):
                 if it.GetLayer() not in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+                    continue
+                bb = self.box(it.GetBoundingBox())
+                if bb[0] < -self.W / 2 + EDGE or bb[2] > self.W / 2 - EDGE or bb[1] < EDGE or bb[3] > self.H - EDGE:
+                    fp.Remove(it)                       # a connector's outline where it hangs over the edge
                     continue
                 if it.GetClass() == "PCB_TEXT":
                     t = it
@@ -330,14 +334,40 @@ def around(S, text, x, y, hx, hy, h=TEXT_H, w=None, **kw):
     """Beside a part whose half size is hx by hy, wherever there is room, nearest first."""
     n = 0.9 * (w or h) * len(text) / 2
     spots = []
-    for d in (0.25, 0.6, 1.0, 1.5, 2.1):
+    for d in (0.25, 0.4, 0.6, 0.8, 1.0, 1.25, 1.5, 1.8, 2.1, 2.5):
         for sx, sy in AROUND:
             spots.append((x + sx * (hx + d + n), y + sy * (hy + d + h / 2)) if sx and not sy else (x + sx * hx * 0.7, y + sy * (hy + d + h / 2)))
+    grid = [(math.hypot(dx, dy), dx, dy) for dx in [0.25 * k for k in range(-24, 25)] for dy in [0.25 * k for k in range(-20, 21)]
+            if math.hypot(max(0, abs(dx) - hx - n), max(0, abs(dy) - hy - h / 2)) < 2.6]
+    spots += [(x + dx, y + dy) for _, dx, dy in sorted(grid)]
     return S.label_any(text, spots, h=h, w=w, **kw)
 
 
-WHAT = {"U1": "RP2354A", "U2": "3.3 V logic", "U3": "3.3 V RF", "U4": "3.3 V synth", "U5": "trigger buffer", "U61": "attenuator 1",
-        "U62": "attenuator 2", "U63": "meter AD8317", "U64": "reflection AD8317", "U65": "MAX2871 self-test source", "U91": "ADC B1-B8",
+BLOCK_X = 78.5                                          # who, what, when: the north-east corner
+BLOCK = [(BI.TITLE, 6.6, 3.0)]
+for _k, (_t, _h) in enumerate((("4 instruments to 8 board ports, 10 MHz to 6 GHz", 0.9), ("by " + BI.AUTHORS, 0.9), (BI.URL, 0.9),
+                               ("rev %s  %s" % (BI.REV, BI.DATE), 0.8), ("CERN-OHL-P-2.0 hardware, MIT firmware", 0.8),
+                               ("any jack: +30 dBm, 25 V DC at most", 1.0))):
+    BLOCK.append((_t, 10.2 + 1.7 * _k, _h))
+
+
+def reserved():
+    """Where the largest texts go: gen/copper.py puts no ground via there."""
+    out = []
+    for t, y, h in BLOCK:
+        w = 0.5 * len(t) * h * (0.8 if len(t) > 40 else 1.0) + 0.6
+        out.append((BLOCK_X - w, y - h * 0.62, BLOCK_X + w, y + h * 0.68))
+    for name in CI.JACK:
+        north = name[0] == "B"
+        x = (RP.PORT_X[int(name[1:])] if north else RP.SOUTH_X[name]) - 5.1
+        a, b = (1.5, 1.05) if len(name) < 3 else (0.85, 2.2)
+        y = 2.4 if north else RP.H - 2.4
+        out.append((x - a, y - b, x + a, y + b))
+    return out
+
+
+WHAT = {"U1": "RP2354A", "U2": "3.3 V logic", "U3": "3.3 V RF", "U4": "3.3 V synth", "U5": "trigger", "U61": "ATT 1",
+        "U62": "ATT 2", "U63": "meter AD8317", "U64": "reflection AD8317", "U65": "MAX2871", "U91": "ADC B1-B8",
         "U92": "ADC I1-I4", "U93": "TMP117", "U94": "calibration flash", "Y2": "25 MHz", "Y1": "12 MHz"}
 
 
@@ -368,15 +398,15 @@ def labels(S, fps, B):
     for name in CI.JACK:                                # the jacks: the largest text on the board, west of each
         north = name[0] == "B"
         x = RP.PORT_X[int(name[1:])] if north else RP.SOUTH_X[name]
-        h = 1.7 if len(name) == 2 else 1.2
+        h = 1.5 if len(name) == 2 else 1.2
         Y = (lambda d: d) if north else (lambda d: H - d)
         spots = [(x - 5.1 + dx, Y(d), a) for a in ((0,) if len(name) < 3 else (90,)) for d in (2.4, 3.0, 1.9) for dx in (0, 0.3, -0.3)]
-        S.label_any(name, spots, h=h, stroke=0.28 if h > 1.5 else 0.2)
+        S.label_any(name, spots, h=h, stroke=0.26 if h > 1.3 else 0.2)
         S.label_any(name, [(x - 5.1 + dx, Y(d), a) for d in (3.0, 4.0, 5.0) for dx in (0, 0.4, -0.4) for a in ((0,) if len(name) < 3 else (90,))],
-                    h=h, stroke=0.28 if h > 1.5 else 0.2, bottom=True)
+                    h=h, stroke=0.26 if h > 1.3 else 0.2, bottom=True)
     for ref, name in (("J41", "TRIG IN"), ("J42", "TRIG OUT")):
         x, y, _ = PL.P[ref]
-        S.label_any(name, [(x + 2.6, y - 4.4 - d) for d in (0, 0.3, 0.6)] + [(x + 3.0, y + 4.5 + d) for d in (0, 0.4)], h=1.0)
+        S.label_any(name, [(x + 3.9 + e, y + s * (4.4 + d)) for d in (0, 0.3, 0.6, 0.9) for s in (-1, 1) for e in (0, 0.5, 1.0)], h=1.0)
     around(S, "USB", *size(fps, "J51", S), h=1.2)
     for ref, name in (("SW1", "PORT"), ("SW2", "STATE"), ("SW3", "BOOT")):
         around(S, name, *size(fps, ref, S), h=1.0)
@@ -386,17 +416,13 @@ def labels(S, fps, B):
     j = {p.GetNumber(): B(p.GetPosition()) for p in fps["J52"].Pads()}
     for num, name in (("1", "SWCLK"), ("2", "GND"), ("3", "SWDIO")):
         x, y = j[num]
-        S.label_any(name, [(x, y + s * d, 90) for d in (2.6, 3.0, 3.4) for s in (1, -1)], h=0.8, w=0.7)
+        S.label_any(name, [(x, y + s * d, 90) for d in (2.6, 3.0, 3.4, 4.0, 5.0, 6.0) for s in (1, -1)], h=0.8, w=0.7)
     for ref, name in CI.NAME_OF.items():                # the RF chips by their names in the plan
         if ref not in ("U61", "U62"):
             around(S, name, *size(fps, ref, S), h=1.0, w=0.9, stroke=0.18)
     for ref, what in WHAT.items():
         around(S, what, *size(fps, ref, S), w=0.7)
     # who, what, when
-    S.label_any(BI.TITLE, [(78.5, y) for y in (6.6, 7.0, 7.4)], h=3.0, stroke=0.45)
-    y = 10.2
-    for text, h in (("4 instruments to 8 board ports, 10 MHz to 6 GHz", 0.9), ("by " + BI.AUTHORS, 0.9), (BI.URL, 0.9),
-                    ("rev %s  %s" % (BI.REV, BI.DATE), 0.8), ("CERN-OHL-P-2.0 hardware, MIT firmware", 0.8),
-                    ("any jack: +30 dBm, 25 V DC at most", 1.0)):
-        S.label_any(text, [(78.5, y), (78.5, y + 0.3), (79.0, y)], h=h, w=0.8 * h if len(text) > 40 else None)
-        y += 1.7
+    for text, y, h in BLOCK:
+        S.label_any(text, [(BLOCK_X, y), (BLOCK_X, y + 0.3), (BLOCK_X + 0.5, y)], h=h, w=0.8 * h if len(text) > 40 else None,
+                    stroke=0.45 if h > 2 else STROKE)

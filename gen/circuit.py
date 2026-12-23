@@ -18,7 +18,7 @@ import lib                                                              # noqa: 
 import model                                                            # noqa: E402
 import pins as PINS                                                     # noqa: E402
 import rfplan as RP                                                     # noqa: E402
-from lib import C, R                                                    # noqa: E402
+from lib import C, R, rpi                                                   # noqa: E402
 
 REF = {}                                                # the plan's name of an RF chip -> its reference
 for _i in range(1, 5):
@@ -290,8 +290,8 @@ def controller(c):
     c.two("L1", lib.core_inductor(), "1V1", "VREG_LX")      # its polarity matters: pad 1 to the 1.1 V, as Raspberry Pi has it
     c.two("R11", R("33R"), "3V3_D", "VREG_AVDD")
     c.two("C11", C("4u7"), "VREG_AVDD", "GND")
-    c.two("C12", C("4u7"), "3V3_D", "GND")
-    c.two("C13", C("4u7"), "1V1", "GND")
+    c.two("C12", rpi(C("4u7")), "3V3_D", "GND")
+    c.two("C13", rpi(C("4u7")), "1V1", "GND")
     for k in range(3):
         c.two("C%d" % (14 + k), C("100n"), "1V1", "GND")
     for k in range(9):                                  # six IOVDD, QSPI, USB, ADC

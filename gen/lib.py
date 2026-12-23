@@ -58,6 +58,13 @@ def C(value, package="0402"):
     return p
 
 
+def rpi(ptype):
+    """The same part on Raspberry Pi's own land for the RP2350's core regulator: the capacitors' pads stand farther apart, so that
+    the switching node's copper passes between them (with KiCad's pads it is cut in two)."""
+    ptype.footprint = {"R": "BenchRF:R_0402_RPi", "C": "BenchRF:C_0402_RPi_wide"}[ptype.prefix]
+    return ptype
+
+
 def FB():
     p = two_pin("FB", "600R", "0603", lcsc="C1002")
     p.mpn = "GZ1608D601TF"

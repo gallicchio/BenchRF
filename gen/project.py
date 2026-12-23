@@ -51,6 +51,10 @@ DRU = '''(version 1)
 (rule "no other track or via inside an RF line's gap"
     (constraint clearance (min %gmm))
     (condition "A.NetClass == 'RF50' && A.Type == 'Track' && (B.Type == 'Track' || B.Type == 'Via') && A.NetName != B.NetName"))
+(rule "the end-launch jacks' pads reach the board's edge"
+    (severity ignore)
+    (constraint edge_clearance (min 0mm))
+    (condition "A.Type == 'Pad' && A.memberOfFootprint('J*')"))
 ''' % (stack.LINE_GAP - 0.001, 0.2)
 
 
@@ -69,12 +73,14 @@ def write(hw):
     ds["rules"] = LIMITS
     sev = ds.setdefault("rule_severities", {})
     for k in ("silk_over_copper", "silk_overlap", "silk_edge_clearance", "text_height", "text_thickness",
-              "copper_edge_clearance", "holes_co_located", "solder_mask_bridge", "courtyards_overlap",
+              "copper_edge_clearance", "holes_co_located", "solder_mask_bridge",
               "duplicate_footprints", "missing_footprint", "extra_footprint", "unresolved_variable",
               "net_conflict", "invalid_outline", "malformed_outline", "through_hole_pad_without_hole",
-              "lib_footprint_mismatch"):
+              ):
         sev[k] = "error"
-    for k in ("lib_footprint_issues", "footprint_symbol_mismatch", "footprint_type_mismatch", "padstack"):
+    # KiCad's courtyards keep 0.25 mm round a part, twice what an RF chain can afford: gen/board.py checks its own 0.15 mm
+    # between pads and bodies. A footprint "mismatch" here is the solid joint gen/copper.py gives the RF parts' ground pads.
+    for k in ("courtyards_overlap", "lib_footprint_mismatch", "lib_footprint_issues", "footprint_symbol_mismatch", "footprint_type_mismatch", "padstack"):
         sev[k] = "ignore"
     sev["isolated_copper"] = "warning"
     # findings reviewed and right as they are, with their reasons
