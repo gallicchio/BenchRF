@@ -519,3 +519,25 @@ so that a later deposit does not raise what it can spend. If it ever leaks, dele
 **One key is enough.** $50 pays for one Kimi review of CostasLink-FMC's size ($30 to $45), so the boards have to take turns in any case.
 
 **Next.** Tell me when the file is there. I will check it without printing the key, run a test for well under a dollar, and tell the other two sessions how to use it. Kimi stays on hold until you say which board goes first.
+
+## Prompt 20 (2026-12-23, 12:20)
+
+> I have put the open router key in the file as you suggested. Try to run a small Kimi test with this. If it works, update the design review procedures in ~/pcbs/ai-pcb-design/ to say to run open models through OpenRouter . You can decide if it's worth giving the path to the key as ~/.config/openrouter/key. If this is standard practice, just say that file name.
+
+## Prompt 21 (2026-12-23, 12:22, while I was doing that)
+
+> Keep running the Astra checks on all boards and you be the first to run Kimi.
+
+## Response 20 2026-12-23 12:20 - 12:24 Claude Opus 5.6
+
+**Kimi works through OpenRouter, and its review of BenchRF is running** since 12:24. The tests cost about 15 cents. In our sandbox Kimi ran commands, read files, looked at a picture and wrote its
+answer; it could not read the key or write outside its own directory; and repeated input was billed at the low cached rate, which is what makes a review cheap.
+
+**I restarted Kimi after its first minute.** The brief sends reviewers to this chat log, which now tells what Astra found. The brief now says to stop at Prompt 10.
+
+**What it can cost:** I expect $30 to $45. The most it can spend is your deposit, $49.83 now. The key's own limit is $100, not $50: lower it if you plan to deposit more.
+
+**Astra:** running on BenchRF, and on the radar beacon boards when I last looked. BenchPower's session was still waiting for your yes when it last wrote. I passed your message on, but it may want to hear it from you there.
+
+**The guide** (`ai-pcb-design`) now says to run open models through OpenRouter, how, and what was tested. It names `~/.config/openrouter/key`. That is not an official standard: OpenRouter's own examples use an environment
+variable. But a file for your account alone under `~/.config` is a common place, and a path gives nothing away. The launcher here does it all when a model's name has a slash.
