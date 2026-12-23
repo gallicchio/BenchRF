@@ -29,6 +29,8 @@ class Stopped(Exception):
 
 
 def build():
+    if os.environ.get("BENCHRF_EMU_SO"):                                # a library that stays as it is while the sources are worked on
+        return os.environ["BENCHRF_EMU_SO"]
     so = os.path.join(DEPS, "emu.so")
     dep = [os.path.join(HERE, f) for f in SRC] + glob.glob(os.path.join(HERE, "*.h")) + [os.path.join(ROOT, "firmware", "test", f) for f in ("sim_rf.c", "sim.h", "sim_tables.h")]
     if not os.path.exists(so) or any(os.path.getmtime(d) > os.path.getmtime(so) for d in dep):
@@ -319,6 +321,11 @@ class Emu:
                 cur["in" if d[2] & 0x80 else "out"].append((d[2] & 15, d[3] & 3))
             k += self.config[k]
         self.control(0, 9, self.config[5])
+        if not any(i["class"][0] == 10 for i in self.interfaces):       # the boot ROM's drive
+            disk = next(i for i in self.interfaces if i["class"][0] == 8)
+            self.lib.emu_usb_endpoints(disk["in"][0][0], disk["out"][0][0], 0)
+            self.tag = 0
+            return
         cdc = next(i for i in self.interfaces if i["class"][0] == 10)
         ctl = next(i for i in self.interfaces if i["class"][:2] == (2, 2))
         self.cdc = ctl["number"]
@@ -328,6 +335,42 @@ class Emu:
 
     def dtr(self, on):
         self.control(0x21, 0x22, 3 if on else 0, self.cdc)
+
+    # ---- the drive of the boot ROM: SCSI over bulk-only transport
+    def scsi(self, cdb, out=b"", want=0, seconds=5):
+        self.tag += 1
+        cbw = b"USBC" + self.tag.to_bytes(4, "little") + (len(out) or want).to_bytes(4, "little") + bytes([0 if out else 0x80, 0, len(cdb)]) + bytes(cdb).ljust(16, b"\0")
+        self.lib.emu_usb_send(cbw, 31)
+        if out:
+            self.until(lambda: not self.lib.emu_usb_unsent(), seconds)      # a transfer of its own: its packets do not join the first one's
+            self.lib.emu_usb_send(out, len(out))
+        data = self.bytes(want, seconds) if want else b""
+        csw = self.bytes(13, seconds)
+        assert csw[:4] == b"USBS" and csw[4:8] == self.tag.to_bytes(4, "little") and csw[12] == 0, csw
+        return data
+
+    def sectors(self, lba, n=1):
+        return self.scsi([0x28, 0, *lba.to_bytes(4, "big"), 0, *n.to_bytes(2, "big")], want=512 * n)
+
+    def write_sectors(self, lba, data):
+        self.scsi([0x2a, 0, *lba.to_bytes(4, "big"), 0, *(len(data) // 512).to_bytes(2, "big")], out=data)
+
+    def copy_uf2(self, elf, family=0xe48bff59):
+        """What copying a .uf2 onto the drive does: its blocks are written somewhere among the drive's sectors."""
+        pages = {}
+        for at, data in elf_segments(elf):
+            for k, x in enumerate(data):
+                pages.setdefault((at + k) & ~255, bytearray(b"\xff" * 256))[(at + k) & 255] = x
+        w, blocks = (lambda *v: b"".join(x.to_bytes(4, "little") for x in v)), []
+        for k, (at, d) in enumerate(sorted(pages.items())):
+            blocks.append(w(0x0a324655, 0x9e5d5157, 0x2000, at, 256, k, len(pages), family) + bytes(d).ljust(476, b"\0") + w(0x0ab16f30))
+        for k in range(0, len(blocks), 32):
+            try:
+                self.write_sectors(1000 + k, b"".join(blocks[k:k + 32]))
+            except TimeoutError:
+                if k + 32 < len(blocks):
+                    raise                                               # after the last block the ROM may be gone before it says so
+        return len(blocks)
 
     def unplug(self):
         self.lib.emu_plug(0, 0)

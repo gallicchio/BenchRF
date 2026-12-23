@@ -834,7 +834,7 @@ static u32 sio_read(u32 r)
     switch (r) {
     case 0x000: return 0;                               /* CPUID */
     case 0x004: return sio_in();
-    case 0x008: return 1u << 27 | 1u << 28;             /* GPIO_HI_IN: QSPI_SS and SD0 up */
+    case 0x008: return (u32)board_bootsel() << 27 | 1u << 28;       /* GPIO_HI_IN: QSPI_SS; SD0 up, SD1 down */
     case 0x010: return sio_out; case 0x030: return sio_oe;
     case 0x014: case 0x034: return divider[r >> 5 & 1];
     case 0x050: return 2;                               /* FIFO: empty, ready */
@@ -887,6 +887,11 @@ void io_write(u32 a, u32 v, int size)
     u32 w = a & ~3u;
     int op = a >> 12 & 3;
     if (a >> 28 == 0xd) { sio_write(w & 0xffff, v); return; }
+    if (size < 4 && (((a & 0xffff0000u) == 0x400e0000u && !op) || (a >= 0x13ffc000 && a < 0x14000000))) {     /* these two are memories: the other bytes stay */
+        u32 *b = a >> 28 == 4 ? &bootram[w >> 2 & 0x3ff] : &xip_ram[(w & 0x3fff) >> 2], m = (size == 1 ? 255u : 65535u) << 8 * (a & 3);
+        *b = (*b & ~m) | (v & m);
+        return;
+    }
     if ((a & 0xffff0000u) == 0x400e0000u) {
         u32 *b = &bootram[w >> 2 & 0x3ff];
         *b = op == 1 ? *b ^ v : op == 2 ? *b | v : op == 3 ? *b & ~v : v;
@@ -917,7 +922,7 @@ void chip_reset(int cause)
     memset(&wd, 0, sizeof wd);
     chip_fed = 0;
     if (cause) memcpy(wd.scratch, keep, sizeof keep);
-    if (cause && (psm_wdsel & 0x1ffffff) != 0x1fffff3 && (psm_wdsel | 0xc) != 0x1ffffff) finding("chip", "a watchdog reset with PSM_WDSEL %07x: not everything is reset", psm_wdsel);
+    if (cause && (psm_wdsel | 0xd) != 0x1ffffff && (psm_wdsel & 0x1ffffff) != 0x1fffffe) finding("chip", "a watchdog reset with PSM_WDSEL %07x: not everything is reset", psm_wdsel);
     if (!cause) { memset(bootram, 0, sizeof bootram); for (u32 i = 0; i < SRAM_SIZE; i++) sram[i] = (u8)(i * 167 + (i >> 8) * 59 + 13); }      /* what SRAM wakes up with */
     for (int i = 0; i < 8; i++) bootram[0x80c / 4 + i] = 0xffffffff;
     clk_ref_ctrl = clk_sys_ctrl = clk_peri_ctrl = 0;

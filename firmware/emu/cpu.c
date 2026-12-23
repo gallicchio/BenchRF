@@ -3,6 +3,7 @@
  * Cycles are the fewest the core can take, no wait states: the pins' timing checks then see the fastest the firmware can be. emu_stall
  * adds cycles to every fetch from flash for the other end. */
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include "emu.h"
 
@@ -512,8 +513,18 @@ static void msr(u32 y, u32 mask, u32 v)
     }
 }
 
+/* The MPU's registers, one set a side. It is not enforced: nothing here relies on a fault */
+static struct { u32 ctrl, rnr, rbar[8], rlar[8], mair[2]; } mpu[2];
+static u32 *mpu_reg(int s, u32 a)
+{
+    if (a == 0xe000ed94) return &mpu[s].ctrl;
+    if (a == 0xe000ed98) return &mpu[s].rnr;
+    if (a >= 0xe000ed9c && a < 0xe000edbc) { u32 k = (a - 0xe000ed9c) / 8, r = k ? (mpu[s].rnr & 4) + k : mpu[s].rnr & 7; return (a - 0xe000ed9c) & 4 ? &mpu[s].rlar[r] : &mpu[s].rbar[r]; }
+    if (a == 0xe000edc0 || a == 0xe000edc4) return &mpu[s].mair[a >> 2 & 1];
+    return NULL;
+}
 /* What the security units say of an address: for TT and for a branch that changes sides */
-static u32 tt(u32 a)
+static u32 tt(u32 a, int side)
 {
     u32 region = 0, rv = 0, ns = 0, nsc = 0;
     if (cpu.sau_ctrl & 1) {
@@ -523,7 +534,15 @@ static u32 tt(u32 a)
             }
     } else ns = cpu.sau_ctrl >> 1 & 1;
     (void)nsc;
-    return region << 8 | rv << 17 | 3u << 18 | (ns ? 3u << 20 : 0) | (ns ? 0 : 1u << 22);
+    /* the IDAU, data sheet 10.2.2: the ROM's gateways are secure whatever the SAU says, its first part and the peripherals are of the asking side */
+    u32 ir = 0;
+    if (a >= 0x7e00 && a < 0x8000) { ns = 0; ir = 1u << 23 | 2u << 24; }
+    else if (a < 0x7e00 || a >> 28 == 4 || a >> 28 == 5 || a >> 28 == 0xd) ns = !cpu.secure;
+    u32 mr = 0, may = 3;                            /* and the MPU of this side */
+    if (mpu[side].ctrl & 1)
+        for (u32 i = 0; i < 8; i++)
+            if ((mpu[side].rlar[i] & 1) && a >= (mpu[side].rbar[i] & ~31u) && a <= (mpu[side].rlar[i] | 31)) { mr = i | 1u << 16; may = mpu[side].rbar[i] & 4 ? 1 : 3; }
+    return mr | region << 8 | rv << 17 | may << 18 | (ns ? 3u << 20 : 0) | (ns ? 0 : 1u << 22) | ir;
 }
 
 /* ---- the 32-bit instructions */
@@ -664,11 +683,14 @@ static void thumb32(u32 pc, u32 a)
 {
     u32 b = fetch16(pc + 2), rn = a & 15, rd = b >> 8 & 15;
     PC = pc + 4;
+    if (a == 0xe97f && b == 0xe97f) {                           /* SG: a gateway into the secure side */
+        if (!cpu.secure) { bank_out(); cpu.secure = true; bank_in(); LR &= ~1u; }
+        return;
+    }
     switch (a >> 9 & 15) {
     case 4: case 0:                                             /* 1110 100x: multiple, dual, exclusive */
         if (!(a & 0x40)) {
             u32 list = b, load = a >> 4 & 1, wback = a >> 5 & 1, n = (u32)__builtin_popcount(list), at;
-            if (a == 0xe97f && b == 0xe97f) return;                                                         /* SG */
             bool ia = (a >> 7 & 3) == 1;
             if (!ia && (a >> 7 & 3) != 2) break;
             at = ia ? R[rn] : R[rn] - 4 * n;
@@ -687,7 +709,7 @@ static void thumb32(u32 pc, u32 a)
             return;
         }
         if ((a & 0x120) == 0 && (a & 0xffc0) == 0xe840 && (a & 0x80) == 0) {                                 /* STREX, LDREX, TT */
-            if (!(a & 0x10) && (b & 0xf03f) == 0xf000) { R[rd] = tt(R[rn]); return; }
+            if (!(a & 0x10) && (b & 0xf03f) == 0xf000) { R[rd] = tt(R[rn], b & 0x80 ? 0 : cpu.secure); return; }
             u32 at = R[rn] + (b & 255) * 4;
             if (a & 0x10) { R[b >> 12] = rd32(at); cpu.exclusive = true; cpu.exclusive_at = at; }
             else { bool ok = cpu.exclusive; if (ok) wr32(at, R[b >> 12]); R[rd] = !ok; cpu.exclusive = false; }
@@ -839,6 +861,9 @@ static inline void step(void)
 {
     u32 pc = PC, op = fetch16(pc);
     bool in_it = cpu.it & 15;
+#ifdef TRACE                                                    /* -DTRACE: what a stop came from */
+    if (now > (u64)(TRACE_FROM * 12000) && now < (u64)(TRACE_TO * 12000)) fprintf(stderr, "%x %x %x %x %x %x %x %x %x\n", pc, R[0], R[1], R[2], R[3], R[4], R[5], R[6], R[7]);
+#endif
     now += cpu_tick;
     if (emu_stall && pc >> 28 == 1) now += (u64)emu_stall * cpu_tick;
     cpu.instructions++;
@@ -1008,6 +1033,7 @@ u32 ppb_read(u32 a)
     int s = ns ? 0 : cpu.secure;
     if (ns) a -= 0x20000;
     u32 v = 0;
+    if (mpu_reg(s, a)) return *mpu_reg(s, a);
     switch (a) {
     case 0xe000e010: v = cpu.syst_csr; cpu.syst_csr &= ~(1u << 16); return v;
     case 0xe000e014: return cpu.syst_rvr;
@@ -1055,6 +1081,7 @@ void ppb_write(u32 a, u32 v)
     bool ns = a >= 0xe0020000u;
     int s = ns ? 0 : cpu.secure;
     if (ns) a -= 0x20000;
+    if (mpu_reg(s, a)) { *mpu_reg(s, a) = a == 0xe000ed98 ? v & 7 : a >= 0xe000ed9c && a < 0xe000edbc && (a & 4) == 0 ? v & ~16u : v; return; }       /* RLAR: its PXN bit is not there on this core */
     switch (a) {
     case 0xe000e010:
         cpu.syst_csr = v & 7;
@@ -1080,8 +1107,8 @@ void ppb_write(u32 a, u32 v)
     case 0xe000ef3c: cpu.fpdscr = v; return;
     case 0xe000edd0: cpu.sau_ctrl = v & 3; return;
     case 0xe000edd8: cpu.sau_rnr = v & 7; return;
-    case 0xe000eddc: cpu.sau_rbar[cpu.sau_rnr] = v; return;
-    case 0xe000ede0: cpu.sau_rlar[cpu.sau_rnr] = v; return;
+    case 0xe000eddc: cpu.sau_rbar[cpu.sau_rnr] = v & ~31u; return;
+    case 0xe000ede0: cpu.sau_rlar[cpu.sau_rnr] = v & ~28u; return;
     case 0xe000ef00: cpu.pending[16 + (v & 63)] = true; irq_dirty = true; return;
     }
     if (a >= 0xe000ed18 && a < 0xe000ed24) { for (int i = 0; i < 4; i++) cpu.pri[a - 0xe000ed14 + (u32)i] = v >> 8 * i & 0xf0; return; }
@@ -1107,6 +1134,7 @@ void cpu_reset(u32 vtor)
 {
     memset(&cpu, 0, sizeof cpu);
     memset(irq_line, 0, sizeof irq_line);
+    memset(mpu, 0, sizeof mpu);
     cpu.secure = true;
     cpu.vtor[0] = cpu.vtor[1] = vtor;
     cpu.ccr = 0x201;

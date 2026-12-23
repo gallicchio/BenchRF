@@ -56,6 +56,12 @@ static void chip_power(part *p, bool on)
     if (on) { for (int g = 0; g < 30; g++) board_gpio(g, -1, 2); event_at(&core_ev, now + US(500), core_up, NULL); }    /* the pads' reset state: pulled down */
     else { chip_powered = false; event_off(&core_ev); stiff_set(chip->net[48], 0); for (int g = 0; g < 30; g++) board_gpio(g, -1, 0); }
 }
+int board_bootsel(void)             /* QSPI_SS, pin 60: the flash is in the package, the pin is there for the button */
+{
+    extern double net_goal(int n);
+    pin_drive(chip, 60, vcc_of(chip), corner_pull);
+    return net_goal(chip->net[60]) > 2.0;
+}
 bool board_crystal(void)            /* 12 MHz from XOUT through its resistor and back to XIN */
 {
     part *x = only(T_XTAL, 0);

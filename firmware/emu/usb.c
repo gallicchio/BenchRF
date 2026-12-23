@@ -7,6 +7,7 @@
 u8 usb_dpram[4096];
 static u32 addr_ctrl, main_ctrl, sie_ctrl, sie_status, buff_status, abort_r, abort_done, stall_arm, muxing, usbpwr, inte, intf, sof_rd;
 static bool sof_flag;
+static u32 which_half;              /* BUFF_CPU_SHOULD_HANDLE: the half that was done last, a bit an end point */
 static int sel[16][2];              /* which half of a double buffer is next: [ep][0 IN, 1 OUT] */
 extern bool chip_usb_clock(void);
 extern int board_usb_attach(bool pull_up);      /* 1: the host sees a full-speed device, 0: nothing, -1: something else */
@@ -28,7 +29,7 @@ u32 usb_read(u32 r, int size)
     switch (r) {
     case 0x00: return addr_ctrl; case 0x40: return main_ctrl;
     case 0x48: { u32 v = sof_rd; sof_flag = false; irq(); return v; }
-    case 0x4c: return sie_ctrl; case 0x50: return sie_status | (usbpwr >> 2 & 1); case 0x58: return buff_status; case 0x5c: return 0;
+    case 0x4c: return sie_ctrl; case 0x50: return sie_status | (usbpwr >> 2 & 1); case 0x58: return buff_status; case 0x5c: return which_half;
     case 0x60: return abort_r; case 0x64: return abort_done; case 0x68: return stall_arm; case 0x74: return muxing; case 0x78: return usbpwr;
     case 0x8c: return intr(); case 0x90: return inte; case 0x94: return intf; case 0x98: return (intr() & inte) | intf;
     }
@@ -121,7 +122,7 @@ static int packet(int ep, int out, u8 *p, int len, bool tog)
     }
     DP32(at) = (bc & ~(0xffffu << 16 * h)) | b << 16 * h;
     if (dbl) sel[ep][out] ^= 1;
-    if (!dbl || h == 1 || (ep ? ec >> 29 & 1 : 1)) { buff_status |= 1u << (2 * ep + out); irq(); }
+    if (!dbl || h == 1 || (ep ? ec >> 29 & 1 : 1)) { u32 m = 1u << (2 * ep + out); which_half = h ? which_half | m : which_half & ~m; buff_status |= m; irq(); }
     host.packets++;
     return len;
 }
