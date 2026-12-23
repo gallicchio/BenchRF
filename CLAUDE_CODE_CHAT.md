@@ -394,3 +394,23 @@ Plans, and cheaper hosts for Kimi, do.
 API keys for automation; it needs its own launcher and sandbox test. On Plus and Pro, OpenAI may train on your content unless you turn off "Improve the model for everyone".
 
 **This month:** Grok's three reviews would cost about $69 now and nothing extra after January 1, when the 7,000 credits come back.
+
+## Prompt 15 (2026-12-23, 12:05)
+
+> Hold the Grock reviews. Tell the other pages to do so to. For today, should I still upgrade to the max plan, or by paing the $120.77, is it to late to save?
+
+## Response 15 2026-12-23 12:05 - 12:05 Claude Opus 5.6
+
+**Don't upgrade today: it is very likely too late to save.** GitHub's pages say that an upgrade gives you Max's 20,000 credits minus everything you have used this month, and none of them says that
+usage you have paid for stops counting. You had used 19,077 before the reviews resumed, so $61 would now buy less than $9 of credits.
+
+**Check one number to be sure.** The upgrade offer on your Copilot page says how much more credit you would get. If it is still about $9 or less, leave it. If it says about $130, the paid usage no longer
+counts, and $61 is worth it.
+
+**You could ask GitHub Support** to turn the $120.77 into the $61 upgrade. Their FAQ says that the upgrade fee is meant to make "your total spend" match what a new subscriber to the larger plan would pay.
+Nothing says they will.
+
+**From January, upgrade before paying.** When the 7,000 credits run out, $61 more adds 13,000 credits ($130), if you do it before much additional usage has built up.
+
+**Grok is on hold** for all three boards; I have told the other two sessions. BenchRF's Astra is running. The three Astra reviews may still cost about $115 in all, at list price, and GitHub may ask for another
+payment before they end. If it does, what they have found is already in their reports.
