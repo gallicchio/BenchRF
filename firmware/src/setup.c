@@ -8,6 +8,7 @@
 #include "meter.h"
 #include "switches.h"
 #include "util.h"
+#include "watch.h"
 
 const char *const dest_name[N_DEST] = {"NONE", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "AUX1", "AUX2",
                                        "EXPA", "EXPB", "SHORT", "OPEN", "LOAD", "R100"};
@@ -180,29 +181,91 @@ bool setup_connected(const setup *s)
     return s->link[0] || s->meter || s->source;
 }
 
-bool port_dc_ok(int port, bool say)
+bool port_dc_ok(int port, bool say, float *level)
 {
     float v;
-    bool open;
+    int what;
     char t[24];
-    if (!dc_read(jack_of_port[port], &v, &open))
+    if (!dc_read(jack_of_port[port], 4, &v, &what))
         return say ? err(E_HARDWARE, "the DC at port %d cannot be read; FORCE connects without", port) : false;
-    if (open || fabsf(v) <= limit_dc_v)
+    *level = dc_level(v, what);
+    if (what == DC_OPEN || (what == DC_THERE && fabsf(v) <= limit_dc_v))
         return true;
     return say ? err(E_DC, "port %d is at %s V; FORCE connects anyway", port, fmt_fixed(t, v, 2)) : false;
 }
 
-/* A board that transmits into the source's chip can destroy it. Where instrument 1 is in use the meter cannot listen, and the
- * source is connected unheard, as the command page says. */
-static bool port_rf_ok(const setup *s, int port)
+/* Where the source comes out of the board: at the jack of its port (the port's number); through a THRU at whoever is at the partner port (a
+ * number for each); or nowhere, 0: at a standard, at a THRU that ends terminated or at the meter. */
+static int source_end(const setup *s)
+{
+    int j = s->source, u;
+    if (!j || s->end[j] == U_JACK)
+        return j;
+    if (s->end[j] != U_THRU)
+        return 0;
+    u = setup_user(s, partner_of[j]);
+    return u == 7 ? 100 + 10 * s->link[0] + s->link[1] : u && u != 8 ? 20 + u : 0;
+}
+
+/* What two setups have in common: every user whose way is the same in both, and no one else. */
+static void common(const setup *a, const setup *b, setup *s)
+{
+    setup_default(s);
+    for (int j = 1; j <= N_PORT; j++) {
+        s->end[j] = a->end[j] == b->end[j] ? a->end[j] : U_JACK;        /* those that differ have no user in here */
+        s->board[j] = a->board[j] == b->board[j] ? a->board[j] : 0;
+    }
+    for (int e = 1; e < N_ENDS; e++) {
+        int d = a->dest[e];
+        if (d == b->dest[e] && a->via[e] == b->via[e] && (d > D_B8 || a->end[d] == b->end[d])) {
+            s->dest[e] = a->dest[e];
+            s->via[e] = a->via[e];
+        }
+    }
+    int p = a->link[0], q = a->link[1];
+    if (p == b->link[0] && q == b->link[1] && a->end[p] == b->end[p] && a->end[q] == b->end[q]) {
+        s->link[0] = a->link[0];
+        s->link[1] = a->link[1];
+        s->att_q = a->att_q > b->att_q ? a->att_q : b->att_q;
+    }
+}
+
+/* The meter at a port's jack for a moment, before the source goes there. What is connected now stays so if it can; what is in the meter's way goes for that
+ * moment, unless it is to stay: then it cannot be done. Nothing of the new setup is connected for it. */
+static int listen(const setup *s, int port, float *dbm)
+{
+    setup l = now;
+    int q = partner_of[port];
+    if (l.end[port] == U_THRU && setup_user(&l, q))
+        common(&now, s, &l);                        /* the partner's user would come to its own jack */
+    for (int go = 0;; go++) {
+        l.source = 0;
+        l.meter = (uint8_t)port;
+        if (l.end[port] == U_THRU)
+            l.end[q] = U_JACK;
+        l.end[port] = U_JACK;
+        l.board[port] = 0;
+        if (go || setup_fits(&l))
+            return meter_listen(&l, dbm);
+        common(&now, s, &l);
+    }
+}
+
+/* A board that transmits into the source's chip can destroy it: what cannot be heard is not taken for silence. */
+static bool source_rf_ok(const setup *s)
 {
     float dbm;
     char t[24];
-    switch (meter_listen(s, port, &dbm)) {
+    int port = source_end(s);
+    if (port > N_PORT)
+        return err(E_RF, "the source at port %d goes on through the THRU to what is at port %d; FORCE connects anyway", s->source, partner_of[s->source]);
+    switch (listen(s, port, &dbm)) {
+    case RF_NOT_FREE:
+        return err(E_RF, "the meter cannot listen at port %d while its place is in use; FORCE connects the source unheard", port);
     case RF_HEARD:
         return err(E_RF, "about %s dBm comes in at port %d; FORCE connects the source anyway", fmt_fixed(t, dbm, 0), port);
     case RF_FAILED:
-        return err(E_HARDWARE, "port %d cannot be listened to; FORCE connects without", port);
+        return err(E_HARDWARE, "port %d could not be listened to; FORCE connects without", port);
     default:
         return true;
     }
@@ -216,10 +279,24 @@ static bool at_jack(const setup *s, const uint8_t sw[N_SWITCH], int port)
     return u && u != 8 && throw_use[sw_E[port]][sw[sw_E[port]]] == U_JACK;
 }
 
+/* Connected there already, and by the same way. */
+static bool stays(const setup *s, const uint8_t sw[N_SWITCH], int port)
+{
+    int u = setup_user(s, port);
+    return at_jack(&now, switches_now(), port) && u == setup_user(&now, port) && at_jack(s, sw, port)
+           && (u != 7 || (s->link[0] == port) == (now.link[0] == port));   /* a link's two ends are two ways */
+}
+
 static void all_off(void)                           /* the chain has failed, and everything is terminated */
 {
     setup_default(&now);
     atten_set(ATT_MAX_Q);
+}
+
+void setup_off(void)
+{
+    switches_off();
+    all_off();
 }
 
 bool setup_verify(void)
@@ -241,7 +318,7 @@ static bool commit(const setup *s, const uint8_t sw[N_SWITCH])
             atten_set(now.att_q);
         return false;
     }
-    if (s->att_q != atten_now())
+    if (s->att_q != atten_now() || !atten_sent())
         atten_set(s->att_q);
     now = *s;
     return true;
@@ -253,17 +330,72 @@ bool setup_apply_internal(const setup *s)
     return setup_compile(s, sw) && commit(s, sw);
 }
 
+bool setup_uses(int jack)
+{
+    for (int j = 1; j <= N_PORT; j++)
+        if (jack_of_port[j] == jack)
+            return at_jack(&now, switches_now(), j);
+    for (int i = 1; i <= N_INST; i++)
+        if (jack_of_end[i] == jack)
+            return now.dest[i];
+    return false;
+}
+
+void setup_park(int jack)
+{
+    setup s = now;
+    for (int i = 1; i <= N_INST; i++)
+        if (jack_of_end[i] == jack)
+            s.dest[i] = D_NONE;
+    for (int j = 1; j <= N_PORT; j++) {
+        int u = jack_of_port[j] == jack ? setup_user(&s, j) : 0;
+        if (u == 7) {
+            s.link[0] = s.link[1] = 0;
+            s.att_q = ATT_MAX_Q;
+        } else if (u == 9) {
+            s.source = 0;
+        } else if (u && u < N_ENDS) {
+            s.dest[u] = D_NONE;
+        }
+    }
+    if (!setup_apply_internal(&s))
+        setup_off();
+}
+
 bool setup_apply(const setup *s, bool force)
 {
     uint8_t sw[N_SWITCH];
+    bool fresh[N_PORT + 1], moves[N_INST + 1], begins[N_INST + 1];
+    float level[N_PORT + 1];
     if (!setup_compile(s, sw))
         return false;
-    for (int j = 1; j <= N_PORT && !force; j++)
-        if (at_jack(s, sw, j) && !(at_jack(&now, switches_now(), j) && setup_user(s, j) == setup_user(&now, j)))
-            if (!port_dc_ok(j, true))
-                return false;
-    int j = s->source;
-    if (j && !force && at_jack(s, sw, j) && !(now.source == j && at_jack(&now, switches_now(), j)) && !port_rf_ok(s, j))
+    for (int j = 1; j <= N_PORT; j++) {
+        level[j] = NAN;
+        fresh[j] = at_jack(s, sw, j) && !stays(s, sw, j);
+        if (fresh[j] && !force && !port_dc_ok(j, true, &level[j]))
+            return false;
+    }
+    for (int i = 1; i <= N_INST; i++) {             /* an instrument's own DC is nobody's business until it changes */
+        moves[i] = s->dest[i] && (s->dest[i] != now.dest[i] || s->via[i] != now.via[i]);
+        begins[i] = moves[i] && !now.dest[i];
+    }
+    int end = source_end(s);
+    if (end && !force && !(end == source_end(&now) && s->source == now.source) && !source_rf_ok(s))
         return false;
-    return commit(s, sw);
+    if (!commit(s, sw))
+        return false;
+    for (int j = 1; j <= N_PORT; j++)
+        if (fresh[j])
+            watch_begin(jack_of_port[j], !force, level[j]);
+    for (int i = 1; i <= N_INST; i++)
+        if (begins[i] || (moves[i] && (force || !watch_on(jack_of_end[i]))))
+            watch_begin(jack_of_end[i], !force, NAN);
+    return true;
+}
+
+bool setup_source_ok(void)
+{
+    int end = source_end(&now);
+    float level;
+    return !end || ((end > N_PORT || port_dc_ok(end, true, &level)) && source_rf_ok(&now));
 }

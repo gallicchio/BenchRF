@@ -34,7 +34,13 @@ uint64_t sim_ns(void)
 
 static bool over;                   /* the meter hears more than S.over_dbm: looked at whenever something changes */
 
-static void changed(void) { over = sim_meter_dbm() > S.over_dbm; }
+static bool synth_locked_now(void);
+
+static void changed(void)
+{
+    over = sim_meter_dbm() > S.over_dbm;
+    S.breach.unlocked += sim_synth_now().hz > 0 && !synth_locked_now();
+}
 
 static void skip_ns(uint64_t ns)
 {
@@ -59,7 +65,7 @@ void sim_skip_us(uint64_t us)
 
 uint64_t hal_us(void) { return sim_ns() / 1000; }
 void hal_delay_us(uint32_t us) { sim_skip_us(us); }
-void hal_tick(void) { skip_ns(150); }
+void hal_tick(void) { skip_ns(HAL_TICK_NS); }
 
 /* A pin's last edges, in the firmware's own time, against the least a part needs. */
 static uint64_t edge_at[30];
@@ -72,6 +78,8 @@ static void quick(unsigned pin, unsigned ns)
 /* ---- the chain of 74HC595s and the switches behind it */
 
 static uint8_t reg[N_CHIP], out[N_CHIP];
+static bool ref_on[2];              /* the ADCs' references */
+static void held(void);
 
 /* PE42482 data sheet, table 6 (LS = 0): V4 V3 V2 V1 to a throw; typed from there and not taken from the firmware's table.
  * V4 = 1 with all others 0 terminates every port; the other codes with V4 = 1 are not defined. */
@@ -108,6 +116,10 @@ static void switches(void)
         S.at[s] = at;
     }
     S.latches += any;
+    for (int j = 0; j < N_JK && any; j++) {
+        int to = sim_meets(j);
+        S.met[j] |= to < 0 ? 0 : 1u << to;
+    }
     changed();
 }
 
@@ -119,8 +131,27 @@ static void stick(void)
         reg[S.chain_bit / 8] = (uint8_t)((reg[S.chain_bit / 8] & ~(1 << S.chain_bit % 8)) | S.chain_level << S.chain_bit % 8);
 }
 
+/* The registers drive the switches while their supply is there and OE is low; a pin that is no output leaves OE to its 4.7k, up */
+static void enable(void)
+{
+    S.oe = !S.rf_rail_dead && output[PIN_SR_OE_N] && !level[PIN_SR_OE_N];
+    switches();
+}
+
+void sim_rf_rail(bool dead)
+{
+    S.rf_rail_dead = dead;
+    ref_on[0] = ref_on[1] = false;
+    for (int c = 0; c < N_CHIP; c++)                /* they wake up with anything */
+        reg[c] = out[c] = (uint8_t)(0x35 * c + 0x5a);
+    enable();
+    held();
+}
+
 static void chain_clock(void)
 {
+    if (S.rf_rail_dead)
+        return;
     for (int c = N_CHIP - 1; c > 0; c--)
         reg[c] = (uint8_t)(reg[c] << 1 | reg[c - 1] >> 7);
     reg[0] = (uint8_t)(reg[0] << 1 | level[PIN_SR_DAT]);
@@ -132,6 +163,8 @@ static void chain_clock(void)
 static uint8_t att_reg;
 static void att_latch(int k)
 {
+    if (S.rf_rail_dead)
+        return;
     if (att_reg & 0x80)
         S.breach.synth++;           /* D7 must be 0 */
     S.att[k] = (att_reg & 0x7f) * 0.25;
@@ -157,6 +190,9 @@ static double rail(void)
 static void held(void)
 {
     static const unsigned in[] = {PIN_SYN_CLK, PIN_SYN_DAT, PIN_SYN_LE, PIN_SYN_CE, PIN_SYN_RFEN};
+    static const unsigned rf[] = {PIN_SR_CLK, PIN_SR_DAT, PIN_SR_LATCH, PIN_SR_OE_N, PIN_RF_CLK, PIN_RF_DAT, PIN_ATT1_LE, PIN_ATT2_LE};
+    for (unsigned i = 0; i < 8; i++)
+        S.breach.backfed += S.rf_rail_dead && ((output[rf[i]] && level[rf[i]]) || (!output[rf[i]] && pull[rf[i]] == PULL_UP));
     if (powered && rail() > 2.8)
         return;
     for (unsigned i = 0; i < 5; i++)
@@ -214,21 +250,32 @@ static bool synth_runs(void)
     return !S.synth_dead && rail() > 2.8 && level[PIN_SYN_CE] && syn_twice && v >= 3e9 && v <= 6e9;
 }
 
+/* MAX2871 data sheet, p. 15 and 16: LD is high for a moment while the chip still picks a VCO, then low, then high once it has settled.
+ * MTLD (register 4, bit 10) keeps the output off while LD is low, and with MUTEDEL (register 3, bit 17) for CDIV * M / 25 MHz more */
+static double since_start_us(void) { return (double)(sim_ns() - syn_start) / 1000; }
+static bool synth_locked_now(void) { return synth_runs() && !S.unlock && since_start_us() > 250; }
+
+static bool lock_pin(void)
+{
+    if (S.flicker_us > 0 && (long)(since_start_us() / S.flicker_us) & 1)
+        return false;
+    return (syn[5] >> 22 & 3) == 1 && synth_runs() && !S.unlock && (since_start_us() < 100 || since_start_us() > 250);
+}
+
+static bool muted(void)
+{
+    double delay = syn[3] >> 17 & 1 ? (double)(syn[3] >> 3 & 0xfff) * (syn[1] >> 3 & 0xfff) / 25 : 0;
+    return syn[4] >> 10 & 1 && (!lock_pin() || (delay > 0 && since_start_us() < 250 + delay));
+}
+
 sim_synth sim_synth_now(void)
 {
     sim_synth s = {rail(), 0, -99};
-    if (synth_runs() && level[PIN_SYN_RFEN] && syn[4] >> 5 & 1) {
+    if (synth_runs() && level[PIN_SYN_RFEN] && syn[4] >> 5 & 1 && !muted()) {
         s.hz = synth_vco() / (1 << (syn[4] >> 20 & 7));
         s.dbm = -4 + 3.0 * (syn[4] >> 3 & 3);
     }
     return s;
-}
-
-static bool lock_pin(void)
-{
-    double us = (double)(sim_ns() - syn_start) / 1000;
-    /* high for a moment while it still picks a VCO: the trap in the data sheet; then low, then high once it has settled */
-    return (syn[5] >> 22 & 3) == 1 && synth_runs() && (us < 100 || us > 250);
 }
 
 static void synth_clock(void)
@@ -251,8 +298,8 @@ static void edge(unsigned pin)
 {
     bool up = level[pin];
     switch (pin) {
-    case PIN_SR_CLK:                                /* 74HC595BQ at 2 V, the worst of its columns: 95 ns, and 65 ns of set-up */
-        quick(PIN_SR_CLK, 95);
+    case PIN_SR_CLK:                                /* 74HC595BQ at 2 V, the worst of its columns: 95 ns, and 65 ns of set-up. And behind */
+        quick(PIN_SR_CLK, 100);                     /* 330 ohm and 13 inputs an edge takes up to 37 ns: sim/spice/NOTES.md, c */
         if (up) {
             quick(PIN_SR_DAT, 65);
             chain_clock();
@@ -262,13 +309,13 @@ static void edge(unsigned pin)
         quick(PIN_SR_LATCH, 95);
         if (up) {
             quick(PIN_SR_CLK, 95);
-            memcpy(out, reg, sizeof out);
+            if (!S.rf_rail_dead)
+                memcpy(out, reg, sizeof out);
             switches();
         }
         break;
     case PIN_SR_OE_N:
-        S.oe = !up;
-        switches();
+        enable();
         break;
     case PIN_RF_CLK:                                /* PE43711: 30 ns high, 30 ns low, 10 ns of set-up */
         quick(PIN_RF_CLK, 30);
@@ -348,26 +395,25 @@ void hal_pin_out(unsigned pin, bool up)
     hal_put(pin, up);
 }
 
-void hal_pin_in(unsigned pin, int p)
+static void let_go(unsigned pin, int p)
 {
     output[pin] = false;
     pull[pin] = p;
+    if (pin == PIN_SR_OE_N)
+        enable();
     held();
 }
 
-void hal_pin_off(unsigned pin)
-{
-    output[pin] = false;
-    pull[pin] = PULL_DOWN;
-    held();
-}
+void hal_pin_in(unsigned pin, int p) { let_go(pin, p); }
+
+void hal_pin_off(unsigned pin) { let_go(pin, PULL_DOWN); }
 
 bool hal_get(unsigned pin)
 {
     switch (pin) {
     case PIN_SR_RD:
         quick(PIN_SR_CLK, 100);
-        return reg[N_CHIP - 1] >> 7;
+        return !S.rf_rail_dead && reg[N_CHIP - 1] >> 7;
     case PIN_SYN_LD:
         return lock_pin();
     case PIN_SYN_MUX:
@@ -387,7 +433,6 @@ bool hal_get(unsigned pin)
 
 static double tap[N_ADC];           /* the voltage on each input's capacitor */
 static uint64_t tap_ns, ref_ns[2];
-static bool ref_on[2];
 
 static double ref_volts(int chip, uint64_t now)
 {
@@ -404,7 +449,7 @@ static void taps(void)              /* bring every input's capacitor up to now *
         tap_ns += dt;
         for (unsigned i = 0; i < N_ADC; i++) {
             const sim_adc *a = &sim_adcs[i];
-            double x = 0, g = 1 / (double)a->r_in, r_in = a->r_in, err = 1 + 0.002 * ((int)(i * 7 % 5) - 2);   /* resistors, 0.4 % off */
+            double x = 0, g = 1 / (double)a->r_in, r_in = a->r_in, err = 1 + 0.0005 * ((int)(i * 7 % 5) - 2);  /* resistors, up to 0.1 % off */
             bool open = false;
             if (a->kind == 0) {
                 if (!isnan(S.tap_off[a->jack]))
@@ -452,7 +497,7 @@ bool hal_i2c(uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
 {
     static uint8_t cmd[2];
     skip_ns((nw + nr + (nw && nr ? 2 : 1)) * 22500);    /* nine bits a byte at 400 kHz */
-    if (S.dead[addr & 127])
+    if (S.dead[addr & 127] || S.rf_rail_dead)
         return false;
     if (addr == I2C_ADC1 || addr == I2C_ADC2) {
         int chip = addr - I2C_ADC1;
@@ -504,6 +549,14 @@ void hal_leds(const uint32_t *grb, unsigned n)
 }
 
 uint32_t hal_trigger_edges(void) { return (uint32_t)S.trig_in; }
+
+static uint64_t polled_ns;
+
+void hal_poll(void)
+{
+    S.poll_gap_us = fmax(S.poll_gap_us, (double)(skew_ns - polled_ns) / 1000);
+    polled_ns = skew_ns;
+}
 
 void sim_board_start(void)
 {

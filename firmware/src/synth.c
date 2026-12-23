@@ -62,8 +62,9 @@ static setting plan(double hz, int power, bool out)
     s.r[1] = (f ? 1u << 29 : 0) | 1u << 15 | (uint32_t)MODULUS << 3 | 1;   /* charge-pump linearity in fractional mode; phase 1 */
     s.r[2] = 6u << 26 | 1u << 14 | CP_CODE << 9 | (f ? 0 : 1u << 8) | 1u << 6 | 2;   /* MUX = lock; R = 1; lock detect to suit */
     s.r[3] = 0x0002000b;                                                  /* it picks its own VCO; clock divider 1 */
-    s.r[4] = 3u << 29 | 1u << 24 | 1u << 23 | diva << 20 | 0xf4u << 12 | (out ? 1u << 5 : 0) | (uint32_t)power << 3 | 4;
-                                                                          /* band select 25 MHz / 500; output B off */
+    /* band select 25 MHz / 500; output B off; output A mute until lock (MTLD), which with register 3's MUTEDEL is 160 us longer: CDIV 1 * 4000
+     * / 25 MHz. It is the chip's own guard, behind RFEN and synth_guard() */
+    s.r[4] = 3u << 29 | 1u << 24 | 1u << 23 | diva << 20 | 0xf4u << 12 | 1u << 10 | (out ? 1u << 5 : 0) | (uint32_t)power << 3 | 4;
     s.r[5] = 1u << 24 | 1u << 22 | 5;                                     /* N as written when it is an integer; LD = lock */
     return s;
 }
@@ -94,15 +95,16 @@ void synth_off(void)
     hal_put(PIN_SYN_PWR_EN, false);
 }
 
+/* The data sheet (p. 15, 16): LD means nothing while the chip chooses its VCO, which takes 200 us, nor until the loop has settled, and it may go high
+ * for moments before. So it is not looked at for 300 us, and then has to stay high for 200. */
 static bool wait_lock(void)
 {
-    hal_delay_us(300);                              /* it chooses its VCO in 200 us, and says "locked" too early while it does */
-    for (int i = 0; i < 100; i++) {
-        if (hal_get(PIN_SYN_LD)) {
-            hal_delay_us(100);
+    hal_delay_us(300);
+    for (int i = 0, high = 0; i < 500; i++) {
+        high = hal_get(PIN_SYN_LD) ? high + 1 : 0;
+        if (high > 20)
             return true;
-        }
-        hal_delay_us(50);
+        hal_delay_us(10);
     }
     return false;
 }
@@ -140,7 +142,6 @@ bool synth_on(double *hz, int power)
     for (int i = 5; i >= 0; i--)
         write_reg(s.r[i]);
     on = true;
-    line(PIN_SYN_RFEN, true);
     return synth_tune(hz, power);
 }
 
@@ -149,16 +150,29 @@ bool synth_tune(double *hz, int power)
     if (!on)
         return synth_on(hz, power);
     setting s = plan(*hz, power, true);
+    line(PIN_SYN_RFEN, false);                      /* nothing comes out until it is what was asked for */
     for (int i = 5; i >= 0; i--)                    /* register 0 last: it starts the search for the VCO */
         write_reg(s.r[i]);
     if (!wait_lock())
         return failed("it does not lock");
+    line(PIN_SYN_RFEN, true);
+    hal_delay_us(10);
     *hz = now_hz = s.hz;
     return true;
 }
 
 bool synth_is_on(void) { return on; }
 bool synth_locked(void) { return on && hal_get(PIN_SYN_LD); }
+
+void synth_guard(void)
+{
+    for (int i = 0; i < 5; i++) {                   /* not for one low look: 80 us of them */
+        if (!on || hal_get(PIN_SYN_LD))
+            return;
+        hal_delay_us(20);
+    }
+    failed("it has lost its lock and is off");
+}
 
 /* Register 6, read through the MUX pin: its number is written, LE rises after the 32nd clock, one more clock, and then the
  * bits come out, the highest first. The data sheet leaves room for one clock more or less, so both places are looked at. */
@@ -167,6 +181,7 @@ int synth_die(void)
     if (!on)
         return -1;
     setting s = plan(now_hz, 0, true);
+    line(PIN_SYN_RFEN, false);
     write_reg((s.r[2] & ~(7u << 26)) | 4u << 26);    /* MUX = 1100: this register's three bits and register 5's one */
     write_reg(s.r[5] | 1u << 18);
     shift_out(6);
@@ -181,7 +196,10 @@ int synth_die(void)
     line(PIN_SYN_LE, false);
     write_reg(s.r[5]);
     write_reg(s.r[2]);
-    write_reg(s.r[0]);
+    write_reg(s.r[0]);                              /* which has it look for its VCO again */
+    if (!wait_lock())
+        return -1;
+    line(PIN_SYN_RFEN, true);
     for (int k = 0; k < 3; k++)
         if ((in >> (28 + k) & 15) == 7)
             return 7;

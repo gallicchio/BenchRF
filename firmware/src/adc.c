@@ -8,23 +8,45 @@
  * reference is off at power-up and goes off again with any command byte that has PD1 = 0, so every one of them carries it */
 #define COMMAND 0x8c
 
-/* From the reference's start: it takes 1240 us to settle with its 1 uF, and the DC taps, which it feeds through 100k into 100 nF,
- * come up to it with 4.8 ms: to a quarter of a millivolt in 41 ms. Nothing read before that is right */
-#define SETTLE_US 45000
+/* From the reference's start: it takes 1240 us to settle with its 1 uF, and the DC taps, which it feeds, come up to it with DC_TAP_US: to a
+ * quarter of a millivolt of their 1.25 V in 8.5 times that. Nothing read before is right */
+#define SETTLE_US (1300 + 9 * DC_TAP_US)
+#define RAIL_TRIES 20               /* at the start, 2 ms apart and more */
 
-static bool ok;
+static bool ok, rail;
+
+bool rf_rail(void)
+{
+    static const uint8_t who[3][2] = {{I2C_ADC1, COMMAND}, {I2C_ADC2, COMMAND}, {I2C_TEMP, 0}};
+    bool was = rail, answers[3] = {false, false, false};
+    rail = false;
+    for (int i = 0; i < 3 && !(was && rail); i++) {     /* one is enough while it goes on; a new start tells both ADCs */
+        answers[i] = hal_i2c(who[i][0], &who[i][1], 1, NULL, 0);
+        rail = rail || answers[i];
+    }
+    if (rail && !was) {
+        ok = answers[0] && answers[1];
+        hal_delay_us(SETTLE_US);
+    }
+    return rail;
+}
+
+void rf_rail_doubt(void) { rail = false; }
 
 void adc_init(void)
 {
-    uint8_t cmd = COMMAND;
-    ok = hal_i2c(I2C_ADC1, &cmd, 1, NULL, 0) & hal_i2c(I2C_ADC2, &cmd, 1, NULL, 0);
-    hal_delay_us(SETTLE_US);
+    ok = rail = false;
+    for (int i = 0; i < RAIL_TRIES && !rf_rail(); i++)
+        hal_delay_us(2000);
 }
 
 bool adc_ok(void) { return ok; }
 
-bool adc_read(int kind, int jack, int n, float *x)
+/* pin: the voltage there, as a part of the reference */
+static bool convert(int kind, int jack, int n, float *pin, const adc_channel **which)
 {
+    if (!rail && !rf_rail())
+        return ok = false;
     for (int i = 0; i < N_ADC_CHANNEL; i++) {
         const adc_channel *c = &adc_channels[i];
         if (c->kind != kind || (kind == ADC_DC && c->jack != jack))
@@ -37,21 +59,38 @@ bool adc_read(int kind, int jack, int n, float *x)
                 return false;
             sum += r[0] << 8 | r[1];
         }
-        float pin = (float)sum / (float)n / 4096 * ADC_VREF;
-        *x = (pin - c->a * ADC_VREF) / c->b;
+        *pin = (float)sum / (float)n / 4096;
+        *which = c;
         return true;
     }
     return false;
 }
 
+static float input(float pin, const adc_channel *c) { return (pin - c->a) * ADC_VREF / c->b; }
+
+bool adc_read(int kind, int jack, int n, float *x)
+{
+    float pin;
+    const adc_channel *c;
+    if (!convert(kind, jack, n, &pin, &c))
+        return false;
+    *x = input(pin, c);
+    return true;
+}
+
 float dc_zero[N_JACK];
 
-bool dc_read(int jack, float *v, bool *open)
+#define DC_END 0.01f                /* of the range, at either end */
+
+bool dc_read(int jack, int n, float *v, int *what)
 {
-    if (!adc_read(ADC_DC, jack, 4, v))
+    float pin;
+    const adc_channel *c;
+    if (!convert(ADC_DC, jack, n, &pin, &c))
         return false;
+    *v = input(pin, c);
     *v -= dc_zero[jack];
-    *open = fabsf(*v - DC_OPEN_V) < DC_OPEN_BAND_V;
+    *what = pin < DC_END || pin > 1 - DC_END ? DC_OVER : fabsf(*v - DC_OPEN_V) < DC_OPEN_BAND_V ? DC_OPEN : DC_THERE;
     return true;
 }
 

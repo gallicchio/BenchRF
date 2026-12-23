@@ -19,6 +19,7 @@
 #include "sim_tables.h"
 
 void sim_switches_again(void);
+void sim_rf_rail(bool dead);
 
 static int tty = -1;
 static const char *serial = "SIM00001";
@@ -31,29 +32,32 @@ static const char help[] =
     "model DELAY LOSS SWITCH_NS (factors on what was computed, a switch's delay) | lengths MM SEED (every line off by up to this)\\n"
     "mismatch CLOSED OFF SEED (what a switch itself reflects, 0 to 1)\\n"
     "tap JACK FRACTION|off (a DC tap's divider is off by this)\\n"
+    "rf_rail_dead 0|1 | unlock 0|1 (the source's loop) | flicker US (its lock pin changes this often; 0: no)\\n"
+    "pair NAME THROW NAME THROW DB|off (two throws that lose this when closed together)\\n"
+    "met (which jacks have been connected to what, at any latch since clear)\\n"
     "advance SECONDS | later MS COMMAND | trigger N | button port|state 0|1 | over DBM (times the meter above it) | clear";
 
 /* ---- hal.h's last few */
 
-void hal_poll(void) {}
 const char *hal_serial(void) { return serial; }
 
-void hal_write(const char *s, size_t n)
+bool hal_write(const char *s, size_t n)
 {
-    for (int late = 0; n && late < 5000;) {
+    for (int late = 0; n;) {
         ssize_t k = write(tty, s, n);
         if (k > 0) {
             s += k;
             n -= (size_t)k;
             late = 0;
-        } else if (k < 0 && errno != EAGAIN && errno != EINTR) {
-            return;
+        } else if ((k < 0 && errno != EAGAIN && errno != EINTR) || late == HAL_PATIENCE_MS) {
+            return false;
         } else {
             usleep(1000);
             late++;
             board_poll();
         }
     }
+    return true;
 }
 
 void hal_bootloader(void)
@@ -91,13 +95,28 @@ static void state(void)
         printf("%s\"%s\": %d", s ? ", " : "", sim_switch_name[s], S.at[s]);
     printf("}, \"att\": [%g, %g], \"synth\": {\"rail\": %.3f, \"hz\": %.3f, \"dbm\": %g}, ", S.att[0], S.att[1], y.rail_v, y.hz, y.dbm);
     printf("\"meter_dbm\": %.3f, \"refl_dbm\": %.3f, \"over_us_max\": %.1f, ", sim_meter_dbm(), sim_reflectometer_dbm(), S.over_us_max);
-    printf("\"breaches\": {\"undefined\": %d, \"direct\": %d, \"held\": %d, \"timing\": %d, \"synth\": %d, \"reference\": %d, \"flash\": %d}, ",
-           S.breach.undefined, S.breach.direct, S.breach.held, S.breach.timing, S.breach.synth, S.breach.reference, flash_chip.breaches);
+    printf("\"breaches\": {\"undefined\": %d, \"direct\": %d, \"held\": %d, \"timing\": %d, \"synth\": %d, \"reference\": %d, \"backfed\": %d, "
+           "\"unlocked\": %d, \"flash\": %d}, \"poll_gap_us\": %.0f, ",
+           S.breach.undefined, S.breach.direct, S.breach.held, S.breach.timing, S.breach.synth, S.breach.reference, S.breach.backfed,
+           S.breach.unlocked, flash_chip.breaches, S.poll_gap_us);
     printf("\"latches\": %ld, \"trig_out\": %ld, \"led_frames\": %ld, \"flash_ops\": %d, \"leds\": [", S.latches, S.trig_out, S.led_frames,
            flash_chip.programs + flash_chip.erases);
     for (int i = 0; i < SIM_LEDS; i++)
         printf("%s%u", i ? ", " : "", S.led[i]);
     printf("]}");
+}
+
+static void met(void)
+{
+    printf("{");
+    for (int j = 0; j < N_JK; j++) {
+        printf("%s\"%s\": [", j ? ", " : "", sim_jack_name[j]);
+        for (int k = 0, n = 0; k < N_JK + 2; k++)
+            if (S.met[j] >> k & 1)
+                printf("%s\"%s\"", n++ ? ", " : "", k < N_JK ? sim_jack_name[k] : k == N_JK ? "METER" : "SOURCE");
+        printf("]");
+    }
+    printf("}");
 }
 
 #define LATERS 8
@@ -142,6 +161,24 @@ static bool side(char *line)
         printf("{\"help\": \"%s\"}", help);
     } else if (!strcmp(v[0], "state")) {
         state();
+    } else if (!strcmp(v[0], "met")) {
+        met();
+    } else if (!strcmp(v[0], "rf_rail_dead") && n == 2) {
+        sim_rf_rail(x != 0);
+    } else if (!strcmp(v[0], "unlock") && n == 2) {
+        S.unlock = x != 0;
+    } else if (!strcmp(v[0], "flicker") && n == 2) {
+        S.flicker_us = x;
+    } else if (!strcmp(v[0], "pair") && n >= 2) {
+        S.pair_db = off ? 0 : x;
+        if (!off) {
+            if (n != 6 || sw < 0 || index_of(v[3], sim_switch_name, N_SW) < 0)
+                return false;
+            S.pair[0] = sw;
+            S.pair[1] = atoi(v[2]);
+            S.pair[2] = index_of(v[3], sim_switch_name, N_SW);
+            S.pair[3] = atoi(v[4]);
+        }
     } else if (!strcmp(v[0], "trace") && jack >= 0) {
         char t[400];
         sim_trace(jack, t, sizeof t);
@@ -212,9 +249,11 @@ static bool side(char *line)
         S.over_dbm = x;
         S.over_us = S.over_us_max = 0;
     } else if (!strcmp(v[0], "clear")) {
+        hal_poll();                                 /* the gap is counted from here */
         memset(&S.breach, 0, sizeof S.breach);
         S.latches = S.trig_out = 0;
-        S.over_us = S.over_us_max = 0;
+        S.over_us = S.over_us_max = S.poll_gap_us = 0;
+        memset(S.met, 0, sizeof S.met);
         flash_chip.breaches = 0;
     } else {
         return false;

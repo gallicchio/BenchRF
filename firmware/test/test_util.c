@@ -1,8 +1,9 @@
-/* test_util.c: numbers to text and back, by the PC's own printf and strtod. */
+/* test_util.c: numbers to text and back, by the PC's own printf and strtod. And the meter's limit, which is arithmetic as well. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "detector.h"
 #include "util.h"
 
 #define CHECK(c, ...) do { if (!(c)) { printf("FAILED line %d: %s: ", __LINE__, #c); printf(__VA_ARGS__); puts(""); exit(1); } } while (0)
@@ -15,8 +16,25 @@ static double any(void)             /* any size, any sign, many digits or few */
     return (rand() % 2 ? -1 : 1) * m * pow(10, rand() % 40 - 20);
 }
 
+/* The voltage at which the meter is taken off while nobody has said what the frequency is: at every frequency of the band, and to its very end, more
+ * than the limit trips it; and somewhere in the band no less than the limit does */
+static void guard(void)
+{
+    for (float limit = -30; limit <= 5.5f; limit += 0.5f) {
+        float v = detector_guard_volts(limit, 0), least = 100;
+        for (double hz = BAND_LEAST_HZ; hz <= BAND_MOST_HZ; hz += 5e6) {
+            int range;
+            CHECK(detector_volts(limit + 0.02f, hz) < v, "%g dBm at %g MHz do not trip a limit of %g", (double)limit + 0.02, hz / 1e6, (double)limit);
+            CHECK(detector_guard_volts(limit, hz) <= v, "%g MHz", hz / 1e6);
+            least = fminf(least, detector_dbm(v, hz, &range) < limit - 0.02f ? 100 : 0);
+        }
+        CHECK(least == 0, "the limit of %g is tighter than it has to be", (double)limit);
+    }
+}
+
 int main(void)
 {
+    guard();
     char a[40], b[40];
     double v;
     srand(1);
@@ -55,6 +73,6 @@ int main(void)
     for (unsigned i = 0; i < sizeof wrong / sizeof *wrong; i++)
         CHECK(!parse_number(wrong[i][0], wrong[i][1], &v) || !wrong[i][1], "%s taken for a number", wrong[i][0]);
     CHECK(crc32_add(0, "123456789", 9) == 0xcbf43926u, "%08x", crc32_add(0, "123456789", 9));
-    puts("util: numbers and the checksum are right");
+    puts("util: numbers, the checksum and the meter's limit are right");
     return 0;
 }

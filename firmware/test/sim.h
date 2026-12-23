@@ -21,6 +21,8 @@ typedef struct {
     int timing;                     /* a clock, a latch or a data line quicker than the parts' data sheets allow */
     int synth;                      /* a register with a value its data sheet forbids */
     int reference;                  /* an ADC conversion while its reference was off or had not settled */
+    int backfed;                    /* a line of the shift registers or the attenuators was high while their supply, 3V3_RF, was not there */
+    int unlocked;                   /* the source's output was on while its loop was not locked */
 } sim_breaches;
 
 typedef struct {
@@ -40,6 +42,14 @@ typedef struct {
     double temp;
     bool dead[128];                 /* I2C addresses that do not answer */
     bool rail_dead, synth_dead;
+    bool rf_rail_dead;              /* 3V3_RF: both ADCs, the thermometer, the shift registers, the switches, the attenuators */
+    bool unlock;                    /* planted: the loop has lost its lock, and the VCO runs on somewhere */
+    double flicker_us;              /* planted: LD changes its level this often */
+    int pair[4];                    /* planted: two throws (switch, throw, switch, throw) that lose pair_db when closed together: */
+    double pair_db;                 /* wrong readings that no one throw explains */
+    uint32_t met[N_JK];             /* what each jack has been connected to at any latch since "clear": a bit for each jack, */
+                                    /* then METER, SOURCE */
+    double poll_gap_us;             /* the longest time without hal_poll(), in the firmware's own time */
     double source_level;        /* dB more or less from the source than it should give, or that its detector reads */
     sim_breaches breach;
     long latches;                   /* latch edges that changed a switch */
@@ -68,3 +78,4 @@ void sim_rf_model(double delay, double loss, double switch_ns);     /* factors o
 void sim_rf_lengths(double mm, unsigned seed);
 void sim_rf_mismatch(double closed, double off, unsigned seed);
 void sim_trace(int jack, char *out, size_t size);   /* where a signal that enters at a jack ends, by the way of the throws */
+int sim_meets(int jack);            /* the same as a number: another jack's, N_JK the meter, N_JK + 1 the source, -1 anything else */

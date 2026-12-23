@@ -20,16 +20,15 @@ void meter_reset(void)
     limit_meter_dbm = METER_LIMIT_DBM;
 }
 
-static bool leave(void)
+static void leave(void)
 {
     setup s = *setup_now();
     int port = s.meter;
     char t[24];
     s.meter = 0;
-    if (!setup_apply_internal(&s)) {                /* the chain has failed as well: then everything is off, or tried again soon */
-        return false;
-    }
-    return err(E_METER_LEFT, "more than %s dBm at the meter from port %d", fmt_fixed(t, limit_meter_dbm, 1), port);
+    if (!setup_apply_internal(&s))                  /* the chain has failed as well: then it is everything, by the way that needs no chain */
+        setup_off();
+    err(E_METER_LEFT, "more than %s dBm at the meter from port %d", fmt_fixed(t, limit_meter_dbm, 1), port);
 }
 
 static bool too_much(void)
@@ -85,24 +84,27 @@ bool meter_visit(int port, double hz, float *dbm, int *range)
     bool ok = setup_apply_internal(&s) && meter_read(hz, dbm, range);
     meter_hz = known;
     was.meter = was.meter && setup_now()->meter ? was.meter : 0;     /* if it had to be taken off, it does not go back on */
-    if (setup_now()->meter)
-        ok = setup_apply_internal(&was) && ok;
+    if (setup_now()->meter && !setup_apply_internal(&was)) {
+        setup_off();                                /* a meter that cannot be taken away again */
+        ok = false;
+    }
     return ok;
 }
 
-int meter_listen(const setup *with, int port, float *dbm)
+int meter_listen(const setup *with, float *dbm)
 {
-    setup was = *setup_now(), s = *with;
+    setup was = *setup_now();
     float v, limit = detector_guard_volts(RF_LIMIT_DBM, 0);
-    s.source = 0;
-    s.meter = (uint8_t)port;
-    s.end[port] = U_JACK;
-    if (!setup_fits(&s))
+    if (!setup_fits(with))
         return RF_NOT_FREE;
-    bool ok = setup_apply_internal(&s);
+    bool ok = setup_apply_internal(with);
     hal_delay_us(SETTLE_US);
     ok = ok && adc_read(ADC_DET_METER, 0, READINGS, &v);
-    if (!setup_apply_internal(&was) || !ok)
+    if (!setup_apply_internal(&was)) {
+        setup_off();
+        return RF_FAILED;
+    }
+    if (!ok)
         return RF_FAILED;
     *dbm = detector_dbm(v, 1e9, &(int){0});
     return v < limit ? RF_HEARD : RF_QUIET;

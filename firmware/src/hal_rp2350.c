@@ -20,6 +20,12 @@
 #include "pico/unique_id.h"
 #include "tusb.h"
 
+/* The SDK's reset interface lets the host name a GPIO that is to blink during an update. No pin of this board is free for that: 25 would pulse
+ * TRIG OUT and 17 turn the switches' drivers on. (CMakeLists.txt sets it for every file.) */
+#if !PICO_STDIO_USB_RESET_BOOTSEL_FIXED_ACTIVITY_LED || defined(PICO_STDIO_USB_RESET_BOOTSEL_ACTIVITY_LED)
+#error "the host could have the bootloader blink any pin"
+#endif
+
 /* RP2350 data sheet, table of GPIO functions: SPI by fours (RX, CSn, SCK, TX) in blocks of eight, I2C by twos (SDA, SCL) */
 _Static_assert(PIN_FL_MISO % 4 == 0 && PIN_FL_SCK % 4 == 2 && PIN_FL_MOSI % 4 == 3, "the flash's pins have no SPI function there");
 _Static_assert(PIN_FL_MISO / 8 % 2 == PIN_FL_SCK / 8 % 2 && PIN_FL_SCK / 8 % 2 == PIN_FL_MOSI / 8 % 2, "the flash's pins are of two SPIs");
@@ -56,8 +62,9 @@ void hal_pin_off(unsigned pin)
 void hal_put(unsigned pin, bool level) { gpio_put(pin, level); }
 bool hal_get(unsigned pin) { return gpio_get(pin); }
 
-_Static_assert(SYS_CLK_HZ <= 160000000, "hal_tick() counts cycles");
-void hal_tick(void) { busy_wait_at_least_cycles(24); }     /* 150 ns at 160 MHz */
+#define TICK_CYCLES 24              /* 160 ns at 150 MHz */
+_Static_assert(TICK_CYCLES * 1000ll >= HAL_TICK_NS * (SYS_CLK_HZ / 1000000ll), "hal_tick() counts cycles");
+void hal_tick(void) { busy_wait_at_least_cycles(TICK_CYCLES); }
 
 /* ---- time */
 
@@ -66,20 +73,26 @@ void hal_delay_us(uint32_t us) { busy_wait_us(us); }
 
 /* ---- I2C */
 
+static void bus_pins(void)
+{
+    gpio_set_function(PIN_SDA, GPIO_FUNC_I2C);
+    gpio_set_function(PIN_SCL, GPIO_FUNC_I2C);
+}
+
 /* A part that was cut off in the middle of a byte holds SDA low: nine clocks let it finish. */
 static void bus_free(void)
 {
     gpio_init(PIN_SDA);
     gpio_init(PIN_SCL);
-    gpio_pull_up(PIN_SDA);
+    gpio_disable_pulls(PIN_SDA);                /* the bus has its own resistors to 3V3_RF. A pad wakes up with its pull-down on, which */
+    gpio_disable_pulls(PIN_SCL);                /* slows every rise, and a pull-up would feed the RF side from this one's supply */
     for (int i = 0; i < 9; i++) {
         gpio_set_dir(PIN_SCL, GPIO_OUT);        /* low, as gpio_init() left it */
         busy_wait_us(3);
         gpio_set_dir(PIN_SCL, GPIO_IN);         /* and up by the bus's own resistor */
         busy_wait_us(3);
     }
-    gpio_set_function(PIN_SDA, GPIO_FUNC_I2C);
-    gpio_set_function(PIN_SCL, GPIO_FUNC_I2C);
+    bus_pins();
 }
 
 bool hal_i2c(uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
@@ -107,10 +120,16 @@ void hal_spi(const uint8_t *out, uint8_t *in, size_t n)
         spi_write_read_blocking(FLASH_SPI, out, in, n);
 }
 
-/* ---- the LEDs: WS2812B-2020 by a PIO program of four instructions, 50 ns a step.
- * A 0 is high for 6 steps (300 ns; 220 to 380) and low for 19 (950; 580 to 1000), a 1 is high for 13 (650; 580 to 1000) and low for 12
- * (600; 580 to 1000). Between two frames there are 20 ms (panel.c), and they want 280 us. */
-enum { T1 = 6, T2 = 7, T3 = 12 };
+/* ---- the LEDs: WS2812B-2020 by a PIO program of four instructions, 50.8 ns a step: 7 5/8 of the system's clocks.
+ * A 0 is high for 6 steps (220 to 380 ns by the data sheet, V6 p. 5) and low for 19 (580 to 1000), a 1 is high for 13 and low for 12 (both 580 to
+ * 1000), and a bit takes 1.25 us at the least. A divider with a fraction makes some steps a clock shorter: the assertions count with that.
+ * Between two frames there are 20 ms (panel.c), and they want 280 us. */
+enum { T1 = 6, T2 = 7, T3 = 12, LED_DIV = 7 * 256 + 160 };
+#define CLOCKS(steps) ((steps) * LED_DIV / 256)                             /* or one more */
+#define LED_FITS(steps, least_ns, most_ns) (CLOCKS(steps) * 1000ll >= (least_ns) * (SYS_CLK_HZ / 1000000ll) \
+                                            && (CLOCKS(steps) + 1) * 1000ll <= (most_ns) * (SYS_CLK_HZ / 1000000ll))
+_Static_assert(LED_FITS(T1, 220, 380) && LED_FITS(T2 + T3, 580, 1000) && LED_FITS(T1 + T2, 580, 1000) && LED_FITS(T3, 580, 1000), "an LED's pulse");
+_Static_assert(LED_FITS(T1 + T2 + T3, 1250, 1300), "an LED's bit");
 static uint led_sm;
 
 static void leds_init(void)
@@ -130,7 +149,7 @@ static void leds_init(void)
     sm_config_set_sideset_pins(&c, PIN_LED_DAT);
     sm_config_set_out_shift(&c, false, true, 24);
     sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
-    sm_config_set_clkdiv(&c, (float)clock_get_hz(clk_sys) / 20e6f);
+    sm_config_set_clkdiv_int_frac8(&c, LED_DIV / 256, LED_DIV % 256);
     pio_gpio_init(pio0, PIN_LED_DAT);
     pio_sm_set_consecutive_pindirs(pio0, led_sm, PIN_LED_DAT, 1, true);
     pio_sm_init(pio0, led_sm, at, &c);
@@ -185,21 +204,25 @@ void hal_poll(void)
     watchdog_update();
 }
 
-void hal_write(const char *s, size_t n)
+/* Never more than there is room for: while the host has not raised DTR, TinyUSB writes over what is still waiting in its buffer */
+bool hal_write(const char *s, size_t n)
 {
     uint64_t last = time_us_64();
-    while (n && tud_mounted()) {
-        uint32_t k = tud_cdc_write(s, n);
-        s += k;
-        n -= k;
-        if (k)
+    while (n) {
+        uint32_t room = tud_cdc_write_available(), k = n < room ? n : room;
+        if (!tud_mounted() || time_us_64() - last > HAL_PATIENCE_MS * 1000)
+            return false;
+        if (k) {
+            k = tud_cdc_write(s, k);
+            s += k;
+            n -= k;
             last = time_us_64();
-        else if (time_us_64() - last > 2000000)
-            return;                             /* the host has stopped reading */
+        }
         tud_cdc_write_flush();
         if (n)
             board_poll();
     }
+    return true;
 }
 
 const char *hal_serial(void)
@@ -227,8 +250,7 @@ void hal_init(void)
     gpio_set_function(PIN_FL_MISO, GPIO_FUNC_SPI);
     gpio_pull_up(PIN_FL_MISO);                  /* without a flash it reads 0xff and not noise */
     i2c_init(BUS, I2C_HZ);
-    gpio_set_function(PIN_SDA, GPIO_FUNC_I2C);
-    gpio_set_function(PIN_SCL, GPIO_FUNC_I2C);
+    bus_free();                                 /* a reset may have come in the middle of a byte */
     leds_init();
     gpio_init(PIN_TRIG_IN);
     gpio_set_irq_enabled_with_callback(PIN_TRIG_IN, GPIO_IRQ_EDGE_RISE, true, on_edge);

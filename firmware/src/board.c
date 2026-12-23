@@ -15,6 +15,7 @@
 #include "store.h"
 #include "switches.h"
 #include "synth.h"
+#include "watch.h"
 
 void board_wait_us(uint32_t us)
 {
@@ -29,6 +30,7 @@ void board_poll(void)
 {
     hal_poll();
     meter_guard();
+    synth_guard();
 }
 
 void board_init(void)
@@ -37,11 +39,11 @@ void board_init(void)
     synth_init();                                   /* first the lines that may hurt: the unpowered synthesizer's */
     hal_pin_out(PIN_TRIG_OUT, false);
     atten_init();
-    switches_init();
+    switches_off();                                 /* the shift registers' lines stay let go until their supply is proved, by the ADCs */
+    adc_init();
     setup_default(&s);
     setup_apply_internal(&s);
-    adc_init();
-    if (!adc_ok())
+    if (!switches_fault() && !adc_ok())
         err(E_HARDWARE, "an ADC does not answer on I2C");
     if (!store_mount())
         err(E_STORAGE, "the calibration flash does not answer");
@@ -59,6 +61,7 @@ void board_reset(void)
     setup s;
     list_reset();
     source_reset();
+    setup_off();                                    /* first by the way that cannot fail, then by the chain, if it is well */
     setup_default(&s);
     setup_apply_internal(&s);
     meter_reset();
@@ -67,9 +70,28 @@ void board_reset(void)
     store_abort();
 }
 
+void board_park(void)
+{
+    board_reset();
+    setup_off();
+}
+
+/* Once a second, or the RF side could be without its supply, or with what a gap in it has left, for as long as nobody asks for anything */
+static void rail_task(void)
+{
+    static uint64_t next;
+    if (hal_us() < next)
+        return;
+    next = hal_us() + 1000000;
+    if (!switches_fault())
+        setup_verify();
+}
+
 void board_task(void)
 {
     board_poll();
+    rail_task();
+    watch_task();
     list_task();
     temp_task();
     panel_task();

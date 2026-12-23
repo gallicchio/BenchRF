@@ -11,6 +11,7 @@ import os
 import select
 import subprocess
 import termios
+import threading
 import time
 import tty
 
@@ -111,8 +112,13 @@ class Board:
     def side(self, line):
         self.p.stdin.write(line + "\n")
         self.p.stdin.flush()
-        got = self.p.stdout.readline().strip()
-        out = json.loads(got) if got else {}
+        late = threading.Timer(30, self.p.kill)     # firmware that hangs is a failure, and not a test that never ends
+        late.start()
+        got = self.p.stdout.readline()
+        late.cancel()
+        if not got:
+            raise EOFError("the simulator is gone, or has hung: " + line)
+        out = json.loads(got) if got.strip() else {}
         assert "error" not in out, (line, out)
         return out
 
@@ -122,6 +128,10 @@ class Board:
     def trace(self, jack):
         """Where a signal into this jack ends: 'B3', 'SHORT', '49.9' (ohms), 'TERM' (a switch's own 50 ohm), 'METER' .."""
         return self.side("trace " + jack)["trace"].split(" > ")[1]
+
+    def met(self, jack):
+        """Everything this jack has been connected to at any latch since `clear`, for however short a time."""
+        return set(self.side("met")[jack])
 
     def breaches(self):
         return {k: v for k, v in self.state()["breaches"].items() if v}

@@ -64,7 +64,7 @@ def host(out=None, src=None, quick=False):
     pick = lambda *names: [os.path.join(core, n + ".c") for n in names]  # noqa: E731
     run([*cc, *inc, "-o", os.path.join(out, "test_store"), os.path.join(test, "test_store.c"), os.path.join(test, "sim_flash.c"),
          *pick("store", "flashdev", "errors", "util"), "-lm"])
-    run([*cc, *inc, "-o", os.path.join(out, "test_util"), os.path.join(test, "test_util.c"), *pick("util"), "-lm"])
+    run([*cc, *inc, "-o", os.path.join(out, "test_util"), os.path.join(test, "test_util.c"), *pick("util", "detector", "board_tables"), "-lm"])
     run([*cc, *inc, "-o", os.path.join(out, "test_judge"), os.path.join(test, "test_judge.c"), os.path.join(test, "sim_rf.c"),
          *pick("judge", "board_tables"), "-lm"])
     return os.path.join(out, "benchrf-sim")

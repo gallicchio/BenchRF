@@ -211,7 +211,24 @@ step_look judge_look(int step, const board_fit *b)
  *   a full reflection    0.6 to 1.4      under 0.2, or turned over (shape under -0.3)
  *   25 and 100 ohm       0.3 to 1.8      under 0.1, over 2.1, or turned over
  *   a LOAD               under 0.45      over 0.6
- * So a standard that is only somewhat off passes: a SHORT of 12 ohm, a LOAD of 100. Learned readings find those */
+ * So a standard that is only somewhat off passes: a SHORT of 12 ohm, a LOAD of 100. Learned readings find those.
+ *
+ * And a throw that does not close at all reads as its base line does. Less what the LOAD shows, that is up to 0.47 of a full reflection and may have any
+ * phase, so a full one must be there before anything is taken off it: on those boards it is 0.21 dB rms or more, and noise alone 0.06 or less. The small
+ * ones may come to as little as noise when they are good: half of those that never close pass, and 4 % against learned readings. Of the LOADs nearly
+ * all and 38 %: a switch that is off is 50 ohm itself */
+#define SILENT_DB 0.12f
+
+static bool silent(const int16_t *y)
+{
+    float s = 0;
+    for (int f = 0; f < ST_NF; f++)
+        s += (float)y[f] * (float)y[f] * 1e-6f;
+    return s < SILENT_DB * SILENT_DB * ST_NF;
+}
+
+static bool small(int i) { return st_steps[i].gamma > -50 && st_steps[i].gamma < 50; }
+
 static int look(int i, const int16_t *y, const int16_t *want, const board_fit *b)
 {
     const st_step *s = &st_steps[i];
@@ -237,6 +254,8 @@ static int look(int i, const int16_t *y, const int16_t *want, const board_fit *b
         float most = !want ? LOAD_MOST : s->kind == ST_MATCH ? 0.2f : 0.3f * fabsf((float)s->gamma) / 100;
         return reflection(load < 0 ? s : &st_steps[load], b, v) < most ? S_PASS : S_FAIL;
     }
+    if (!small(i) && silent(y))
+        return S_FAIL;
     step_look l = judge_look(i, b);
     return l.size > 0.25f && l.size < 2 && l.shape > 0.4f ? S_PASS : S_FAIL;
 }
@@ -303,7 +322,7 @@ static void blame(uint8_t *still)
                 if ((!rf || !ok[s][rf]) && explains(s, rf) > best)
                     best = explains(s, rf);
         if (!best)
-            break;                                  /* cannot be: every failed step has a throw that nothing has proved */
+            break;                                  /* what is left has only throws that another step has proved */
         static bool pick[N_SWITCH][9], doubt[N_SWITCH][9];
         for (int s = 0; s < N_SWITCH; s++)
             for (int rf = 0; rf <= 8; rf++) {
@@ -340,8 +359,6 @@ static void blame(uint8_t *still)
     }
 }
 
-static bool small(int i) { return st_steps[i].gamma > -50 && st_steps[i].gamma < 50; }
-
 void judge(const int16_t (*y)[ST_NF], const int16_t (*ref)[ST_NF], const board_fit *b, uint8_t *outcome, uint8_t *still)
 {
     static uint8_t all[ST_STEPS];
@@ -375,4 +392,7 @@ void judge(const int16_t (*y)[ST_NF], const int16_t (*ref)[ST_NF], const board_f
                 selftest_result[s->path[k].sw][s->path[k].rf] = R_PASS;
     }
     blame(still);
+    for (int i = 0; i < ST_STEPS; i++)
+        if (left_open[i])
+            outcome[i] = S_UNCLEAR;
 }

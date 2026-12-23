@@ -81,6 +81,7 @@ static bool pin_of(int kind, int index, int not_sw, int *sw, int *pin)
 static walk_end walk(int sw, int pin, double hz, char *text, size_t size)
 {
     walk_end w = {0, 0, -1, sw, pin, S.match_off, 0};
+    double more = S.pair_db > 0 && S.at[S.pair[0]] == S.pair[1] && S.at[S.pair[2]] == S.pair[3] ? S.pair_db : 0;
     for (int hops = 0; hops < 40; hops++) {
         int at = S.at[sw];
         bool off = pin ? at != pin : !at;
@@ -112,11 +113,33 @@ static walk_end walk(int sw, int pin, double hz, char *text, size_t size)
             double ohm = S.std[sw][out] >= 0 ? S.std[sw][out] : l->kind == W_GND ? 0 : l->kind == W_OHMS ? l->ohms : 1e9;
             w.gamma = l->kind == W_METER || l->kind == W_SOURCE ? 0.05 : l->kind == W_JACK && !isnan(S.dc[l->sw]) ? 0.1
                       : (ohm - 50) / (ohm + 50);
+            w.db += more;
             w.back += both_ways(w.db, w.ns, hz) * w.gamma;
             return w;
         }
     }
     return w;
+}
+
+/* The same way with nothing calculated: it is walked for every jack at every latch */
+int sim_meets(int jack)
+{
+    int sw, pin;
+    pin_of(W_JACK, jack, -1, &sw, &pin);
+    for (int hops = 0; hops < 40; hops++) {
+        if (pin ? S.at[sw] != pin : !S.at[sw])
+            return -1;
+        const sim_wire *l = &sim_wires[sw][pin ? 0 : S.at[sw]];
+        if (l->kind == W_SWITCH) {
+            sw = l->sw;
+            pin = l->pin;
+        } else if (l->kind == W_ATT) {
+            pin_of(W_ATT, 0, sw, &sw, &pin);
+        } else {
+            return l->kind == W_JACK ? l->sw : l->kind == W_METER ? N_JK : l->kind == W_SOURCE ? N_JK + 1 : -1;
+        }
+    }
+    return -1;
 }
 
 void sim_trace(int jack, char *out, size_t size)

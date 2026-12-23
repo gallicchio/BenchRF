@@ -12,7 +12,11 @@ void hal_pin_in(unsigned pin, int pull);
 void hal_pin_off(unsigned pin);                 /* no output, no input buffer, pulled down: for a pin of an unpowered chip */
 void hal_put(unsigned pin, bool level);
 bool hal_get(unsigned pin);
-void hal_tick(void);                            /* 150 ns or more: half a clock of the shift registers and the serial parts */
+/* Half a clock of the shift registers and the serial parts. NEVER UNDER 100 ns: behind their 330 ohm, 300 mm and 13 inputs the clock and the data come after 20
+ * to 30 ns and take up to 37 to pass the undefined band (sim/spice/NOTES.md, c), and the 74HC595 itself wants 95 at a low supply */
+#define HAL_TICK_NS 150
+_Static_assert(HAL_TICK_NS >= 100, "too fast for the shift registers' lines");
+void hal_tick(void);                            /* that long or longer */
 
 bool hal_i2c(uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr);   /* write, then read after a repeated start */
 void hal_spi(const uint8_t *out, uint8_t *in, size_t n);     /* the calibration flash; in may be NULL */
@@ -23,6 +27,9 @@ void hal_delay_us(uint32_t us);                 /* wait, serving nothing */
 void hal_poll(void);                            /* inside every long wait: USB and the watchdog */
 uint32_t hal_trigger_edges(void);               /* rising edges of the trigger input since the start */
 
-void hal_write(const char *s, size_t n);        /* to the host; waits while the host is slow, gives up when it is gone */
+/* To the host. Waits while the host is slow, serving everything else; false when it has taken nothing for HAL_PATIENCE_MS or is gone: the rest is
+ * lost, and more of the same reply would only be a hole in it */
+#define HAL_PATIENCE_MS 2000
+bool hal_write(const char *s, size_t n);
 const char *hal_serial(void);
 void hal_bootloader(void);                      /* does not return */

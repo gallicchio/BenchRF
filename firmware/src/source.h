@@ -5,7 +5,8 @@
 
 void source_init(void);
 void source_reset(void);
-bool source_state(bool on);
+/* On: with the checks of setup_source_ok() every time that it was off, unless force. */
+bool source_state(bool on, bool force);
 bool source_set(double hz, int power);      /* checked by the caller; on at once if the source is on */
 bool source_reflectometer(float *dbm, int *range);
 double source_hz(void);

@@ -25,11 +25,13 @@ enum {
     E_SELFTEST = -330,
     E_QUEUE = -350,
     E_OVERRUN = -363,         /* a line too long */
+    E_TIMEOUT = -365,         /* the host stopped reading in the middle of a reply */
     /* the board's own refusals are positive, as SCPI asks of device-specific errors */
     E_DC = 101,               /* DC on a port that an instrument was to be connected to */
     E_METER_LEFT = 102,       /* the meter was disconnected: too much power */
     E_LIST_STOPPED = 103,
-    E_RF = 104,               /* RF comes in at a port that the source was to be connected to */
+    E_RF = 104,               /* RF comes in where the source was to go, or nobody can tell */
+    E_NOT_BACK = 105,         /* what the self-test took off is not connected again */
 };
 
 /* Queue an error; detail (printf-style) follows the standard text after a semicolon. Returns false, so that a command can

@@ -108,7 +108,7 @@ static void next_state(void)
             setup_apply(&n, false);
             return;
         }
-        if (n.dest[e] || !port_dc_ok(chosen, false))
+        if (n.dest[e] || !port_dc_ok(chosen, false, &(float){0}))
             continue;
         n.dest[e] = (uint8_t)(D_B1 + chosen - 1);
         if (setup_fits(&n) && setup_apply(&n, false))

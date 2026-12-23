@@ -34,16 +34,22 @@ bool setup_compile(const setup *s, uint8_t sw[N_SWITCH]);
 
 bool setup_fits(const setup *s);                /* the same question, and no error queued */
 
-/* Check, then do. force: even to a port with DC on it. */
+/* Check, then do. The checks: no more DC than the limit at a port that an instrument, the link or the source comes to; and what comes in where
+ * the source goes: the meter listens there first, and where it cannot (instrument 1 or AUX1 has its place, or a THRU leads the source on to an
+ * instrument or the link) the answer is no. force: do it unchecked. Whatever is refused has connected nobody to anything new on the way. */
 bool setup_apply(const setup *s, bool force);
-bool setup_apply_internal(const setup *s);      /* no look at the DC */
+bool setup_apply_internal(const setup *s);      /* no checks: for what takes away, or adds the meter only */
+bool setup_source_ok(void);                     /* the same checks for the source where it is now: before it is switched on */
+bool setup_uses(int jack);                      /* is an instrument, the link or the source connected to it, or it as an instrument? */
+void setup_park(int jack);                      /* takes off whoever that is, and nobody else */
+void setup_off(void);                           /* nothing connected, by switches_off(): cannot fail */
 
 bool setup_verify(void);                        /* do the switches still have it? If not, an error, and nothing is connected */
 
 bool setup_connected(const setup *s);           /* is anything connected to anything? */
 int setup_user(const setup *s, int port);       /* the end connected to a port, or 0 (the link: 7, the meter: 8, the source: 9) */
 int trunk_of(int end);
-bool port_dc_ok(int port, bool say);            /* DC within the limit, or an open jack; say: queue the error if not */
+bool port_dc_ok(int port, bool say, float *level);  /* DC within the limit, or an open jack; say: queue the error if not. level: watch.h */
 
 /* The limits. */
 extern float limit_dc_v, limit_meter_dbm;

@@ -14,7 +14,7 @@ import build                                                            # noqa: 
 
 MUTANTS = [     # what is broken, the file, what stands there, what stands there instead, who must notice
     ("the ADC's reference is never turned on", "adc.c", "#define COMMAND 0x8c", "#define COMMAND 0x84", "test_the_adcs_reference"),
-    ("the ADC's reference gets no time", "adc.c", "#define SETTLE_US 45000", "#define SETTLE_US 100", "test_the_adcs_reference"),
+    ("the ADC's reference gets no time", "adc.c", "#define SETTLE_US (1300 + 9 * DC_TAP_US)", "#define SETTLE_US 100", "test_nothing_is_driven_into"),
     ("the synthesizer's CE stays high", "synth.c", "    line(PIN_SYN_CE, false);\n", "", "test_the_synthesizers_lines"),
     ("its supply is not waited for", "synth.c", "#define RAIL_UP_V 3.0f", "#define RAIL_UP_V -1.0f", "test_the_synthesizers_lines"),
     ("it is programmed twice with no pause between", "synth.c", "        write_reg(s.r[i]);\n    board_wait_us(20000);", "        write_reg(s.r[i]);", "test_source"),
@@ -26,7 +26,7 @@ MUTANTS = [     # what is broken, the file, what stands there, what stands there
     ("two switches of one chip exchanged in the tables", "board_tables.c", "{SW_P3, SW_E3}", "{SW_E3, SW_P3}", "test_every_route"),
     ("two instruments at one port", "setup.c", "if (c->ok && c->by[sw_P[port]])", "if (0)", "test_no_two_instruments",
      "if (c->by[sw] && c->sw[sw] != rf)", "if (0)"),            # two things stand against it: both have to go
-    ("the DC is not looked at", "setup.c", "if (!port_dc_ok(j, true))", "if (0)", "test_dc_is_refused"),
+    ("the DC is not looked at", "setup.c", "!force && !port_dc_ok(j, true, &level[j])", "0", "test_dc_is_refused"),
     ("a failed command has changed the setup", "setup.c", "    if (!setup_compile(s, sw))\n        return false;\n    for", "    now = *s;\n    if (!setup_compile(s, sw))\n        return false;\n    for",
      "test_failures_change_nothing"),
     ("the meter is not guarded", "meter.c", "    if (too_much())\n", "    if (0 && too_much())\n", "test_meter_is_left_at_once"),
@@ -52,6 +52,50 @@ MUTANTS = [     # what is broken, the file, what stands there, what stands there
     ("the zeros are not taken off", "adc.c", "    *v -= dc_zero[jack];\n", "", "test_dc_zero"),
     ("the zeros are not read at the start", "board.c", "    dczero_load();\n", "", "test_dc_zero"),
     ("a zero is taken with something connected", "dczero.c", "> DC_OPEN_BAND_V", "> 100", "test_dc_zero_that_cannot"),
+    ("the end of the range is taken for a voltage", "adc.c", "pin < DC_END || pin > 1 - DC_END ? DC_OVER : ", "", "test_dc_over_the_whole_range"),
+    # the self-test
+    ("it connects the source before it looks", "selftest.c", "left_out[i] = left_out[i] || (jack >= 0 && !is_free(jack));", "left_out[i] = false;", "test_selftest_never_connects"),
+    ("a reading that no switch explains is passed over", "judge.c", "            outcome[i] = S_UNCLEAR;", "            ;", "./test_judge"),
+    ("and is not counted", "selftest.c", "bad += selftest_unclear(i);", ";", "test_a_wrong_reading_that_no_switch"),
+    ("a throw that never closes passes", "judge.c", "if (!small(i) && silent(y))", "if (0 && silent(y))", "./test_judge"),
+    ("what was forced once comes back unasked", "selftest.c", "if (!setup_apply(&was, false))", "if (!setup_apply_internal(&was))", "test_after_the_selftest"),
+    ("half a sweep is learned", "selftest.c", "    if (!swept)\n        return err", "    if (0)\n        return err", "test_nothing_is_learned_from",
+     "if (outcome[i] == S_SKIPPED && st_steps[i].kind != ST_BASE)", "if (0)",
+     "if (selftest_part[p] != R_PASS)\n            return err", "if (0)\n            return err"),    # what was not measured is "left out" as well, and its part has failed
+    ("a sweep with steps left out is learned", "selftest.c", "if (outcome[i] == S_SKIPPED && st_steps[i].kind != ST_BASE)", "if (0)", "test_nothing_is_learned_with"),
+    # the source
+    ("switching it on asks nothing", "source.c", "(synth_is_on() || force || setup_source_ok())", "true", "test_switching_the_source_on_looks_again"),
+    ("a port nobody can hear is taken for quiet", "setup.c", "return err(E_RF, \"the meter cannot listen", "return true || err(E_RF, \"the meter cannot listen", "test_a_port_that_cannot_be_listened_to"),
+    ("a THRU is taken for the end of the way", "setup.c", " : u && u != 8 ? 20 + u : 0;", " : 0;", "test_the_source_and_an_instrument_through"),
+    ("a link may turn round unasked", "setup.c", "(u != 7 || (s->link[0] == port) == (now.link[0] == port))", "true", "test_a_link_turned_round"),
+    ("listening connects the new setup already", "setup.c", "    setup l = now;\n    int q", "    setup l = *s;\n    int q", "test_a_refused_step_connects_nothing or test_what_listening_connects"),
+    ("the output is on while it looks for its lock", "synth.c", "    line(PIN_SYN_RFEN, false);                      /* nothing", "    /* nothing", "test_no_output_before_the_lock",
+     "| 1u << 10 | (out", "| (out"),                                                                # the chip's own mute stands behind it
+    ("one high look is a lock", "synth.c", "if (high > 20)", "if (high > 0)", "test_a_lock_that_flickers"),
+    ("a lost lock goes unnoticed", "board.c", "    synth_guard();\n", "", "test_a_source_that_loses_its_lock"),
+    # faults
+    ("*RST trusts the chain", "board.c", "    setup_off();                                    /* first", "    /* first", "test_reset_disconnects"),
+    ("the meter's guard trusts the chain", "meter.c", "it is everything, by the way that needs no chain */\n        setup_off();", "it is everything */\n        ;", "test_the_meter_is_left_with"),
+    ("a visit of the meter stays", "meter.c", "        setup_off();                                /* a meter", "        /* a meter", "test_a_visit_of_the_meter_that_cannot_end"),
+    ("the bootloader finds the switches on", "commands.c", "    board_park();\n    hal_bootloader();", "    board_reset();\n    hal_bootloader();", "test_the_bootloader"),
+    ("the chain is fed without its supply", "switches.c", "    switches_off();\n    if (!rf_rail())\n        return no_rail();", "    switches_off();", "test_nothing_is_driven_into"),
+    ("the attenuators are fed without theirs", "atten.c", "sent = rf_rail();", "sent = true;", "test_nothing_is_driven_into"),
+    ("a supply that fails is noticed at the next command only", "board.c", "    rail_task();\n", "", "test_a_supply_that_fails_with_nothing_to_watch"),
+    ("the shift clock is too fast for its lines", "hal.h", "#define HAL_TICK_NS 150", "#define HAL_TICK_NS 90", "test_starts_with", "HAL_TICK_NS >= 100", "HAL_TICK_NS >= 0"),
+    ("the data line rests high", "switches.c", "    hal_put(PIN_SR_DAT, false);                     /* no line", "    /* no line", "test_no_line_rests_high"),
+    ("a gap in the supply is not noticed", "switches.c", "return shift(p, p) || lost();", "return shift(p, p) || shift(p, p) || lost();", "test_a_supply_that_was_gone"),
+    ("DC that comes later is not looked at", "board.c", "    watch_task();\n", "", "test_dc_that_comes_to_a_connected"),
+    ("an empty jack counts as 1.25 V", "watch.c", "what == DC_OPEN ? 0 : v", "v + 0 * (float)what", "test_a_cable_may_be_plugged"),
+    ("FORCE is forgotten", "watch.c", "alone[jack] = !watched;", "alone[jack] = !watched && 0;", "test_force_stays_forced"),
+    ("the instruments' own jacks are not watched", "watch.c", "n < N_PORT + N_INST; n++", "n < N_PORT; n++", "test_an_instrument_may_have_dc",
+     "k % (N_PORT + N_INST) + 1", "k % N_PORT + 1"),
+    ("a list goes on without its port", "watch.c", "        list_stop();\n", "", "test_dc_stops_a_list"),
+    # replies and readings
+    ("power is read at a standard", "commands.c", "return end == U_JACK || err(", "return true || err(", "test_power_is_read_at_a_jack"),
+    ("power is read where the board has no figures", "detector.h", "BAND_MOST_HZ 6e9", "BAND_MOST_HZ 8e9", "test_power_outside"),
+    ("the limit forgets the end of the band", "detector.c", "float v = detector_volts(dbm, BAND_MOST_HZ);", "float v = -10;", "./test_util"),
+    ("the watchdog waits for a file's check", "store.c", "        board_poll();                       /* 5 MB", "        /* 5 MB", "test_the_watchdog_and_the_host"),
+    ("a reply goes on after a hole", "commands.c", "if (cut || hal_write", "if (hal_write", "test_a_host_that_stops_reading"),
 ]
 
 

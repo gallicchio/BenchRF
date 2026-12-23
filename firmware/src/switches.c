@@ -1,5 +1,6 @@
 #include "switches.h"
 #include <string.h>
+#include "adc.h"
 #include "board_pins.h"
 #include "errors.h"
 #include "hal.h"
@@ -26,6 +27,8 @@ static bool shift(const uint8_t in[N_CHAIN], const uint8_t *old)
             hal_tick();
             hal_put(PIN_SR_CLK, false);
         }
+    hal_tick();
+    hal_put(PIN_SR_DAT, false);                     /* no line rests high: it would feed the registers' supply if that failed */
     return same;
 }
 
@@ -56,12 +59,30 @@ static bool send(const uint8_t set[N_SWITCH], bool *latched)
     return shift(p, p);                             /* what was latched was the second pass: this reads that one back */
 }
 
-static bool lost(void)
+void switches_off(void)
 {
-    hal_put(PIN_SR_OE_N, true);                     /* every switch to its pull resistors: terminated */
+    /* OE is let go, not driven: its 4.7k goes to the registers' own supply, which it so cannot feed, and holds it high (against the pin's pull-down of 36k
+     * or more) from the first moment that this supply comes back. Low, it would give the switches whatever the registers wake up with */
+    hal_pin_off(PIN_SR_OE_N);
+    hal_pin_out(PIN_SR_CLK, false);
+    hal_pin_out(PIN_SR_DAT, false);
+    hal_pin_out(PIN_SR_LATCH, false);
     memset(now, 0, sizeof now);
     fault = true;
+}
+
+static bool lost(void)
+{
+    switches_off();
+    rf_rail_doubt();
     return err(E_HARDWARE, "the shift registers do not read back: all ports terminated");
+}
+
+/* Their supply before every use of the lines: a register without it must not be fed through its inputs */
+static bool no_rail(void)
+{
+    switches_off();
+    return err(E_HARDWARE, "nothing answers on the RF side's 3.3 V: all ports terminated");
 }
 
 static bool unchanged(void)
@@ -73,10 +94,10 @@ bool switches_init(void)
 {
     static const uint8_t off[N_SWITCH];
     bool latched;
+    switches_off();
+    if (!rf_rail())
+        return no_rail();
     hal_pin_out(PIN_SR_OE_N, true);
-    hal_pin_out(PIN_SR_CLK, false);
-    hal_pin_out(PIN_SR_DAT, false);
-    hal_pin_out(PIN_SR_LATCH, false);
     hal_pin_in(PIN_SR_RD, PULL_NONE);
     if (!send(off, &latched))
         return lost();
@@ -90,6 +111,8 @@ bool switches_set(const uint8_t want[N_SWITCH])
 {
     uint8_t mid[N_SWITCH];
     bool latched, moved = false;
+    if (!fault && !rf_rail())
+        return no_rail();
     if (fault && !switches_init())
         return false;
     if (!memcmp(want, now, sizeof now))
@@ -115,10 +138,14 @@ bool switches_set(const uint8_t want[N_SWITCH])
 bool switches_verify(void)
 {
     uint8_t p[N_CHAIN];
+    if (!rf_rail())
+        return no_rail();
     if (fault)
         return lost();
     pattern(now, p);
-    return shift(p, p) || shift(p, p) || lost();
+    /* Once and not twice: the first pass puts back what should be there, and a second one would only see that. A supply that was gone for a moment leaves
+     * anything in the registers, and has given it to the switches */
+    return shift(p, p) || lost();
 }
 
 /* What is in the shift registers reaches the switches only with a latch pulse, so any pattern may pass. A bit that is stuck at
@@ -126,7 +153,7 @@ bool switches_verify(void)
 bool switches_test(void)
 {
     uint8_t a[N_CHAIN], b[N_CHAIN], p[N_CHAIN];
-    if (fault)
+    if (fault || !rf_rail())
         return false;
     for (int c = 0; c < N_CHAIN; c++) {
         a[c] = c & 1 ? 0x33 : 0x55;

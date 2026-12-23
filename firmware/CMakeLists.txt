@@ -14,7 +14,7 @@ set(CMAKE_C_STANDARD 11)
 pico_sdk_init()
 
 # the core, which the simulator runs as well, and the hardware's own three files
-set(CORE adc atten board board_tables commands dczero detector errors flashdev judge lists meter panel selftest setup source store switches synth util)
+set(CORE adc atten board board_tables commands dczero detector errors flashdev judge lists meter panel selftest setup source store switches synth util watch)
 list(TRANSFORM CORE PREPEND src/)
 list(TRANSFORM CORE APPEND .c)
 set(OURS ${CORE} src/hal_rp2350.c src/main.c src/usb_descriptors.c)
@@ -27,6 +27,7 @@ target_compile_definitions(benchrf PRIVATE
     PICO_STDIO_USB_RESET_INTERFACE_SUPPORT_RESET_TO_FLASH_BOOT=1
     PICO_STDIO_USB_RESET_INTERFACE_SUPPORT_MS_OS_20_DESCRIPTOR=1
     PICO_STDIO_USB_RESET_BOOTSEL_INTERFACE_DISABLE_MASK=0
+    PICO_STDIO_USB_RESET_BOOTSEL_FIXED_ACTIVITY_LED=1       # and none is named: hal_rp2350.c says why
     PICO_STDIO_USB_RESET_RESET_TO_FLASH_DELAY_MS=100
     PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=0
     PICO_STACK_SIZE=0x1000                  # all of SCRATCH_Y, not the SDK's 2 KB

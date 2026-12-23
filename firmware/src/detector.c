@@ -36,8 +36,8 @@ float detector_guard_volts(float dbm, double hz)
 {
     if (hz > 0)
         return detector_volts(dbm, hz);
-    float v = -10;
-    for (int i = 0; i < N_DETECTOR && detector_table[i].ghz < 6; i++)
+    float v = detector_volts(dbm, BAND_MOST_HZ);     /* the table's figures go on past the board's band, so its end is one more point */
+    for (int i = 0; i < N_DETECTOR && detector_table[i].ghz * 1e9 < BAND_MOST_HZ; i++)
         v = fmaxf(v, detector_volts(dbm, detector_table[i].ghz * 1e9));
     return v;
 }

@@ -24,6 +24,7 @@ void hal_tick(void) {}
 void hal_delay_us(uint32_t us) { t_us += us; }
 uint64_t hal_us(void) { return t_us; }
 void board_wait_us(uint32_t us) { t_us += us; }
+void board_poll(void) {}
 void hal_spi(const uint8_t *out, uint8_t *in, size_t n)
 {
     for (size_t i = 0; i < n; i++) {

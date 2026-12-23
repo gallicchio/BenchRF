@@ -95,10 +95,11 @@ static void measure(void)           /* as selftest.c does */
 }
 
 /* What :SELFtest:FAILures? would say */
+static uint8_t outcome[ST_STEPS];
+
 static const char *verdict(bool learned)
 {
     static char t[4000];
-    uint8_t outcome[ST_STEPS];
     size_t n = 0;
     memset(outcome, S_PASS, sizeof outcome);
     memset(still, 0, sizeof still);
@@ -117,6 +118,9 @@ static const char *verdict(bool learned)
                 n += (size_t)snprintf(t + n, sizeof t - n, "%s%s %s%s", n ? "," : "", switch_name[s], rf ? use_name[throw_use[s][rf]] : "STILL",
                                       r == R_SUSPECT ? "?" : "");
         }
+    for (int i = 0; i < ST_STEPS; i++)
+        if (outcome[i] == S_UNCLEAR)
+            n += (size_t)snprintf(t + n, sizeof t - n, "%sSTEP %d", n ? "," : "", i);
     cases++;
     return n ? t : "NONE";
 }
@@ -282,6 +286,39 @@ int main(int argc, char **argv)
                     check(fair(s, rf), m, what, v);
                 }
             }
+
+    /* Every step's reading wrong by itself, all others as they should be: one frequency of a way to the meter, no reflection where there should
+     * be a full one, its neighbour's full one where there should be a small one or none. No one fault of a switch need look like that, and it
+     * must be a failure all the same */
+    int unclear = 0;
+    for (int k = 0; k < 4; k++)
+        for (int i = 0; i < ST_STEPS; i++) {
+            if (st_steps[i].kind == ST_BASE)
+                continue;
+            model m = board(k);
+            build(m);
+            measure();
+            memcpy(good, y, sizeof y);
+            int near = -1;
+            for (int j = 0; j < ST_STEPS; j++)
+                if (st_steps[j].base == st_steps[i].base && abs(st_steps[j].gamma) == 100)
+                    near = j;
+            bool full = st_steps[i].kind == ST_REFLECT && abs(st_steps[i].gamma) == 100;
+            if (st_steps[i].kind != ST_THROUGH && !full && near < 0)
+                continue;
+            for (int f = 0; f < ST_NF; f++)
+                y[i][f] = (int16_t)(full ? 0 : st_steps[i].kind == ST_THROUGH ? y[i][f] - (f == k ? 10000 : 0) : good[near][f]);
+            for (int learned = 0; learned < 2; learned++) {
+                const char *v = verdict(learned);
+                snprintf(what, sizeof what, "step %d alone is wrong, %s, and it says", i, learned ? "learned" : "computed");
+                check(strcmp(v, "NONE") && (outcome[i] == S_FAIL || outcome[i] == S_UNCLEAR), m, what, v);
+                unclear += outcome[i] == S_UNCLEAR;
+            }
+        }
+    if (!unclear) {                                 /* or the plan has changed so that every step alone proves some throw */
+        puts("FAILED: no step is without a throw of its own: this test has tested nothing");
+        return 1;
+    }
 
     for (int k = 0; k < 60; k++) {                  /* ten wrong standards at once: they must not pull at the fit */
         model m = board(k);

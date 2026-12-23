@@ -25,15 +25,29 @@
 /* ---- replies. Several queries in a line answer in one line, with ";" between them */
 
 static bool began, answered;            /* in this line; by this command */
+static bool cut;                        /* the host has stopped reading: nothing more of this line's reply is sent */
+static bool torn;                       /* what it did get of one stands in front of the next reply, which starts on a line of its own */
+
+static void out(const char *s)
+{
+    if (cut || hal_write(s, strlen(s)))
+        return;
+    cut = torn = true;
+    err(E_TIMEOUT, "the host stopped reading: the rest of the reply is lost");
+}
 
 static void put(const char *s)
 {
     if (!answered) {
-        if (began)
-            hal_write(";", 1);
+        if (began) {
+            out(";");
+        } else if (torn) {
+            torn = false;
+            out("\n");
+        }
         answered = began = true;
     }
-    hal_write(s, strlen(s));
+    out(s);
 }
 
 static void item(const char *s, bool first)
@@ -85,7 +99,7 @@ static bool get_int(const char *s, int lo, int hi, int *v)
     return true;
 }
 
-static bool get_hz(const char *s, double *hz) { return get_num(s, "Hz", 1e6, 8e9, hz); }
+static bool get_hz(const char *s, double *hz) { return get_num(s, "Hz", BAND_LEAST_HZ, BAND_MOST_HZ, hz); }
 
 static bool get_port(const char *s, int *port)
 {
@@ -362,12 +376,19 @@ static void put_power(float dbm, int range, bool corrected)
     put(range == P_UNDER ? ",UNDER" : range == P_OVER ? ",OVER" : corrected ? ",CORR" : ",UNCAL");
 }
 
+/* A reading is for the jack, and the correction too: with the port's end at a standard or a THRU the meter hears something else */
+static bool power_port(int j)
+{
+    int end = setup_now()->end[j];
+    return end == U_JACK || err(E_CONFLICT, "port %d is at %s: power is read at its JACK", j, use_name[end]);
+}
+
 static void measure_power_q(args *a)
 {
     int j, range;
     double hz;
     float dbm;
-    if (free_to_change() && get_port(a->v[0], &j) && get_hz(a->v[1], &hz) && meter_visit(j, hz, &dbm, &range))
+    if (free_to_change() && get_port(a->v[0], &j) && get_hz(a->v[1], &hz) && power_port(j) && meter_visit(j, hz, &dbm, &range))
         put_power(dbm, range, meter_correction[j] != 0);
 }
 
@@ -382,7 +403,7 @@ static void meter_power_q(args *a)
         err(E_MISSING, "the signal's frequency, here or by :METer:FREQuency");
         return;
     }
-    if (meter_read(hz, &dbm, &range))
+    if ((!setup_now()->meter || power_port(setup_now()->meter)) && meter_read(hz, &dbm, &range))
         put_power(dbm, range, meter_correction[setup_now()->meter] != 0);
 }
 
@@ -441,18 +462,19 @@ static void meter_corr_q(args *a)
 
 static void voltage_q(args *a)
 {
+    static const char *const flag[] = {[DC_THERE] = ",DC", [DC_OPEN] = ",OPEN", [DC_OVER] = ",OVER"};
     float v;
-    bool open;
+    int what;
     for (int k = 1; k <= N_PORT + N_INST; k++) {
         int jack = k <= N_PORT ? jack_of_port[k] : jack_of_end[k - N_PORT];
         if (!same_word(a->v[0], jack_name[jack]))
             continue;
-        if (!dc_read(jack, &v, &open)) {
+        if (!dc_read(jack, 4, &v, &what)) {
             err(E_HARDWARE, "the ADC does not answer");
             return;
         }
         put_fixed(v, 3);
-        put(open ? ",OPEN" : ",DC");
+        put(flag[what]);
         return;
     }
     bad("DC is read at B1 to B8 and I1 to I4", a->v[0]);
@@ -513,9 +535,9 @@ static void source_power_q(args *a) { (void)a; put_int(SOURCE_DBM(source_power()
 
 static void source_state_set(args *a)
 {
-    bool on;
-    if (get_on(a->v[0], &on))
-        source_state(on);
+    bool on, force = take_force(a);
+    if (need(a, 1, 1) && get_on(a->v[0], &on))
+        source_state(on, force);
 }
 static void source_state_q(args *a) { (void)a; put(synth_is_on() ? "ON" : "OFF"); }
 
@@ -813,7 +835,7 @@ static void coeff_get_q(args *a)
 static size_t line_out(bool send, const char *s)
 {
     if (send)
-        put(s);
+        put(s);                                     /* does nothing once the host has stopped reading */
     return strlen(s);
 }
 
@@ -830,7 +852,7 @@ static size_t touchstone(const file *f, bool send)
         at += (uint32_t)strlen(text) + 1;
     }
     n += line_out(send, "# GHz S RI R 50\n");
-    for (uint32_t i = 0; i < f->points; i++) {
+    for (uint32_t i = 0; i < f->points && !(send && cut); i++) {
         double ghz;
         float y[8];
         read_point(f, i, &ghz, y);
@@ -908,7 +930,7 @@ static void selftest_fit_q(args *a)
 
 static void selftest_summary_q(args *a)
 {
-    int n[N_RESULT] = {0}, parts = 0;
+    int n[N_RESULT] = {0}, others = 0;
     (void)a;
     if (!tested())
         return;
@@ -916,8 +938,10 @@ static void selftest_summary_q(args *a)
         for (int rf = 1; rf <= 8; rf++)
             n[selftest_result[s][rf]]++;
     for (int p = 0; p < N_PART; p++)
-        parts += selftest_part[p] != R_PASS;
-    put(n[R_FAIL] + n[R_SUSPECT] + parts ? "FAIL" : "PASS");
+        others += selftest_part[p] != R_PASS;
+    for (int i = 0; i < ST_STEPS; i++)
+        others += selftest_unclear(i);
+    put(n[R_FAIL] + n[R_SUSPECT] + others ? "FAIL" : "PASS");
     static const uint8_t order[] = {R_PASS, R_FAIL, R_SUSPECT, R_UNTESTED, R_UNREACHABLE};
     for (unsigned k = 0; k < sizeof order; k++) {
         put(",");
@@ -959,6 +983,13 @@ static void selftest_failures_q(args *a)
             first = false;
         }
     put_throws(R_FAIL, R_SUSPECT, &first);
+    for (int i = 0; i < ST_STEPS; i++)
+        if (selftest_unclear(i)) {
+            char t[16];
+            snprintf(t, sizeof t, "STEP %d", i);
+            item(t, first);
+            first = false;
+        }
     if (first)
         put("NONE");
 }
@@ -1013,7 +1044,7 @@ static void error_count_q(args *a) { (void)a; put_int((long)err_count()); }
 static void bootloader(args *a)
 {
     (void)a;
-    board_reset();
+    board_park();
     hal_bootloader();
 }
 
@@ -1096,7 +1127,7 @@ static const command commands[] = {
     {":SOURce:FREQuency?", source_freq_q, 0, 0},
     {":SOURce:POWer", source_power_set, 1, 1},
     {":SOURce:POWer?", source_power_q, 0, 0},
-    {":SOURce:STATe", source_state_set, 1, 1},
+    {":SOURce:STATe", source_state_set, 1, 2},
     {":SOURce:STATe?", source_state_q, 0, 0},
     {":SOURce:PORT", source_port, 1, 2},
     {":SOURce:PORT?", source_port_q, 0, 0},
@@ -1239,7 +1270,7 @@ static bool run_one(char *s)
 
 void commands_run(char *line)
 {
-    began = false;
+    began = cut = false;
     while (line) {
         line += strspn(line, " \t;");
         if (!*line)
@@ -1258,7 +1289,7 @@ void commands_run(char *line)
         line = next;
     }
     if (began)
-        hal_write("\n", 1);
+        out("\n");
 }
 
 void commands_char(char c)

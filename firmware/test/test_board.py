@@ -156,10 +156,15 @@ def test_what_the_board_sees(b):
 
 
 def test_link(b):
-    for p, q, db, parts in [(2, 7, 0, [0, 0]), (1, 8, 20.25, [20.25, 0]), (8, 1, 31.75, [31.75, 0]), (3, 4, 32, [31.75, 0.25]), (5, 6, 63.5, [31.75, 31.75])]:
+    for p, q, db, parts in [(2, 7, 0, [0, 0]), (1, 8, 20.25, [20.25, 0]), (8, 1, 31.75, [31, 0.75]), (3, 4, 32, [31, 1]), (4, 3, 62, [31, 31]), (3, 4, 62.75, [31, 31.75]), (5, 6, 63.5, [31.75, 31.75])]:
         b.do(":LINK %d,%d,%g" % (p, q, db))
         assert b.trace("B%d" % p) == "B%d" % q and b.trace("B%d" % q) == "B%d" % p
         assert b.state()["att"] == parts and b.ask(":LINK?") == "B%d,B%d,%.2f" % (p, q, db)
+    a = [0, 0]
+    for q in range(255):                            # neither chip ever goes back on the way up, and whole dB are whole in both: above 5 GHz
+        b.do(":LINK:ATT %g" % (q / 4))              # the data sheet has an error for whole steps only
+        old, a = a, b.state()["att"]
+        assert sum(a) == q / 4 and a[0] >= old[0] and a[1] >= old[1] and (q % 4 or q > 248 or a[0] % 1 == a[1] % 1 == 0), a
     b.do(":LINK:ATT 3.5dB")
     assert b.ask(":LINK:ATT?") == "3.50" and b.state()["att"] == [3.5, 0]
     b.do(":ROUTe 2,B1,3,B2")                        # the two in the middle are free meanwhile
@@ -248,14 +253,15 @@ def volts(b, jack):
 
 def test_dc_zero(tmp_path):
     flash = str(tmp_path / "flash")
-    taps = {"B1": 0.019, "B2": -0.019, "B5": 0.01, "I2": -0.015}       # two resistors of 1 % at their worst: 0.02
+    # Two resistors of 0.1 % at their worst are 0.002; the buffer's and the ADC's offsets count here as resistors too, 0.0056 for their 3.2 mV
+    taps = {"B1": 0.0075, "B2": -0.0075, "B5": 0.004, "I2": -0.006}
     faults = [x for j, e in taps.items() for x in ("--fault", "tap %s %g" % (j, e))]
     with Board("--flash", flash, *faults) as b:
         assert b.ask(":MEASure:VOLTage:ZERO?") == ",".join(["0.000"] * 12)
-        assert abs(volts(b, "B1") - 1.25) > 0.2 and abs(volts(b, "B2") - 1.25) > 0.2
-        b.side("dc B1 0.65")
+        assert abs(volts(b, "B1") - 1.25) > 0.09 and abs(volts(b, "B2") - 1.25) > 0.09
+        b.side("dc B1 0.56")
         b.side("advance 0.1")
-        b.do(":ROUTe 1,B1")                         # 0.65 V reads as 0.4: let through, which is what the zeros are for
+        b.do(":ROUTe 1,B1")                         # 0.56 V reads as 0.45: let through, which is what the zeros are for
         b.do(":ROUTe:CLEar")
         assert b.fails(":MEASure:VOLTage:ZERO") == DC and b.ask(":MEASure:VOLTage:ZERO?") == ",".join(["0.000"] * 12)
         b.side("dc B1 open")
@@ -263,17 +269,17 @@ def test_dc_zero(tmp_path):
         b.do(":MEASure:VOLTage:ZERO")
         assert all(abs(volts(b, j) - 1.25) < 0.03 for j in ["B%d" % k for k in range(1, 9)] + ["I1", "I2", "I3", "I4"])
         zero = b.ask(":MEASure:VOLTage:ZERO?")
-        assert -0.27 < float(zero.split(",")[0]) < -0.2 and 0.2 < float(zero.split(",")[1]) < 0.27
+        assert -0.12 < float(zero.split(",")[0]) < -0.09 and 0.09 < float(zero.split(",")[1]) < 0.12
         assert not b.breaches()
     with Board("--flash", flash, *faults) as b:     # after a power cycle
         assert b.ask(":MEASure:VOLTage:ZERO?") == zero
         b.do("*RST")
-        for v in (0.65, -0.65, 3.3, 0):
+        for v in (0.56, -0.56, 3.3, 0):
             b.side("dc B1 %g" % v)
             b.side("dc B2 %g" % v)
             b.side("advance 0.1")
             assert abs(volts(b, "B1") - v) < 0.04 and abs(volts(b, "B2") - v) < 0.04
-        b.side("dc B1 0.65")
+        b.side("dc B1 0.56")
         b.side("advance 0.1")
         assert b.fails(":ROUTe 1,B1") == DC
         b.do(":MEASure:VOLTage:ZERO:CLEar")
@@ -286,7 +292,7 @@ def test_dc_zero(tmp_path):
 def test_dc_zero_that_cannot_be_taken(b):
     b.do(":MEASure:VOLTage:ZERO")
     zero = b.ask(":MEASure:VOLTage:ZERO?")
-    for plant, take_back, code in (("dc I3 0", "dc I3 open", DC), ("dc B7 3.3", "dc B7 open", DC), ("tap B4 0.05", "tap B4 off", DC),
+    for plant, take_back, code in (("dc I3 0", "dc I3 open", DC), ("dc B7 3.3", "dc B7 open", DC), ("tap B4 0.02", "tap B4 off", DC),
                                    ("i2c_dead 0x49", "i2c_dead off", HARDWARE), ("flash_dead 1", "flash_dead 0", STORAGE)):
         b.side(plant)
         b.side("advance 0.1")
@@ -851,10 +857,10 @@ def test_source_is_kept_from_a_board_that_transmits(b):
     b.do(":SOURce:PORT 6")
     assert b.trace("B6") == "SOURCE" and b.trace("I2") == "B1" and b.ask(":METer:PORT?") == "NONE"
     b.do("*RST")
-    b.do(":ROUTe 1,B2")                                 # the meter's place is taken: nothing is known, and it goes on
-    b.side("rf B6 10 2400")
-    b.do(":SOURce:PORT 6")
-    assert b.trace("I1") == "B2"
+    b.do(":ROUTe 1,B2")                                 # the meter's place is taken: nothing is known, and that is not enough
+    assert b.fails(":SOURce:PORT 6") == RF
+    b.do(":SOURce:PORT 6,FORCE")
+    assert b.trace("I1") == "B2" and b.trace("B6") == "SOURCE"
 
 
 def test_selftest_keeps_the_source_from_a_board_that_transmits(b):

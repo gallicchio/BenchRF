@@ -16,7 +16,9 @@ typedef struct {
     int used, of;                   /* reflections that agree with these three, out of all that were read */
 } board_fit;
 
-enum { S_SKIPPED, S_PASS, S_FAIL, S_UNCLEAR };      /* a step's outcome */
+/* a step's outcome. UNCLEAR: it failed, and every throw on its way has been proved good by another step: something is wrong, and no one
+ * throw is to blame for it */
+enum { S_SKIPPED, S_PASS, S_FAIL, S_UNCLEAR };
 typedef struct { float size, shape, ns; } step_look;   /* over the expected one; 1: the same ripple, -1: turned over; its own delay */
 
 /* outcome: S_SKIPPED where a step was not measured. y: thousandths of a dB */

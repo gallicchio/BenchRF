@@ -3,6 +3,7 @@
 #include "board_tables.h"
 #include "detector.h"
 #include "errors.h"
+#include "setup.h"
 #include "synth.h"
 #include "hal.h"
 
@@ -24,11 +25,11 @@ void source_reset(void)
 double source_hz(void) { return synth_nearest(hz); }
 int source_power(void) { return power; }
 
-bool source_state(bool on)
+bool source_state(bool on, bool force)
 {
     double f = hz;
     if (on)
-        return synth_on(&f, power);
+        return (synth_is_on() || force || setup_source_ok()) && synth_on(&f, power);
     synth_off();
     return true;
 }

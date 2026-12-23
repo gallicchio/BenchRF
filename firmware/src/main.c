@@ -34,7 +34,7 @@ int main(void)
             commands_char(c);
         }
         if (hal_reboot_asked()) {
-            board_reset();
+            board_park();
             watchdog_reboot(0, 0, 10);
             for (;;)
                 tight_loop_contents();

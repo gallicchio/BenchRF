@@ -1,5 +1,6 @@
 #include "store.h"
 #include <string.h>
+#include "board.h"
 #include "errors.h"
 #include "flashdev.h"
 #include "util.h"
@@ -283,6 +284,7 @@ bool store_finish(void)
         uint32_t k = n - at < FLASH_PAGE ? n - at : FLASH_PAGE;
         flash_read(w.h.at + FLASH_PAGE + at, buf, k);
         crc = crc32_add(crc, buf, k);
+        board_poll();                       /* 5 MB take over 2 s, which is the watchdog's patience */
     }
     if (crc != w.h.body_crc)
         return give_up("it does not read back");
@@ -340,6 +342,7 @@ bool store_check(const file *f)
             uint32_t k = n - at < FLASH_PAGE ? n - at : FLASH_PAGE;
             store_read(f, at, buf, k);
             crc = crc32_add(crc, buf, k);
+            board_poll();
         }
         m->checked = crc == head[0] ? 1 : 2;
     }
