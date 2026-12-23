@@ -1,0 +1,630 @@
+"""The copper: the RF lines and launches from gen/rfplan.py, the switches' small tracks, the ground's vias, then the router
+for everything slow. Called by gen/board.py inside KiCad's Python.
+
+    F.Cu    RF lines that run north-south, parts, ground pour
+    In1     ground, whole
+    In2     control lines; ground pour where there are none
+    In3     the RF side's 3.3 V as a pour; control lines where they must cross
+    In4     ground, whole
+    B.Cu    RF lines that run east-west, ground pour
+"""
+import json
+import math
+import os
+import sys
+
+import pcbnew
+
+import board as BD
+import circuit as CI
+import launch_geom as LG
+import place as PL
+import rfplan as RP
+import router as GR
+import routing as RT
+import stack
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+F, IN2, BK, IN3 = 0, 1, 2, 3
+W, H = RP.W, RP.H
+RF_CLEAR = stack.LINE_GAP
+VIA = (stack.VIA_D, stack.VIA_DRILL)
+FENCE = 2.4                                             # mm between a line's ground vias: a tenth of a wave at 6 GHz
+FENCE_OFF = stack.LINE_W / 2 + stack.LINE_GAP + stack.VIA_D / 2 + 0.03
+SYNTH_BOX = (57.8, 24.5, 97.0, 46.8)                    # the synthesizer's corner has its own 3.3 V on In3
+LOGIC_BOX = (-99.0, 1.0, -73.4, 57.0)                   # and the controller's
+
+COUNT = {}
+
+
+def bump(k, n=1):
+    COUNT[k] = COUNT.get(k, 0) + n
+
+
+def net_of(ln):
+    return RP.NET_OF.get(ln.net, ln.net)
+
+
+# ---- RF
+def rf_lines(R):
+    for ln in RP.LINES:
+        net = net_of(ln)
+        for layer, pts in ln.segs:
+            L = F if layer == "F.Cu" else BK
+            for a, b in zip(pts, pts[1:]):
+                R.track(net, L, a, b, stack.LINE_W, stamp=False)
+                R._item(net, ("seg", a[0], a[1], b[0], b[1], stack.LINE_W / 2), [L], clear=RF_CLEAR, what="track")
+        for v in ln.vias:
+            R.via(net, *v, size=VIA)
+            R._item(net, ("disc", v[0], v[1], VIA[0] / 2), [IN2, IN3], clear=0.2, what="via")
+
+
+def poly(board, layer, net, pts):
+    s = pcbnew.PCB_SHAPE(board)
+    s.SetShape(pcbnew.SHAPE_T_POLY)
+    o = pcbnew.SHAPE_POLY_SET()
+    o.NewOutline()
+    for x, y in pts:
+        o.Append(BD.P(x, y))
+    s.SetPolyShape(o)
+    s.SetFilled(True)
+    s.SetWidth(0)
+    s.SetLayer(layer)
+    s.SetNet(board.FindNet(net))
+    board.Add(s)
+
+
+def rule_area(board, layers, pts, tracks=True, vias=True, fills=True, name=""):
+    """No copper of the ticked kinds inside pts."""
+    z = pcbnew.ZONE(board)
+    z.SetIsRuleArea(True)
+    ls = pcbnew.LSET()
+    for l in layers:
+        ls.AddLayer(board.GetLayerID(l))
+    z.SetLayerSet(ls)
+    z.SetDoNotAllowTracks(tracks)
+    z.SetDoNotAllowVias(vias)
+    z.SetDoNotAllowZoneFills(fills)
+    z.SetDoNotAllowPads(False)
+    z.SetDoNotAllowFootprints(False)
+    if name:
+        z.SetZoneName(name)
+    o = z.Outline()
+    o.NewOutline()
+    for x, y in pts:
+        o.Append(BD.P(x, y))
+    board.Add(z)
+
+
+def launches(R, board):
+    """Each RF jack's taper, its voids, and the ground vias down its pads. The trigger jacks get none: they are slow."""
+    hw = LG.VOID_W / 2
+    for name, ref in CI.JACK.items():
+        north = name[0] == "B"
+        x = RP.PORT_X[int(name[1:])] if north else RP.SOUTH_X[name]
+        Y = (lambda d: d) if north else (lambda d: H - d)
+        net = CI.JACK_NETS[name][0]
+        a, b = LG.PAD_LEN - 0.01, LG.PAD_LEN + LG.TAPER
+        poly(board, pcbnew.F_Cu, net, [(x - LG.PAD_W / 2, Y(a)), (x + LG.PAD_W / 2, Y(a)), (x + stack.LINE_W / 2, Y(b)),
+                                       (x - stack.LINE_W / 2, Y(b))])
+        R._item(net, ("seg", x, Y(a - 0.2), x, Y(b + 0.1), stack.LINE_W / 2), [F], clear=RF_CLEAR, what="track")
+        rule_area(board, LG.VOID_LAYERS, [(x - hw, Y(0)), (x + hw, Y(0)), (x + hw, Y(LG.VOID_LEN)), (x - hw, Y(LG.VOID_LEN))],
+                  name="launch " + name)
+        g0, g1 = LG.PAD_W / 2 + LG.GAP_PAD, stack.LINE_W / 2 + stack.LINE_GAP      # the top pour stands back as in the solve
+        rule_area(board, ["F.Cu"], [(x - g0, Y(0)), (x + g0, Y(0)), (x + g0, Y(LG.PAD_LEN)), (x + g1, Y(b)), (x - g1, Y(b)),
+                                    (x - g0, Y(LG.PAD_LEN))], tracks=False, vias=True, name="pour back " + name)
+        R.keepout(x - hw, Y(0), x + hw, Y(LG.VOID_LEN), [IN2, IN3], via=True)
+        R.keepout(x - hw, Y(0), x + hw, Y(LG.VOID_LEN), [BK], via=False)
+        ground_pads(R, [(x + s * LG.PITCH, Y(d)) for s in (-1, 1) for d in LG.GND_VIAS_X])
+    for ref in ("J41", "J42"):
+        jx, jy, _ = PL.P[ref]
+        ground_pads(R, [(jx + d, jy + s * LG.PITCH) for s in (-1, 1) for d in LG.GND_VIAS_X])
+
+
+def ground_pads(R, pts):
+    for x, y in pts:
+        R.via("GND", x, y)
+        bump("launch vias")
+
+
+# ---- the switches' own small copper
+def pad_at(fps, ref, num):
+    for p in fps[ref].Pads():
+        if p.GetNumber() == str(num):
+            return BD.B(p.GetPosition())
+    raise KeyError((ref, num))
+
+
+def near_pads(fps, a, an, b, bn):
+    return pad_at(fps, a, an), pad_at(fps, b, bn)
+
+
+def loc(sw, lx, ly):
+    x, y, a = RP.PLACE[sw]
+    dx, dy = RP.rot((lx, ly), a)
+    return x + dx, y + dy
+
+
+def switch_copper(R, fps):
+    for sw, thr in RP.THROWS.items():
+        n = CI.REF[sw][1:]
+        u = CI.REF[sw]
+        for k in range(1, 5):                           # V1..V4 straight to the array, a via on each, in two rows
+            lx = -0.25 + 0.5 * (k - 1)
+            net = "%s_V%d" % (sw, k)
+            R.polyline(net, F, [loc(sw, lx, 1.9), loc(sw, lx, 3.3)], 0.15)
+            R.via(net, *loc(sw, lx, 2.42 if k % 2 else 2.80), size=VIA)
+        c1, c2 = "C%s1" % n, "C%s2" % n
+        p2 = pad_at(fps, c2, 1)
+        R.polyline("3V3_RF", F, [loc(sw, -0.75, 1.9), loc(sw, -0.75, 2.47), p2], 0.2)
+        R.via("3V3_RF", *p2, size=VIA)                  # vias in the capacitors' pads: filled and capped on six layers
+        p1 = pad_at(fps, c1, 1)
+        R.via("3V3_RF", *p1, size=VIA)
+        if not (sw[0] == "E" and int(sw[1]) % 2 == 0):
+            R.track("3V3_RF", F, p2, p1, 0.3)
+        for c in (c1, c2):
+            R.via("GND", *pad_at(fps, c, 2), size=VIA)
+        a8 = pad_at(fps, "RN" + n, 8)
+        v8 = loc(sw, 1.25, 4.95)
+        R.track("3V3_RF", F, a8, v8, 0.2)
+        R.via("3V3_RF", *v8, size=VIA)
+        g5, g7 = pad_at(fps, "RN" + n, 5), pad_at(fps, "RN" + n, 7)
+        R.track("GND", F, g5, g7, 0.3)
+        v5 = loc(sw, -0.25, 4.95)
+        R.track("GND", F, g5, v5, 0.3)
+        R.via("GND", *v5, size=VIA)
+        # each ground pin into the paddle
+        for num in (3, 5, 7, 14, 16, 18, 20, 21, 23, 1):
+            lx, ly = RP.SW_PIN[num]
+            q = (lx * 0.6, ly) if abs(lx) > 1.6 else (lx, ly * 0.6)
+            R.track("GND", F, loc(sw, lx, ly), loc(sw, *q), 0.2)
+        for t, w in thr.items():                        # the shorts are pins grounded the same way; the standards' lines
+            lx, ly = RP.SW_PIN[RP.SW_RF[t]]
+            if w in ("SHORT", "SHORT2"):
+                q = (lx * 0.6, ly) if abs(lx) > 1.6 else (lx, ly * 0.6)
+                R.track("GND", F, loc(sw, lx, ly), loc(sw, *q), 0.3)
+            elif w in ("LOAD", "R100", "R25"):
+                r = "R%s%d" % (n, {"LOAD": 1, "R100": 2, "R25": 3}[w])
+                a, b = pad_at(fps, u, RP.SW_RF[t]), pad_at(fps, r, 1)
+                net = "%s_%s" % (sw, w)
+                R.track(net, F, a, b, 0.3, stamp=False)
+                R._item(net, ("seg", a[0], a[1], b[0], b[1], 0.15), [F], clear=RF_CLEAR - 0.03, what="track")
+                g = pad_at(fps, r, 2)
+                R.via("GND", *g, size=VIA)              # the resistor's far end straight to the planes
+    # the attenuators' ground pins into their paddles
+    for a in ("A1", "A2"):
+        x, y, _ = RP.PLACE[a]
+        for num in (1, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 19, 20, 21, 22, 23, 24):
+            lx, ly = RP.SW_PIN[num]
+            q = (lx * 0.6, ly) if abs(lx) > 1.6 else (lx, ly * 0.6)
+            R.track("GND", F, (x + lx, y + ly), (x + q[0], y + q[1]), 0.2)
+
+
+def register_copper(R, fps, c):
+    """Each shift register's pins out to vias in two staggered rows, so that its lines leave on the inner layers."""
+    for ref, _, _ in CI.PINS.CHAIN:
+        x0, y0, a = PL.P[ref]
+        for num in list(range(2, 8)) + list(range(10, 16)):
+            net = c.parts[ref].net[str(num)]
+            if net in ("GND", "3V3_RF"):
+                continue
+            s = -1 if num < 8 else 1
+            ly = -1.25 + 0.5 * (num - 2) if num < 8 else 1.25 - 0.5 * (num - 10)
+            r = 1.98 if num % 2 else 2.40
+            p, q = RP.rot((s * 1.3, ly), a), RP.rot((s * r, ly), a)
+            R.track(net, F, (x0 + p[0], y0 + p[1]), (x0 + q[0], y0 + q[1]), 0.15)
+            R.via(net, x0 + q[0], y0 + q[1], size=VIA)
+
+
+def slow_chip_copper(R, fps, c):
+    """The ADCs' and the attenuators' control pins out to vias, and the attenuators' supplies to their capacitors."""
+    for ref in ("U91", "U92"):
+        x0, y0, a = PL.P[ref]
+        for num in range(1, 17):
+            net = c.parts[ref].net[str(num)]
+            if net in ("GND", "3V3_RF"):
+                continue
+            s = -1 if num < 9 else 1
+            ly = -2.275 + 0.65 * (num - 1) if num < 9 else 2.275 - 0.65 * (num - 9)
+            p, q = RP.rot((s * 2.9, ly), a), RP.rot((s * 3.98, ly), a)
+            R.track(net, F, (x0 + p[0], y0 + p[1]), (x0 + q[0], y0 + q[1]), 0.15)
+            R.via(net, x0 + q[0], y0 + q[1], size=VIA)
+    for a, ref, r0, r1 in (("A1", "U61", 2.65, 3.15), ("A2", "U62", 2.45, 2.85)):
+        x, y, _ = RP.PLACE[a]
+        for num in (16, 17, 18):
+            lx, ly = RP.SW_PIN[num]
+            r = r1 if num == 17 else r0
+            net = c.parts[ref].net[str(num)]
+            R.track(net, F, (x + lx, y + ly), (x + r, y + ly), 0.15)
+            R.via(net, x + r, y + ly, size=VIA)
+        v, ps = (x + RP.SW_PIN[2][0], y + RP.SW_PIN[2][1]), (x + RP.SW_PIN[3][0], y + RP.SW_PIN[3][1])
+        cap = pad_at(fps, "C%s2" % ref[1:], 1)
+        xl = x - 2.5
+        R.polyline("3V3_RF", F, [ps, (xl, ps[1]), (xl, v[1]), cap] if a == "A2" else [ps, (xl, ps[1]), (xl, v[1])], 0.2)
+        R.track("3V3_RF", F, v, cap if a == "A1" else (xl, v[1]), 0.2)
+        for k in (1, 2):
+            n = "C%s%d" % (ref[1:], k)
+            R.via("3V3_RF", *pad_at(fps, n, 1), size=VIA)
+            R.via("GND", *pad_at(fps, n, 2), size=VIA)
+
+
+SUPPLY_PINS = [("U65", 6, "C651"), ("U65", 10, "C652"), ("U65", 16, "C653"), ("U65", 17, "C654"), ("U65", 28, "C655"),
+               ("U65", 32, "C656"), ("U64", 7, "C645"), ("U63", 7, "C635")]
+
+
+STRAIGHT = [("U65", 7, "C661", 1), ("U65", 19, "C658", 1), ("U65", 20, "C663", 1), ("U65", 22, "R653", 1), ("U65", 23, "C659", 1),
+            ("U65", 24, "C660", 1), ("U65", 29, "C665", 2), ("U65", 26, "R675", 2), ("U65", 25, "R676", 2)]
+
+
+def supply_copper(R, fps, c):
+    """The analogue chips' supply pins straight to their capacitors, before anything else takes the room."""
+    for u, num, cap in SUPPLY_PINS:
+        R.track(c.parts[u].net[str(num)], F, pad_at(fps, u, num), pad_at(fps, cap, 1), 0.2)
+        R.via(c.parts[u].net[str(num)], *pad_at(fps, cap, 1), size=VIA)     # in the pads: filled and capped
+        R.via("GND", *pad_at(fps, cap, 2), size=VIA)
+    for u, num, r, k in STRAIGHT:
+        R.track(c.parts[u].net[str(num)], F, pad_at(fps, u, num), pad_at(fps, r, k), 0.15)
+    a, b = pad_at(fps, "U65", 14), pad_at(fps, "U65", 16)
+    R.polyline("3V3_S", F, [a, (a[0], a[1] + 0.35), (b[0], b[1] + 0.35), b], 0.2)
+
+
+# ---- ground vias
+class lifted:
+    """The ground net's own copper out of the router's grid while a batch of its vias is tried."""
+    def __init__(self, R):
+        self.R = R
+
+    def __enter__(self):
+        self.R.lift("GND")
+
+    def __exit__(self, *a):
+        self.R.drop("GND")
+
+
+def try_via(R, x, y, what="stitch"):
+    """A ground via at (x, y) if every layer has room for it. Only inside lifted(R)."""
+    k = R.g.k(x, y)
+    if not (-W / 2 + 0.7 < x < W / 2 - 0.7 and 0.7 < y < H - 0.7) or R.g.novia[k]:
+        return False
+    if any(R.g.g[(L, "via")][k] or R.g.keep[L][k] for L in range(GR.NL)):
+        return False
+    R.via("GND", x, y, size=VIA)
+    R.g.sub(R.items[-1].stamp)                          # lifted like the rest
+    bump(what)
+    return True
+
+
+def bus_vias(R):
+    """In the bus every ground via stands in the middle of a cell of the grid the lines run on (0.7 mm from a line on the
+    top, 0.65 mm from one on the bottom): at all four corners round a signal via, else on every other cell along a line."""
+    import busplan as BP
+    n = RP.BUS["tracks"]
+    sig = {(round(v[0], 2), round(v[1], 2)) for ln in RP.LINES for v in ln.vias}
+    done = set()
+
+    def cell(i, j):
+        if (i, j) not in done:
+            done.add((i, j))
+            try_via(R, (i + 0.5) * BP.PX, RP.Y_TRACK0 + (j + 0.5) * BP.PY, what="bus")
+    for x, y in sorted(sig):
+        i, j = round(x / BP.PX), round((y - RP.Y_TRACK0) / BP.PY)
+        if -1 <= j <= n and abs(x - i * BP.PX) < 0.01:
+            for a in (i - 1, i):
+                for b in (j - 1, j):
+                    cell(a, b)
+    for ln in RP.LINES:
+        if ln.what != "bus":
+            continue
+        for layer, pts in ln.segs:
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                if layer == "B.Cu" and abs(y1 - y0) < 1e-6:
+                    j = round((y0 - RP.Y_TRACK0) / BP.PY)
+                    for i in range(math.floor(min(x0, x1) / BP.PX), math.ceil(max(x0, x1) / BP.PX)):
+                        for b in (j - 1, j):
+                            if (i + b) % 2 == 0:
+                                cell(i, b)
+                elif layer == "F.Cu" and abs(x1 - x0) < 1e-6 and abs(y1 - y0) > 1.3:
+                    i = round(x0 / BP.PX)
+                    for j in range(math.floor((min(y0, y1) - RP.Y_TRACK0) / BP.PY), math.ceil((max(y0, y1) - RP.Y_TRACK0) / BP.PY)):
+                        for a in (i - 1, i):
+                            if (a + j) % 2 == 0 and -1 <= j <= n:
+                                cell(a, j)
+
+
+def fences(R):
+    """Ground vias down both sides of every other line, FENCE apart, wherever one fits."""
+    placed = []
+
+    def near(x, y, d=FENCE * 0.6):
+        return any(abs(a - x) < d and abs(b - y) < d and math.hypot(a - x, b - y) < d for a, b in placed)
+    for ln in RP.LINES:
+        for layer, pts in ln.segs:
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                L = math.hypot(x1 - x0, y1 - y0)
+                if L < 0.8:
+                    continue
+                ux, uy = (x1 - x0) / L, (y1 - y0) / L
+                m = max(1, round(L / FENCE))
+                for s in (-1, 1):
+                    for k in range(m):
+                        t = L * (k + 0.5) / m
+                        for dt, off in ((0, 0), (0.3, 0), (-0.3, 0), (0, 0.2), (0.6, 0), (-0.6, 0), (0, 0.4)):
+                            u, o = t + dt, FENCE_OFF + off
+                            x, y = x0 + ux * u - uy * s * o, y0 + uy * u + ux * s * o
+                            if near(x, y):
+                                break
+                            if try_via(R, x, y, what="fence"):
+                                placed.append((x, y))
+                                break
+
+
+def stitch(R, step=4.0, apart=3.2):
+    """The rest of the ground: a via wherever none is within `apart`, so that no plane pair or pour is left loose."""
+    cell = {}
+    for it in R.items:
+        if it.net == "GND" and it.plane:
+            x, y = R.g.pos(next(iter(next(iter(it.cells.values())))))
+            cell.setdefault((int(x // 4), int(y // 4)), []).append((x, y))
+    y = 2.5
+    while y < H:
+        x = -W / 2 + 2.5
+        while x < W / 2:
+            for dx, dy in ((0, 0), (0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8), (1.6, 0), (0, 1.6), (-1.6, 0), (0, -1.6)):
+                a, b = x + dx, y + dy
+                i, j = int(a // 4), int(b // 4)
+                if any(math.hypot(a - p, b - q) < apart for u in (i - 1, i, i + 1) for v in (j - 1, j, j + 1)
+                       for p, q in cell.get((u, v), ())):
+                    continue
+                if try_via(R, a, b, what="stitch"):
+                    cell.setdefault((i, j), []).append((a, b))
+                    break
+            x += step
+        y += step
+
+
+# ---- the controller: Raspberry Pi's core regulator, as GPiBridge built it
+def controller(R, fps):
+    d = json.load(open(os.path.join(HERE, "rpi_minimal", "regulator.json")))
+    c = CI.build()
+    ux, uy, _ = PL.P["U1"]
+    names = {}
+    u1 = c.parts["U1"]
+    for f in d["footprints"]:
+        if f["ref"] == "U1":
+            for num, theirs in f["pads"].items():
+                if u1.net.get(num):
+                    names[theirs] = u1.net[num]
+
+    def T(p):                                           # their frame to ours: U1 stands turned half round
+        return round(ux - p[0], 4), round(uy - p[1], 4)
+    for ref in ("C11", "C12", "C13", "L1", "R11"):
+        for pad in fps[ref].Pads():
+            pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+    for z in d["zones"]:
+        for lname in z["layers"]:
+            R.zone(names[z["net"]], pcbnew.F_Cu if lname == "F.Cu" else pcbnew.B_Cu, [T(p) for p in z["outline"]],
+                   priority=z["priority"] + 10, clearance=z["clearance"], min_width=z["min_width"],
+                   connect="solid" if z["pad_connection"] == 2 else "thermal")
+    for t in d["tracks"]:
+        R.track(names[t["net"]], F if t["layer"] == "F.Cu" else BK, T(t["start"]), T(t["end"]), t["width"])
+    for v in d["vias"]:
+        R.via(names[v["net"]], *T(v["at"]), size=(v["diameter"], v["drill"]))
+    for num, pts in (("52", [(0.4, -3.438), (0.4, -4.0), (-1.1, -5.5), (-1.1, -6.92)]),
+                     ("51", [(0.8, -3.438), (0.775, -3.463), (0.775, -4.101), (-0.1, -4.976), (-0.1, -6.92)])):
+        R.polyline(u1.net[num], F, [T(p) for p in pts], 0.15)
+    rings(R, u1, ux, uy, T)
+    escape(R, u1, ux, uy)
+
+
+# the controller's pins, upright: number -> (x, y) of the pad's centre (3.45 mm out, 0.4 mm apart)
+QFN60 = {}
+for _k in range(15):
+    QFN60[1 + _k] = (-3.45, -2.8 + 0.4 * _k)
+    QFN60[16 + _k] = (-2.8 + 0.4 * _k, 3.45)
+    QFN60[31 + _k] = (3.45, 2.8 - 0.4 * _k)
+    QFN60[46 + _k] = (2.8 - 0.4 * _k, -3.45)
+SMALL = (0.35, 0.2)
+
+
+def rings(R, u1, cx, cy, T):
+    """GPiBridge's two copper rings under the chip, round its ground pad: 1.1 V inside (to 2.2 mm from the centre), 3.3 V
+    outside it (to 2.8). The 1.1 V stubs cut the outer ring into three arcs; each has its own way to the 3.3 V pour."""
+    pt = {n: (cx - x, cy - y) for n, (x, y) in QFN60.items()}
+
+    def sq(r):
+        return [(cx - r, cy - r), (cx + r, cy - r), (cx + r, cy + r), (cx - r, cy + r)]
+    R.zone("1V1", pcbnew.F_Cu, sq(2.2), priority=13, clearance=0.15, min_width=0.2, connect="solid", item=False)
+    R.zone("3V3_D", pcbnew.F_Cu, sq(2.8), priority=11, clearance=0.15, min_width=0.15, connect="solid", item=False)
+
+    def rect_(net, x0, y0, x1, y1):
+        R._poly_item(net, F, [(cx + x0, cy + y0), (cx + x1, cy + y0), (cx + x1, cy + y1), (cx + x0, cy + y1)])
+    a, b = 1.85, 2.2
+    for q in ((-b, -b, b, -a), (-b, a, b, b), (-b, -b, -a, b), (a, -b, b, b)):
+        rect_("1V1", *q)
+    a, b, h = 2.35, 2.8, 0.25                           # h: half the cut a 0.2 mm stub makes, with its clearance
+    c6, c23, c39 = pt[6][1] - cy, pt[23][0] - cx, pt[39][1] - cy
+    for q in ((c23 + h, -b, b, -a), (a, -b, b, c6 - h), (a, c6 + h, b, b), (-b, a, b, b), (-b, c39 + h, -a, b),
+              (-b, -b, -a, c39 - h), (-b, -b, c23 - h, -a)):
+        rect_("3V3_D", *q)
+    for sx, sy in ((1, -1), (-1, -1), (1, 1)):
+        R.via("3V3_D", cx + 2.5 * sx, cy + 2.5 * sy, size=VIA)
+    for p in ((0.488, -2.15), (-2.15, -0.8)):
+        R.via("1V1", *T(p), size=(0.6, 0.25))
+
+    def inward(n, r):
+        x, y = pt[n]
+        if abs(x - cx) > abs(y - cy):
+            return cx + math.copysign(r, x - cx), y
+        return x, cy + math.copysign(r, y - cy)
+    for n in (1, 11, 20, 30, 38, 44, 45):
+        R.track("3V3_D", F, pt[n], inward(n, 2.575), 0.2)
+    for n in (6, 23, 39):
+        R.track("1V1", F, pt[n], inward(n, 2.025), 0.2)
+
+
+def escape(R, u1, cx, cy):
+    """The signal pins straight out to small vias in two rows, 0.4 mm apart, so that every line leaves on an inner layer."""
+    for n, (x, y) in QFN60.items():
+        net = u1.net.get(str(n))
+        if not net or net in ("GND", "3V3_D", "1V1", "XIN", "XOUT") or 46 <= n or n in (40, 41):
+            continue
+        r = 4.18 if n % 2 else 4.58
+        q = (math.copysign(r, x), y) if abs(x) > 3.4 else (x, math.copysign(r, y))
+        a, b = (cx - x, cy - y), (cx - q[0], cy - q[1])
+        R.track(net, F, a, b, 0.15)
+        R.via(net, *b, size=SMALL)
+    for r in ("C14", "C15", "C16"):                     # the 1.1 V capacitors' own vias, in their pads
+        x, y, a = PL.P[r]
+        dx, dy = RP.rot((-0.48, 0.0), a)
+        R.via("1V1", x + dx, y + dy, size=VIA)
+    # pins 40 and 41 (the buttons) leave between the capacitors
+    for n, ys in ((40, 0.825), (41, 1.875)):
+        x, y = QFN60[n]
+        p = [(cx - x, cy - y), (cx - 4.1, cy - y), (cx - 4.1, cy + ys), (cx - 6.6, cy + ys)]
+        net = u1.net[str(n)]
+        R.polyline(net, F, p, 0.15)
+        R.via(net, *p[-1], size=SMALL)
+
+
+# ---- planes and pours
+def supply_planes(R):
+    """In3: the RF side's 3.3 V over the whole board but two corners, which have the controller's and the synthesizer's."""
+    whole = [(-W / 2 + 0.5, 0.5), (W / 2 - 0.5, 0.5), (W / 2 - 0.5, H - 0.5), (-W / 2 + 0.5, H - 0.5)]
+    R.pours = [("3V3_RF", pcbnew.In3_Cu, whole, 1), ("3V3_S", pcbnew.In3_Cu, rect(SYNTH_BOX), 3),
+               ("3V3_D", pcbnew.In3_Cu, rect(LOGIC_BOX), 3)]
+    RT.PLANES.clear()
+    RT.PLANES["GND"] = None
+    RT.PLANES["3V3_S"] = rect(SYNTH_BOX, 0.4)
+    RT.PLANES["3V3_D"] = rect(LOGIC_BOX, 0.4)
+    RT.PLANES["3V3_RF"] = minus(whole)
+
+
+def rect(b, inset=0.0):
+    x0, y0, x1, y1 = b[0] + inset, b[1] + inset, b[2] - inset, b[3] - inset
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def minus(whole):
+    """The outline of the 3V3_RF pour less the two corners (both boxes reach the board's sides)."""
+    a, b = LOGIC_BOX, SYNTH_BOX
+    x0, y0, x1, y1 = whole[0][0], whole[0][1], whole[2][0], whole[2][1]
+    m = 0.4
+    return [(a[2] + m, y0), (x1, y0), (x1, b[1] - m), (b[0] - m, b[1] - m), (b[0] - m, b[3] + m), (x1, b[3] + m), (x1, y1),
+            (x0, y1), (x0, a[3] + m), (a[2] + m, a[3] + m)]
+
+
+def pours(board):
+    R = lay.R
+    whole = [(-W / 2, 0), (W / 2, 0), (W / 2, H), (-W / 2, H)]
+    for net, layer, pts, prio in R.pours:
+        R.zone(net, layer, pts, priority=prio, clearance=0.2, min_width=0.2, item=False, connect="solid", name=net)
+    for layer, clear, mw in ((pcbnew.In1_Cu, 0.2, 0.2), (pcbnew.In4_Cu, 0.2, 0.2), (pcbnew.In2_Cu, 0.2, 0.2),
+                             (pcbnew.F_Cu, 0.2, 0.15), (pcbnew.B_Cu, 0.2, 0.15)):
+        z = R.zone("GND", layer, whole, priority=0, clearance=clear, min_width=mw, item=False, name="GND " + board.GetLayerName(layer))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+    for fp in board.GetFootprints():                    # RF grounds join the pour solidly; the slow parts' pads get spokes
+        ref = fp.GetReference()
+        if ref in SOLID or ref[0] == "J" or ref[:2] in ("U1", "U2", "U3", "U4", "U5", "U6") and len(ref) == 3:
+            for p in fp.Pads():
+                p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+
+
+SOLID = set()
+
+
+def widths(net):
+    if net == "VBUS":
+        return 0.4
+    if net in ("3V3_D", "3V3_RF", "3V3_S", "1V1"):
+        return 0.3
+    return 0.15
+
+
+TOP = {0: 1.0, 1: 1.6, 2: 2.0, 3: 2.2}                   # local nets: on the top where they can be
+FIRST = ["XIN", "XOUT", "XO_12", "VREG_AVDD", "1V1", "QSPI_SS", "USB_CP", "USB_CM", "CC1", "CC2", "CP", "LF", "TUNE", "REFIN", "XO_R", "XO",
+         "RSET", "NF", "BF", "VREG"]
+
+
+def route_one(R, n, w, cost, local=False):
+    ok = R.route_net(n, w, layer_cost=cost, bbox_margin=12.0)
+    if not ok and w > 0.15:
+        R.failed.pop()
+        ok = R.route_net(n, 0.2 if w > 0.2 else 0.15, layer_cost=cost, bbox_margin=12.0)
+    if not ok and not local:
+        R.failed.pop()
+        ok = R.route_net(n, 0.15, layer_cost=cost)
+    if not ok:
+        print("   UNROUTED %s: %s" % R.failed[-1], flush=True)
+    return ok
+
+
+def plan(R, c):
+    """The nets the router lays: local ones (short, and those of FIRST) before the ground's and supplies' fan-out takes the
+    room round their pins; then the rest, supplies first, then by length."""
+    rf = {net_of(l) for l in RP.LINES}
+    local, rest = [], []
+    for n in c.nets:
+        if n == "GND" or len(c.nets[n]) < 2 or (n in rf and R.unrouted(n) == 0):
+            continue
+        pts = [PL.P[r] for r, _ in c.nets[n]]
+        span = max(p[0] for p in pts) - min(p[0] for p in pts) + max(p[1] for p in pts) - min(p[1] for p in pts)
+        supply = n in ("VBUS", "3V3_D", "3V3_RF", "3V3_S")
+        if supply:
+            rest.append((0, span, n))
+        elif n in FIRST or span < 11.0 or n in rf:
+            local.append((FIRST.index(n) if n in FIRST else 100 + span, n))
+        else:
+            rest.append((1, span, n))
+    return [n for _, n in sorted(local)], [n for _, _, n in sorted(rest)]
+
+
+def lay(board, fps, c, args):
+    import time
+    t0 = time.time()
+    R = lay.R = RT.Router(board, BD.P, BD.B, W, H, x0=-W / 2, y0=0.0)
+    supply_planes(R)
+    for x, y in PL.HOLES:                               # nothing under a screw's head or a standoff but the planes' ground
+        r = PL.HOLE_KEEP
+        for L in (F, IN2, BK, IN3):
+            for k in R.g._disc(x, y, r):
+                R.g.keep[L][k] = 1
+                R.g.novia[k] = 1
+    R.load_pads()
+    rf_lines(R)
+    launches(R, board)
+    for r in list(CI.JACK.values()) + ["U61", "U62", "U63", "U64", "U65"]:
+        SOLID.add(r)
+    for i in c.parts.values():
+        if i.block in ("ports", "trunk", "link", "source"):
+            SOLID.add(i.ref)
+    switch_copper(R, fps)
+    controller(R, fps)
+    register_copper(R, fps, c)
+    supply_copper(R, fps, c)
+    slow_chip_copper(R, fps, c)
+    print("planned: %d tracks, %d vias, %.0f s" % (R.n_tracks, R.n_vias, time.time() - t0))
+    with lifted(R):
+        bus_vias(R)
+    local, rest = plan(R, c)
+    if "--planned" not in args:
+        for n in local:
+            route_one(R, n, widths(n), TOP if widths(n) < 0.2 else stack.RAILS, local=True)
+        print("local nets: %d, %.0f s" % (len(local), time.time() - t0), flush=True)
+    for net in ("GND", "3V3_RF", "3V3_D", "3V3_S"):
+        n = R.fanout(net, width=0.2 if net == "GND" else 0.25, reach=1.8)
+        print("fan-out %s: %d vias" % (net, n))
+    if "--planned" not in args:
+        R.g.weight = 1.4
+        for n in rest:
+            t1 = time.time()
+            route_one(R, n, widths(n), stack.RAILS if widths(n) > 0.2 else stack.ANY)
+            if time.time() - t1 > 8:
+                print("      %s took %.0f s" % (n, time.time() - t1), flush=True)
+        print("routed: %d tracks, %d vias, %.0f s" % (R.n_tracks, R.n_vias, time.time() - t0))
+    with lifted(R):
+        fences(R)
+        stitch(R)
+    print("ground vias: %s; all vias %d; %.0f s" % (COUNT, R.n_vias, time.time() - t0))
+    left = {n: R.unrouted(n) for n in R.by_net if not n.startswith("<") and R.unrouted(n) and n != "GND"}
+    print("nets with unjoined pieces: %d %s" % (len(left), left))
+    return len(left) if "--planned" not in args else 0

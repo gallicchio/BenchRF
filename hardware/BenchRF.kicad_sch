@@ -1,0 +1,1501 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "a8bb761b-c38e-92c1-f282-15e2c60be7b5")
+	(paper "A3")
+	(title_block
+		(title "BenchRF: the sheets")
+		(date "2026-12-23")
+		(rev "A")
+		(company "Jason Gallicchio with Claude")
+		(comment 1 "Drawn by gen/sch_root.py: a view, not the source")
+		(comment 2 "Hardware CERN-OHL-P-2.0, software MIT")
+	)
+	(lib_symbols)
+	(text "extras switches X; expansion and AUX jacks."
+		(exclude_from_sim no)
+		(at 162.56 62.23 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0bbbb6c2-1b19-cd0f-728b-8bd4636d7ecd")
+	)
+	(text "SR_DAT, SR_CLK_MCU,"
+		(exclude_from_sim no)
+		(at 135.89 167.64 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "0cff4b39-758c-4474-8873-e2c04f334b4a")
+	)
+	(text "synthesizer; the flash that keeps the calibrations."
+		(exclude_from_sim no)
+		(at 27.94 163.83 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0fdf9eef-9204-b16d-4235-8f79293e0c51")
+	)
+	(text "RF, both ways,"
+		(exclude_from_sim no)
+		(at 270.51 105.41 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "116e362d-7023-2980-c040-473a5f8f5262")
+	)
+	(text "Two ADCs for the jacks' DC, the two detectors and two"
+		(exclude_from_sim no)
+		(at 297.18 161.29 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "15a7e5ac-54a9-fe41-f0c8-0b3208ec14a0")
+	)
+	(text "attenuator"
+		(exclude_from_sim no)
+		(at 135.89 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "2021e98a-c700-0921-1679-2496afede285")
+	)
+	(text "way, ESD diode, blocking capacitor, DC tap, jack."
+		(exclude_from_sim no)
+		(at 297.18 110.49 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2798e18d-cff9-b683-a7a8-d597446635c6")
+	)
+	(text "LINK4 to trunk_b"
+		(exclude_from_sim no)
+		(at 135.89 68.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "283147fb-aede-0133-200c-95b4b518b9ef")
+	)
+	(text "Board ports 1 to 4: standards and jacks"
+		(exclude_from_sim no)
+		(at 297.18 55.88 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "2fa62cc2-9860-f4b0-eb16-78583040e20f")
+	)
+	(text "A synthesizer, 23.5 MHz to 6 GHz, through a splitter"
+		(exclude_from_sim no)
+		(at 27.94 107.95 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3213795a-c0b3-cdf3-3794-d821557eb7c7")
+	)
+	(text "to all eight ports"
+		(exclude_from_sim no)
+		(at 270.51 59.69 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "32eb95b6-ce2e-4f31-00f1-ad5fc2ccf425")
+	)
+	(text "T1_P2 to X2_P1"
+		(exclude_from_sim no)
+		(at 270.51 68.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "3319dc14-93b4-222c-6802-5ba28f53e6be")
+	)
+	(text "RP2354A: USB, the switches' chain, the I2C bus, the"
+		(exclude_from_sim no)
+		(at 27.94 161.29 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "352f8883-ecf0-72e9-3c91-a69a0cf705a9")
+	)
+	(text "16 lines:"
+		(exclude_from_sim no)
+		(at 270.51 66.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "366a5a50-e1b8-653e-7759-6f24cca86748")
+	)
+	(text "detector on trunk 1."
+		(exclude_from_sim no)
+		(at 27.94 62.23 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "36942f2c-3f3a-5a01-e6bc-04f715c16071")
+	)
+	(text "The attenuator link and the power meter"
+		(exclude_from_sim no)
+		(at 27.94 55.88 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "3e50f17c-008c-8593-3ce2-df198d03e0ea")
+	)
+	(text "The controller, its flash and its buttons"
+		(exclude_from_sim no)
+		(at 27.94 157.48 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "3eeed4a2-1d8b-45f3-c8aa-12d07c133b24")
+	)
+	(text "Trigger in and out, 3.3 V logic through a Schmitt"
+		(exclude_from_sim no)
+		(at 297.18 209.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "40b66435-3d2b-0f65-6810-8b835d3cb2ba")
+	)
+	(text "link"
+		(exclude_from_sim no)
+		(at 135.89 59.69 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "4c28ecaf-0c95-8616-7a69-1c784799a610")
+	)
+	(text "each jack's DC"
+		(exclude_from_sim no)
+		(at 342.9 138.43 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4ec8d15e-8ac7-d448-78bf-c9bc4800d60e")
+	)
+	(text "Port switch, end switch, the standards that face each"
+		(exclude_from_sim no)
+		(at 297.18 107.95 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4f3d879c-dd9a-a635-a618-658942b17520")
+	)
+	(text "Board ports 5 to 8: standards and jacks"
+		(exclude_from_sim no)
+		(at 297.18 104.14 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "52228443-93bb-4336-0bb9-dc7923db4f45")
+	)
+	(text "An RGB LED beside each jack and one for status, on one"
+		(exclude_from_sim no)
+		(at 162.56 209.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "58b8a35b-04b0-9f87-0c49-0a692ed6cb97")
+	)
+	(text "T3_P1 to X4_P8"
+		(exclude_from_sim no)
+		(at 270.51 116.84 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "5c336db6-3e85-7fb6-7259-76d3d07ca0bf")
+	)
+	(text "The LEDs"
+		(exclude_from_sim no)
+		(at 162.56 205.74 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "5d125666-b9d6-2207-4fdf-622a710c54b6")
+	)
+	(text "Instruments 3 and 4: trunks, expansion, AUX"
+		(exclude_from_sim no)
+		(at 162.56 104.14 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "5d89a146-ec2b-f747-defc-a1bbdf445872")
+	)
+	(text "RF, both ways,"
+		(exclude_from_sim no)
+		(at 270.51 57.15 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "68144d22-a3e2-af04-85b3-23659b4c71d5")
+	)
+	(text "Thirteen 74HC595 in one chain: four control lines for"
+		(exclude_from_sim no)
+		(at 162.56 161.29 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "68ce7136-7951-beb3-0f84-47c88b4d9f89")
+	)
+	(text "BenchRF: 4 instrument ports to 8 board ports, 10 MHz to 6 GHz, 50 ohm"
+		(exclude_from_sim no)
+		(at 20.32 20.32 0)
+		(effects
+			(font
+				(size 2.5 2.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "71eb6eac-d0a7-1347-ef91-a76cc02cc967")
+	)
+	(text "The shift registers that set the switches"
+		(exclude_from_sim no)
+		(at 162.56 157.48 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "727a9bdd-5bd8-e253-7708-8cdd4527b3b7")
+	)
+	(text "LINK1, METER;"
+		(exclude_from_sim no)
+		(at 135.89 66.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "7aa3bdf2-631f-005d-ded0-4c9964970292")
+	)
+	(text "clock, data, latch"
+		(exclude_from_sim no)
+		(at 135.89 161.29 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "7c33b887-464e-f40a-31ac-d4fa4b45595e")
+	)
+	(text "way, ESD diode, blocking capacitor, DC tap, jack."
+		(exclude_from_sim no)
+		(at 297.18 62.23 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "91987f02-7fb3-1d06-573c-a144d2e37a8e")
+	)
+	(text "into trunk 4; a detector on the splitter's other arm."
+		(exclude_from_sim no)
+		(at 27.94 110.49 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "94d7863f-3914-29b3-5eab-60ead2661c39")
+	)
+	(text "USB and power"
+		(exclude_from_sim no)
+		(at 27.94 205.74 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "97964943-bbb8-1757-f94c-73566c9a96b9")
+	)
+	(text "USB-C, its ESD array, three 3.3 V regulators, the test"
+		(exclude_from_sim no)
+		(at 27.94 209.55 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9dad7683-0f03-f2df-31f1-2e19e3e6273e")
+	)
+	(text "to all eight ports"
+		(exclude_from_sim no)
+		(at 270.51 107.95 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "9db8ca25-da2e-ccf6-b993-0d27b4f79243")
+	)
+	(text "Instrument jacks, mode switches M, trunk switches T,"
+		(exclude_from_sim no)
+		(at 162.56 107.95 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a0cca80b-14f9-b3be-14ac-bf2489bd1dc6")
+	)
+	(text "Instruments 1 and 2: trunks, expansion, AUX"
+		(exclude_from_sim no)
+		(at 162.56 55.88 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "a43e46c2-b184-2da1-116c-937a5f1683e6")
+	)
+	(text "supplies; the temperature sensor; the I2C bus."
+		(exclude_from_sim no)
+		(at 297.18 163.83 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a6761581-f53d-ee40-9e78-3b7f6dc0bc9f")
+	)
+	(text "pads."
+		(exclude_from_sim no)
+		(at 27.94 212.09 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a6e83888-8c0f-ba28-e5f2-6a97ec47a2b5")
+	)
+	(text "The sheets stand in the order a signal takes, from the instruments on the left to the boards on the right. The same global label on two sheets is one net."
+		(exclude_from_sim no)
+		(at 20.32 27.94 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "a7ef50a4-0f5e-5c69-bcc9-b612d4987cd2")
+	)
+	(text "104 control lines to the 26 switches"
+		(exclude_from_sim no)
+		(at 208.28 138.43 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "aaaee40a-89ed-ee4b-f618-0f1b58ddc778")
+	)
+	(text "Instrument jacks, mode switches M, trunk switches T,"
+		(exclude_from_sim no)
+		(at 162.56 59.69 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "aca21b36-e751-c870-8f5f-435835c74b92")
+	)
+	(text "self-test tone"
+		(exclude_from_sim no)
+		(at 135.89 107.95 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "aea852a3-2d14-bcbb-5a4a-ad08b7995196")
+	)
+	(text "Two step attenuators between trunks 1 and 4; a log"
+		(exclude_from_sim no)
+		(at 27.94 59.69 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b3c2383b-fb36-936a-4ea9-845be38a369a")
+	)
+	(text "The DC voltages, the levels and the temperature"
+		(exclude_from_sim no)
+		(at 297.18 157.48 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "be8ab467-f82a-be39-0172-586b44910ed1")
+	)
+	(text "SOURCE"
+		(exclude_from_sim no)
+		(at 135.89 114.3 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "c651b884-39cd-ac1f-5800-32ab3a837153")
+	)
+	(text "16 lines:"
+		(exclude_from_sim no)
+		(at 270.51 114.3 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "cd16b9c3-dad6-511f-ad7a-408a9907f285")
+	)
+	(text "The self-test source and its detector"
+		(exclude_from_sim no)
+		(at 27.94 104.14 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "d328f45c-20bd-0b60-fdc3-27e261613da1")
+	)
+	(text "each of the 26 switches."
+		(exclude_from_sim no)
+		(at 162.56 163.83 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d7c39aca-7156-ea60-7675-a88c33c31b0d")
+	)
+	(text "buffer."
+		(exclude_from_sim no)
+		(at 297.18 212.09 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "de058534-81ca-ce22-46aa-42d5f35b9119")
+	)
+	(text "extras switches X; expansion and AUX jacks."
+		(exclude_from_sim no)
+		(at 162.56 110.49 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e5d4db9a-871f-efd0-7753-786e6f819425")
+	)
+	(text "The trigger input and output"
+		(exclude_from_sim no)
+		(at 297.18 205.74 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "e905a52a-e7f8-3d09-81cf-dc79871d4689")
+	)
+	(text "data wire."
+		(exclude_from_sim no)
+		(at 162.56 212.09 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f307315a-e066-d937-7c72-cafde5ef1579")
+	)
+	(text "SR_LATCH_MCU, SR_OE_N"
+		(exclude_from_sim no)
+		(at 135.89 170.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify bottom)
+		)
+		(uuid "fbcf0146-c504-b526-fa4a-733617bfa386")
+	)
+	(text "Port switch, end switch, the standards that face each"
+		(exclude_from_sim no)
+		(at 297.18 59.69 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fbdb701f-2921-0219-dfc0-91b06376fa74")
+	)
+	(polyline
+		(pts
+			(xy 203.2 144.78) (xy 203.2 129.54)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "08ac31e2-7bf8-0d25-77fd-e61b25157ede")
+	)
+	(polyline
+		(pts
+			(xy 156.21 162.56) (xy 157.48 163.83)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "28219353-7a48-7417-bee6-ed7aa38ec7c1")
+	)
+	(polyline
+		(pts
+			(xy 336.55 143.51) (xy 337.82 144.78)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "2d8c518a-cf95-1d0e-541c-c49755e3f2e3")
+	)
+	(polyline
+		(pts
+			(xy 248.92 110.49) (xy 292.1 110.49)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "2e3cace0-ed60-5161-b178-6351fd397091")
+	)
+	(polyline
+		(pts
+			(xy 250.19 109.22) (xy 248.92 110.49)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "30aa4d6a-faf2-acea-0b77-73ad5988b598")
+	)
+	(polyline
+		(pts
+			(xy 250.19 111.76) (xy 248.92 110.49)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "3356008d-3dc8-3069-5135-fcee52844ece")
+	)
+	(polyline
+		(pts
+			(xy 156.21 63.5) (xy 157.48 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "590fe512-ddbc-7beb-ed5c-befefb6639cf")
+	)
+	(polyline
+		(pts
+			(xy 115.57 63.5) (xy 114.3 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "5dc63273-3081-a6cf-1693-bff76f725f39")
+	)
+	(polyline
+		(pts
+			(xy 290.83 111.76) (xy 292.1 110.49)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "66c86f6e-b54e-58d8-49bc-1d7daefb7954")
+	)
+	(polyline
+		(pts
+			(xy 114.3 110.49) (xy 157.48 110.49)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "6d7c0c33-a0cc-183c-036f-63afc19113d9")
+	)
+	(polyline
+		(pts
+			(xy 248.92 62.23) (xy 292.1 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "72921717-7f35-e30c-dbb2-23552a80eb8e")
+	)
+	(polyline
+		(pts
+			(xy 290.83 60.96) (xy 292.1 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "75d64abf-526a-bf63-7456-a4646567a66f")
+	)
+	(polyline
+		(pts
+			(xy 290.83 109.22) (xy 292.1 110.49)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "7a3fd4c6-7624-af29-3d4c-73d213ed58c0")
+	)
+	(polyline
+		(pts
+			(xy 156.21 165.1) (xy 157.48 163.83)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "7ecbd7f6-6617-1f2f-2314-895618314a6a")
+	)
+	(polyline
+		(pts
+			(xy 292.1 110.49) (xy 248.92 110.49)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "8c51adb1-7309-b7e3-f476-7cf939d54f32")
+	)
+	(polyline
+		(pts
+			(xy 290.83 63.5) (xy 292.1 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "903ced90-7468-c42e-2a79-cdf20deaab45")
+	)
+	(polyline
+		(pts
+			(xy 292.1 62.23) (xy 248.92 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "93d3c030-4847-001e-e0f2-cb46bbb78712")
+	)
+	(polyline
+		(pts
+			(xy 201.93 130.81) (xy 203.2 129.54)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "9c1cefc4-32a8-977d-8ffd-b06f323b3ed2")
+	)
+	(polyline
+		(pts
+			(xy 157.48 62.23) (xy 114.3 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "9c2baa16-874f-c13e-867c-bdde86a2ac72")
+	)
+	(polyline
+		(pts
+			(xy 114.3 62.23) (xy 157.48 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "a0e80141-bb93-1414-ee3e-84330680dabe")
+	)
+	(polyline
+		(pts
+			(xy 156.21 60.96) (xy 157.48 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "a9a89b15-fd8c-62c7-1224-c55f97879e9e")
+	)
+	(polyline
+		(pts
+			(xy 156.21 109.22) (xy 157.48 110.49)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "b4e77dff-1a8b-d217-2b06-dccef7ce36fa")
+	)
+	(polyline
+		(pts
+			(xy 156.21 111.76) (xy 157.48 110.49)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "b5e3d4eb-e900-b317-9cf2-a2bdb21cc664")
+	)
+	(polyline
+		(pts
+			(xy 115.57 60.96) (xy 114.3 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "c12a070a-5c58-981b-f999-9c3f043ab707")
+	)
+	(polyline
+		(pts
+			(xy 337.82 129.54) (xy 337.82 144.78)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "c765c8e4-e60a-6330-ca56-aed30dacf8aa")
+	)
+	(polyline
+		(pts
+			(xy 339.09 143.51) (xy 337.82 144.78)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "d1e82890-6760-272b-0ffc-f1de8dbebafa")
+	)
+	(polyline
+		(pts
+			(xy 250.19 63.5) (xy 248.92 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "d5a92df9-37c3-5933-d3ba-f5a2db26c0ee")
+	)
+	(polyline
+		(pts
+			(xy 114.3 163.83) (xy 157.48 163.83)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "eeb480a8-1df3-f7bd-c18b-c4543546064a")
+	)
+	(polyline
+		(pts
+			(xy 204.47 130.81) (xy 203.2 129.54)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "f3ec7f74-9b44-c9be-83c5-7e7b991f2456")
+	)
+	(polyline
+		(pts
+			(xy 250.19 60.96) (xy 248.92 62.23)
+		)
+		(stroke
+			(width 0.4)
+			(type default)
+		)
+		(uuid "f58b1c4f-83be-e74a-db74-6ec72fe0f8fd")
+	)
+	(sheet
+		(at 294.64 200.66)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "186fe86d-018c-2458-cf51-fa1f4540f555")
+		(property "Sheetname" "trigger"
+			(at 294.64 199.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "trigger.kicad_sch"
+			(at 294.64 224.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "13")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 160.02 200.66)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "2dbefffc-ef2d-05fa-fa26-4f408a5d01a9")
+		(property "Sheetname" "leds"
+			(at 160.02 199.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "leds.kicad_sch"
+			(at 160.02 224.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "12")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 200.66)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "4bd67d4a-c39e-585b-98a0-93b2def9304c")
+		(property "Sheetname" "power"
+			(at 25.4 199.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 25.4 224.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "11")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 294.64 99.06)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5b1fcfab-8477-9f3b-4b48-0f1b0b11d453")
+		(property "Sheetname" "ports_b"
+			(at 294.64 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "ports_b.kicad_sch"
+			(at 294.64 123.19 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 50.8)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5e3f81da-9062-bd5f-5b6b-610911bceda2")
+		(property "Sheetname" "link"
+			(at 25.4 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "link.kicad_sch"
+			(at 25.4 74.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 160.02 152.4)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "97478655-5b3c-a70f-5908-7861fe8a60f3")
+		(property "Sheetname" "chain"
+			(at 160.02 151.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "chain.kicad_sch"
+			(at 160.02 176.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 152.4)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ace3025b-c6b4-584d-c3da-9c72c65c32ec")
+		(property "Sheetname" "controller"
+			(at 25.4 151.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "controller.kicad_sch"
+			(at 25.4 176.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "10")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 294.64 152.4)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ba69102a-8c2d-55b4-a441-4b5ab6a5a64f")
+		(property "Sheetname" "sense"
+			(at 294.64 151.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sense.kicad_sch"
+			(at 294.64 176.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "9")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 160.02 50.8)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c3afc0ba-523f-a264-d6fe-60cfab024518")
+		(property "Sheetname" "trunk_a"
+			(at 160.02 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "trunk_a.kicad_sch"
+			(at 160.02 74.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 294.64 50.8)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "e42c7645-e6ab-2d2c-6c10-ac124c0accbe")
+		(property "Sheetname" "ports_a"
+			(at 294.64 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "ports_a.kicad_sch"
+			(at 294.64 74.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 99.06)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "e929f25f-0811-7ff4-1d2b-bde00aa95e40")
+		(property "Sheetname" "source"
+			(at 25.4 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "source.kicad_sch"
+			(at 25.4 123.19 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 160.02 99.06)
+		(size 86.36 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "eea6bc32-769f-058b-00ed-239a9fb287ff")
+		(property "Sheetname" "trunk_b"
+			(at 160.02 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "trunk_b.kicad_sch"
+			(at 160.02 123.19 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BenchRF"
+				(path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

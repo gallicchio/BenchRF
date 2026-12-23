@@ -1,41 +1,44 @@
 """Which RP2354A pin does what: the one source of truth. The circuit, the schematic and the firmware's header
 (firmware/src/board_pins.h, written by gen/firmware_tables.py) are made from this table.
 
-The groups follow the board: the controller stands in the north-west corner, so the lines to the switch row leave on
-one side and those of the synthesizer (north-east) and the link on another. Order within a group is free: the router's.
+The groups follow the board: the controller stands in the west, turned half round, so that pins 2 to 15 face east. Order
+within a group is free: the router's. Fixed by the chip: SPI0 on 20 to 23, I2C0 on 12 and 13 (RP2350 data sheet, GPIO
+function table).
 """
 # GPIO -> (net, what it is)
 GPIO = {
-    0: ("TRIG_IN", "trigger in, after its Schmitt buffer"),
-    1: ("TRIG_OUT", "trigger out, to its buffer"),
-    2: ("FL_SCK", "SPI0 SCK: the calibration flash"),
-    3: ("FL_MOSI", "SPI0 TX"),
-    4: ("FL_MISO", "SPI0 RX"),
-    5: ("FL_CS_N", "the flash's select, low = active"),
-    6: ("BTN_PORT", "button, low = pressed: steps the port"),
-    7: ("BTN_STATE", "button, low = pressed: steps that port's state"),
-    8: ("LED_DAT", "one-wire data to the 23 LEDs"),
-    9: ("SR_RD", "the last shift register's output: the chain read back"),
-    10: ("SR_CLK", "shift clock"),
-    11: ("SR_DAT", "shift data"),
-    12: ("SR_LATCH", "rising edge: every switch takes its new setting at once"),
-    13: ("SR_OE_N", "low lets the shift registers drive; 10 k up, so blank = every port terminated"),
-    14: ("RF_CLK", "the two step attenuators' clock"),
-    15: ("RF_DAT", "the two step attenuators' data, LSB first"),
-    16: ("SDA", "I2C0: the two ADCs and the temperature sensor"),
-    17: ("SCL", "I2C0"),
-    18: ("ATT1_LE", "attenuator 1's latch"),
-    19: ("ATT2_LE", "attenuator 2's latch"),
-    20: ("SYN_PWR_EN", "high powers the synthesizer and its oscillator; low at reset"),
-    21: ("SYN_CLK", "synthesizer clock; low whenever its supply is off"),
-    22: ("SYN_DAT", "synthesizer data; low whenever its supply is off"),
-    23: ("SYN_LE", "synthesizer latch; low whenever its supply is off"),
-    24: ("SYN_CE", "synthesizer chip enable"),
-    25: ("SYN_RFEN", "synthesizer output enable"),
-    26: ("SYN_LD", "synthesizer lock detect"),
-    27: ("SYN_MUX", "synthesizer register read-back"),
-    28: ("GP28", "spare, on a test pad"),
-    29: ("GP29", "spare, on a test pad"),
+    # the east side, bottom to top: across the board to the synthesizer (north-east) and the link (south, middle)
+    0: ("RF_CLK", "the two step attenuators' clock"),
+    1: ("RF_DAT", "the two step attenuators' data, LSB first"),
+    2: ("ATT1_LE", "attenuator 1's latch"),
+    3: ("ATT2_LE", "attenuator 2's latch"),
+    4: ("SR_RD", "the last shift register's output: the chain read back"),
+    5: ("SYN_CLK", "synthesizer clock; low whenever its supply is off"),
+    6: ("SYN_DAT", "synthesizer data; low whenever its supply is off"),
+    7: ("SYN_LE", "synthesizer latch; low whenever its supply is off"),
+    8: ("SYN_CE", "synthesizer chip enable; low whenever its supply is off"),
+    9: ("SYN_RFEN", "synthesizer output enable; low whenever its supply is off"),
+    10: ("SYN_LD", "synthesizer lock detect"),
+    11: ("SYN_MUX", "synthesizer register read-back"),
+    # the north side: the switch chain, the I2C bus and the LEDs
+    12: ("SDA", "I2C0: the two ADCs and the temperature sensor"),
+    13: ("SCL", "I2C0"),
+    14: ("SR_CLK", "shift clock"),
+    15: ("SR_DAT", "shift data"),
+    16: ("SR_LATCH", "rising edge: every switch takes its new setting at once"),
+    17: ("SR_OE_N", "low lets the shift registers drive; 10 k up, so blank = every port terminated"),
+    18: ("LED_DAT", "one-wire data to the 23 LEDs"),
+    # the west side: flash, trigger, buttons
+    19: ("SYN_PWR_EN", "high powers the synthesizer and its oscillator; low at reset"),
+    20: ("FL_MISO", "SPI0 RX: the calibration flash"),
+    21: ("FL_CS_N", "the flash's select, low = active"),
+    22: ("FL_SCK", "SPI0 SCK"),
+    23: ("FL_MOSI", "SPI0 TX"),
+    24: ("TRIG_IN", "trigger in, after its Schmitt buffer"),
+    25: ("TRIG_OUT", "trigger out, to its buffer"),
+    26: ("BTN_PORT", "button, low = pressed: steps the port"),
+    27: ("BTN_STATE", "button, low = pressed: steps that port's state"),
+    # 28 and 29 are spare, and not brought out: their pins stand behind the 1.1 V and 3.3 V capacitors
 }
 NET = {g: n for g, (n, _) in GPIO.items()}
 GPIO_OF = {n: g for g, n in NET.items()}

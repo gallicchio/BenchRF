@@ -1,0 +1,586 @@
+{
+  "meta": {
+    "filename": "BenchRF.kicad_pro",
+    "version": 3
+  },
+  "board": {
+    "design_settings": {
+      "defaults": {},
+      "rules": {
+        "min_clearance": 0.127,
+        "min_track_width": 0.127,
+        "min_via_diameter": 0.35,
+        "min_through_hole_diameter": 0.2,
+        "min_via_annular_width": 0.075,
+        "min_microvia_diameter": 0.3,
+        "min_microvia_drill": 0.1,
+        "min_hole_clearance": 0.2,
+        "min_hole_to_hole": 0.25,
+        "min_silk_clearance": 0.0,
+        "min_text_height": 0.8,
+        "min_text_thickness": 0.15,
+        "min_copper_edge_clearance": 0.3,
+        "min_connection": 0.127,
+        "solder_mask_clearance": 0.0,
+        "solder_mask_min_width": 0.0
+      },
+      "rule_severities": {
+        "silk_over_copper": "error",
+        "silk_overlap": "error",
+        "silk_edge_clearance": "error",
+        "text_height": "error",
+        "text_thickness": "error",
+        "copper_edge_clearance": "error",
+        "holes_co_located": "error",
+        "solder_mask_bridge": "error",
+        "courtyards_overlap": "error",
+        "duplicate_footprints": "error",
+        "missing_footprint": "error",
+        "extra_footprint": "error",
+        "unresolved_variable": "error",
+        "net_conflict": "error",
+        "invalid_outline": "error",
+        "malformed_outline": "error",
+        "through_hole_pad_without_hole": "error",
+        "lib_footprint_mismatch": "error",
+        "lib_footprint_issues": "ignore",
+        "footprint_symbol_mismatch": "ignore",
+        "footprint_type_mismatch": "ignore",
+        "padstack": "ignore",
+        "isolated_copper": "warning"
+      },
+      "drc_exclusions": []
+    }
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "track_width": 0.15,
+        "clearance": 0.127,
+        "via_diameter": 0.45,
+        "via_drill": 0.25,
+        "diff_pair_width": 0.15,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.15,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "tuning_profile": ""
+      },
+      {
+        "name": "Power",
+        "track_width": 0.3,
+        "clearance": 0.127,
+        "via_diameter": 0.45,
+        "via_drill": 0.25,
+        "diff_pair_width": 0.3,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.2,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "tuning_profile": ""
+      },
+      {
+        "name": "RF50",
+        "track_width": 0.32,
+        "clearance": 0.127,
+        "via_diameter": 0.45,
+        "via_drill": 0.25,
+        "diff_pair_width": 0.32,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.2,
+        "bus_width": 12,
+        "wire_width": 6,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "tuning_profile": ""
+      }
+    ],
+    "netclass_patterns": [
+      {
+        "netclass": "Power",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "3V3_D"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "3V3_RF"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "3V3_S"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "1V1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "AJ1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "AJ4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "AP1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "AP4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BJ1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BJ2"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BJ3"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BJ4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BJ5"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BJ6"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BJ7"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BJ8"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BP1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BP2"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BP3"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BP4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BP5"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BP6"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BP7"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "BP8"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "EP1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "EP2"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "EP3"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "EP4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "EP5"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "EP6"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "EP7"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "EP8"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "IJ1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "IJ2"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "IJ3"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "IJ4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "IP1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "IP2"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "IP3"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "IP4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "LINK1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "LINK4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "LINKM"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "METER"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "METER_IN"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "METER_PAD"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "REFL"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "REFL_IN"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "REFL_PAD"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "SOURCE"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "SRC_A"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "SRC_STAR"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T1_P2"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T1_P3"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T1_P4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T1_P5"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T1_P6"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T1_P7"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T1_P8"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T1_X1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T2_P2"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T2_P3"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T2_P4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T2_P5"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T2_P6"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T2_P7"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T2_P8"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T2_X2"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T3_P1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T3_P2"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T3_P3"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T3_P4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T3_P5"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T3_P6"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T3_P7"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T3_X3"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T4_P1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T4_P2"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T4_P3"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T4_P4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T4_P5"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T4_P6"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T4_P7"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "T4_X4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "THRU12"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "THRU34"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "THRU56"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "THRU78"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "TM1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "TM4"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "X1_P1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "X2_P1"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "X3_P8"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "X4_P8"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XJ1A"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XJ1B"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XJ2A"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XJ2B"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XJ3A"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XJ3B"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XJ4A"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XJ4B"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XP1A"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XP1B"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XP2A"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XP2B"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XP3A"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XP3B"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XP4A"
+      },
+      {
+        "netclass": "RF50",
+        "pattern": "XP4B"
+      }
+    ],
+    "meta": {
+      "version": 4
+    }
+  },
+  "schematic": {
+    "meta": {
+      "version": 1
+    },
+    "erc": {
+      "rule_severities": {}
+    }
+  },
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "pcbnew": {
+    "last_paths": {},
+    "page_layout_descr_file": ""
+  },
+  "sheets": [],
+  "text_variables": {
+    "REV": "A",
+    "DATE": "2026-12-23"
+  }
+}

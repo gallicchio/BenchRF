@@ -19,6 +19,6 @@ BODY_LEN = 9.52                        # behind the flange's face
 GAP_PAD = PITCH - (PAD_W + GPAD_W) / 2  # 1.27 mm: the top pour's gap beside the centre pad (the layout's)
 VOID_LAYERS = tuple(stack.INNER)       # every inner layer voided under the pad: its reference is then B.Cu's pour
 VOID_W, VOID_LEN = 3.0, PAD_LEN
-TAPER = 0.25                           # pad to line; decided by sim/launch/endlaunch.py (see its README)
+TAPER = 0.25                           # pad to line: 22.5 dB or better to 6 GHz; at 0.6 mm only 17.5 (sim/launch/README.md)
 GND_VIAS_X = (0.9, 2.1, 3.3)           # down each ground pad, distance from the edge
 STUB = 0.3                             # the line's start beyond the taper, for the router to meet

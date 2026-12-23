@@ -1,0 +1,97 @@
+{
+  "$schema": "https://schemas.kicad.org/erc.v1.json",
+  "coordinate_units": "mm",
+  "date": "2026-12-23T00:00:00",
+  "ignored_checks": [
+    {
+      "description": "Global label only appears once in the schematic",
+      "key": "single_global_label"
+    },
+    {
+      "description": "Four connection points are joined together",
+      "key": "four_way_junction"
+    },
+    {
+      "description": "SPICE model issue",
+      "key": "simulation_model_issue"
+    },
+    {
+      "description": "Assigned footprint doesn't match footprint filters",
+      "key": "footprint_filter"
+    }
+  ],
+  "included_severities": [
+    "error",
+    "warning",
+    "exclusion"
+  ],
+  "kicad_version": "10.0.7",
+  "sheets": [
+    {
+      "path": "/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5",
+      "violations": []
+    },
+    {
+      "path": "/trunk_a/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/c3afc0ba-523f-a264-d6fe-60cfab024518",
+      "violations": []
+    },
+    {
+      "path": "/trunk_b/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/eea6bc32-769f-058b-00ed-239a9fb287ff",
+      "violations": []
+    },
+    {
+      "path": "/ports_a/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/e42c7645-e6ab-2d2c-6c10-ac124c0accbe",
+      "violations": []
+    },
+    {
+      "path": "/ports_b/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/5b1fcfab-8477-9f3b-4b48-0f1b0b11d453",
+      "violations": []
+    },
+    {
+      "path": "/link/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/5e3f81da-9062-bd5f-5b6b-610911bceda2",
+      "violations": []
+    },
+    {
+      "path": "/source/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/e929f25f-0811-7ff4-1d2b-bde00aa95e40",
+      "violations": []
+    },
+    {
+      "path": "/chain/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/97478655-5b3c-a70f-5908-7861fe8a60f3",
+      "violations": []
+    },
+    {
+      "path": "/sense/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/ba69102a-8c2d-55b4-a441-4b5ab6a5a64f",
+      "violations": []
+    },
+    {
+      "path": "/controller/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/ace3025b-c6b4-584d-c3da-9c72c65c32ec",
+      "violations": []
+    },
+    {
+      "path": "/power/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c",
+      "violations": []
+    },
+    {
+      "path": "/leds/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/2dbefffc-ef2d-05fa-fa26-4f408a5d01a9",
+      "violations": []
+    },
+    {
+      "path": "/trigger/",
+      "uuid_path": "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/186fe86d-018c-2458-cf51-fa1f4540f555",
+      "violations": []
+    }
+  ],
+  "source": "../BenchRF.kicad_sch"
+}

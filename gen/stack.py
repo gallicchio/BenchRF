@@ -34,3 +34,10 @@ LINE_LOSS = {1e9: 0.0055, 3e9: 0.0143, 6e9: 0.0266}   # dB/mm, from the same sol
 LINE_EEFF = 3.15                                      # sim/em_lib/stacks.py, eeff_outer
 
 VIA_D, VIA_DRILL = 0.45, 0.25                         # the RF through via and the ground stitching
+
+# ---- the grid router's view (gen/router.py): its layers by index, and what a horizontal and a vertical step cost on each
+ROUTE = ["F.Cu", "In2.Cu", "B.Cu", "In3.Cu"]
+POWER = 3                                             # In3 carries the 3.3 V pour of the RF side
+DIR_PENALTY = {0: (1.0, 1.0), 1: (1.0, 1.15), 2: (1.15, 1.0), 3: (1.15, 1.0)}
+ANY = {0: 1.5, 1: 1.0, 2: 1.6, 3: 1.7}                # control lines: In2 first, In3 where they must cross
+RAILS = {0: 1.6, 1: 1.0, 2: 1.4, 3: 1.4}

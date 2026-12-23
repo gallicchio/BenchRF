@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "BenchRF") (type "KiCad") (uri "${KIPRJMOD}/lib/BenchRF.kicad_sym") (options "") (descr "Every symbol this board uses; written by gen/draw.py"))
+)

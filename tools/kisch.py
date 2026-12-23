@@ -53,6 +53,11 @@ def g(v):
     return "%.4f" % snap(v)
 
 
+def fine(v):
+    """A field's place: text needs no grid, and on it a reference and a value one step apart touch each other."""
+    return "%.4f" % round(float(v), 2)
+
+
 def wrap(text, width=60):
     out = []
     for para in str(text).split("\n"):
@@ -344,7 +349,7 @@ def make_box(lib_id, units, ref="U", value=None, keywords=""):
     return SYMS.define(lib_id, "\n".join(out))
 
 
-POWER_LIB = "GPiBridge"
+POWER_LIB = "BenchRF"
 HIDDEN_RAIL_NAMES = {"GND"}       # a ground glyph needs no caption
 
 
@@ -519,7 +524,8 @@ class Sch:
             w, h = h, w
         jx = "left" if "left" in justify else "right" if "right" in justify else "center"
         x0 = x if jx == "left" else x - w if jx == "right" else x - w / 2
-        y0 = y - h if "bottom" in justify or justify in ("left", "right") else y if "top" in justify else y - h / 2
+        # neither "bottom" nor "top": KiCad centres the text on its anchor (a flag's name lies on its wire's line)
+        y0 = y - h if "bottom" in justify else y if "top" in justify else y - h / 2
         self.texts.append((x0, y0, x0 + w, y0 + h, s))
 
     def text(self, x, y, s, size=1.27, bold=False, italic=False, justify="left bottom", rot=0):
@@ -581,19 +587,22 @@ class Sch:
         self.items.append((bx0, by0, bx1, by1, ref or lib_id))
         # KiCad draws a field with (symbol rotation + field angle) == 180 mirrored,
         # which swaps left and right justification; pre-swap so that "left" is left
-        flip = ((rot % 360) + fang) % 360 == 180
+        flip = turned = ((rot % 360) + fang) % 360 == 180
+        # a mirrored symbol turns its fields' justification about on one axis only (y: left and right; x: up and down)
         if mirror == "y":
             flip = not flip
+        if mirror == "x":
+            turned = not turned
         j_eff = {"left": "right", "right": "left"}.get(justify, justify) if flip else justify
-        below, above = ("top", "bottom") if flip else ("bottom", "top")   # "bottom" = text sits above its anchor
+        below, above = ("top", "bottom") if turned else ("bottom", "top")   # "bottom" = text sits above its anchor
         jh = "" if j_eff == "center" else j_eff + " "
         if ref_at is None:
-            ref_at = (bx0, by0 - 0.6)
+            ref_at = (bx0, by0 - 1.27)
             rjust = ("right" if flip else "left") + " " + below
         else:
             rjust = jh + below
         if val_at is None:
-            val_at = (bx0, by1 + 0.6)
+            val_at = (bx0, by1 + 1.27)
             vjust = ("right" if flip else "left") + " " + above
         else:
             vjust = jh + above
@@ -601,7 +610,7 @@ class Sch:
 
         def prop(name, v, at, just, hide=False, size=fsize):
             props.append('\t\t(property %s %s (at %s %s %d) %s)'
-                         % (q(name), q(v), g(at[0]), g(at[1]), fang, _eff(size, hide=hide, justify=just)))
+                         % (q(name), q(v), fine(at[0]), fine(at[1]), fang, _eff(size, hide=hide, justify=just)))
         prop("Reference", ref or "#U", ref_at, rjust, hide=hide_ref)
         prop("Value", value, val_at, vjust, hide=hide_value)
         prop("Footprint", footprint, (x, y), "left", hide=True)
@@ -666,8 +675,11 @@ class Sch:
             vy = y
             vx = x + (1 if rot == 90 else -1) * (4.6 if down else 3.4)
             vjust = "right"
+        turn = rot                                      # the symbol's own angle: a rail's arrow is drawn upward where a ground
+        if rot in (90, 270) and not down:               # is drawn downward, so it takes the opposite quarter turn to point away
+            turn, vjust = 360 - rot, "left"             # from its pin (it lay over the pin and its number)
         # a field's angle is drawn relative to the symbol's: turn the name back to horizontal
-        fang = (-rot) % 360
+        fang = (-turn) % 360
         if fang >= 180:
             fang -= 180
         self.body.append(
@@ -680,13 +692,16 @@ class Sch:
             '\t\t(property "Description" "" (at %s %s 0) %s)\n'
             '\t\t(pin "1" (uuid %s))\n'
             '\t\t(instances (project %s (path %s (reference "#PWR") (unit 1)))))'
-            % (q(lib_id), g(x), g(y), rot, q(u), g(x), g(y), _eff(hide=True), q(net), g(vx), g(vy), fang,
+            % (q(lib_id), g(x), g(y), turn, q(u), g(x), g(y), _eff(hide=True), q(net), g(vx), g(vy), fang,
                _eff(1.27, hide=net in HIDDEN_RAIL_NAMES, justify=vjust), g(x), g(y), _eff(hide=True), g(x), g(y), _eff(hide=True),
                g(x), g(y), _eff(hide=True), q(self._u("pwp", net, x, y)), q(self.project), q(self.inst_path)))
         w = text_w(net)
         if net not in HIDDEN_RAIL_NAMES:
             x0 = vx if rot == 90 else vx - w if rot == 270 else vx - w / 2
             self.texts.append((x0, vy - 0.9, x0 + w, vy + 0.9, net))
+            dx, dy = {0: (0, -1), 90: (1, 0), 180: (0, 1), 270: (-1, 0)}[rot % 360]    # the arrow, 2.54 long
+            self.items.append((min(x, x + 2.54 * dx) - 0.76 * abs(dy), min(y, y + 2.54 * dy) - 0.76 * abs(dx),
+                               max(x, x + 2.54 * dx) + 0.76 * abs(dy), max(y, y + 2.54 * dy) + 0.76 * abs(dx), "#flag " + net))
         elif rot in (90, 270):
             self.items.append((min(x, x + (2.6 if rot == 90 else -2.6)), y - 1.27,
                                max(x, x + (2.6 if rot == 90 else -2.6)), y + 1.27, "#gnd"))

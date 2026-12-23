@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """The toolbox the sheets are drawn with: hand-arranged drawings of the model.
 
-After CostasLink-PYNQ-Z2's gen/sch_util.py and gen/sch_blocks.py, which drew that board's sheets the way Jason
-asked for over many prompts (CLAUDE_PCB.md section 4): the signal left to right on wires, a series part lying on
-its line, a shunt hanging from its node, each supply pin's capacitors at the pin, a note under each chip saying
-what it is and what it is for. On that board the drawing was the source of the circuit. Here the model is
-(gen/blocks.py), so every helper takes a part's REFERENCE and draws that part of the model: its value, footprint
-and nets are looked up, never typed. What is drawn is then compared with the model twice: by check() here, at
-once and with coordinates, and by KiCad's own netlist of the saved sheets (gen/draw.py).
+From CostasLink-FMC's gen/sch.py, where the circuit is a model as it is here (gen/circuit.py) and the drawing is a view
+of it: the signal left to right on wires, a series part lying on its line, a shunt hanging from its node, each supply
+pin's capacitors at the pin, a note under each chip saying what it is and what it is for. Every helper takes a part's
+REFERENCE and draws that part of the model: its value, footprint and nets are looked up, never typed. What is drawn is
+then compared with the model twice: by check() here, at once and with coordinates, and by KiCad's own netlist of the
+saved sheets (gen/draw.py).
 
 A sheet module calls begin(), places chips with chip(), two-pin parts with H(), V(), down(), up() and ser(), draws
 wires with W(), names nets with port() and tag(), writes notes with note() and about(), and ends with done().
@@ -26,9 +25,10 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import kisch                                                            # noqa: E402
 from kisch import _hdr, _pin, _rect, _poly                              # noqa: E402
+import board_info as BI                                                 # noqa: E402
 from model import PWR, GND, IN, OUT, IO, OD, PAS, ANA, NC, LVDS_IN, LVDS_OUT   # noqa: E402
 
-NAME = "CostasLink-FMC"
+NAME = BI.NAME
 G = 2.54
 NOTE = (255, 255, 194)          # yellow: explanation
 SIG = (214, 236, 255)           # blue: what is on the wire
@@ -36,21 +36,15 @@ ETYPE = {PWR: "power_in", GND: "power_in", IN: "input", LVDS_IN: "input", OUT: "
          IO: "bidirectional", OD: "open_collector", PAS: "passive", ANA: "passive", NC: "no_connect"}
 SHAPE = {IN: "input", LVDS_IN: "input", OUT: "output", LVDS_OUT: "output", IO: "bidirectional", OD: "output"}
 # KiCad's own two-pin symbols, copied into the project's library under the project's name
-STOCK_FROM = {"R": "Device:R", "C": "Device:C", "L": "Device:L", "FB": "Device:FerriteBead", "D": "Device:D",
-              "LED": "Device:LED", "TH": "Device:Thermistor_NTC", "J": "Connector:Conn_Coaxial"}
+# (every two-pin D here is a two-way ESD diode, so it is drawn as one)
+STOCK_FROM = {"R": "Device:R", "C": "Device:C", "L": "Device:L", "D": "Device:D_TVS", "J": "Connector:Conn_Coaxial",
+              "TP": "Connector:TestPoint"}
 STOCK = {k: "%s:%s" % (NAME, v.split(":")[1]) for k, v in STOCK_FROM.items()}
+STOCK["SW"] = NAME + ":Button"                              # drawn by define_button()
 FOOT = {("R", "0402"): "Resistor_SMD:R_0402_1005Metric", ("R", "0603"): "Resistor_SMD:R_0603_1608Metric",
         ("C", "0402"): "Capacitor_SMD:C_0402_1005Metric", ("C", "0603"): "Capacitor_SMD:C_0603_1608Metric",
-        ("C", "0805"): "Capacitor_SMD:C_0805_2012Metric", ("C", "1206"): "Capacitor_SMD:C_1206_3216Metric",
-        ("FB", "0603"): "Inductor_SMD:L_0603_1608Metric", ("FB", "0402"): "Inductor_SMD:L_0402_1005Metric",
-        ("L", "0402"): "Inductor_SMD:L_0402_1005Metric", ("L", "0603"): "Inductor_SMD:L_0603_1608Metric",
-        ("L", "4020"): "Inductor_SMD:L_Changjiang_FNR4020S",       # a shielded 4 x 4 x 2 mm power inductor
-        ("D", "SMA"): "Diode_SMD:D_SMA", ("D", "SOD-123F"): "Diode_SMD:D_SOD-123F", ("D", "SOD-123"): "Diode_SMD:D_SOD-123",
-        ("L", "1008"): "Inductor_SMD:L_1008_2520Metric",
-        ("R", "0805"): "Resistor_SMD:R_0805_2012Metric", ("R", "1206"): "Resistor_SMD:R_1206_3216Metric",
-        ("LED", "0603"): "LED_SMD:LED_0603_1608Metric",
-        ("TH", "0402"): "Resistor_SMD:R_0402_1005Metric"}
-POLAR = ("D", "LED")            # two-pin parts that are not the same either way round
+        ("C", "0805"): "Capacitor_SMD:C_0805_2012Metric", ("C", "1206"): "Capacitor_SMD:C_1206_3216Metric"}
+POLAR = ("D",)                  # two-pin parts drawn with pin 1 on the model's pin-1 net (KiCad's symbol lies down)
 
 S = None                        # the kisch.Sch being drawn
 M = None                        # the model
@@ -61,7 +55,7 @@ WIRE_ORIGIN = {}                # (x0, y0, x1, y1) -> "file:line" of the call th
 GLABELS = []                    # (x, y, name) of this sheet's global labels
 PLACED = {}                     # reference -> its handle, this sheet
 SOURCES = set()                 # (part type's value, pin name): a regulator's output, drawn as a power output
-TRISTATE = {("LMG1025-Q1", "OUTH")}
+TRISTATE = set()
 UNIT_OF = {}
 SIDE_OF = {}
 ARR = {}                        # a part type's value -> how its symbol is arranged (gen/sch_sym.py fills it)
@@ -83,9 +77,8 @@ def lib_id(ptype):
     return "%s:%s" % (NAME, re.sub(r"[^A-Za-z0-9_+.-]", "_", ptype.value))
 
 
-# nodes behind a ferrite that read as rails of their own and are drawn with a rail's flag (the others the model
-# calls "derived" are a chip's bias node or an amplifier's output: wires)
-FLAG_AS_RAIL = {"5V5_GB_RX", "5V5_GB_TX", "12V_PA", "JACK_IN"}
+# nets that are not rails of the model but read as one, drawn with a flag: the controller's own core supply
+FLAG_AS_RAIL = {"1V1"}
 
 
 def is_supply(net):
@@ -93,14 +86,8 @@ def is_supply(net):
 
 
 # ---- symbols ----------------------------------------------------------------------------------------------------------
-# Pins whose direction this design fixes: the eight-bit translator's DIR pins are strapped A to B, so its A side is
-# inputs (D+2 grounds three of them: bidirectional pins on ground were ERC warnings) and its B side outputs
-FIXED_DIR = {("SN74AXC8T245", "A%d" % k): "input" for k in range(1, 9)}
-FIXED_DIR.update({("SN74AXC8T245", "B%d" % k): "output" for k in range(1, 9)})
-
-
 def _etype(ptype, p, src):
-    et = "tri_state" if (ptype.value, p.name) in TRISTATE else FIXED_DIR.get((ptype.value, p.name), ETYPE[p.kind])
+    et = "tri_state" if (ptype.value, p.name) in TRISTATE or (p.kind == OUT and p.spec.get("hiz")) else ETYPE[p.kind]
     if (ptype.value, p.name) in SOURCES:
         et = "passive" if p.name in src else "power_out"
         src.add(p.name)
@@ -168,11 +155,13 @@ def define(ptype):
     out = _hdr(name, ptype.prefix, ptype.value, hh + 3.81, keywords=(ptype.desc or "")[:80].replace('"', "'"))
     out.append('(symbol "%s_0_1"' % name)
     out.append(_rect(-hw, hh, hw, -hh))
+    y0 = hh - G - pad_t
+    y0 = math.floor(y0 / 1.27 + 1e-9) * 1.27                # the rows on the 1.27 mm grid
+    if a.get("art"):                                       # what the chip does, drawn inside it: see gen/sch_sym.py
+        out += a["art"](hw, lambda i: y0 - i * G)
     out.append(')')
     out.append('(symbol "%s_1_1"' % name)
     side_of = {}
-    y0 = hh - G - pad_t
-    y0 = math.floor(y0 / 1.27 + 1e-9) * 1.27                # the rows on the 1.27 mm grid
     for i, n in enumerate(left):
         if n:
             out.append(_pin(n, by[n].name, -hw - 5.08, y0 - i * G, 0, 5.08, _etype(ptype, by[n], src)))
@@ -261,108 +250,92 @@ def _define_amp(ptype, a, by, lid, name):
     return lid
 
 
-def define_dual_opamp(ptype, units):
-    """A dual op-amp: units 1 and 2 are triangles (inverting input above the non-inverting one, the output on the
-    right), unit 3 the supply pins in a small box. units: [(in-, in+, out), (in-, in+, out), (v+, v-)] by number."""
+RN_ROWS = ("1", "2", "3", "4")   # the array's left pins from the top: in the order of the lines they hold (gen/draw.py)
+
+
+def define_rarray(ptype):
+    """Four resistors in one body: element k between pin k on the left and pin 9 - k on the right, drawn as four
+    resistors in one frame, two rows of the grid apart (the pitch of the switches' control pins)."""
     lid = lib_id(ptype)
     if kisch.SYMS.has(lid):
         return lid
     name = lid.split(":", 1)[1]
     by = {p.num: p for p in ptype.pins}
-    used = [n for u in units for n in u]
-    assert sorted(used) == sorted(by), (ptype.value, used)
-    src = set()
-    out = _hdr(name, ptype.prefix, ptype.value, 7.62, keywords=(ptype.desc or "")[:80].replace('"', "'"))
+    assert sorted(by) == [str(k) for k in range(1, 9)]
+    out = _hdr(name, ptype.prefix, ptype.value, 12.7, keywords="four isolated resistors: 1-8, 2-7, 3-6, 4-5")
     out[1] = '(pin_names (offset 0.762) (hide yes))'
-    side_of, unit_of = {}, {}
-    for ui, u in enumerate(units, 1):
-        out.append('(symbol "%s_%d_1"' % (name, ui))
-        if ui <= 2:
-            m, pl, o = u
-            out.append(_poly([(-5.08, 5.08), (5.08, 0), (-5.08, -5.08), (-5.08, 5.08)], fill="background"))
-            out.append('(text "-" (at -3.8 2.54 0) (effects (font (size 1.6 1.6))))')
-            out.append('(text "+" (at -3.8 -2.54 0) (effects (font (size 1.6 1.6))))')
-            out.append(_pin(m, by[m].name, -10.16, 2.54, 0, 5.08, _etype(ptype, by[m], src)))
-            out.append(_pin(pl, by[pl].name, -10.16, -2.54, 0, 5.08, _etype(ptype, by[pl], src)))
-            out.append(_pin(o, by[o].name, 10.16, 0, 180, 5.08, _etype(ptype, by[o], src)))
-            side_of.update({m: "left", pl: "left", o: "right"})
-            unit_of.update({m: ui, pl: ui, o: ui})
-        else:
-            vp, vn = u
-            out.append(_rect(-3.81, 3.81, 3.81, -3.81))
-            out.append('(text "V+" (at 0 1.6 0) (effects (font (size 1.0 1.0))))')
-            out.append('(text "V-" (at 0 -1.6 0) (effects (font (size 1.0 1.0))))')
-            out.append(_pin(vp, by[vp].name, 0, 8.89, 270, 5.08, _etype(ptype, by[vp], src)))
-            out.append(_pin(vn, by[vn].name, 0, -8.89, 90, 5.08, _etype(ptype, by[vn], src)))
-            side_of.update({vp: "top", vn: "bottom"})
-            unit_of.update({vp: ui, vn: ui})
-        out.append(')')
+    out.append('(symbol "%s_0_1"' % name)
+    out.append(_rect(-3.81, 10.16, 3.81, -10.16))
+    ys = [7.62, 2.54, -2.54, -7.62]
+    for y in ys:
+        out.append(_rect(-2.54, y + 1.016, 2.54, y - 1.016, fill="none"))
+        out.append(_poly([(-3.81, y), (-2.54, y)]))
+        out.append(_poly([(2.54, y), (3.81, y)]))
+    out.append(')')
+    out.append('(symbol "%s_1_1"' % name)
+    side_of = {}
+    for a, y in zip(RN_ROWS, ys):
+        b = str(9 - int(a))
+        out.append(_pin(a, by[a].name, -6.35, y, 0, 2.54, "passive"))
+        out.append(_pin(b, by[b].name, 6.35, y, 180, 2.54, "passive"))
+        side_of[a], side_of[b] = "left", "right"
+    out.append(')')
     out += ['(embedded_fonts no)', ')']
     kisch.SYMS.define(lid, "\n".join(out))
-    SIDE_OF[lid] = side_of
-    UNIT_OF[lid] = unit_of
+    SIDE_OF[lid], UNIT_OF[lid] = side_of, {n: 1 for n in by}
     return lid
 
 
-def define_clamp(ptype):
-    """A BAV99 (two diodes in series): the common pin (3) on top, the lower rail's anode (1) to the left, the upper
-    rail's cathode (2) to the right; drawn as the two diodes, both pointing right."""
+def define_crystal(ptype):
+    """A four-pad crystal: the crystal between pin 1 (left) and pin 3 (right), its can's two pads below."""
     lid = lib_id(ptype)
     if kisch.SYMS.has(lid):
         return lid
     name = lid.split(":", 1)[1]
     by = {p.num: p for p in ptype.pins}
-    assert by["1"].name == "A" and by["2"].name == "K" and by["3"].name == "K/A", [(p.num, p.name) for p in ptype.pins]
-    out = _hdr(name, ptype.prefix, ptype.value, 5.08, keywords="two diodes in series: 1 anode, 2 cathode, 3 common")
-    out[1] = '(pin_numbers (hide yes)) (pin_names (offset 0.762) (hide yes))'
+    assert by["2"].name == by["4"].name == "GND" and len(by) == 4
+    out = _hdr(name, ptype.prefix, ptype.value, 5.08, keywords="crystal, four pads: 1 and 3 the crystal, 2 and 4 the can")
+    out[1] = '(pin_names (offset 0.762) (hide yes))'
     out.append('(symbol "%s_0_1"' % name)
-    for x0 in (-3.81, 1.27):                               # each diode: a triangle pointing right, a bar at its tip
-        out.append(_poly([(x0, 1.27), (x0 + 2.54, 0), (x0, -1.27), (x0, 1.27)], fill="outline"))
-        out.append(_poly([(x0 + 2.54, 1.27), (x0 + 2.54, -1.27)]))
-    out.append(_poly([(-5.08, 0), (5.08, 0)]))
+    out.append(_rect(-5.08, 3.81, 5.08, -3.81))
+    out.append(_rect(-0.762, 2.286, 0.762, -2.286, fill="none"))
+    for s_ in (-1, 1):
+        out.append(_poly([(s_ * 1.524, 1.778), (s_ * 1.524, -1.778)]))
+        out.append(_poly([(s_ * 1.524, 0), (s_ * 5.08, 0)]))
     out.append(')')
     out.append('(symbol "%s_1_1"' % name)
-    out.append(_pin("3", "K/A", 0, 5.08, 270, 5.08, "passive"))
-    out.append(_pin("1", "A", -7.62, 0, 0, 2.54, "passive"))
-    out.append(_pin("2", "K", 7.62, 0, 180, 2.54, "passive"))
+    out.append(_pin("1", by["1"].name, -7.62, 0, 0, 2.54, "passive"))
+    out.append(_pin("3", by["3"].name, 7.62, 0, 180, 2.54, "passive"))
+    out.append(_pin("2", "GND", -2.54, -6.35, 90, 2.54, "power_in"))
+    out.append(_pin("4", "GND", 2.54, -6.35, 90, 2.54, "power_in"))
     out.append(')')
     out += ['(embedded_fonts no)', ')']
     kisch.SYMS.define(lid, "\n".join(out))
-    SIDE_OF[lid] = {"3": "top", "1": "left", "2": "right"}
-    UNIT_OF[lid] = {"1": 1, "2": 1, "3": 1}
+    SIDE_OF[lid] = {"1": "left", "3": "right", "2": "bottom", "4": "bottom"}
+    UNIT_OF[lid] = {n: 1 for n in by}
     return lid
 
 
-def define_nmos(ptype):
-    """An N-channel MOSFET (D+2's termination and link switches): the gate on the left, the drain on top, the source
-    below, drawn as KiCad's Q_NMOS: gate plate, channel, the body arrow pointing into the channel."""
-    lid = lib_id(ptype)
+def define_button():
+    """A push button standing up: pin 1 on top, pin 2 below, as long as a resistor."""
+    lid = STOCK["SW"]
     if kisch.SYMS.has(lid):
         return lid
     name = lid.split(":", 1)[1]
-    by = {p.num: p for p in ptype.pins}
-    assert by["1"].name == "G" and by["2"].name == "S" and by["3"].name == "D", [(p.num, p.name) for p in ptype.pins]
-    out = _hdr(name, ptype.prefix, ptype.value, 5.08, keywords="N-channel MOSFET: 1 gate, 2 source, 3 drain")
+    out = _hdr(name, "SW", name, 3.81, keywords="push button")
     out[1] = '(pin_numbers (hide yes)) (pin_names (offset 0.762) (hide yes))'
     out.append('(symbol "%s_0_1"' % name)
-    out.append(_poly([(-2.54, 0), (-1.524, 0)]))
-    out.append(_poly([(-1.524, 1.905), (-1.524, -1.905)]))
-    for y0, y1 in ((1.27, 2.286), (-0.508, 0.508), (-2.286, -1.27)):      # the channel, three segments (enhancement)
-        out.append(_poly([(-0.762, y0), (-0.762, y1)]))
-    out.append(_poly([(-0.762, 1.778), (2.54, 1.778), (2.54, 2.54)]))
-    out.append(_poly([(-0.762, -1.778), (2.54, -1.778), (2.54, -2.54)]))
-    out.append(_poly([(-0.762, 0), (2.54, 0), (2.54, -1.778)]))
-    out.append(_poly([(-0.762, 0), (0.254, 0.508), (0.254, -0.508), (-0.762, 0)], fill="outline"))
+    for y in (1.905, -1.905):
+        out.append('(circle (center 0 %.3f) (radius 0.508) (stroke (width 0.254) (type default)) (fill (type none)))' % y)
+    out.append(_poly([(1.016, 2.032), (1.016, -2.032)]))
+    out.append(_poly([(1.016, 0), (2.286, 0)]))
     out.append(')')
     out.append('(symbol "%s_1_1"' % name)
-    out.append(_pin("1", "G", -5.08, 0, 0, 2.54, "passive"))
-    out.append(_pin("3", "D", 2.54, 5.08, 270, 2.54, "passive"))
-    out.append(_pin("2", "S", 2.54, -5.08, 90, 2.54, "passive"))
+    out.append(_pin("1", "1", 0, 3.81, 270, 1.397, "passive"))
+    out.append(_pin("2", "2", 0, -3.81, 90, 1.397, "passive"))
     out.append(')')
     out += ['(embedded_fonts no)', ')']
     kisch.SYMS.define(lid, "\n".join(out))
-    SIDE_OF[lid] = {"1": "left", "3": "top", "2": "bottom"}
-    UNIT_OF[lid] = {"1": 1, "2": 1, "3": 1}
     return lid
 
 
@@ -448,12 +421,10 @@ def chip(ref, x, y, pin=None, rot=0, mirror=None, unit=1, **kw):
     if kw.get("connector"):
         kw.pop("connector")
         lid = define_connector(inst.type)
-    elif inst.type.value in DUAL:
-        lid = define_dual_opamp(inst.type, DUAL[inst.type.value])
-    elif inst.type.value == "BAV99":
-        lid = define_clamp(inst.type)
-    elif inst.type.value == "AO3400A":
-        lid = define_nmos(inst.type)
+    elif inst.type.prefix == "RN":
+        lid = define_rarray(inst.type)
+    elif inst.ref in CRYSTALS:
+        lid = define_crystal(inst.type)
     else:
         lid = define(inst.type)
     if pin is not None:
@@ -470,7 +441,7 @@ def chip(ref, x, y, pin=None, rot=0, mirror=None, unit=1, **kw):
     return pl
 
 
-DUAL = {}                       # a part type's value -> its dual op-amp's units (gen/sch_sym.py fills it)
+CRYSTALS = {"Y1"}
 
 
 def _label_kw(lid, x, y, rot, mirror, unit, ref, value, fsize):
@@ -491,8 +462,8 @@ def _label_kw(lid, x, y, rot, mirror, unit, ref, value, fsize):
     if not (ref_left or val_left):
         return {}
     return dict(justify="right",
-                ref_at=(bx0 - 1.27, by0 - 1.27) if ref_left else (bx0 + wr, by0 - 0.6),
-                val_at=(bx0 - 0.8, by1 + 0.3) if val_left else (bx0 + wv, by1 + 0.6))
+                ref_at=(bx0 - 1.27, by0 - 1.27) if ref_left else (bx0 + wr, by0 - 1.27),
+                val_at=(bx0 - 1.27, by1 + 1.27) if val_left else (bx0 + wv, by1 + 1.27))
 
 
 def xy(pl, pin):
@@ -517,18 +488,23 @@ def _two(ref, x, y, rot, text, fsize, **kw):
         rot = (rot + 180) % 360                           # the same picture, the pins' numbers swapped (KiCad's parity)
     assert len(inst.type.pins) == 2, "%s has %d pins" % (ref, len(inst.type.pins))
     sym = STOCK[inst.type.prefix]
-    wide = inst.type.prefix in ("C", "LED", "D")
+    dx = 2.8 if inst.type.prefix in ("C", "D", "SW") else 1.9
     if text == "right":
-        dx = 3.6 if inst.type.prefix == "TH" else 2.8 if wide else 1.9
-        kw.setdefault("ref_at", (x + dx, y - 0.3))
-        kw.setdefault("val_at", (x + dx, y + 0.3))
+        kw.setdefault("ref_at", (x + dx, y - 0.35))
+        kw.setdefault("val_at", (x + dx, y + 0.35))
     elif text == "left":
-        dx = 3.6 if inst.type.prefix == "TH" else 2.8 if wide else 1.9
-        kw.setdefault("ref_at", (x - dx, y - 0.3))
-        kw.setdefault("val_at", (x - dx, y + 0.3))
+        kw.setdefault("ref_at", (x - dx, y - 0.35))
+        kw.setdefault("val_at", (x - dx, y + 0.35))
         kw.setdefault("justify", "right")
+    elif text == "inline":                                 # both on one line, close over a lying resistor or capacitor
+        lift = 2.4 if inst.type.prefix == "C" else 1.27
+        wr, wv = kisch.text_w(ref, fsize), kisch.text_w(inst.value, fsize)
+        xr = x + kw.pop("shift", 0.0) - (wr + wv + 1.0) / 2 + wr / 2
+        kw.setdefault("ref_at", (xr, y - lift))
+        kw.setdefault("val_at", (xr + (wr + wv) / 2 + 1.0, y - lift - fsize))
+        kw.setdefault("justify", "center")
     elif text == "above":
-        kw.setdefault("ref_at", (x, y - 4.3))
+        kw.setdefault("ref_at", (x, y - 4.4))
         kw.setdefault("val_at", (x, y - 3.9))
         kw.setdefault("justify", "center")
     elif text == "below":
@@ -543,7 +519,7 @@ def _two(ref, x, y, rot, text, fsize, **kw):
 
 
 def H(ref, xc, y, text="above", fsize=1.0, flip=False, **kw):
-    """A two-pin part lying on a horizontal line, centred at xc; returns (left end, right end). A diode's anode is
+    """A two-pin part lying on a horizontal line, centred at xc (its "inline" text moved by shift=); returns (left end, right end). A diode's anode is
     on the left unless flip."""
     pre = M.parts[ref].type.prefix
     rot = 90
@@ -585,9 +561,19 @@ def jack(ref, x, y, face="right", fsize=1.0, **kw):
     gx, gy = pl.pin("2")
     other = inst.net["2"] if inst.net["1"] != "GND" else inst.net["1"]
     assert other == "GND", "%s: its shield is on %s" % (ref, other)
-    W((gx, gy), (gx, gy + G))
-    gnd(gx, gy + G)
+    gnd(gx, gy)
     return pl.pin("1")
+
+
+def tp(ref, x, y, name_at="right"):
+    """A test pad standing on the point (x, y), its reference beside it."""
+    tee(x, y)
+    inst = _take(ref)
+    pl = S.sym(STOCK["TP"], x, y, ref=ref, value=inst.value, footprint=foot(inst.type), hide_value=True, fsize=1.0,
+               ref_at=(x + 1.9, y - 2.0) if name_at == "right" else (x - 1.9, y - 2.0),
+               justify="left" if name_at == "right" else "right", in_bom=False)
+    PLACED.setdefault(ref, []).append(pl)
+    return pl
 
 
 def W(*pts):
@@ -647,14 +633,23 @@ def port(x, y, net, face="right", shape="passive", size=1.27):
     GLABELS.append((snap(x), snap(y), net))
 
 
-def tag(x, y, net, up=True, right=True, size=1.0, lead=1.27):
+def tag(x, y, net, up=True, right=True, size=1.0, lead=1.27, shape="passive"):
     """A wired net's name: a small global label on a short leader standing on the wire at (x, y) (below it with
     up=False), reading to the right (or ending at the leader with right=False). Global, so that KiCad's name for
     the net is the model's; on a leader, so that the wire is not struck through."""
     y2 = y - lead if up else y + lead
     W((x, y), (x, y2))
-    S.glabel(x, y2, net, shape="passive", rot=0 if right else 180, size=size)
+    S.glabel(x, y2, net, shape=shape, rot=0 if right else 180, size=size)
     GLABELS.append((snap(x), snap(y2), net))
+
+
+def side_tag(x, y, net, right=True, size=0.8, lead=1.27):
+    """tag() for a wire that runs up and down: the leader lies, the label stands at its end."""
+    tee(x, y)
+    x2 = x + lead if right else x - lead
+    W((x, y), (x2, y))
+    S.glabel(x2, y, net, shape="passive", rot=0 if right else 180, size=size)
+    GLABELS.append((snap(x2), snap(y), net))
 
 
 def pwr_flag(x, y, net=None):
@@ -673,6 +668,39 @@ def far_net(ref, near=None):
         assert near in (n1, n2), "%s is between %s and %s, not on %s" % (ref, n1, n2, near)
         return n2 if near == n1 else n1
     return n1, n2
+
+
+def between(a, b, prefix=""):
+    """The model's two-pin parts between the nets a and b, in the model's order: a sheet asks for a part by what it
+    joins, so that no reference is typed from memory."""
+    return [r for r, inst in M.parts.items() if len(inst.type.pins) == 2 and inst.type.prefix.startswith(prefix)
+            and {inst.net["1"], inst.net["2"]} == {a, b}]
+
+
+def one(a, b, prefix=""):
+    got = between(a, b, prefix)
+    assert len(got) == 1, "between %s and %s the model has %s" % (a, b, got or "nothing")
+    return got[0]
+
+
+def caps_of(ref):
+    """The supply capacitors that belong to a chip by their number (C411 and C412 are U41's), rail to ground."""
+    n = re.sub(r"[A-Z]+", "", ref)
+    return [r for r, inst in M.parts.items() if re.fullmatch("C%s\\d" % n, r) and "GND" in inst.net.values()
+            and all(is_supply(v) for v in inst.net.values())]
+
+
+def val(ref):
+    """A part's value as a sentence says it: 49R9 0.1% -> 49.9 ohm; 100k -> 100 k; 47n -> 47 nF."""
+    inst = M.parts[ref]
+    v = inst.value.split()[0]
+    m = re.fullmatch(r"(\d+)([RkMpnu])(\d*)", v)
+    if not m:
+        return v
+    num = m.group(1) + ("." + m.group(3) if m.group(3) else "")
+    if inst.type.prefix == "R":
+        return num + {"R": " ohm", "k": " k", "M": " M"}[m.group(2)]
+    return num + " " + m.group(2) + {"C": "F", "L": "H"}[inst.type.prefix]
 
 
 def _end_net(ref, want_gnd):
@@ -813,19 +841,19 @@ def grounds(pl, pins, drop=G):
 
 
 # ---- notes ------------------------------------------------------------------------------------------------------------
-def note(x, y, text, cols=60, size=1.0):
+def note(x, y, text, cols=60, size=1.27):
     """A yellow note asked for at (x, y) (its top-left corner); placed at the nearest clear spot when the sheet is done.
     Lines are wrapped at `cols` characters (never more than 80); a line starting with "- " is a list item."""
     assert cols <= 80
     PENDING.append((x, y, text, cols, size, NOTE))
 
 
-def sig(x, y, text, cols=28, size=1.0):
+def sig(x, y, text, cols=28, size=1.27):
     """A blue note: what is on the wire beside it (frequency, level, impedance, logic family)."""
     PENDING.append((x, y, text, cols, size, SIG))
 
 
-def about(pl, text, cols=60, dx=0.0, dy=0.0, size=1.0):
+def about(pl, text, cols=60, dx=0.0, dy=0.0, size=1.27):
     """The note under a chip: what the part is, what it is for here, what a reader should know. Asked for just below
     the symbol's body, at its left edge."""
     x0, y0, x1, y1 = box_of(pl)
@@ -835,6 +863,16 @@ def about(pl, text, cols=60, dx=0.0, dy=0.0, size=1.0):
 def text(x, y, s, size=1.27, bold=False, **kw):
     """Plain text at (x, y) (its bottom-left corner)."""
     S.text(x, y, s, size=size, bold=bold, **kw)
+
+
+def word(x, y, s, side=1, size=1.27, bold=False):
+    """Plain text on the line y, starting at x (side +1) or ending there (side -1)."""
+    S.text(x, y, s, size=size, bold=bold, justify="left" if side > 0 else "right")
+
+
+def on_net(net):
+    """The two-pin parts on a net, in the model's order."""
+    return [r for r, n in M.nets.get(net, []) if len(M.parts[r].type.pins) == 2]
 
 
 def netof(ref, pin):
@@ -848,6 +886,14 @@ def title(x, y, text, size=2.5):
 
 def heading(x, y, text, size=1.8):
     S.text(x, y, text, size=size, bold=True)
+
+
+def arrow(x0, y, x1, width=0.4):
+    """A drawn arrow (no wire) along y from x0 to x1."""
+    d = 1.27 if x1 > x0 else -1.27
+    S.line(x0, y, x1, y, width=width)
+    S.line(x1 - d, y - 1.27, x1, y, width=width)
+    S.line(x1 - d, y + 1.27, x1, y, width=width)
 
 
 def frame(x, y, w, h):
@@ -949,25 +995,35 @@ def _reached():
     return pts
 
 
+def side_on_page(pl, num):
+    """The side of a placed chip a pin is on (the symbol's own side, turned about if the chip is drawn mirrored)."""
+    side = SIDE_OF[pl.lib_id][num]
+    if pl.mirror == "y":
+        side = {"left": "right", "right": "left"}.get(side, side)
+    elif pl.mirror == "x":
+        side = {"top": "bottom", "bottom": "top"}.get(side, side)
+    return side
+
+
 def finish(pl, stub=G, skip=(), shapes=None, face=None, size=1.27):
     """Every pin of the chip that nothing has been drawn on yet gets what the model says: an open mark, a ground or
     a rail's flag (pins on a side: the symbol turned sideways at the end of a stub), or a stub with a global label
     pointing the way the pin's kind says. Consecutive side pins on one supply share a bar."""
     inst = M.parts[pl.ref]
     reached = _reached()
-    side_of = SIDE_OF[pl.lib_id]
     shapes = shapes or {}
     todo = []
     for p in inst.type.pins:
         if UNIT_OF[pl.lib_id].get(p.num, 1) != pl.unit or p.num in skip or p.name in skip:
             continue
-        if side_of[p.num] == "hidden":
+        side = side_on_page(pl, p.num)
+        if side == "hidden":
             assert inst.net.get(p.num) is None, "%s pin %s is hidden in its symbol and on %s" % (pl.ref, p.num, inst.net.get(p.num))
             continue
         x, y = pl.pin(p.num)
         if (snap(x), snap(y)) in reached:
             continue
-        todo.append((p, snap(x), snap(y), inst.net.get(p.num), side_of[p.num]))
+        todo.append((p, snap(x), snap(y), inst.net.get(p.num), side))
     for p, x, y, net, side in todo:
         dx, dy = DIR[side]
         if net is None:

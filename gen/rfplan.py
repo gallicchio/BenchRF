@@ -130,6 +130,11 @@ PLACE["A1"] = (-3.3, ATT_Y, 0)                          # the link's attenuators
 PLACE["A2"] = (3.3, ATT_Y, 0)
 
 
+METER_Y = YM - 1.3                                      # the meter detector's line, a little south of M1's corner pins
+STAR = (31.5, YM - 1.9)                                 # the source's splitter, beside M4 (gen/place.py: reflectometer)
+SRC_CAP = (67.2, 43.08)                                 # the synthesizer's blocking capacitor, its outer pad
+
+
 def rot(p, a):
     x, y = p
     for _ in range((a // 90) % 4):                      # a quarter turn counter-clockwise, y down: (x, y) -> (y, -x)
@@ -292,9 +297,27 @@ def build():
         x1, x2 = a[0] + s * 3.4, b[0] - s * 1.3
         line("LINK%d" % i, (F, [a, (x1, a[1])]), (B, [(x1, a[1]), (x2, a[1])]), (F, [(x2, a[1]), b]), what="link")
     line("LINKM", (F, [pin("A1", 14), pin("A2", 5)]), what="link")
+    # the meter's detector: M1's corner throw, straight west through the 12 dB pad
+    y = METER_Y
+    a = rf("M1", "RF1")
+    line("METER", (F, [a, (a[0] - 1.4, a[1]), (a[0] - 1.4 - (y - a[1]), y), (-28.0, y)]), what="meter")
+    line("METER_PAD", (F, [(-28.96, y), (-30.52, y)]), what="meter")
+    line("METER_IN", (F, [(-31.48, y), (-32.66, y)]), what="meter")
+    # the source: M4's other corner throw, the splitter, and up to the reflectometer's detector
+    x, y = STAR
+    line("SOURCE", (F, [rf("M4", "RF8"), (x - 1.44, y)]), what="source")
+    line("SRC_STAR", (F, [(x - 0.48, y), (x + 0.48, y)]), what="source")
+    line("SRC_STAR2", (F, [(x, y), (x, y - 0.80)]), what="source")
+    line("REFL", (F, [(x, y - 1.76), (x, y - 3.42)]), what="source")
+    line("REFL_PAD", (F, [(x, y - 4.38), (x, y - 5.94)]), what="source")
+    line("REFL_IN", (F, [(x, y - 6.90), (x, y - 7.96)]), what="source")
+    cx, cy = SRC_CAP
+    line("SRC_A", (F, [(x + 1.44, y), (36.3, y)]), (B, [(36.3, y), (45.5, y), (45.5, 49.1), (57.2, 49.1)]),
+         (F, [(57.2, 49.1), (cx, 49.1), (cx, cy)]), what="source")
 
 
 build()
+NET_OF = {"SRC_STAR2": "SRC_STAR"}                      # a second line of a net: its net's own name
 
 
 def length(ln):

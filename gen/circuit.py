@@ -93,8 +93,8 @@ def switches(c):
             if w in ("LOAD", "R100", "R25"):
                 c.two("R%s%d" % (n, {"LOAD": 1, "R100": 2, "R25": 3}[w]), R(v[w]), conn[t], "GND")
                 k += 1
-        c.add("RN%s" % n, lib.rarray(), **{"1": sw + "_V1", "2": sw + "_V2", "3": sw + "_V3", "4": sw + "_V4",
-                                          "8": "GND", "7": "GND", "6": "GND", "5": "3V3_RF"})
+        c.add("RN%s" % n, lib.rarray(), **{"4": sw + "_V1", "3": sw + "_V2", "2": sw + "_V3", "1": sw + "_V4",
+                                          "5": "GND", "6": "GND", "7": "GND", "8": "3V3_RF"})   # as the pins face it
 
 
 def jacks(c):
@@ -155,16 +155,19 @@ def link(c):
 
 
 def detector(c, ref, src, out):
-    """An AD8317 behind a 12 dB pi pad: -38 to +12 dBm at the pad's input, 1 MHz to 10 GHz. Its output falls 22 mV a dB."""
+    """An AD8317 behind a pi pad: 1 MHz to 10 GHz, its output falls 22 mV a dB. The chip is specified with 52.3 ohm across
+    its input (data sheet, Table 1 and "Input signal coupling"), which is high impedance without it. The pad's last shunt is
+    82.5 ohm and that 52.3 ohm in one: 32.0, so 33 ohm. The chip then sees 12 dB less than the pad's input at 0.9 GHz and
+    about 13.5 dB less at 5.8 GHz: -38 to +12 dBm at the throw."""
     n = ref[1:]
     a, b = "%s_PAD" % src, "%s_IN" % src
     c.two("R%s1" % n, R("82R5"), src, "GND")
     c.two("R%s2" % n, R("93R1"), src, a)
-    c.two("R%s3" % n, R("82R5"), a, "GND")
+    c.two("R%s3" % n, R("33R"), a, "GND")
     c.two("C%s1" % n, C("47n"), a, b)
     c.two("C%s2" % n, C("47n"), "%s_LO" % src, "GND")
     c.two("R%s4" % n, R("510R"), "%s_TADJ" % src, "GND")
-    c.two("C%s3" % n, C("1n"), "%s_CLPF" % src, "3V3_RF")
+    c.two("C%s3" % n, C("1n"), "%s_CLPF" % src, "GND")
     c.two("C%s4" % n, C("100n"), "3V3_RF", "GND")
     c.two("C%s5" % n, C("100p"), "3V3_RF", "GND")
     c.two("C%s6" % n, C("10n"), out, "GND")
@@ -278,13 +281,13 @@ def power(c):
 def controller(c):
     """The RP2354A as GPiBridge built it: Raspberry Pi's core-regulator layout, crystal, debug connector and BOOT."""
     c.block = "controller"
-    io = {"GPIO%d" % g: n for g, n in PINS.NET.items()}
+    io = {"GPIO%d" % g: PINS.NET.get(g) for g in range(30)}         # None: a spare, left open
     io["GPIO%d" % PINS.GPIO_OF["SR_CLK"]] = "SR_CLK_MCU"
     io["GPIO%d" % PINS.GPIO_OF["SR_LATCH"]] = "SR_LATCH_MCU"
     c.add("U1", lib.rp2354a(), IOVDD="3V3_D", ADC_AVDD="3V3_D", USB_OTP_VDD="3V3_D", QSPI_IOVDD="3V3_D", VREG_VIN="3V3_D",
           VREG_AVDD="VREG_AVDD", VREG_PGND="GND", VREG_LX="VREG_LX", VREG_FB="1V1", DVDD="1V1", GND="GND", USB_DM="USB_DM",
           USB_DP="USB_DP", XIN="XIN", XOUT="XOUT", SWCLK="SWCLK", SWDIO="SWDIO", RUN=None, QSPI_SS="QSPI_SS", **io)
-    c.two("L1", lib.core_inductor(), "VREG_LX", "1V1")
+    c.two("L1", lib.core_inductor(), "1V1", "VREG_LX")      # its polarity matters: pad 1 to the 1.1 V, as Raspberry Pi has it
     c.two("R11", R("33R"), "3V3_D", "VREG_AVDD")
     c.two("C11", C("4u7"), "VREG_AVDD", "GND")
     c.two("C12", C("4u7"), "3V3_D", "GND")
@@ -308,8 +311,6 @@ def controller(c):
           HOLD="3V3_D")
     c.two("C943", C("100n"), "3V3_D", "GND")
     c.two("R943", R("10k"), "3V3_D", "FL_CS_N")
-    for k, n in ((6, "GP28"), (7, "GP29")):
-        c.add("TP%d" % k, lib.test_pad(), **{"1": n})
 
 
 def trigger(c):

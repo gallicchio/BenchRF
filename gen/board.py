@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Make hardware/BenchRF.kicad_pcb from the circuit (gen/circuit.py), the placement (gen/rfplan.py, gen/place.py) and the
+copper (gen/copper.py), then the silkscreen (gen/silk.py).
+
+    python3 gen/board.py                 place, lay the RF lines, route, pour, silk, save
+    python3 gen/board.py --place         parts only, for floorplanning
+    python3 gen/board.py --planned       everything but the router
+
+Runs inside KiCad's own Python (it starts itself there through tools/kienv.py), so pcbnew does every rotation and pad
+transform. After GPiBridge's gen/board.py. Board coordinates are rfplan's: x = 0 the middle, y = 0 the north edge, y down.
+"""
+import json
+import math
+import os
+import sys
+import zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, HERE)
+
+if "--inside" not in sys.argv:
+    import subprocess
+    import kienv
+    r = subprocess.run(kienv.python() + ["-u", os.path.abspath(__file__), "--inside"] + sys.argv[1:], cwd=ROOT, text=True,
+                       stderr=subprocess.PIPE, env=dict(os.environ, PYTHONHASHSEED="0"))
+    sys.stderr.write("\n".join(l for l in r.stderr.splitlines() if "Font '" not in l))
+    sys.exit(r.returncode)
+
+import pcbnew                                                           # noqa: E402
+import board_info as BI                                                 # noqa: E402
+import circuit as CI                                                    # noqa: E402
+import launch_geom as LG                                                # noqa: E402
+import place as PL                                                      # noqa: E402
+import rfplan as RP                                                     # noqa: E402
+import stack                                                            # noqa: E402
+
+ORIGIN = (150.0, 60.0)                                  # board (0, 0) on KiCad's page (A3 landscape)
+CORNER = 2.0
+STOCK_FP = {("R", "0402"): "Resistor_SMD:R_0402_1005Metric", ("C", "0402"): "Capacitor_SMD:C_0402_1005Metric",
+            ("C", "0603"): "Capacitor_SMD:C_0603_1608Metric", ("R", "0603"): "Resistor_SMD:R_0603_1608Metric"}
+
+
+def mm(v):
+    return pcbnew.FromMM(float(v))
+
+
+def P(x, y):
+    return pcbnew.VECTOR2I(mm(ORIGIN[0] + x), mm(ORIGIN[1] + y))
+
+
+def B(v):
+    return (pcbnew.ToMM(v.x) - ORIGIN[0], pcbnew.ToMM(v.y) - ORIGIN[1])
+
+
+def fpid(t):
+    return STOCK_FP.get((t.prefix, t.footprint), t.footprint)
+
+
+def load_fp(name):
+    import kienv
+    lib, n = name.split(":")
+    base = os.path.join(BI.HW, "lib") if lib == BI.NAME else os.path.join(kienv.share(), "footprints")
+    fp = pcbnew.FootprintLoad(os.path.join(base, lib + ".pretty"), n)
+    if fp is None:
+        raise SystemExit("footprint %s not found" % name)
+    fp.SetFPID(pcbnew.LIB_ID(lib, n))
+    return fp
+
+
+SEEDS = set()
+
+
+def seed(what):
+    """KiCad's UUID generator restarted from a seed named for what comes next, so that an unchanged part keeps its lines."""
+    n = zlib.crc32(("benchrf:" + what).encode()) or 1
+    assert n not in SEEDS, what
+    SEEDS.add(n)
+    pcbnew.KIID.SeedGenerator(n)
+
+
+def setup(board):
+    board.SetCopperLayerCount(stack.N)
+    ds = board.GetDesignSettings()
+    ds.SetBoardThickness(mm(1.6))
+    import project
+    L = project.LIMITS
+    ds.m_MinClearance = mm(L["min_clearance"])
+    ds.m_HoleClearance = mm(L["min_hole_clearance"])
+    ds.m_HoleToHoleMin = mm(L["min_hole_to_hole"])
+    ds.m_CopperEdgeClearance = mm(L["min_copper_edge_clearance"])
+    ds.m_TrackMinWidth = mm(L["min_track_width"])
+    ds.m_ViasMinSize = mm(L["min_via_diameter"])
+    ds.m_MinThroughDrill = mm(L["min_through_hole_diameter"])
+    ds.SetAuxOrigin(P(-RP.W / 2, RP.H))
+    ds.SetGridOrigin(P(-RP.W / 2, RP.H))
+
+
+def outline(board):
+    x0, x1, h, r = -RP.W / 2, RP.W / 2, RP.H, CORNER
+
+    def shape(kind):
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(kind)
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(mm(0.1))
+        return s
+    for a, b in (((x0 + r, 0), (x1 - r, 0)), ((x1, r), (x1, h - r)), ((x1 - r, h), (x0 + r, h)), ((x0, h - r), (x0, r))):
+        s = shape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(P(*a))
+        s.SetEnd(P(*b))
+        board.Add(s)
+    for cx, cy, a0 in ((x0 + r, r, 180), (x1 - r, r, 270), (x1 - r, h - r, 0), (x0 + r, h - r, 90)):
+        s = shape(pcbnew.SHAPE_T_ARC)
+        s.SetCenter(P(cx, cy))
+        s.SetStart(P(cx + r * math.cos(math.radians(a0)), cy + r * math.sin(math.radians(a0))))
+        s.SetArcAngleAndEnd(pcbnew.EDA_ANGLE(90, pcbnew.DEGREES_T), True)
+        board.Add(s)
+
+
+def place_parts(board, c):
+    netinfo = {}
+    for name in sorted(c.nets):
+        ni = pcbnew.NETINFO_ITEM(board, name)
+        board.Add(ni)
+        netinfo[name] = ni
+    fps = {}
+    for ref in sorted(c.parts):
+        inst = c.parts[ref]
+        seed(ref)
+        fp = load_fp(fpid(inst.type))
+        fp.SetReference(ref)
+        fp.SetValue(inst.value or "")
+        if inst.type.lcsc:
+            fp.SetField("LCSC", inst.type.lcsc)
+            f = fp.GetField("LCSC")
+            f.SetVisible(False)
+            f.SetLayer(pcbnew.F_Fab)
+        board.Add(fp)
+        x, y, rot = PL.P[ref]
+        fp.SetOrientationDegrees(rot)
+        fp.SetPosition(P(x, y))
+        if inst.dnp:
+            fp.SetDNP(True)
+        for pad in fp.Pads():
+            n = inst.net.get(pad.GetNumber())
+            if n is None and pad.GetNumber() in ("SH", "S1", "MP"):
+                n = "GND"
+            if n:
+                pad.SetNet(netinfo[n])
+        fps[ref] = fp
+    for k, (x, y) in enumerate(PL.HOLES):
+        seed("H%d" % (k + 1))
+        fp = load_fp("MountingHole:MountingHole_3.2mm_M3")
+        fp.SetReference("H%d" % (k + 1))
+        fp.SetValue("M3")
+        fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
+        board.Add(fp)
+        fp.SetPosition(P(x, y))
+        fps["H%d" % (k + 1)] = fp
+    return fps, netinfo
+
+
+def check_rf_pads(fps):
+    """KiCad's own pad positions against the plan's: the RF lines are drawn to the plan's."""
+    bad = 0
+    for name in RP.PLACE:
+        fp = fps[CI.REF[name]]
+        at = {p.GetNumber(): B(p.GetPosition()) for p in fp.Pads() if p.GetNumber() and p.GetNumber() != "25"}
+        for num in RP.SW_PIN:
+            q = RP.pin(name, num)
+            if math.dist(at[str(num)], q) > 0.002:
+                bad += 1
+                print("PAD %s.%d is at %s in KiCad, %s in the plan" % (name, num, at[str(num)], q))
+    if bad:
+        raise SystemExit("%d RF pads are not where gen/rfplan.py has them" % bad)
+
+
+GAP = 0.15                                              # mm between two parts, their pads and bodies; JLCPCB places 0402 at 0.15
+
+
+def courtyards(fps):
+    """Parts nearer each other than GAP, by the box round each one's pads and body (KiCad's courtyards keep 0.25 mm round
+    a part, twice what an RF chain can afford; a hole's is its screw's head)."""
+    box = {}
+    for r, fp in fps.items():
+        hole = r.startswith("H")
+        b = fp.GetCourtyard(pcbnew.F_CrtYd).BBox() if hole else None
+        if b is None:
+            for q in list(fp.Pads()) + [g for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.F_Fab and g.GetClass() == "PCB_SHAPE"]:
+                e = q.GetBoundingBox()
+                e = (e.GetX(), e.GetY(), e.GetRight(), e.GetBottom())
+                b = e if b is None else (min(b[0], e[0]), min(b[1], e[1]), max(b[2], e[2]), max(b[3], e[3]))
+        else:
+            b = (b.GetX(), b.GetY(), b.GetRight(), b.GetBottom())
+        box[r] = (*B(pcbnew.VECTOR2I(b[0], b[1])), *B(pcbnew.VECTOR2I(b[2], b[3])))
+    rs = sorted(box)
+    out = []
+    for i, a in enumerate(rs):
+        for b in rs[i + 1:]:
+            A, C = box[a], box[b]
+            gx, gy = max(A[0], C[0]) - min(A[2], C[2]), max(A[1], C[1]) - min(A[3], C[3])
+            if max(gx, gy) < GAP - 1e-3:
+                out.append((a, b, round(gx, 2), round(gy, 2)))
+    return out
+
+
+def dump(fps, path):
+    out = {}
+    for ref, fp in fps.items():
+        cy = fp.GetCourtyard(pcbnew.F_CrtYd)
+        bb = cy.BBox() if cy.OutlineCount() else fp.GetBoundingBox(False)
+        out[ref] = dict(box=[*B(pcbnew.VECTOR2I(bb.GetX(), bb.GetY())), *B(pcbnew.VECTOR2I(bb.GetRight(), bb.GetBottom()))],
+                        pads=[dict(n=p.GetNumber(), net=p.GetNetname(), at=B(p.GetPosition()),
+                                   box=[pcbnew.ToMM(p.GetBoundingBox().GetWidth()), pcbnew.ToMM(p.GetBoundingBox().GetHeight())])
+                              for p in fp.Pads()])
+    json.dump(out, open(path, "w"))
+
+
+def fill(board):
+    board.BuildConnectivity()
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != "--inside"]
+    pcbnew.KIID.SeedGenerator(2026)
+    c = CI.build()
+    board = pcbnew.CreateEmptyBoard()
+    setup(board)
+    outline(board)
+    fps, netinfo = place_parts(board, c)
+    check_rf_pads(fps)
+    os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+    dump(fps, os.path.join(ROOT, "build", "placement.json"))
+    clash = courtyards(fps)
+    print("placement: %d footprints; %d pairs nearer than %.2f mm" % (len(fps), len(clash), GAP))
+    for a in clash:
+        print("   CLOSE %s and %s: %.2f mm in x, %.2f in y" % a)
+    failed = 0
+    if "--place" not in args:
+        import copper
+        seed("copper")
+        failed = copper.lay(board, fps, c, args)
+        seed("pours")
+        copper.pours(board)
+        fill(board)
+    import silk
+    seed("silk")
+    silk.apply(board, fps, P, B)
+    board.Save(BI.PCB)
+    import project
+    project.write(BI.HW)                                # pcbnew's Save writes its own defaults over the project's rules
+    print("board: %s" % os.path.relpath(BI.PCB, ROOT))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.stdout.flush()
+    rc = main()
+    sys.stdout.flush()
+    os._exit(rc)                                        # KiCad's Python crashes now and then while it takes itself down

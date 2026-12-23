@@ -30,6 +30,8 @@ def main():
     for (a, la, ga), (b, lb, gb) in itertools.combinations(segs, 2):
         if a.net == b.net or la != lb or a.net[0] + a.net[2:] == b.net[0] + b.net[2:]:   # (a jack's two sides of its capacitor)
             continue
+        if a.what == b.what and a.what in ("meter", "source"):          # one chain of series parts
+            continue
         d = ga.distance(gb)
         if d < CLEAR:
             bad += 1

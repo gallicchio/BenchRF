@@ -1,0 +1,8 @@
+(version 1)
+# Written by gen/project.py.  Edit that, not this.
+(rule "a pour keeps the solved gap from an RF line"
+    (constraint clearance (min 0.249mm))
+    (condition "A.Type == 'Zone' && B.NetClass == 'RF50' && B.Type == 'Track'"))
+(rule "no other track or via inside an RF line's gap"
+    (constraint clearance (min 0.2mm))
+    (condition "A.NetClass == 'RF50' && A.Type == 'Track' && (B.Type == 'Track' || B.Type == 'Via') && A.NetName != B.NetName"))

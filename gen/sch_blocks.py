@@ -1,295 +1,214 @@
 #!/usr/bin/env python3
-"""Blocks that several sheets draw: one function each, so that every copy is drawn alike (CLAUDE_PCB.md section 4:
-"draw every copy with one function"). Each takes the model's references of its parts."""
-from sch import *      # noqa: F401,F403
+"""Blocks that several sheets draw, one function each, so that every copy is drawn alike: an RF switch with its supply,
+its four control lines and the resistors that hold them; what stands on its throws; a jack's line with its blocking
+capacitor; the DC tap; the padded detector. Parts are asked for by the switch's or the jack's name in the plan
+(gen/rfplan.py) and by the nets they join, so nothing here is typed from memory."""
+import math
+
+import circuit
+from model import ohms
+import pins as PINS
+import rfplan as RP
 import sch
+from sch import *      # noqa: F401,F403
 
 G = 2.54
+SAYS = {"LOAD": "LOAD, 50 ohm", "R100": "CHECK, 100 ohm", "R25": "CHECK, 25 ohm", "SHORT": "SHORT", "OPEN": "OPEN",
+        "SHORT2": "short (spare)", "OPEN2": "open (spare)"}
 
 
-def gain_block(ref, src, lead, choke, feed, c_node, c_rail, text, skip=()):
-    """A gain block whose output pin is also its supply pin, on the RF line that arrives at the point `src`: the
-    chip `lead` further on, the choke standing on the output node up to the bias node, the bias node's capacitors
-    to its right, the 0 ohm up to the rail, the rail's capacitor to its left. Returns (handle, the output node on
-    the RF line)."""
-    u = chip(ref, src[0] + lead, src[1], pin="RF-IN")
-    W(src, xy(u, "RF-IN"))
-    o = xy(u, "8")
-    n = (o[0] + 2 * G, o[1])
-    W(o, n)
-    t = up(choke, n[0], n[1], rise=2 * G, text="left")              # the choke: RF sees an open, DC a short
-    yb = t[1] - 4 * G                                               # the bias node, clear of the RF line below
-    W(t, (n[0], yb))
-    xe = n[0]
-    for k, c in enumerate(c_node):
-        xc = n[0] + (k + 1) * 4 * G
-        W((xe, yb), (xc, yb))
-        xe = xc
-        down(c, xc, yb)
-    tag(n[0] + 2 * G, yb, far_net(choke, netof(ref, "8")))
-    top = up(feed, n[0], yb, text="right", end=False)
-    rail = far_net(feed, far_net(choke, netof(ref, "8")))
-    W(top, (top[0], top[1] - G))
-    flag(rail, top[0], top[1] - G)
-    xe = top[0]
-    for k, c in enumerate(c_rail):
-        xc = top[0] - (k + 1) * 4 * G
-        W((xe, top[1]), (xc, top[1]))
-        xe = xc
-        down(c, xc, top[1], text="left")
-    grounds(u, ["13"])
-    finish(u, skip=skip)
-    about(u, text, cols=44, dy=2 * G)
-    return u, n
+def driver_of(name):
+    """The shift register that drives a switch's control pins."""
+    return next(ref for ref, a, b in PINS.CHAIN if name in (a, b))
 
 
-def comparator(ref, x, y, r_th, c_th, c_vcc, src, shape_out="output"):
-    """One TLV3801 with its IN- pin at (x, y), wired from the point `src` on its arm's trunk (same y). The threshold
-    comes in below it, through its 100 ohm and past its 1 uF, to IN+; the supply's capacitor stands at the supply
-    pins; the LVDS pair leaves to the right as two ports. Returns the handle."""
-    u = chip(ref, x, y, pin="IN-")
-    W(src, (x, y))
-    ip = xy(u, "IN+")
-    x_th = x - 7 * G
-    a, b = H(r_th, x_th + 3.81, ip[1], text="below")
-    W(b, ip)
-    th = netof(ref, "IN+")
-    port(a[0], a[1], far_net(r_th, th), face="left", shape="input", size=1.0)
-    down(c_th, b[0] + 2 * G, ip[1], drop=G)
-    tag(b[0] + G, ip[1], th, size=0.7)
-    decouple(u, ["6", "7"], [c_vcc], side=+1, rise=4 * G, pitch=5 * G)
-    grounds(u, ["3", "2", "9"])
-    for pin in ("OUT+", "OUT-"):
-        q = xy(u, pin)
-        W(q, (q[0] + 3 * G, q[1]))
-        port(q[0] + 3 * G, q[1], netof(ref, pin), face="right", shape=shape_out, size=1.0)
+def rf_switch(name, x, y, common):
+    """The switch `name` with its common pin at (x, y), on the page's side `common`: the throws face the other way. Its
+    supply capacitors over the throws' side, its grounds in one bar, and on the common's side the four control lines
+    with the resistors that hold them. Returns its handle."""
+    ref = circuit.REF[name]
+    s = 1 if common == "left" else -1                      # the way the throws face
+    u = chip(ref, x, y, pin="RFC", mirror=None if s > 0 else "y")
+    decouple(u, ["VDD"], caps_of(ref), side=s, rise=4 * G)
+    t = sch.M.parts[ref].type
+    grounds(u, [p.num for p in t.pins if sch.side_on_page(u, p.num) == "bottom"])
+    v1 = netof(ref, "V1")
+    rn = next(r for r, inst in sch.M.parts.items() if inst.type.prefix == "RN" and v1 in inst.net.values())
+    q = xy(u, "V1")
+    a = chip(rn, q[0] - s * 5 * G, q[1], pin=sch.RN_ROWS[0], mirror="y" if s > 0 else None)
+    for k, near in enumerate(sch.RN_ROWS):
+        p, r = xy(u, "V%d" % (k + 1)), xy(a, near)
+        W(p, r)
+        tag(min(p[0], r[0]) + 0.5 * G, p[1], netof(ref, "V%d" % (k + 1)), shape="input")
+        far = str(9 - int(near))
+        e, net = xy(a, far), netof(rn, far)
+        if net == "GND":
+            gnd(e[0], e[1], rot=270 if s > 0 else 90)
+        else:
+            flag(net, e[0], e[1], rot=270 if s > 0 else 90)
+    finish(a, size=1.0)
+    finish(u, skip=[p.num for p in t.pins if p.name in RP.SW_RF], shapes={"V%d" % k: "input" for k in (1, 2, 3, 4)})
     return u
 
 
-def fda(ref, x, y, r_in, r_fb, c_fb, r_out, r_vocm, c_vocm, caps, xin):
-    """One THS4541 centred at (x, y) with its entourage: the two input resistors (from x = xin), the two feedback
-    resistors arcing from each output back to the input beside it, the unfitted capacitors across them, the
-    common-mode pin's filter, the supply's capacitors, the two output resistors. r_in, r_fb, c_fb and r_out are
-    (the upper one, the lower one). Returns dict(inn, inp: the input resistors' left ends; outp, outn: the
-    amplifier's output nodes; armp, armn: the far ends of the output resistors)."""
-    u = chip(ref, x, y)
-    im, ip = xy(u, "IN-"), xy(u, "IN+")
-    op, om = xy(u, "OUT+"), xy(u, "OUT-")
-    out = {}
-    for (pin_i, pin_o, rin, rfb, cfb, rout, sgn, key) in ((im, op, r_in[0], r_fb[0], c_fb[0], r_out[0], -1, "p"),
-                                                         (ip, om, r_in[1], r_fb[1], c_fb[1], r_out[1], +1, "n")):
-        ni = (pin_i[0] - 3 * G, pin_i[1])                 # the summing node
-        W(pin_i, ni)
-        a, b = H(rin, ni[0] - 2 * G - 3.81, ni[1], text="above" if sgn < 0 else "below")
-        W(b, ni)
-        W((xin, a[1]), a)
-        out["in" + ("n" if sgn < 0 else "p")] = (xin, a[1])
-        no = (pin_o[0] + 4 * G, pin_o[1])                 # the output node
-        W(pin_o, no)
-        yr = y + sgn * 8 * G                              # the feedback resistor's arc
-        yc = y + sgn * 12 * G                             # the unfitted capacitor's, outside it
-        xm = x + 4 * G                                    # right of the supply pins' risers, which cross these arcs
-        ra, rb = H(rfb, xm, yr, text="above" if sgn < 0 else "below")
-        W(ni, (ni[0], yr), ra)
-        W(rb, (no[0], yr), no)
-        ca, cb = H(cfb, xm, yc, text="above" if sgn < 0 else "below")
-        W((ni[0], yr), (ni[0], yc), ca)
-        W(cb, (no[0], yc), (no[0], yr))
-        e = ser(rout, no[0], no[1], lead=3 * G, text="above" if sgn < 0 else "below")
-        out["out" + key] = no
-        out["arm" + key] = e
-    # the supply: Vs+ up through the feedback's arcs to the rail and its capacitors; PD beside it to its own rail
-    # (the comparators': the amplifier is on when they are)
-    vs, pd = xy(u, "Vs+"), xy(u, "PD")
-    yb = y - 20 * G                                       # above the arcs: the capacitors hang clear of them
-    W(vs, (vs[0], yb))
-    W((vs[0], yb), (vs[0], yb - G))
-    flag(netof(ref, "Vs+"), vs[0], yb - G)
-    if netof(ref, "PD") == netof(ref, "Vs+"):
-        W(pd, (pd[0], yb), (vs[0], yb))
-    else:                                                 # through its resistor, up to the comparators' rail
-        net = netof(ref, "PD")
-        rpd = [r for r, n in sch.M.nets[net] if r != ref and len(sch.M.parts[r].type.pins) == 2]
-        if rpd:
-            x2 = pd[0] + 4 * G                            # a jog east, where the node's name can stand
-            W(pd, (pd[0], yb), (x2, yb))
-            top = vser(rpd[0], x2, yb, dy=-1, lead=0)
-            flag(far_net(rpd[0], net), *top)
-            tag(pd[0] + G, yb, net)
+def throw_pin(u, what):
+    """Where the throw with the job `what` comes out of the placed switch u: (its pin's point, its name)."""
+    name = circuit.NAME_OF[u.ref]
+    t = RP.throw_of(name, what)
+    return xy(u, t), t
+
+
+def standards(u, only=None):
+    """The standards on a switch's throws, each lying on its throw's line with its name at the end: a resistor to
+    ground, the pin itself grounded, or the pin left open."""
+    name = circuit.NAME_OF[u.ref]
+    s = -1 if u.mirror == "y" else 1
+    for t, what in RP.THROWS[name].items():
+        if what not in SAYS or (only and what not in only):
+            continue
+        q, net = xy(u, t), netof(u.ref, t)
+        if net is None:
+            nc(*q)
+            word(q[0] + s * G, q[1], SAYS[what], side=s)
+        elif net == "GND":
+            W(q, (q[0] + s * 2 * G, q[1]))
+            gnd(q[0] + s * 2 * G, q[1], rot=90 if s > 0 else 270)
+            word(q[0] + s * 3.5 * G, q[1], SAYS[what], side=s)
         else:
-            W(pd, (pd[0], yb - 6 * G))
-            flag(net, pd[0], yb - 6 * G)
-    xe = vs[0]
-    for k, c in enumerate(caps):                          # to the left: PD rises on the right to its own rail
-        xc = vs[0] - (k + 1) * 4 * G
-        W((xe, yb), (xc, yb))
-        xe = xc
-        down(c, xc, yb, text="left")
-    # Vs- to ground; the common-mode pin from the mid-supply reference
-    g = xy(u, "Vs-")
-    yg = y + 16 * G
-    W(g, (g[0], yg))
-    gnd(g[0], yg)
-    vo = xy(u, "Vocm")
-    yv = y + 18 * G
-    W(vo, (vo[0], yv))
-    down(c_vocm, vo[0], yv)
-    e = ser(r_vocm, vo[0], yv, lead=2 * G)
-    out["vocm"] = e
-    out["u"] = u
-    finish(u)
-    return out
+            e = ser(one(net, "GND", "R"), q[0], q[1], dx=s, lead=4 * G, text="inline", shift=-s * G)
+            gnd(e[0], e[1], rot=90 if s > 0 else 270)
+            tag(min(q[0] + s * 0.5 * G, q[0] + s * 3 * G), q[1], net, up=False, size=0.8)
+            word(e[0] + s * 1.5 * G, e[1], SAYS[what], side=s)
 
 
-def synthesizer(ref, x, y, p, text):
-    """One MAX2871 with its RFOUTA_N pin at (x, y) and everything round it (sim/pll_loop: the loop filter's values).
-    p: dict of the model's references: caps (the supply's, nearest first), ce, rfen (the pull-ups), rset, nf, bf,
-    reg, c1 (the charge pump's shunt), r2, c2 (the series shunt), r3, c3 (to TUNE), cref (the reference's
-    coupling capacitor), lp, ln (the output chokes on RFOUTA_P and RFOUTA_N), cp, cn (their DC blocks). Returns
-    dict(u, top: the upper output's far end (from RFOUTA_N), bottom: the lower one's, ref: the reference's port
-    point)."""
-    u = chip(ref, x, y, pin="RFOUTA_N")
-    rail = netof(ref, "VCC_PLL")
-    # the supply: a bar over the six supply pins, the capacitors to the left, CE and RFOUT_EN pulled up to it
-    yb = decouple(u, ["6", "10", "28", "32", "17", "16"], p["caps"], side=-1, rise=5 * G, first=6 * G)
-    for pin, r in (("CE", p["ce"]), ("RFOUT_EN", p["rfen"])):
-        q = xy(u, pin)
-        t, b = V(r, q[0], q[1] - 5.08, text="right" if pin == "RFOUT_EN" else "left")
-        W(q, b)
-        W(t, (q[0], yb))
-        port(q[0], q[1], netof(ref, pin), face="right" if pin == "RFOUT_EN" else "left", size=0.7)
-    W(xy(u, "16")[0:1] + (yb,), (xy(u, "RFOUT_EN")[0], yb))
-    grounds(u, ["8", "9", "27", "31", "21", "18", "11", "33"])
-    # the reference in through its coupling capacitor
-    q = xy(u, "REF_IN")
-    a = ser(p["cref"], q[0], q[1], dx=-1, lead=2 * G)
-    tag(q[0] - G, q[1], netof(ref, "REF_IN"), up=False, size=0.8)
-    W(a, (a[0] - 2 * G, a[1]))
-    refpt = (a[0] - 2 * G, a[1])
-    # the serial port, the lock detect
-    for pin in ("CLK", "DATA", "LE"):
-        e = stub(u, pin, dx=-4 * G)
-        port(e[0], e[1], netof(ref, pin), face="left", shape="input", size=1.0)
-    e = stub(u, "LD", dx=-4 * G)
-    port(e[0], e[1], netof(ref, "LD"), face="left", shape="output", size=1.0)
-    # RSET to ground
-    e = stub(u, "RSET", dx=-2 * G)
-    down(p["rset"], e[0], e[1], drop=0, text="left")
-    tag(e[0] + G, e[1], netof(ref, "RSET"), up=False, size=0.7)
-    # the loop filter: CP_OUT to a node 4 grid west; R3 down from the node to the TUNE row and back to TUNE with
-    # C3 hanging from that line; C1 and the series R2 + C2 hang from the CP line west of the node
-    cpp, tp = xy(u, "CP_OUT"), xy(u, "TUNE")
-    xn = cpp[0] - 4 * G
-    W(cpp, (xn, cpp[1]))
-    t, b = V(p["r3"], xn, cpp[1] + 3.81, text="left")
-    W(b, (xn, tp[1]), tp)
-    down(p["c3"], tp[0] - G, tp[1], drop=G, text="right")
-    W((xn, cpp[1]), (xn - 4 * G, cpp[1]))
-    down(p["c1"], xn - 4 * G, cpp[1], text="left")
-    W((xn - 4 * G, cpp[1]), (xn - 9 * G, cpp[1]))
-    b2 = down(p["r2"], xn - 9 * G, cpp[1], end=False, text="left")
-    down(p["c2"], b2[0], b2[1], drop=G, text="left")
-    port(b2[0], b2[1] + 1.27, far_net(p["r2"], netof(ref, "CP_OUT")), face="right", size=0.7)
-    tag(xn - 6 * G, cpp[1], netof(ref, "CP_OUT"), size=0.8)
-    tag(xn + G, tp[1], netof(ref, "TUNE"), size=0.7)
-    # the three filter pins: 1 uF each, lying on its pin's line, its ground at the far end
-    for pin, c, lead, txt in (("NOISE_FILT", p["nf"], 3, "above"), ("BIAS_FILT", p["bf"], 8, "above"),
-                              ("REG", p["reg"], 3, "below")):
-        q = xy(u, pin)
-        e = ser(c, q[0], q[1], lead=lead * G, text=txt)
-        gnd(e[0], e[1], rot=90)
-        tag(q[0] + G, q[1], netof(ref, pin), size=0.7)
-    # the outputs: open collectors, a choke to the rail at each, then the 1.5 pF DC block
-    out = {}
-    for pin, choke, cap, key in (("RFOUTA_N", p["ln"], p["cn"], "top"), ("RFOUTA_P", p["lp"], p["cp"], "bottom")):
-        q = xy(u, pin)
-        n = (q[0] + 4 * G, q[1])
-        W(q, n)
-        up(choke, n[0], n[1], rise=G, text="right")
-        tag(q[0] + 2 * G, q[1], netof(ref, pin), up=False, size=0.8)
-        e = ser(cap, n[0], n[1], lead=2 * G)
-        out[key] = e
-    finish(u)
-    about(u, text, cols=60, dy=8 * G)
-    note(xn - 16 * G, tp[1] + 14 * G,
-         "The loop filter (third order): C1 on the charge pump, R2 and C2 in series to ground, R3 and C3 to the "
-         "VCO's tuning pin. Values from sim/pll_loop. All C0G.", cols=40)
-    out.update(u=u, ref=refpt)
-    return out
+def dc_tap(name, x, y, s):
+    """The DC tap of the jack `name`, hanging from its line at (x, y): 1 M down to the middle of two equal resistors
+    across the ADC's own reference, and the capacitor there; its reading leaves the way s points."""
+    node = "DC_" + name
+    jack_net = circuit.JACK_NETS[name][0]
+    b = down(one(jack_net, node, "R"), x, y, drop=2 * G, text="right" if s > 0 else "left", end=False)
+    n = (b[0], b[1] + G)
+    W(b, n)
+    down(one(node, "GND", "R"), n[0], n[1], text="right" if s > 0 else "left")
+    xc = n[0] + s * 4 * G
+    W(n, (xc, n[1]))
+    down(one(node, "GND", "C"), xc, n[1], text="right" if s > 0 else "left")
+    W((xc, n[1]), (xc + s * 1.5 * G, n[1]))
+    port(xc + s * 1.5 * G, n[1], node, face="right" if s > 0 else "left", shape="output", size=1.0)
+    r = next(p for p in on_net(node) if far_net(p, node) not in ("GND", jack_net))
+    e = ser(r, n[0], n[1], dx=-s, lead=G, text="inline")
+    port(e[0], e[1], far_net(r, node), face="left" if s > 0 else "right", shape="input", size=1.0)
 
 
-def mast_feed(ref, tee, parts, en, text):
-    """The DC feed up a coax: the eFuse `ref` to the left of the point `tee` (the foot of the bias tee's 1 uH), its
-    output's capacitor and bleeder at the tee, its programming parts under it. parts = (output capacitor, bleeder,
-    input capacitor, enable's pull-down, dV/dt capacitor, limit resistor, timer capacitor)."""
-    c_out, r_bleed, c_in, r_en, c_dvdt, r_ilm, c_tim = parts
-    e = chip(ref, tee[0] - 14 * G, tee[1], pin="OUT")
-    W(xy(e, "OUT"), tee)
-    down(c_out, tee[0] - 4 * G, tee[1])
-    W(tee, (tee[0] + 4 * G, tee[1]))
-    down(r_bleed, tee[0] + 4 * G, tee[1])
-    tag(tee[0] - 7 * G, tee[1], netof(ref, "OUT"))
-    ei = xy(e, "IN")
-    xi = ei[0] - 8 * G
-    W(ei, (xi, ei[1]), (xi, ei[1] - 2 * G))
-    flag(netof(ref, "IN"), xi, ei[1] - 2 * G)
-    down(c_in, ei[0] - 4 * G, ei[1], text="left", drop=G)
-    q = xy(e, "EN/UVLO")
-    W(q, (q[0] - 14 * G, q[1]))
-    port(q[0] - 14 * G, q[1], en, face="left", shape="input")
-    down(r_en, q[0] - 10 * G, q[1], text="left", drop=5 * G)
-    fl = xy(e, "FLT")
-    W(fl, (fl[0] + 3 * G, fl[1]), (fl[0] + 3 * G, fl[1] + 12 * G))
-    port(fl[0] + 3 * G, fl[1] + 12 * G, "FLT_N", face="down", shape="output", size=1.0)
-    for pin, part in (("DVDT", c_dvdt), ("ILM", r_ilm), ("ITIMER", c_tim)):
-        q = xy(e, pin)
-        down(part, q[0], q[1], drop=G)
-        port(q[0], q[1] + 1.27, netof(ref, pin), face="right", size=0.8)       # the node's name, on its stub
-    finish(e)
-    about(e, text, cols=58, dy=16 * G, dx=-30.0)
-    return e
+def dc_range(name):
+    """What a DC tap reads, from the model's values and the ADC's 2.5 V reference: (V at its pin with the jack at 0 V, mV
+    a volt, the lowest and the highest jack voltage that still reads)."""
+    node, jack_net = "DC_" + name, circuit.JACK_NETS[name][0]
+    r1 = ohms(sch.M.parts[one(jack_net, node, "R")].value)
+    r3 = ohms(sch.M.parts[one(node, "GND", "R")].value)
+    r2 = ohms(sch.M.parts[next(p for p in on_net(node) if far_net(p, node) not in ("GND", jack_net))].value)
+    g = 1 / r1 + 1 / r2 + 1 / r3
+    zero, slope = 2.5 / r2 / g, 1 / r1 / g
+    return zero, slope * 1e3, -zero / slope, (2.5 - zero) / slope
 
 
-def log_detector(ref, node, r_term, c_hi, c_lo, r_tadj, caps, text, dx_note=0.0):
-    """An AD8317 fed from the point `node` on its input line (after the line's coupling capacitor): the 51 ohm
-    termination hanging from the node, the 47 nF into INHI, INLO's 47 nF to ground, TADJ's resistor, the supply's
-    capacitors, VSET tied to VOUT and VOUT leaving to the right. Returns the handle."""
-    n = (node[0] + 2 * G, node[1])
-    W(node, n)
-    down(r_term, n[0], n[1])
-    d = ser(c_hi, n[0], n[1], lead=2 * G)
-    u = chip(ref, d[0] + 6 * G, n[1], pin="INHI")
-    W(d, xy(u, "INHI"))
-    tag(d[0] + 2 * G, n[1], netof(ref, "INHI"))
-    lo = stub(u, "INLO", dx=-4 * G)
-    down(c_lo, lo[0], lo[1], drop=0.0, text="left")
-    tag(lo[0] + 2 * G, lo[1], netof(ref, "INLO"), size=0.8)
-    ta = stub(u, "TADJ", dx=-9 * G)
-    down(r_tadj, ta[0], ta[1], drop=0.0, text="left")
-    tag(ta[0] + 4 * G, ta[1], netof(ref, "TADJ"), size=0.8)
-    decouple(u, ["VPOS"], caps, side=+1)
+def jack_line(name, start, s, lead, tap=False, says=""):
+    """The line from a switch's pin at `start` out to the jack `name`, the way s points: `lead` of wire, the ESD diode if
+    the jack has one, the blocking capacitor, the DC tap, the jack with its name."""
+    jn, pn = circuit.JACK_NETS[name]
+    y = start[1]
+    x = start[0] + s * lead
+    W(start, (x, y))
+    for d in between(pn, "GND", "D"):
+        down(d, x, y, text="right" if s < 0 else "left")
+    e = ser(one(jn, pn, "C"), x, y, dx=s, lead=2 * G)
+    tag(x - 3 * G if s > 0 else x + 0.5 * G, y, pn, size=0.8)
+    xt = e[0] + s * (5 if tap else 0) * G
+    xj = xt + s * 4 * G
+    W(e, (xj, y))
+    tag(e[0] + G if s > 0 else e[0] - 3.5 * G, y, jn, size=0.8)
+    if tap:
+        dc_tap(name, xt, y, s)
+    p = sch.jack(circuit.JACK[name], xj, y, face="left" if s > 0 else "right")
+    word(p[0] + s * 3 * G, y, name, side=s, size=3.0, bold=True)
+    if says:
+        word(p[0] + s * 3 * G, y + 1.5 * G, says, side=s)
+    return p
+
+
+def pi_pad(src, out, x, y, xe):
+    """The resistive pad between the nets src and out, from (x, y) to the right: a shunt from each end, the series part
+    between them, and whatever other shunt the model has at its output. Returns the output's node."""
+    n1 = (x + 3 * G, y)
+    W((x, y), n1)
+    down(one(src, "GND", "R"), n1[0], n1[1], text="left")
+    e = ser(one(src, out, "R"), n1[0], n1[1], lead=2 * G)
+    x2 = e[0] + 2 * G
+    W(e, (x2, y))
+    for r in between(out, "GND", "R"):
+        down(r, x2, y, text="right")
+        W((x2, y), (x2 + 4 * G, y))
+        x2 += 4 * G
+    W((x2, y), (max(x2, xe), y))
+    return (max(x2, xe), y)
+
+
+# the AD8317's own input, from Table 1 of its data sheet: GHz, ohm in parallel with pF
+AD8317_ZIN = ((0.9, 1500, 0.33), (5.8, 110, 0.05))
+
+
+def pad_loss(src, out):
+    """What the pad takes off the detector's reading, in dB, at the frequencies of AD8317_ZIN: from the model's values
+    with the detector's own input as the pad's load."""
+    def ohm(r):
+        v = re.fullmatch(r"(\d+)R(\d*)", sch.M.parts[r].value.split()[0])
+        return float(v.group(1) + "." + (v.group(2) or "0"))
+    shunt = [ohm(r) for r in between(out, "GND", "R")]
+    ser_ = ohm(one(src, out, "R"))
+    got = []
+    for f, r, c in AD8317_ZIN:
+        z = 1 / (sum(1 / v for v in shunt) + 1 / r + 2j * math.pi * f * 1e-3 * c)
+        got.append(-20 * math.log10(abs(z / (z + ser_))))
+    return got
+
+
+def padded_detector(ref, x, y):
+    """An AD8317 behind its pad, fed from the point (x, y): the pad, the coupling capacitor into INHI, INLO's to ground,
+    TADJ's resistor, the filter capacitor, the supply, VOUT tied to VSET, and the filtered output. Returns its handle."""
+    inhi = netof(ref, "INHI")
+    c_in = on_net(inhi)[0]
+    pad = far_net(c_in, inhi)
+    r_ser = next(r for r in on_net(pad) if r != c_in and far_net(r, pad) != "GND")
+    src = far_net(r_ser, pad)
+    n = pi_pad(src, pad, x, y, 0)
+    tag(n[0] - 4 * G, y, pad, size=0.8)
+    e = ser(c_in, n[0], n[1], lead=0)
+    u = chip(ref, e[0] + 4 * G, y, pin="INHI")
+    W(e, xy(u, "INHI"))
+    tag(e[0] + 0.5 * G, y, inhi, size=0.8)
+    for pin in ("INLO", "TADJ", "CLPF"):                   # each part lies on its pin's line, the far end at its supply
+        q, net = xy(u, pin), netof(ref, pin)
+        part = on_net(net)[0]
+        e = ser(part, q[0], q[1], dx=-1, lead=4 * G, text="inline")
+        other = far_net(part, net)
+        if other == "GND":
+            gnd(e[0], e[1], rot=270)
+        else:
+            flag(other, e[0], e[1], rot=270)
+        tag(q[0] - 3.5 * G, q[1], net, size=0.7)
+    decouple(u, ["VPOS"], caps_of(ref), side=+1, rise=4 * G)
     grounds(u, ["2", "9"])
     vo, vs = xy(u, "VOUT"), xy(u, "VSET")
-    W(vo, (vo[0] + 8 * G, vo[1]))
-    W(vs, (vs[0] + 3 * G, vs[1]), (vs[0] + 3 * G, vo[1]))
-    port(vo[0] + 8 * G, vo[1], netof(ref, "VOUT"), face="right", shape="output")
+    xm = vo[0] + 3 * G
+    W(vo, (xm, vo[1]))
+    W(vs, (xm, vs[1]), (xm, vo[1]))
+    out = netof(ref, "VOUT")
+    r = next(p for p in on_net(out) if sch.M.parts[p].type.prefix == "R")
+    tag(vo[0] + 0.5 * G, vo[1], out, size=0.7)
+    e = ser(r, xm, vo[1], lead=2 * G, text="inline")
+    filt = far_net(r, out)
+    W(e, (e[0] + 6 * G, e[1]))
+    down(one(filt, "GND", "C"), e[0] + 2 * G, e[1])
+    port(e[0] + 6 * G, e[1], filt, face="right", shape="output")
     finish(u)
-    about(u, text, cols=56, dy=2 * G, dx=dx_note)
     return u
-
-
-def bead_feed(bead, cap, x, y, text_side="right"):
-    """A rail made from another through a ferrite bead: the source rail's flag on the left at (x, y), the bead lying
-    on the line, the new rail's flag and its bulk capacitor after it."""
-    src, dst = far_net(bead)
-    if not is_supply(src) or (is_supply(dst) and dst in sch.M.rails and src not in sch.M.rails):
-        src, dst = dst, src
-    W((x, y), (x, y - G))
-    flag(src, x, y - G)
-    e = ser(bead, x, y, lead=2 * G)
-    xn = e[0] + 4 * G
-    W(e, (xn, y))
-    down(cap, e[0] + 2 * G, y, text=text_side)
-    W((xn, y), (xn, y - G))
-    flag(dst, xn, y - G)
-    return (xn, y)

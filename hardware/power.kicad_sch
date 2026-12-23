@@ -1,0 +1,2349 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0")
+	(uuid "ef2af93e-af63-3617-3b5e-2eb1781bc8a2")
+	(paper "A3")
+	(title_block
+		(title "BenchRF: USB and power")
+		(date "2026-12-23")
+		(rev "A")
+		(company "Jason Gallicchio with Claude")
+		(comment 1 "Drawn by gen/sheet_power.py from the circuit (gen/circuit.py): a view, not the source")
+		(comment 2 "Hardware CERN-OHL-P-2.0, software MIT")
+	)
+	(lib_symbols
+		(symbol "BenchRF:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762)
+						(xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762)
+						(xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:PWR_3V3_D"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "3V3_D"
+				(at 0 3.556 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PWR_3V3_D_0_1"
+				(polyline
+					(pts
+						(xy -0.7620 1.2700)
+						(xy 0.0000 2.5400)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.0000 0.0000)
+						(xy 0.0000 2.5400)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.0000 2.5400)
+						(xy 0.7620 1.2700)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "PWR_3V3_D_1_1"
+				(pin power_in line
+					(at 0.00 0.00 90)
+					(length 0.00)
+					(name "3V3_D"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:PWR_3V3_RF"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "3V3_RF"
+				(at 0 3.556 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PWR_3V3_RF_0_1"
+				(polyline
+					(pts
+						(xy -0.7620 1.2700)
+						(xy 0.0000 2.5400)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.0000 0.0000)
+						(xy 0.0000 2.5400)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.0000 2.5400)
+						(xy 0.7620 1.2700)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "PWR_3V3_RF_1_1"
+				(pin power_in line
+					(at 0.00 0.00 90)
+					(length 0.00)
+					(name "3V3_RF"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:PWR_3V3_S"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "3V3_S"
+				(at 0 3.556 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PWR_3V3_S_0_1"
+				(polyline
+					(pts
+						(xy -0.7620 1.2700)
+						(xy 0.0000 2.5400)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.0000 0.0000)
+						(xy 0.0000 2.5400)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.0000 2.5400)
+						(xy 0.7620 1.2700)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "PWR_3V3_S_1_1"
+				(pin power_in line
+					(at 0.00 0.00 90)
+					(length 0.00)
+					(name "3V3_S"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:PWR_FLAG"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name "pwr"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 1.27)
+						(xy -1.016 1.905)
+						(xy 0 2.54)
+						(xy 1.016 1.905)
+						(xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:PWR_GND"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "GND"
+				(at 0 -3.810 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PWR_GND_0_1"
+				(polyline
+					(pts
+						(xy 0.0000 0.0000)
+						(xy 0.0000 -1.2700)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.2700 -1.2700)
+						(xy 1.2700 -1.2700)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.7620 -1.9050)
+						(xy 0.7620 -1.9050)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.2540 -2.5400)
+						(xy 0.2540 -2.5400)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "PWR_GND_1_1"
+				(pin power_in line
+					(at 0.00 0.00 90)
+					(length 0.00)
+					(name "GND"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:PWR_VBUS"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "VBUS"
+				(at 0 3.556 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "PWR_VBUS_0_1"
+				(polyline
+					(pts
+						(xy -0.7620 1.2700)
+						(xy 0.0000 2.5400)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.0000 0.0000)
+						(xy 0.0000 2.5400)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.0000 2.5400)
+						(xy 0.7620 1.2700)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "PWR_VBUS_1_1"
+				(pin power_in line
+					(at 0.00 0.00 90)
+					(length 0.00)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:TPS7A2033"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at 0 16.51 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TPS7A2033"
+				(at 0 -16.51 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "3.3 V, 300 mA, 7 uV rms LDO"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "TPS7A2033_0_1"
+				(rectangle
+					(start -7.62 10.16)
+					(end 7.62 -10.16)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "TPS7A2033_1_1"
+				(pin power_in line
+					(at -12.70 7.62 0)
+					(length 5.08)
+					(name "IN"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -12.70 -7.62 0)
+					(length 5.08)
+					(name "EN"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 12.70 7.62 180)
+					(length 5.08)
+					(name "OUT"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 12.70 -7.62 180)
+					(length 5.08)
+					(name "NC"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0.00 -15.24 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:TestPoint"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "TP"
+				(at 0 6.858 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TestPoint"
+				(at 0 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 5.08 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "test point"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "test point tp"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Pin* Test*"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TestPoint_0_1"
+				(circle
+					(center 0 3.302)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "TestPoint_1_1"
+				(pin passive line
+					(at 0 0 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:USB-C"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "J"
+				(at 0 44.45 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "USB-C"
+				(at 0 -44.45 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "USB-C receptacle, USB 2.0"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "USB-C_0_1"
+				(rectangle
+					(start -10.16 38.10)
+					(end 10.16 -38.10)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "USB-C_1_1"
+				(pin passive line
+					(at 15.24 35.56 180)
+					(length 5.08)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "A4"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 33.02 180)
+					(length 5.08)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "A9"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 30.48 180)
+					(length 5.08)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "B4"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 27.94 180)
+					(length 5.08)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "B9"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 20.32 180)
+					(length 5.08)
+					(name "CC1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "A5"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 5.08 180)
+					(length 5.08)
+					(name "CC2"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "B5"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 -10.16 180)
+					(length 5.08)
+					(name "DP"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "A6"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 -12.70 180)
+					(length 5.08)
+					(name "DP"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "B6"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 -17.78 180)
+					(length 5.08)
+					(name "DM"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "A7"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 -20.32 180)
+					(length 5.08)
+					(name "DM"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "B7"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 15.24 -25.40 180)
+					(length 5.08)
+					(name "SBU1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "A8"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 15.24 -27.94 180)
+					(length 5.08)
+					(name "SBU2"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "B8"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -5.08 -43.18 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "A1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -2.54 -43.18 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "A12"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0.00 -43.18 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "B1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 2.54 -43.18 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "B12"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 5.08 -43.18 90)
+					(length 5.08)
+					(name "SHIELD"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "SH"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "BenchRF:USBLC6-2SC6"
+			(pin_names
+				(offset 0.762)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "D"
+				(at 0 13.97 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "USBLC6-2SC6"
+				(at 0 -13.97 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "USB ESD protection"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "USBLC6-2SC6_0_1"
+				(rectangle
+					(start -7.62 7.62)
+					(end 7.62 -7.62)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "USBLC6-2SC6_1_1"
+				(pin passive line
+					(at -12.70 5.08 0)
+					(length 5.08)
+					(name "IO1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.70 -2.54 0)
+					(length 5.08)
+					(name "IO2"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.70 5.08 180)
+					(length 5.08)
+					(name "IO1B"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.70 -2.54 180)
+					(length 5.08)
+					(name "IO2B"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0.00 12.70 270)
+					(length 5.08)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0.00 -12.70 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.02 1.02)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(text "USB and power: 5 V from the USB connector, three quiet 3.3 V supplies from it" (exclude_from_sim no) (at 20.3200 20.3200 0) (effects (font (size 2.50 2.50) (bold yes)) (justify left bottom)) (uuid "51455f4b-22e3-479f-380d-f92c9de0c153"))
+	(symbol (lib_id "BenchRF:USB-C") (at 45.7200 101.6000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "8b9dac35-bcff-d7c4-ffde-8e22356bbbd2")
+		(property "Reference" "J51" (at 38.6900 62.2300 0) (effects (font (size 1.27 1.27)) (justify right bottom)))
+		(property "Value" "USB-C" (at 34.2900 140.9700 0) (effects (font (size 1.27 1.27)) (justify right top)))
+		(property "Footprint" "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12" (at 45.7200 101.6000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 45.7200 101.6000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Description" "" (at 45.7200 101.6000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "LCSC" "C165948" (at 45.7200 101.6000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(pin "A4" (uuid "e1209be0-b8a8-5e28-0ebb-c5b8f8f443a3"))
+		(pin "A9" (uuid "06f4b745-35b8-fa86-fb24-ac563fbdd315"))
+		(pin "B4" (uuid "0b428a5d-c10c-f5ce-1251-f5edac6d7e6c"))
+		(pin "B9" (uuid "7bb46bb0-4ec2-db9e-9ac1-bdab4d8381b5"))
+		(pin "A5" (uuid "dcea14a2-6794-0c53-badd-33ba32780735"))
+		(pin "B5" (uuid "b4954b97-b992-8656-5d45-934172865d66"))
+		(pin "A6" (uuid "01e62853-2e81-a28f-d9c6-ff177c140c74"))
+		(pin "B6" (uuid "7de7d8e5-731d-5a81-2c9d-a78a6c2b7399"))
+		(pin "A7" (uuid "4f211a4e-23ee-8fa7-729c-95b4044d0db0"))
+		(pin "B7" (uuid "5a5b7e2a-a3d9-6534-7713-78b0d22bd3f3"))
+		(pin "A8" (uuid "3d1d03ab-253d-0fd4-1658-26433bbb1bc7"))
+		(pin "B8" (uuid "c85c9b79-a6c4-59f1-54b5-1f34b4a681f9"))
+		(pin "A1" (uuid "9a7ef7e9-6be6-015a-def3-f3f11fbcd624"))
+		(pin "A12" (uuid "0839758c-e763-af5c-7535-c804bd3990ba"))
+		(pin "B1" (uuid "5d9adb93-3b59-d8e5-f71f-d6cc4f5c4802"))
+		(pin "B12" (uuid "8786f07a-091d-8e40-4591-d8c7271ad6e4"))
+		(pin "SH" (uuid "9fbe6d32-5b32-c750-913c-1a3c9201433d"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "J51") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_VBUS") (at 104.1400 66.0400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "00a4374e-b580-c481-8354-058326b1a4b4")
+		(property "Reference" "#PWR" (at 104.1400 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "VBUS" (at 104.1400 62.2300 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 104.1400 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 104.1400 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 104.1400 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "c25d654a-cb81-bced-608a-39cf33be1f0f"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:C") (at 96.5200 72.3900 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "b903b847-e7df-4830-6878-32eab9a2619a")
+		(property "Reference" "C906" (at 99.3200 72.0400 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "4u7" (at 99.3200 72.7400 0) (effects (font (size 1.00 1.00)) (justify left top)))
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 96.5200 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 96.5200 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 96.5200 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C23733" (at 96.5200 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "bac6c04c-355d-bee1-241d-936cb60a8faf"))
+		(pin "2" (uuid "d02dde46-e85a-6915-7785-b9a73d5ac8de"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "C906") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 96.5200 76.2000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "055593fe-4460-4a72-db31-66e45af96411")
+		(property "Reference" "#PWR" (at 96.5200 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 96.5200 80.0100 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 96.5200 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 96.5200 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 96.5200 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "a594fbf2-bf3c-6a8f-da76-4e79755d1b29"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:TestPoint") (at 83.8200 66.0400 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+		(uuid "c399ea76-d7a7-c88a-a6d8-6a67eff1294b")
+		(property "Reference" "TP1" (at 85.7200 64.0400 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "TP" (at 83.0600 64.7700 0) (effects (font (size 1.00 1.00)) (justify left top) (hide yes)))
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm" (at 83.8200 66.0400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 83.8200 66.0400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 83.8200 66.0400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "1f18fcbe-822d-b285-a49f-2c95b4eaf9f9"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "TP1") (unit 1)))))
+	(global_label "CC1" (shape passive) (at 63.5000 80.0100 0) (fields_autoplaced yes) (effects (font (size 0.80 0.80)) (justify left)) (uuid "102ac97e-50ab-ac93-c827-813cff8e1e09")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 63.5000 80.0100 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "BenchRF:R") (at 71.1200 87.6300 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "f43a7bb7-d62b-f808-4ddb-3c03c04f22fd")
+		(property "Reference" "R905" (at 73.0200 87.2800 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "5k1" (at 73.0200 87.9800 0) (effects (font (size 1.00 1.00)) (justify left top)))
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 71.1200 87.6300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 71.1200 87.6300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 71.1200 87.6300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C25905" (at 71.1200 87.6300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "3513517a-857d-9b0f-e6e7-3d8c57001c31"))
+		(pin "2" (uuid "e0e10d56-4f69-702d-254d-bf846a89df97"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "R905") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 71.1200 91.4400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "879a12d0-8641-89f0-0acb-b810b3dd59c6")
+		(property "Reference" "#PWR" (at 71.1200 91.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 71.1200 95.2500 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 71.1200 91.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 71.1200 91.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 71.1200 91.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "9f973aa6-cf79-d8ad-f936-b33d5b8be5e4"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(global_label "CC2" (shape passive) (at 63.5000 95.2500 0) (fields_autoplaced yes) (effects (font (size 0.80 0.80)) (justify left)) (uuid "a92d1493-fc75-dc35-a441-32aef032f71b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 63.5000 95.2500 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "BenchRF:R") (at 71.1200 102.8700 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "9a883bbe-a654-941b-bad8-d0acca02ed37")
+		(property "Reference" "R906" (at 73.0200 102.5200 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "5k1" (at 73.0200 103.2200 0) (effects (font (size 1.00 1.00)) (justify left top)))
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 71.1200 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 71.1200 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 71.1200 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C25905" (at 71.1200 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "27d82a46-8585-51c0-6e01-7973ebf3e12f"))
+		(pin "2" (uuid "26c7bb39-2f4d-05b1-5695-48f06cfd63a1"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "R906") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 71.1200 106.6800 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "248050e9-46bb-fb34-5508-91cef3faf388")
+		(property "Reference" "#PWR" (at 71.1200 106.6800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 71.1200 110.4900 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 71.1200 106.6800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 71.1200 106.6800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 71.1200 106.6800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "f4915741-7c37-5d3f-7e22-8e64726f658a"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:USBLC6-2SC6") (at 114.3000 116.8400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "f3c1cd23-6ced-20eb-6aee-9563d990cffb")
+		(property "Reference" "D51" (at 110.1100 107.9500 0) (effects (font (size 1.27 1.27)) (justify right bottom)))
+		(property "Value" "USBLC6-2SC6" (at 105.4100 125.7300 0) (effects (font (size 1.27 1.27)) (justify right top)))
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6" (at 114.3000 116.8400 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 114.3000 116.8400 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Description" "" (at 114.3000 116.8400 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "LCSC" "C7519" (at 114.3000 116.8400 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(pin "1" (uuid "31c647b1-99fe-4216-3bb9-1713cd0b522d"))
+		(pin "3" (uuid "98cad476-e195-4d44-91d7-affbfc341e00"))
+		(pin "6" (uuid "38318df4-ca87-5c21-ad36-21dc0124b086"))
+		(pin "4" (uuid "ee7aed6c-4bbd-8325-4c7e-8fc4b18b7a78"))
+		(pin "5" (uuid "e7f6fc79-6158-f6a4-c2b1-dc70ecf9e149"))
+		(pin "2" (uuid "16bae77e-c8d3-7bb0-7bd5-6c27fcefd303"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "D51") (unit 1)))))
+	(global_label "USB_CP" (shape passive) (at 68.5800 110.4900 0) (fields_autoplaced yes) (effects (font (size 0.80 0.80)) (justify left)) (uuid "f00cfb42-6c26-c3eb-2731-f2483407e21a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 68.5800 110.4900 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "USB_CP" (shape bidirectional) (at 134.6200 111.7600 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "bed8eb84-ec20-004f-8bac-27f5991eaf43")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 134.6200 111.7600 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "USB_CM" (shape passive) (at 68.5800 118.1100 0) (fields_autoplaced yes) (effects (font (size 0.80 0.80)) (justify left)) (uuid "af50ca2a-6722-24e1-cfb7-9be70dfa4146")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 68.5800 118.1100 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(global_label "USB_CM" (shape bidirectional) (at 134.6200 119.3800 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "dabddfb4-bc71-4d00-1afe-1fa79e1d4ad5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 134.6200 119.3800 0) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 40.6400 149.8600 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "f5beb675-58dd-22eb-1319-62520a83b78b")
+		(property "Reference" "#PWR" (at 40.6400 149.8600 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 40.6400 153.6700 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 40.6400 149.8600 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 40.6400 149.8600 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 40.6400 149.8600 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "32edffa6-9a7a-d608-9ee3-fe047f2187de"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 114.3000 132.0800 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "b68a744d-96bc-968e-35d9-ceaa1efe5a52")
+		(property "Reference" "#PWR" (at 114.3000 132.0800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 114.3000 135.8900 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 114.3000 132.0800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 114.3000 132.0800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 114.3000 132.0800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "2f480c24-8512-c484-e2c4-58b31f7b716d"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_VBUS") (at 114.3000 101.6000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "0f2ceecc-140b-7f1a-84e1-510a65bde43d")
+		(property "Reference" "#PWR" (at 114.3000 101.6000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "VBUS" (at 114.3000 97.7900 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 114.3000 101.6000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 114.3000 101.6000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 114.3000 101.6000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "21529f04-f664-0e87-7698-b8dfd47265b8"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:TestPoint") (at 71.1200 213.3600 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+		(uuid "dd7d3019-243b-40cd-67a2-6e7cc6e5dc75")
+		(property "Reference" "TP5" (at 73.0200 211.3600 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "TP" (at 70.3600 212.0900 0) (effects (font (size 1.00 1.00)) (justify left top) (hide yes)))
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm" (at 71.1200 213.3600 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 71.1200 213.3600 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 71.1200 213.3600 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "96583b2f-9675-33a4-98d9-6ba57f3c2fb4"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "TP5") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 71.1200 215.9000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "0039f422-58fb-4588-2111-d1c4527c64f3")
+		(property "Reference" "#PWR" (at 71.1200 215.9000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 71.1200 219.7100 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 71.1200 215.9000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 71.1200 215.9000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 71.1200 215.9000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "81b0c7ec-4128-4232-e19b-93731a005f82"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:TPS7A2033") (at 245.1100 73.6600 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "0d59df36-3162-33fe-c604-90cb3e326818")
+		(property "Reference" "U2" (at 239.8600 62.2300 0) (effects (font (size 1.27 1.27)) (justify right bottom)))
+		(property "Value" "TPS7A2033" (at 236.2200 85.0900 0) (effects (font (size 1.27 1.27)) (justify right top)))
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5" (at 245.1100 73.6600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 245.1100 73.6600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Description" "" (at 245.1100 73.6600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "LCSC" "C2862740" (at 245.1100 73.6600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(pin "1" (uuid "b9b8a00f-9a07-ba77-43e7-359022167c2a"))
+		(pin "3" (uuid "3f7b9579-670d-ab5d-2aa6-47a068164b93"))
+		(pin "5" (uuid "770bfba4-d5c2-298c-29ac-b9ea4f8700c7"))
+		(pin "4" (uuid "f8dcb1f2-cdff-f418-20ad-39281c9c82a7"))
+		(pin "2" (uuid "921925bb-eb14-9dbb-20b0-c6f6355eb48d"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "U2") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_VBUS") (at 212.0900 66.0400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "51f1138c-1e6d-826e-5ccc-29179c5dcde8")
+		(property "Reference" "#PWR" (at 212.0900 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "VBUS" (at 212.0900 62.2300 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 212.0900 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 212.0900 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 212.0900 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "afca00e3-98c9-0909-a088-7e68d55375e9"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:C") (at 212.0900 72.3900 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "aa681f98-ceea-8723-84b7-76ebafb6f34b")
+		(property "Reference" "C21" (at 209.2900 72.0400 0) (effects (font (size 1.00 1.00)) (justify right bottom)))
+		(property "Value" "1u" (at 209.2900 72.7400 0) (effects (font (size 1.00 1.00)) (justify right top)))
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 212.0900 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 212.0900 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 212.0900 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C52923" (at 212.0900 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "d592ee25-c2a6-ce76-906a-8840c0e5f934"))
+		(pin "2" (uuid "8c6e3582-b110-332c-4112-1694d292b123"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "C21") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 212.0900 76.2000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "cd7507e3-2bf2-4f0b-0454-23cc90c102ff")
+		(property "Reference" "#PWR" (at 212.0900 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 212.0900 80.0100 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 212.0900 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 212.0900 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 212.0900 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "27f382cf-4afa-7d09-922f-c2e5efc0a902"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:C") (at 265.4300 72.3900 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "8c1a5037-ff5a-a22b-94d5-206c23dfb261")
+		(property "Reference" "C22" (at 268.2300 72.0400 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "10u" (at 268.2300 72.7400 0) (effects (font (size 1.00 1.00)) (justify left top)))
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 265.4300 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 265.4300 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 265.4300 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C19702" (at 265.4300 72.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "c81bfcb9-f165-ba1e-8621-0179070d907e"))
+		(pin "2" (uuid "40d4fbed-ee44-ef61-aecc-cc4bf0b164a1"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "C22") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 265.4300 76.2000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "5275b6d8-4082-8758-7ead-039f4a84e02c")
+		(property "Reference" "#PWR" (at 265.4300 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 265.4300 80.0100 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 265.4300 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 265.4300 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 265.4300 76.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "5faf2c91-41c9-1f92-50c8-865029c6b655"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:TestPoint") (at 278.1300 66.0400 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+		(uuid "fc65ce3f-5414-a0cb-1c9f-d9986c3b0484")
+		(property "Reference" "TP2" (at 280.0300 64.0400 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "TP" (at 277.3700 64.7700 0) (effects (font (size 1.00 1.00)) (justify left top) (hide yes)))
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm" (at 278.1300 66.0400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 278.1300 66.0400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 278.1300 66.0400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "b1eb3205-136a-0641-e517-bbb59378a475"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "TP2") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_3V3_D") (at 288.2900 66.0400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "5c9b0b87-7cad-54f7-db2c-232ab8bc7129")
+		(property "Reference" "#PWR" (at 288.2900 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "3V3_D" (at 288.2900 62.2300 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 288.2900 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 288.2900 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 288.2900 66.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "c3fd65ba-8658-2671-9bb4-5ebd1781c9e2"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 245.1100 91.4400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "aff5bea8-a2e7-695e-ae81-30e02d67df13")
+		(property "Reference" "#PWR" (at 245.1100 91.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 245.1100 95.2500 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 245.1100 91.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 245.1100 91.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 245.1100 91.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "2bf86b7b-ad97-9e4f-1d31-df1422fbc4a7"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(no_connect (at 257.8100 81.2800) (uuid "c45b7c85-5a6d-d792-ff5b-a84d5477ad70"))
+	(symbol (lib_id "BenchRF:TPS7A2033") (at 245.1100 137.1600 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "dbd6eb7e-347d-6429-956e-094b8973cf32")
+		(property "Reference" "U3" (at 239.8600 125.7300 0) (effects (font (size 1.27 1.27)) (justify right bottom)))
+		(property "Value" "TPS7A2033" (at 236.2200 148.5900 0) (effects (font (size 1.27 1.27)) (justify right top)))
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5" (at 245.1100 137.1600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 245.1100 137.1600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Description" "" (at 245.1100 137.1600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "LCSC" "C2862740" (at 245.1100 137.1600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(pin "1" (uuid "96d27e0e-987f-9bfa-0153-bea921dc5803"))
+		(pin "3" (uuid "59155a11-0714-ba9c-3679-b5f04824d69c"))
+		(pin "5" (uuid "4d9a69f6-1226-a578-39cc-f89e79455122"))
+		(pin "4" (uuid "83e09dd6-147f-db0e-47e6-74a2b2812615"))
+		(pin "2" (uuid "41799e24-4161-1bbb-ef98-c8a4cafac53c"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "U3") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_VBUS") (at 212.0900 129.5400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "3e057de3-5eae-8d99-eb6e-1b177e2fdc8b")
+		(property "Reference" "#PWR" (at 212.0900 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "VBUS" (at 212.0900 125.7300 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 212.0900 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 212.0900 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 212.0900 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "89d7538a-29e7-499c-ba5e-31cb8c0074a5"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:C") (at 212.0900 135.8900 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "94cd623e-b9f4-c5c9-9eed-c44493ecaa71")
+		(property "Reference" "C31" (at 209.2900 135.5400 0) (effects (font (size 1.00 1.00)) (justify right bottom)))
+		(property "Value" "1u" (at 209.2900 136.2400 0) (effects (font (size 1.00 1.00)) (justify right top)))
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 212.0900 135.8900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 212.0900 135.8900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 212.0900 135.8900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C52923" (at 212.0900 135.8900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "6f7275f2-f134-d87f-aff3-4f64ce5f1e40"))
+		(pin "2" (uuid "bffbbbd1-0ced-6e9f-6def-a64cdddb042b"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "C31") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 212.0900 139.7000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "b0cad5c2-d587-b8f8-9e57-ca9ad51aa7ac")
+		(property "Reference" "#PWR" (at 212.0900 139.7000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 212.0900 143.5100 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 212.0900 139.7000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 212.0900 139.7000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 212.0900 139.7000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "5054bee0-91fe-5cbb-1e40-178faf04f521"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:C") (at 265.4300 135.8900 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "755fa5f9-daec-77f5-8005-04ad9c9d922c")
+		(property "Reference" "C32" (at 268.2300 135.5400 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "10u" (at 268.2300 136.2400 0) (effects (font (size 1.00 1.00)) (justify left top)))
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 265.4300 135.8900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 265.4300 135.8900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 265.4300 135.8900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C19702" (at 265.4300 135.8900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "279d2a46-c5b2-0044-6745-9b50e79cd720"))
+		(pin "2" (uuid "236d9124-aba6-3d4b-a400-b517021bc699"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "C32") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 265.4300 139.7000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "79171a14-915c-f26a-84ba-1218477c1f71")
+		(property "Reference" "#PWR" (at 265.4300 139.7000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 265.4300 143.5100 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 265.4300 139.7000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 265.4300 139.7000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 265.4300 139.7000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "e68f9ba5-bb53-b31d-f811-66501f90616e"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:TestPoint") (at 278.1300 129.5400 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+		(uuid "86a33ed8-1a36-4639-c8be-dfd4e0bcfd0c")
+		(property "Reference" "TP3" (at 280.0300 127.5400 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "TP" (at 277.3700 128.2700 0) (effects (font (size 1.00 1.00)) (justify left top) (hide yes)))
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm" (at 278.1300 129.5400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 278.1300 129.5400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 278.1300 129.5400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "cc14da15-a336-e106-1c14-1199c05cb322"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "TP3") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_3V3_RF") (at 288.2900 129.5400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "fe77c0bb-fe5f-5577-506c-5742f90eac8a")
+		(property "Reference" "#PWR" (at 288.2900 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "3V3_RF" (at 288.2900 125.7300 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 288.2900 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 288.2900 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 288.2900 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "d3daca35-1aa7-5274-6a45-fd319163c005"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 245.1100 154.9400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "eff92e89-9496-fae0-2c63-007b4cb566a2")
+		(property "Reference" "#PWR" (at 245.1100 154.9400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 245.1100 158.7500 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 245.1100 154.9400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 245.1100 154.9400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 245.1100 154.9400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "0ed5cf94-73b5-4a65-82b4-15d929a3e972"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(no_connect (at 257.8100 144.7800) (uuid "d337df29-9bbe-0f99-930f-22bcd5e284a1"))
+	(symbol (lib_id "BenchRF:TPS7A2033") (at 245.1100 200.6600 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "7d78c64d-d272-bfdf-8fbf-e755489da5c1")
+		(property "Reference" "U4" (at 239.8600 189.2300 0) (effects (font (size 1.27 1.27)) (justify right bottom)))
+		(property "Value" "TPS7A2033" (at 236.2200 212.0900 0) (effects (font (size 1.27 1.27)) (justify right top)))
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5" (at 245.1100 200.6600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 245.1100 200.6600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Description" "" (at 245.1100 200.6600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "LCSC" "C2862740" (at 245.1100 200.6600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(pin "1" (uuid "f8de6bf8-c255-3bd9-9d7a-f9df03ec73e5"))
+		(pin "3" (uuid "0c528e17-943a-7540-a6c0-74a51ffb9802"))
+		(pin "5" (uuid "4b3466d3-2a2f-723a-a6b5-44ac1a5d3e03"))
+		(pin "4" (uuid "c632deed-b2e1-82b6-94df-b789b3d4c020"))
+		(pin "2" (uuid "36d8b282-021e-dbad-be6f-19fa8d8526cf"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "U4") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_VBUS") (at 212.0900 193.0400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "19f64d9d-025c-eebe-157a-841918b9f4e3")
+		(property "Reference" "#PWR" (at 212.0900 193.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "VBUS" (at 212.0900 189.2300 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 212.0900 193.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 212.0900 193.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 212.0900 193.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "6045d65f-56be-88d4-55b5-8feff8b234d5"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:C") (at 212.0900 199.3900 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "6b142458-d74b-92ce-f1ad-1c5c93dd12bb")
+		(property "Reference" "C41" (at 209.2900 199.0400 0) (effects (font (size 1.00 1.00)) (justify right bottom)))
+		(property "Value" "1u" (at 209.2900 199.7400 0) (effects (font (size 1.00 1.00)) (justify right top)))
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 212.0900 199.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 212.0900 199.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 212.0900 199.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C52923" (at 212.0900 199.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "eee52c22-e7db-22c8-1836-2d238b9a2cbc"))
+		(pin "2" (uuid "b0e4200f-2a76-7a8a-7197-84c053f51cb9"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "C41") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 212.0900 203.2000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "5d0aafee-371d-91bf-b314-138f6c6633b6")
+		(property "Reference" "#PWR" (at 212.0900 203.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 212.0900 207.0100 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 212.0900 203.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 212.0900 203.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 212.0900 203.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "3408aa20-8d5f-e4d3-b2d3-3ca2d1b5fe4c"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(global_label "SYN_PWR_EN" (shape input) (at 194.3100 208.2800 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "002c850a-f732-5da4-bc34-3a5d1689813d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 194.3100 208.2800 180) (effects (font (size 1.27 1.27)) (hide yes))))
+	(symbol (lib_id "BenchRF:R") (at 207.0100 214.6300 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "53174f92-44e7-c00e-3492-428bf35325d1")
+		(property "Reference" "R907" (at 208.9100 214.2800 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "100k" (at 208.9100 214.9800 0) (effects (font (size 1.00 1.00)) (justify left top)))
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 207.0100 214.6300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 207.0100 214.6300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 207.0100 214.6300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C25741" (at 207.0100 214.6300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "68dd9c07-506f-6877-84e2-bf1de6691aa1"))
+		(pin "2" (uuid "fb5f6ce3-2346-0f3c-7fbc-f582062d3bcf"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "R907") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 207.0100 218.4400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "eb503168-d4d4-8f53-d2e6-3cb2a0b7c909")
+		(property "Reference" "#PWR" (at 207.0100 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 207.0100 222.2500 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 207.0100 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 207.0100 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 207.0100 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "f73a82e6-110a-2702-6f66-6285cdaf466a"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:C") (at 265.4300 199.3900 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "e4e172f8-d657-9836-50f6-92bdc6143c88")
+		(property "Reference" "C42" (at 268.2300 199.0400 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "10u" (at 268.2300 199.7400 0) (effects (font (size 1.00 1.00)) (justify left top)))
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 265.4300 199.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 265.4300 199.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 265.4300 199.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C19702" (at 265.4300 199.3900 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "474952b3-7351-9378-3d7f-7a6ad003de47"))
+		(pin "2" (uuid "559a01b3-041b-5591-c36c-e9ba8abb9e5b"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "C42") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 265.4300 203.2000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "d3830cd3-6515-6df0-01ec-8895402e3ab0")
+		(property "Reference" "#PWR" (at 265.4300 203.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 265.4300 207.0100 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 265.4300 203.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 265.4300 203.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 265.4300 203.2000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "e77c448e-bd56-8373-8530-262d2710954d"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:TestPoint") (at 278.1300 193.0400 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+		(uuid "d3c4f60c-a9be-a851-dfed-befdb6e97221")
+		(property "Reference" "TP4" (at 280.0300 191.0400 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
+		(property "Value" "TP" (at 277.3700 191.7700 0) (effects (font (size 1.00 1.00)) (justify left top) (hide yes)))
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm" (at 278.1300 193.0400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 278.1300 193.0400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Description" "" (at 278.1300 193.0400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "8a55d93a-ff14-6183-72f6-0aa6ae74c5d9"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "TP4") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_3V3_S") (at 288.2900 193.0400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "7997f5ab-b1bc-1af3-3c8a-1ff02406f4e5")
+		(property "Reference" "#PWR" (at 288.2900 193.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "3V3_S" (at 288.2900 189.2300 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 288.2900 193.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 288.2900 193.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 288.2900 193.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "8f4f048d-7acd-09ca-4b09-54c75b04245b"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_GND") (at 245.1100 218.4400 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "6cee7a92-e65a-7848-a539-68f4469658a6")
+		(property "Reference" "#PWR" (at 245.1100 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 245.1100 222.2500 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "" (at 245.1100 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 245.1100 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "" (at 245.1100 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "8f6a5958-7fdf-7eb9-2054-ec5064b0d12d"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#PWR") (unit 1)))))
+	(no_connect (at 257.8100 208.2800) (uuid "94a2a6ac-6c68-500c-9b4a-bc485c3aedff"))
+	(symbol (lib_id "BenchRF:PWR_FLAG") (at 104.1400 66.0400 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no)
+		(uuid "5aa90eda-868d-44cb-60e0-023d6024a2cc")
+		(property "Reference" "#FLG001" (at 103.1200 62.2300 0) (effects (font (size 1.27 1.27)) (justify left bottom) (hide yes)))
+		(property "Value" "PWR_FLAG" (at 103.1200 67.3100 0) (effects (font (size 1.27 1.27)) (justify left top) (hide yes)))
+		(property "Footprint" "" (at 104.1400 66.0400 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 104.1400 66.0400 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Description" "" (at 104.1400 66.0400 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(pin "1" (uuid "4f7fb5ce-19a2-4d7b-b7fe-3c58664c968f"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#FLG001") (unit 1)))))
+	(symbol (lib_id "BenchRF:PWR_FLAG") (at 40.6400 149.8600 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no)
+		(uuid "0c66ad2b-c5be-57d9-2d62-d88ff7ab6b25")
+		(property "Reference" "#FLG002" (at 39.6200 146.0500 0) (effects (font (size 1.27 1.27)) (justify left bottom) (hide yes)))
+		(property "Value" "PWR_FLAG" (at 39.6200 151.1300 0) (effects (font (size 1.27 1.27)) (justify left top) (hide yes)))
+		(property "Footprint" "" (at 40.6400 149.8600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Datasheet" "~" (at 40.6400 149.8600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "Description" "" (at 40.6400 149.8600 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(pin "1" (uuid "9c4e2f97-1503-b298-790b-235dd33bfe2e"))
+		(instances (project "BenchRF" (path "/a8bb761b-c38e-92c1-f282-15e2c60be7b5/4bd67d4a-c39e-585b-98a0-93b2def9304c" (reference "#FLG002") (unit 1)))))
+	(text_box "USB-C receptacle, USB 2.0, a device: 5.1 k\nfrom each CC pin to ground asks for 5 V.\n- The two pins of each data line and of each\n  supply are joined, so the plug fits either\n  way round." (exclude_from_sim no) (at 35.5600 154.9400 0) (size 52.0700 13.9700)
+		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
+		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "35dbd1f2-da04-dbb9-6081-ae15207c2872"))
+	(text_box "USBLC6-2SC6, ESD array: clamps the\ntwo data lines to VBUS and ground." (exclude_from_sim no) (at 106.6800 137.1600 0) (size 43.1800 7.6200)
+		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
+		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "3d088eb0-15bf-2758-c12d-2dc6892a5ba2"))
+	(text_box "TPS7A2033, low-noise regulator, 3.3 V, 300\nmA (data sheet, front page).\n3V3_D: the controller, the flash and the\ntrigger's buffer." (exclude_from_sim no) (at 303.5300 58.4200 0) (size 49.5300 11.4300)
+		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
+		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "72c3044f-0b2b-64d0-12e3-a97f26bc1420"))
+	(text_box "3V3_RF: the switches, their shift registers,\nthe attenuators, the detectors and the\nsensors, apart from the controller's noise." (exclude_from_sim no) (at 303.5300 121.9200 0) (size 46.9900 8.8900)
+		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
+		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "7032e53e-af11-9c49-7414-4b63ef72d678"))
+	(text_box "3V3_S: the synthesizer and its oscillator,\non only while SYN_PWR_EN is high; 100 k\nholds it off with no firmware. Nothing on\nthe board makes a tone during a measurement." (exclude_from_sim no) (at 303.5300 185.4200 0) (size 53.3400 11.4300)
+		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
+		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "b70025d2-b6ef-da38-9c3c-2b2660df4650"))
+	(wire (pts (xy 60.9600 66.0400) (xy 63.5000 66.0400)) (stroke (width 0) (type default)) (uuid "e40c5967-9805-0361-ed4f-f98306853b75"))
+	(wire (pts (xy 60.9600 68.5800) (xy 63.5000 68.5800)) (stroke (width 0) (type default)) (uuid "b301f7ba-687a-c57b-4c05-786b2064b214"))
+	(wire (pts (xy 60.9600 71.1200) (xy 63.5000 71.1200)) (stroke (width 0) (type default)) (uuid "46d8992b-eccc-232f-a732-420e4a76b2c9"))
+	(wire (pts (xy 60.9600 73.6600) (xy 63.5000 73.6600)) (stroke (width 0) (type default)) (uuid "fac17b9e-f7bd-3196-33f9-1833233ba851"))
+	(wire (pts (xy 63.5000 66.0400) (xy 63.5000 68.5800)) (stroke (width 0) (type default)) (uuid "0a8e4bed-4d91-53d6-7f2c-e85960ccfa46"))
+	(wire (pts (xy 63.5000 68.5800) (xy 63.5000 71.1200)) (stroke (width 0) (type default)) (uuid "c9fa1faa-c414-c929-cb4c-44a3f8ce5d33"))
+	(wire (pts (xy 63.5000 71.1200) (xy 63.5000 73.6600)) (stroke (width 0) (type default)) (uuid "7dcc0b41-8383-7307-ab33-807ddb7b459b"))
+	(wire (pts (xy 63.5000 66.0400) (xy 83.8200 66.0400)) (stroke (width 0) (type default)) (uuid "576b51cc-36de-0e7c-3bd9-31cde6a6d5ae"))
+	(wire (pts (xy 83.8200 66.0400) (xy 96.5200 66.0400)) (stroke (width 0) (type default)) (uuid "2b4756fe-c861-3e93-5d46-57e539d0f83e"))
+	(wire (pts (xy 96.5200 66.0400) (xy 104.1400 66.0400)) (stroke (width 0) (type default)) (uuid "06bc6aac-9795-ee03-fdd3-710cb7893502"))
+	(wire (pts (xy 96.5200 66.0400) (xy 96.5200 68.5800)) (stroke (width 0) (type default)) (uuid "f47092a9-3d16-61a9-5ce9-b898f8b453bd"))
+	(wire (pts (xy 60.9600 81.2800) (xy 63.5000 81.2800)) (stroke (width 0) (type default)) (uuid "96a2092a-9a79-0e1c-d8c4-81af5fadf451"))
+	(wire (pts (xy 63.5000 81.2800) (xy 71.1200 81.2800)) (stroke (width 0) (type default)) (uuid "9a5436c6-1060-9f91-f9c0-f7118d8ce11b"))
+	(wire (pts (xy 63.5000 81.2800) (xy 63.5000 80.0100)) (stroke (width 0) (type default)) (uuid "3197f3eb-a10e-a754-9a13-7fffb3c59ae3"))
+	(wire (pts (xy 71.1200 81.2800) (xy 71.1200 83.8200)) (stroke (width 0) (type default)) (uuid "ec931e60-ae34-24a7-8763-2dbfc7c31b15"))
+	(wire (pts (xy 60.9600 96.5200) (xy 63.5000 96.5200)) (stroke (width 0) (type default)) (uuid "011097f7-a994-c0d1-e3be-632b72ffcd51"))
+	(wire (pts (xy 63.5000 96.5200) (xy 71.1200 96.5200)) (stroke (width 0) (type default)) (uuid "fe13de33-310c-65a9-d79d-ea182e5d1355"))
+	(wire (pts (xy 63.5000 96.5200) (xy 63.5000 95.2500)) (stroke (width 0) (type default)) (uuid "7691d224-b20f-f149-e74a-2b9e8043520d"))
+	(wire (pts (xy 71.1200 96.5200) (xy 71.1200 99.0600)) (stroke (width 0) (type default)) (uuid "4259dfcf-7c81-5d78-15f4-f1a54b11c93f"))
+	(wire (pts (xy 60.9600 111.7600) (xy 63.5000 111.7600)) (stroke (width 0) (type default)) (uuid "320f9a61-e0a7-07a0-e70a-cd571b60f808"))
+	(wire (pts (xy 60.9600 114.3000) (xy 63.5000 114.3000)) (stroke (width 0) (type default)) (uuid "2d34363c-70af-dfc8-6611-463dfa0cd372"))
+	(wire (pts (xy 63.5000 111.7600) (xy 63.5000 114.3000)) (stroke (width 0) (type default)) (uuid "c6a70911-3838-661c-8896-5c6e64daee4b"))
+	(wire (pts (xy 63.5000 111.7600) (xy 68.5800 111.7600)) (stroke (width 0) (type default)) (uuid "2720b1a0-00b0-6785-edca-946805078296"))
+	(wire (pts (xy 68.5800 111.7600) (xy 101.6000 111.7600)) (stroke (width 0) (type default)) (uuid "88940766-bbbe-7d17-5b3e-afd5898aace9"))
+	(wire (pts (xy 68.5800 111.7600) (xy 68.5800 110.4900)) (stroke (width 0) (type default)) (uuid "17fea77c-e2be-7434-515d-5b7636e64179"))
+	(wire (pts (xy 127.0000 111.7600) (xy 134.6200 111.7600)) (stroke (width 0) (type default)) (uuid "06544509-3e4a-c267-978d-bd3495b5b0fe"))
+	(wire (pts (xy 60.9600 119.3800) (xy 63.5000 119.3800)) (stroke (width 0) (type default)) (uuid "99b4ae41-a204-9db6-99f2-978abaa95be8"))
+	(wire (pts (xy 60.9600 121.9200) (xy 63.5000 121.9200)) (stroke (width 0) (type default)) (uuid "c1fa3dda-610f-2c1d-c1c9-5a8efad78875"))
+	(wire (pts (xy 63.5000 119.3800) (xy 63.5000 121.9200)) (stroke (width 0) (type default)) (uuid "40b77b06-276e-b653-0c55-4c10f566c72e"))
+	(wire (pts (xy 63.5000 119.3800) (xy 68.5800 119.3800)) (stroke (width 0) (type default)) (uuid "f489adfe-603d-3e39-731d-6629aaaa3c3d"))
+	(wire (pts (xy 68.5800 119.3800) (xy 101.6000 119.3800)) (stroke (width 0) (type default)) (uuid "a27c0e88-ee4b-f003-e5ae-69d702534dca"))
+	(wire (pts (xy 68.5800 119.3800) (xy 68.5800 118.1100)) (stroke (width 0) (type default)) (uuid "84085600-2774-9035-9161-2e841bff3e3b"))
+	(wire (pts (xy 127.0000 119.3800) (xy 134.6200 119.3800)) (stroke (width 0) (type default)) (uuid "fe20bb61-1197-83bb-ff6d-88d93d3b968c"))
+	(wire (pts (xy 40.6400 144.7800) (xy 40.6400 147.3200)) (stroke (width 0) (type default)) (uuid "911c7a74-caa2-86a9-2cd4-4b290ac36af3"))
+	(wire (pts (xy 43.1800 144.7800) (xy 43.1800 147.3200)) (stroke (width 0) (type default)) (uuid "0042660b-1bb8-81c1-88ee-2c6c2d3432c5"))
+	(wire (pts (xy 45.7200 144.7800) (xy 45.7200 147.3200)) (stroke (width 0) (type default)) (uuid "577a1d11-24cf-8f7f-4993-6162c26a992b"))
+	(wire (pts (xy 48.2600 144.7800) (xy 48.2600 147.3200)) (stroke (width 0) (type default)) (uuid "7c96efc6-0a41-1e98-3607-925bcf0b8746"))
+	(wire (pts (xy 50.8000 144.7800) (xy 50.8000 147.3200)) (stroke (width 0) (type default)) (uuid "d58cb999-6109-b141-3a87-d7650757218d"))
+	(wire (pts (xy 40.6400 147.3200) (xy 43.1800 147.3200)) (stroke (width 0) (type default)) (uuid "a2260b56-6b38-05bb-c140-d7e73c27ad21"))
+	(wire (pts (xy 43.1800 147.3200) (xy 45.7200 147.3200)) (stroke (width 0) (type default)) (uuid "59b5ebd2-a46b-12ba-4d8f-1ffa0a93b1c0"))
+	(wire (pts (xy 45.7200 147.3200) (xy 48.2600 147.3200)) (stroke (width 0) (type default)) (uuid "f48df624-5e11-4271-560b-00592c2c2144"))
+	(wire (pts (xy 48.2600 147.3200) (xy 50.8000 147.3200)) (stroke (width 0) (type default)) (uuid "50af2499-cc90-6ceb-999a-9c9dfa402371"))
+	(wire (pts (xy 40.6400 147.3200) (xy 40.6400 149.8600)) (stroke (width 0) (type default)) (uuid "1b1693c2-7367-bee7-7699-d5c36b77f39c"))
+	(wire (pts (xy 114.3000 129.5400) (xy 114.3000 132.0800)) (stroke (width 0) (type default)) (uuid "c5428ca4-8636-2f0c-d5f4-4328a82dcd57"))
+	(wire (pts (xy 114.3000 104.1400) (xy 114.3000 101.6000)) (stroke (width 0) (type default)) (uuid "e0d4129f-1ba1-879a-c623-ee39d7648e83"))
+	(wire (pts (xy 71.1200 213.3600) (xy 71.1200 215.9000)) (stroke (width 0) (type default)) (uuid "5951f781-4bbc-98b6-7ca9-1ffd4219c7bb"))
+	(wire (pts (xy 232.4100 66.0400) (xy 227.3300 66.0400)) (stroke (width 0) (type default)) (uuid "b1c08aa3-f219-9662-9276-9bcb140ec351"))
+	(wire (pts (xy 227.3300 66.0400) (xy 212.0900 66.0400)) (stroke (width 0) (type default)) (uuid "9f55c52a-0db2-579c-7b01-82b83dfca31d"))
+	(wire (pts (xy 212.0900 66.0400) (xy 212.0900 68.5800)) (stroke (width 0) (type default)) (uuid "b7b9ce48-e523-f36a-baf0-b269786656dc"))
+	(wire (pts (xy 232.4100 81.2800) (xy 227.3300 81.2800)) (stroke (width 0) (type default)) (uuid "003906b6-3ecc-36fb-0825-5530fe602ccf"))
+	(wire (pts (xy 227.3300 81.2800) (xy 227.3300 66.0400)) (stroke (width 0) (type default)) (uuid "935e0142-10e9-dc81-caeb-10b278e7981a"))
+	(wire (pts (xy 257.8100 66.0400) (xy 265.4300 66.0400)) (stroke (width 0) (type default)) (uuid "97d5e8ec-e6b8-5f4d-fedf-6ce59b00ddbc"))
+	(wire (pts (xy 265.4300 66.0400) (xy 278.1300 66.0400)) (stroke (width 0) (type default)) (uuid "c33abe0a-b724-8f53-da9d-0f7b5a823101"))
+	(wire (pts (xy 278.1300 66.0400) (xy 288.2900 66.0400)) (stroke (width 0) (type default)) (uuid "ee19d217-789c-da3d-567a-5527a59a00bd"))
+	(wire (pts (xy 265.4300 66.0400) (xy 265.4300 68.5800)) (stroke (width 0) (type default)) (uuid "bff78b3d-8b12-0a9e-1781-f3e251d59ef5"))
+	(wire (pts (xy 245.1100 88.9000) (xy 245.1100 91.4400)) (stroke (width 0) (type default)) (uuid "dabb0d03-4270-0f84-2b4b-74b0dbe9ab11"))
+	(wire (pts (xy 232.4100 129.5400) (xy 227.3300 129.5400)) (stroke (width 0) (type default)) (uuid "351a3f4f-cb15-f443-51af-7fd969898b16"))
+	(wire (pts (xy 227.3300 129.5400) (xy 212.0900 129.5400)) (stroke (width 0) (type default)) (uuid "981d0c7f-7119-7291-034b-89eaee0f39f1"))
+	(wire (pts (xy 212.0900 129.5400) (xy 212.0900 132.0800)) (stroke (width 0) (type default)) (uuid "9a64b26d-6282-136e-5bb2-b174a454b1b9"))
+	(wire (pts (xy 232.4100 144.7800) (xy 227.3300 144.7800)) (stroke (width 0) (type default)) (uuid "3f11fede-1677-b567-363d-1a8a7b295f9c"))
+	(wire (pts (xy 227.3300 144.7800) (xy 227.3300 129.5400)) (stroke (width 0) (type default)) (uuid "395d43bb-9be3-c8ef-dffa-dfdd3caaa43b"))
+	(wire (pts (xy 257.8100 129.5400) (xy 265.4300 129.5400)) (stroke (width 0) (type default)) (uuid "5f463cf6-700d-d24d-e6d8-9c5d448bd80a"))
+	(wire (pts (xy 265.4300 129.5400) (xy 278.1300 129.5400)) (stroke (width 0) (type default)) (uuid "f493b829-ac9a-f3a7-c000-e96acd7719de"))
+	(wire (pts (xy 278.1300 129.5400) (xy 288.2900 129.5400)) (stroke (width 0) (type default)) (uuid "73224588-c2bf-aa92-c691-1cc20748c27e"))
+	(wire (pts (xy 265.4300 129.5400) (xy 265.4300 132.0800)) (stroke (width 0) (type default)) (uuid "6375e2cf-efe1-5ee6-2cef-e1525fc4d20a"))
+	(wire (pts (xy 245.1100 152.4000) (xy 245.1100 154.9400)) (stroke (width 0) (type default)) (uuid "65f23000-a88e-beba-3418-bbc57f696436"))
+	(wire (pts (xy 232.4100 193.0400) (xy 212.0900 193.0400)) (stroke (width 0) (type default)) (uuid "a81a3ed9-8c52-07a3-8971-36c9a91818eb"))
+	(wire (pts (xy 212.0900 193.0400) (xy 212.0900 195.5800)) (stroke (width 0) (type default)) (uuid "c2b907b1-4442-e561-96a3-61f981a85889"))
+	(wire (pts (xy 232.4100 208.2800) (xy 207.0100 208.2800)) (stroke (width 0) (type default)) (uuid "14543209-6823-cc50-38a9-63e95193d3bd"))
+	(wire (pts (xy 207.0100 208.2800) (xy 194.3100 208.2800)) (stroke (width 0) (type default)) (uuid "c00765d5-9301-76ed-9623-11d7e3f07b46"))
+	(wire (pts (xy 207.0100 208.2800) (xy 207.0100 210.8200)) (stroke (width 0) (type default)) (uuid "1e082f4d-7455-1b19-6ae9-edb386887739"))
+	(wire (pts (xy 257.8100 193.0400) (xy 265.4300 193.0400)) (stroke (width 0) (type default)) (uuid "463d0a00-a8c5-1981-6b8c-2ddfa9b6266e"))
+	(wire (pts (xy 265.4300 193.0400) (xy 278.1300 193.0400)) (stroke (width 0) (type default)) (uuid "87e05824-aba8-af37-60ea-0cc33d2db6a3"))
+	(wire (pts (xy 278.1300 193.0400) (xy 288.2900 193.0400)) (stroke (width 0) (type default)) (uuid "1cc151c0-bacc-2c24-8935-0178c4fd4e51"))
+	(wire (pts (xy 265.4300 193.0400) (xy 265.4300 195.5800)) (stroke (width 0) (type default)) (uuid "f26573d6-c568-40d6-4349-a4f32a7426fa"))
+	(wire (pts (xy 245.1100 215.9000) (xy 245.1100 218.4400)) (stroke (width 0) (type default)) (uuid "32181f76-406c-3903-4f61-e9a589065304"))
+	(junction (at 40.6400 147.3200) (diameter 0) (color 0 0 0 0) (uuid "0775cc05-151a-ffb8-c2d8-9a0d47ba9fe3"))
+	(junction (at 43.1800 147.3200) (diameter 0) (color 0 0 0 0) (uuid "870ffbc2-54ca-ff6b-ff67-685b22650bdf"))
+	(junction (at 45.7200 147.3200) (diameter 0) (color 0 0 0 0) (uuid "81a096f0-ca6d-71ad-a274-c3720320907a"))
+	(junction (at 48.2600 147.3200) (diameter 0) (color 0 0 0 0) (uuid "7b1dff5c-7a00-bc42-20f0-1497b6373104"))
+	(junction (at 63.5000 66.0400) (diameter 0) (color 0 0 0 0) (uuid "e65a1dbf-eeca-cd9d-abc3-0609e791bd5a"))
+	(junction (at 63.5000 68.5800) (diameter 0) (color 0 0 0 0) (uuid "826b225f-c793-e8d4-6062-261d0e635099"))
+	(junction (at 63.5000 71.1200) (diameter 0) (color 0 0 0 0) (uuid "e4526a25-46d2-18bb-3a7a-24f38669aef6"))
+	(junction (at 63.5000 81.2800) (diameter 0) (color 0 0 0 0) (uuid "c6975b14-a628-e4c8-c5cf-a94ef1312b44"))
+	(junction (at 63.5000 96.5200) (diameter 0) (color 0 0 0 0) (uuid "c63922db-23ea-8f4d-995a-bbd43fe11461"))
+	(junction (at 63.5000 111.7600) (diameter 0) (color 0 0 0 0) (uuid "e39bf663-28aa-c915-c301-5c6610752756"))
+	(junction (at 63.5000 119.3800) (diameter 0) (color 0 0 0 0) (uuid "6ee504d9-46de-f397-b75f-4642a8d98d94"))
+	(junction (at 68.5800 111.7600) (diameter 0) (color 0 0 0 0) (uuid "79776a58-65de-9ba6-35ef-8ccdd42dce2e"))
+	(junction (at 68.5800 119.3800) (diameter 0) (color 0 0 0 0) (uuid "6a94c9ae-d0f0-10dc-0097-9612c066a634"))
+	(junction (at 83.8200 66.0400) (diameter 0) (color 0 0 0 0) (uuid "5c66328c-f84a-9998-66eb-8794afa00ae5"))
+	(junction (at 96.5200 66.0400) (diameter 0) (color 0 0 0 0) (uuid "24df764e-f094-316f-d87b-04453e196f08"))
+	(junction (at 207.0100 208.2800) (diameter 0) (color 0 0 0 0) (uuid "a16fcfb5-b730-c874-5931-bf674507bd60"))
+	(junction (at 227.3300 66.0400) (diameter 0) (color 0 0 0 0) (uuid "15b493ce-0b3b-76be-7ceb-443d3de10faf"))
+	(junction (at 227.3300 129.5400) (diameter 0) (color 0 0 0 0) (uuid "a6f826d5-740f-868b-addf-c5f7a04059a0"))
+	(junction (at 265.4300 66.0400) (diameter 0) (color 0 0 0 0) (uuid "92eb6691-a48b-4a0f-a92d-8f0816cff0e8"))
+	(junction (at 265.4300 129.5400) (diameter 0) (color 0 0 0 0) (uuid "78299e4b-331a-c8ea-decc-689451184b69"))
+	(junction (at 265.4300 193.0400) (diameter 0) (color 0 0 0 0) (uuid "7e39dfd1-63c7-1463-b4cb-1fe374af6691"))
+	(junction (at 278.1300 66.0400) (diameter 0) (color 0 0 0 0) (uuid "63e2b210-b0a5-f158-d971-3d09f177a788"))
+	(junction (at 278.1300 129.5400) (diameter 0) (color 0 0 0 0) (uuid "70eea3c2-234d-84c0-438c-d09a597820c3"))
+	(junction (at 278.1300 193.0400) (diameter 0) (color 0 0 0 0) (uuid "88d18dbd-ebcd-845c-cfb0-b6ebe6b6a1a7"))
+	(embedded_fonts no)
+)
