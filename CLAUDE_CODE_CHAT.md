@@ -439,3 +439,22 @@ today, and the Astra reviews go on as additional usage. If not, up to $130 is le
 a second round nor other Copilot work, don't upgrade.
 
 **After upgrading, tell me what the page says is used out of 20,000.** If about 10,000 or more are left, I would run the Grok reviews now after all, because unused credits are lost on January 1.
+
+## Prompt 17 (2026-12-23, 12:08)
+
+> Also tell everyone to hold off on Kimi. I'll open an OpenRouter account now.
+
+## Response 17 2026-12-23 12:08 - 12:08 Claude Opus 5.6
+
+**Kimi is on hold for all three boards;** I have told the other two sessions.
+
+**Setting up OpenRouter**
+
+1. **Buy $50 of credits,** about $52.75 by card with the fee. That should pay for one Kimi review of CostasLink-FMC's size at the cheaper hosts ($30 to $45). Leave automatic top-up off.
+2. **Turn off training** in the account's privacy settings: no hosts that may train on your data. It is a setting for paid models and another for free ones.
+3. **Make one API key,** named for example "bell-reviews", with a spending limit of $50.
+4. **Don't paste the key into this chat.** Save it on bell from your own terminal, with the command below. It asks for the key and does not show it.
+
+       mkdir -p ~/.config/openrouter && (umask 077; read -rsp 'Key: ' k; printf %s "$k" > ~/.config/openrouter/key)
+
+**When the file is there, tell me.** I will test it with Copilot's program and our sandbox, for well under a dollar, choose the hosts, and tell you what a review would cost before starting one.
