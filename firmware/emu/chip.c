@@ -148,6 +148,7 @@ static void wd_set(u32 us)
 
 /* ---- pads and the function select */
 static u32 pad[30], io_ctrl[30], pad_latch[30], intr[4], inte[4], intf[4];
+bool chip_pad_listens(int g) { return pad[g] >> 6 & 1; }
 static bool pin_in[30], level_was[30];
 static struct { u8 out, oe; } per[30][12];      /* what each function wants of a pin */
 u32 sio_out, sio_oe;
@@ -933,6 +934,7 @@ void chip_reset(int cause)
     boot_reset();
     clocks();
     cpu_reset(0);
+    if (!chip_boot_rom && cause && keep[4] == 0xb007c0d3 && (keep[6] & 15) == 2) stop("the boot ROM takes over: reboot type %u, parameters %x %x", keep[6], keep[2], keep[3]);
     if (!chip_boot_rom) {           /* what the ROM leaves behind: secure, its vector table the program's, the redundancy coprocessor seeded */
         cpu_reset(0x10000000);
         extern void copro_seed(void);

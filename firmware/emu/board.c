@@ -52,7 +52,10 @@ void emu_res(int a, int b, double ohm)
     Rs[nR] = (res_t){a, b, 1 / (ohm > 1e-3 ? ohm : 1e-3), N[a].res, N[b].res};
     N[a].res = N[b].res = nR++;
 }
-void emu_cap(int a, int b, double f) { N[a].cap += f; if (a != b) N[b].cap += f; }     /* the other end as good as ground, for what is slow */
+void emu_res_set(int i, double ohm) { Rs[i].g = 1 / (ohm > 1e-3 ? ohm : 1e-3); }        /* the i-th that was given: it takes effect at the next step */
+static struct { int a, b; double f; } Cs[1024];
+static int nCs;
+void emu_cap(int a, int b, double f) { Cs[nCs].a = a; Cs[nCs].b = b; Cs[nCs++].f = f; N[a].cap += f; if (a != b) N[b].cap += f; }     /* the other end as good as ground, for what is slow */
 const char *net_name(int n) { return n < 0 ? "(none)" : N[n].name; }
 
 static res_t *next_res(int net, int *k)     /* each resistor at a net; k begins with N[net].res */
@@ -268,6 +271,7 @@ static void audit(void)
             if (n->v > vc + 0.5 && l->pin && p->vcc) finding("dead part driven", "%s pin %d (%s) is at %.2f V while its supply is at %.2f V, behind %.0f ohm", p->ref, l->pin, n->name, n->v, vc, pin_ohms(p, l->pin));
             continue;
         }
+        if (p->type == T_CHIP && !chip_listens(l->pin)) continue;
         if (n->floating) { if (now - n->float_since > US(250)) finding("no driver", "%s pin %d (%s): nothing drives this input", p->ref, l->pin, n->name); continue; }
         double il = l->il > 1 ? l->il : l->il * vc, ih = l->ih > 1 ? l->ih : l->ih * vc;
         if (!n->moving && n->v > il + 1e-3 && n->v < ih - 1e-3) {
@@ -307,6 +311,7 @@ void emu_part(int type, const char *ref, const int *nets, int n)
 }
 void emu_build(void)
 {
+    for (int i = 0; i < nN; i++) if (N[i].cap < 9e-9) { N[i].cpar += N[i].cap; N[i].cap = 0; }
     for (int i = 0; i < nN; i++) if (!strcmp(N[i].name, "GND")) { N[i].stiff = true; N[i].v = N[i].to = 0; }
     for (int i = 0; i < nN; i++) {
         if (N[i].cl >= 0 || N[i].stiff) continue;
@@ -352,5 +357,14 @@ int net_joined(int a, int b)        /* the same net, or one resistor between the
     if (a < 0 || b < 0) return 0;
     if (a == b) return 1;
     for (int j = N[a].res; j >= 0;) { res_t *r = next_res(a, &j); if ((r->a == a ? r->b : r->a) == b && r->g > 1e-4) return 1; }
+    return 0;
+}
+int net_coupled(int from, int to, int hops)     /* a fast signal gets from one net to the other: resistors up to 1 k and capacitors of 100 pF and more in series */
+{
+    if (from < 0 || to < 0) return 0;
+    if (from == to) return 1;
+    if (!hops || N[from].stiff) return 0;
+    for (int j = N[from].res; j >= 0;) { res_t *r = next_res(from, &j); if (r->g >= 1e-3 && net_coupled(r->a == from ? r->b : r->a, to, hops - 1)) return 1; }
+    for (int i = 0; i < nCs; i++) if (Cs[i].f >= 100e-12 && (Cs[i].a == from || Cs[i].b == from) && net_coupled(Cs[i].a == from ? Cs[i].b : Cs[i].a, to, hops - 1)) return 1;
     return 0;
 }

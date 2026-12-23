@@ -48,7 +48,7 @@ def load():
     os.unlink(f.name)
     d, i, s, p, u64 = ct.c_double, ct.c_int, ct.c_char_p, ct.c_void_p, ct.c_uint64
     for name, res, args in [
-            ("emu_memory", p, [i]), ("emu_net", i, [s, d]), ("emu_res", None, [i, i, d]), ("emu_cap", None, [i, i, d]), ("emu_part", None, [i, s, p, i]), ("emu_stiff", None, [i]),
+            ("emu_memory", p, [i]), ("emu_net", i, [s, d]), ("emu_res_set", None, [i, d]), ("emu_met", None, [p, i]), ("emu_pair", None, [i, i, i, i, d]), ("emu_res", None, [i, i, d]), ("emu_cap", None, [i, i, d]), ("emu_part", None, [i, s, p, i]), ("emu_stiff", None, [i]),
             ("emu_run", i, [u64]), ("emu_now", u64, []), ("emu_volts", d, [i]), ("emu_find_net", i, [s]), ("emu_reg", ct.c_uint32, [i]), ("emu_instructions", u64, []),
             ("emu_finding", i, [i, s, s, p, p]), ("emu_usb_control", None, [s, s]), ("emu_usb_control_data", i, [p]), ("emu_usb_send", None, [s, i]), ("emu_usb_take", i, [p, i]),
             ("emu_wire", None, [i, i, i, i, i, d, d, i]), ("emu_wire_theirs", None, [i, i, p]), ("emu_switch_name", s, [i]), ("emu_jack_name", s, [i]), ("emu_trace", None, [i, s, i]),
@@ -127,6 +127,7 @@ class Emu:
         self.net = {n: lib.emu_net(n[:39].encode(), 5.0 * len(nl.at.get(n, ())) + 0.12 * length.get(n, 10.0)) for n in nets}       # pF: 5 a pin, 1.2 a cm (estimates)
         for a, b, x in res:
             lib.emu_res(self.net[a], self.net[b], x)
+        self.res = res
         for a, b, x in cap:
             lib.emu_cap(self.net[a], self.net[b], x)
         for kind, pins in NL.SUPPLY_OUT.items():

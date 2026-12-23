@@ -23,8 +23,10 @@ sim_synth sim_synth_now(void) { return (sim_synth){synth_rail(), synth_hz(), syn
 
 static void update(void)
 {
+    bool moved = false;
     dirty = false;
-    for (int s = 0; s < 26; s++) { S.at[s] = sw_at(s); S.code[s] = sw_code(s); }
+    for (int s = 0; s < 26; s++) { moved |= S.at[s] != sw_at(s); S.at[s] = sw_at(s); S.code[s] = sw_code(s); }
+    for (int j = 0; j < N_JK && moved; j++) { int to = sim_meets(j); S.met[j] |= to < 0 ? 0 : 1u << to; }
     S.att[0] = att_db(0); S.att[1] = att_db(1);
     double m = sim_meter_dbm(), hz = synth_hz();
     for (int k = 0; k < 2; k++)
@@ -44,6 +46,7 @@ void rf_tick(void) { if (dirty) update(); }
 double rf_detector(part *p, bool second) { (void)p; if (dirty) update(); return det_v[second]; }
 
 /* ---- for emu.py */
+double S_over_dbm = 100;
 void emu_rf_init(void)
 {
     memset(&S, 0, sizeof S);
@@ -67,6 +70,8 @@ void emu_trace(int jack, char *out, int size) { update(); sim_trace(jack, out, (
 void emu_rf(int jack, double dbm, double hz) { S.rf_dbm[jack] = dbm; if (hz > 0) S.rf_hz = hz; rf_changed(); }
 void emu_dc(int jack, double v) { S.dc[jack] = v; rf_changed(); }
 void emu_standard(int s, int k, double ohm) { S.std[s][k] = ohm; rf_changed(); }
-void emu_model(int what, double a, double b, double c) { if (what == 0) sim_rf_model(a, b, c); else if (what == 1) sim_rf_lengths(a, (unsigned)b); else if (what == 2) sim_rf_mismatch(a, b, (unsigned)c); else if (what == 3) S.source_level = a; else if (what == 4) { S.over_dbm = a; S.over_us_max = 0; over_from = 0; } rf_changed(); }
+void emu_model(int what, double a, double b, double c) { if (what == 0) sim_rf_model(a, b, c); else if (what == 1) sim_rf_lengths(a, (unsigned)b); else if (what == 2) sim_rf_mismatch(a, b, (unsigned)c); else if (what == 3) S.source_level = a; else if (what == 4) { S_over_dbm = S.over_dbm = a; S.over_us_max = 0; over_from = 0; } rf_changed(); }
 void emu_levels(double *v) { update(); v[0] = sim_meter_dbm(); v[1] = sim_reflectometer_dbm(); v[2] = synth_rail(); v[3] = synth_hz(); v[4] = synth_hz() > 0 ? synth_dbm() : -99; v[5] = S.att[0]; v[6] = S.att[1]; v[7] = over_from ? fmax(S.over_us_max, (double)(now - over_from) / 12000) : S.over_us_max; }
+void emu_met(u32 *v, int clear) { memcpy(v, S.met, sizeof S.met); if (clear) memset(S.met, 0, sizeof S.met); }
+void emu_pair(int a, int b, int c, int d, double db) { S.pair[0] = a; S.pair[1] = b; S.pair[2] = c; S.pair[3] = d; S.pair_db = db; rf_changed(); }
 void emu_breaches(int *v, int clear) { memcpy(v, &breach, sizeof breach); if (clear) memset(&breach, 0, sizeof breach); }

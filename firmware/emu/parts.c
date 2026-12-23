@@ -34,6 +34,8 @@ void board_gpio(int g, int drive, int pull)
     else if ((pull & 3) == 2) { v = 0; r = corner_pull; }
     pin_drive(chip, pin, v, chip->on ? r : 0);
 }
+extern bool chip_pad_listens(int g);
+bool chip_listens(int pin) { return chip_powered && chip_pad_listens(pin_gpio[pin]); }
 int board_gpio_level(int g) { return chip && chip->on ? pin_level(chip, gpio_pin[g]) : 0; }
 static event core_ev;
 static void core_up(void *x)
@@ -107,6 +109,7 @@ static void hc_pin(part *p, int pin, int level)
     } else if (pin == 13) event_at(&s->qn, now + NS(47), hc_qn, p);
     else if (pin == 10 && !level) { s->reg = 0; s->q7s = 0; hc_q7(p); }
 }
+void hc_again(void) { for (int k = 0; k < 13; k++) { part *p = only(T_HC595, k); if (p) hc_outputs(p); } }
 static void hc_power(part *p, bool on)
 {
     hc595 *s = p->s;
@@ -116,7 +119,16 @@ static void hc_power(part *p, bool on)
 }
 
 /* ---- PE42482, DOC-81227-4: table 5 */
-typedef struct { int at, code; event ev; } sw_t;
+typedef struct { int at, code, bad; u64 bad_from; event ev, bad_ev; } sw_t;
+u64 sw_brief;                       /* the longest time at a code that is not defined which passed by itself */
+static void sw_bad(void *x)
+{
+    part *p = x;
+    sw_t *s = p->s;
+    finding("switch", "%s: V4 to V1 = 1%d%d%d, which its data sheet does not define", p->ref, s->bad >> 2, s->bad >> 1 & 1, s->bad & 1);
+    breach.undefined++;
+    s->bad_from = 0;
+}
 int plant_stuck[26];
 long sw_latches;
 int sw_at(int k) { part *p = only(T_SWITCH, k); return p ? ((sw_t *)p->s)->at : 0; }
@@ -125,14 +137,22 @@ static void sw_look(void *x)
 {
     part *p = x;
     sw_t *s = p->s;
-    static const s8_t t0[8] = {1, 5, 3, 7, 2, 6, 4, 8};                 /* LS = 0: V3 V2 V1 */
+    static const signed char t0[8] = {1, 5, 3, 7, 2, 6, 4, 8};                 /* LS = 0: V3 V2 V1 */
     int v = (pin_level(p, 9) == 1) | (pin_level(p, 10) == 1) << 1 | (pin_level(p, 11) == 1) << 2, v4 = pin_level(p, 12) == 1, ls = pin_level(p, 1) != 0, was = s->at;
     s->code = v | v4 << 3;
     if (!p->on) s->at = 0;
-    else if (v4) { if (v) { finding("switch", "%s: V4 to V1 = 1%d%d%d, which its data sheet does not define", p->ref, v >> 2, v >> 1 & 1, v & 1); breach.undefined++; } s->at = 0; }
+    else if (v4) s->at = 0;                         /* 1000: all terminated; any other with V4 is not defined, and taken for the same */
+    if (p->on && v4 && v) { s->bad = v; if (!s->bad_from) { s->bad_from = now; event_at(&s->bad_ev, now + US(1), sw_bad, p); } }
+    else if (s->bad_from) { event_off(&s->bad_ev); if (now - s->bad_from > sw_brief) sw_brief = now - s->bad_from; s->bad_from = 0; }
+    if (!p->on || v4) ;
     else s->at = t0[ls ? 7 - v : v];
     if (plant_stuck[p->index] >= 0) s->at = plant_stuck[p->index];
-    if (s->at != was) { if (was && s->at && p->on) breach.direct++; sw_latches++; rf_changed(); }
+    static u64 last;
+    if (s->at == was) return;
+    if (was && s->at && p->on && plant_stuck[p->index] < 0) breach.direct++;
+    if (now - last > US(1)) sw_latches++;           /* one edge of the latch, however many switches move */
+    last = now;
+    rf_changed();
 }
 static void sw_pin(part *p, int pin, int level) { (void)pin; (void)level; sw_t *s = p->s; event_at(&s->ev, now + NS(20), sw_look, p); }
 static void sw_power(part *p, bool on) { (void)on; sw_look(p); }
@@ -433,7 +453,6 @@ static void syn_mux(part *p)
     bool on = (s->r[2] >> 26 & 7) == 4 && s->r[5] >> 18 & 1;
     bool v = on && s->reading > 0 && s->reading < 31 && r6 >> (s->reading + 1) & 1;
     pin_drive(p, 30, v ? vcc_of(p) : 0, p->on && (s->r[2] >> 26 & 7) ? 100 : 0);
-    if (p->on && !(s->r[2] >> 26 & 7)) pin_drive(p, 30, 0, 1e5);
 }
 static void syn_latch(part *p)
 {
@@ -450,6 +469,8 @@ static void syn_latch(part *p)
     if (bad) { finding("synthesizer", "%s: register %u is given %08x after %d clocks: its data sheet forbids that", p->ref, a, w, s->bits); breach.synth++; }
     if (a < 6) s->r[a] = w;
     if (a == 0) {
+        static const u8 v[] = {6, 10, 16, 17, 28, 32};
+        for (int i = 0; i < 6; i++) needs(p, v[i], 3.0, 3.6, "a supply");
         s->start = now;
         if (!s->first) s->first = now; else if (now - s->first >= US(19900)) s->twice = true;
         syn_ld(p);
@@ -481,7 +502,7 @@ static void syn_power(part *p, bool on)
     synth_t *s = p->s;
     memset(s->r, 0, sizeof s->r);
     s->first = s->start = 0; s->twice = false; s->reading = s->bits = 0;
-    if (!on) { event_off(&s->ld); pin_drive(p, 25, 0, 0); pin_drive(p, 30, 0, 0); } else { needs(p, 10, 2.9, 3.6, "VCC_PLL"); }
+    if (!on) { event_off(&s->ld); pin_drive(p, 25, 0, 0); pin_drive(p, 30, 0, 0); }
     rf_changed();
 }
 
@@ -571,7 +592,7 @@ static void ldo_look(part *p)
     ldo_step(p);
 }
 static void ldo_pin(part *p, int pin, int level) { (void)pin; (void)level; ldo_look(p); }
-void ldo_again(void) { for (int k = 0; k < 8; k++) { part *p = only(T_LDO, k); if (p) { ldo_t *s = p->s; s->state = 0; ldo_look(p); } } }
+void ldo_again(int k) { part *p = only(T_LDO, k); if (p && ((ldo_t *)p->s)->state) { ldo_t *s = p->s; s->state = 0; ldo_look(p); } }
 
 /* ---- TLV9004: four CMOS amplifiers, rail to rail. SBOS833, TSSOP-14 */
 static void amp_tick(part *p)
@@ -588,6 +609,8 @@ static void amp_tick(part *p)
 }
 
 /* ---- diodes, oscillator, buttons, jacks, USB-C */
+long trig_out;
+static void jack_pin(part *p, int pin, int level) { (void)p; (void)pin; trig_out += level; }
 static double diode_drop(part *p) { return p->index == 0 ? 0.35 : 0.85; }       /* B5819W at some 0.3 A, M7 at 20 to 200 mA: from their curves, roughly */
 static void diode_tick(part *p)     /* 1: cathode, 2: anode */
 {
@@ -597,8 +620,8 @@ static void diode_tick(part *p)     /* 1: cathode, 2: anode */
 bool osc_runs(part *who, int pin)   /* the pin gets the 25 MHz oscillator's output, through what is in series */
 {
     part *o = only(T_OSC, 0);
-    extern int net_joined(int a, int b);
-    return o && pin_volts(o, 4) > 2.9 && pin_volts(o, 1) > 2.3 && fabs(pin_volts(o, 2)) < 0.1 && net_joined(who->net[pin], o->net[3]);
+    extern int net_coupled(int a, int b, int hops);
+    return o && pin_volts(o, 4) > 2.9 && pin_volts(o, 1) > 2.3 && fabs(pin_volts(o, 2)) < 0.1 && net_coupled(who->net[pin], o->net[3], 3);
 }
 static event bounce[4];
 static int bounces[4], pressed[4];
@@ -617,7 +640,7 @@ double emu_jack_volts(int k) { part *p = only(T_JACK, k); return p ? pin_volts(p
 /* USB-C receptacle. 1-4: VBUS (A4 A9 B4 B9), 5 6: CC (A5 B5), 7 8: D+ (A6 B6), 9 10: D- (A7 B7) */
 static part *usbc;
 static int cable, flipped;          /* 0: none, 1: plugged in */
-static void host_vbus(void *x) { (void)x; for (int i = 1; i <= 4; i++) stiff_set(usbc->net[i], cable ? 5.0 : 0); parts_tick(); ldo_again(); }
+static void host_vbus(void *x) { (void)x; for (int i = 1; i <= 4; i++) stiff_set(usbc->net[i], cable ? 5.0 : 0); parts_tick(); }
 static event vbus_ev;
 void emu_plug(int on, int flip)
 {
@@ -716,6 +739,7 @@ void parts_make(part *p)
     case T_LDO: { NEW(ldo_t); s->tau_us = 1700; pin_listen(p, 3, 0.3 / 3.3, 0.9 / 3.3, ldo_pin); break; }
     case T_OPAMP: p->vcc = 4; p->vmin = 1.8; break;
     case T_USBC: usbc = p; break;
+    case T_JACK: if (p->index == 23) pin_listen(p, 1, 0.8 / 3.3, 2.0, jack_pin); break;
     }
 }
 u32 emu_switches(int *at, int *code) { for (int k = 0; k < 26; k++) { at[k] = sw_at(k); code[k] = sw_code(k); } return (u32)sw_latches; }

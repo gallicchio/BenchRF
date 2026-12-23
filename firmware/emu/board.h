@@ -35,3 +35,4 @@ extern part *parts[];
 extern int n_parts;
 extern double corner_pull;          /* the RP2350's pull-ups and pull-downs, ohms */
 #define PINNAME(p, k) (p)->ref, (k)
+bool chip_listens(int pin);             /* the controller's input buffer at this pin is on */
