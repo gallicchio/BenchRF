@@ -84,6 +84,21 @@ def net_at(ref, name):
     return C.parts[ref].net[C.parts[ref].type.by_name[name][0].num]
 
 
+def adc_input(ref, ch):
+    """The net that an ADC's channel measures: the one at its pin, or, behind a buffer, the one at the buffer's IN+. A buffer is an op amp with
+    its output on its own IN- and nothing else on that net but the ADC: anything else that drives a channel is refused, because a and b below would not hold."""
+    net = net_at(ref, "CH%d" % ch)
+    if net is None:
+        return None
+    out = [(r, n) for r, n in on_net(net) if n.startswith("OUT") and "V+" in C.parts[r].type.by_name]
+    if not out:
+        return net
+    (amp, pin), = out
+    k = pin[3:]
+    assert sorted(on_net(net)) == sorted([(ref, "CH%d" % ch), (amp, pin), (amp, "IN%s-" % k)]), (ref, ch, net, "not a plain buffer")
+    return net_at(amp, "IN%s+" % k)
+
+
 def adc_channels():
     """Every ADC channel: (address, channel, kind, index, a, b): the pin's voltage = a * (the ADC's reference) + b * x,
     where x is the voltage at the jack or of the rail; for a detector's output a = 0, b = 1. And the voltage an empty
@@ -92,7 +107,7 @@ def adc_channels():
     for ref in sorted(r for r, p in C.parts.items() if p.value == "ADS7828"):
         refnet = net_at(ref, "REF")
         for ch in range(8):
-            net = net_at(ref, "CH%d" % ch)
+            net = adc_input(ref, ch)
             if net is None:
                 continue
             g = ga = gx = 0.0
@@ -124,6 +139,42 @@ def adc_channels():
             out.append((ref, PINS.I2C[ref], ch, kind, idx, ga / g, gx / g))
     assert len({k[3:5] for k in out}) == len(out)
     return out, open_v
+
+
+# What moves the reading of an empty jack: its two resistors (each off by its tolerance, the opposite way), the buffer (TLV9004 section 7.10: 2 mV at the most,
+# -40 to 125 C) and the ADC (ADS7828EB p. 2: an offset of 2 LSB at the most). The ADC's own reference feeds both ends and drops out.
+BUFFER_MV, ADC_MV = 2.0, 2 * 2500 / 4096
+OPEN_MARGIN = 1.3                                       # est: the window over that sum
+
+
+def open_spread(chans):
+    """V at the jack, at the most."""
+    worst = 0.0
+    for ref, _, ch, kind, _, ka, kb in chans:
+        if kind != "ADC_DC":
+            continue
+        tol = 0.0
+        for r, n in C.nets[adc_input(ref, ch)]:
+            p = C.parts[r]
+            if p.type.prefix == "R" and p.value.split()[0] == "100k":
+                tol = max(tol, float(p.value.split()[1].rstrip("%")) / 100 if " " in p.value else 0.01)
+        worst = max(worst, (2500 * ka * tol + BUFFER_MV + ADC_MV) / 1000 / kb)
+    return worst
+
+
+def tap_ms(chans):
+    """The slowest DC tap's time constant."""
+    worst = 0.0
+    for ref, _, ch, kind, _, _, _ in chans:
+        if kind == "ADC_DC":
+            net = adc_input(ref, ch)
+            worst = max(worst, cap_nf(net) * 1e-9 * par(*[o for o, n in resistors(net) if n.startswith("REF") or n == "GND"]) * 1e3)
+    return worst
+
+
+def cap_nf(net):
+    cap = [C.parts[r].value.split()[0] for r, _ in C.nets[net] if C.parts[r].type.prefix == "C"]
+    return sum(float(x[:-1]) * {"p": 1e-3, "n": 1, "u": 1e3}[x[-1]] for x in cap)
 
 
 def pad_nodes(det):
@@ -335,6 +386,9 @@ def pins_h():
 def tables_h(st, chans, open_v, meter_max):
     start, groups, missed, everything = st
     n_steps = sum(len(g) for g in groups.values()) + sum(1 for k in groups if k)
+    dc = [c[5:7] for c in chans if c[3] == "ADC_DC"]
+    assert max(a for a, _ in dc) - min(a for a, _ in dc) < 1e-9 > max(k for _, k in dc) - min(k for _, k in dc), "the DC taps are not alike"
+    dc = dc[0]
     s = ["/* board_tables.h: the board as the firmware sees it.", " * %s */" % NOTE, "#pragma once", "#include <stdint.h>", "",
          "#define N_SWITCH %d" % len(SWITCHES), "#define N_CHAIN %d          /* shift registers, two switches each */" % len(PINS.CHAIN),
          "#define N_PORT 8", "#define N_INST 4", ""]
@@ -343,7 +397,7 @@ def tables_h(st, chans, open_v, meter_max):
     s.append("/* what a throw is for */")
     s.append("enum use { " + ", ".join("U_" + u for u in USES) + ", N_USE };")
     s.append("")
-    s.append("/* the jacks, in the order of gen/circuit.py; J_STATUS is the LED by the USB connector */")
+    s.append("/* the jacks, in the order of gen/circuit.py; J_STATUS is no jack but the STATUS LED, west of B1 */")
     s.append("enum { " + ", ".join("J_" + j for j in JACKS) + ", J_STATUS, N_JACK };")
     s.append("")
     s += ["extern const char *const switch_name[N_SWITCH];", "extern const char *const use_name[N_USE];",
@@ -367,7 +421,12 @@ def tables_h(st, chans, open_v, meter_max):
           "typedef struct { uint8_t addr, channel, kind, jack; float a, b; } adc_channel;",
           "extern const adc_channel adc_channels[];", "#define N_ADC_CHANNEL %d" % len(chans),
           "#define ADC_VREF 2.5f                            /* the ADS7828's own, 1 % */",
-          "#define DC_OPEN_V %.4ff                         /* what a jack with nothing on it floats to, and reads */" % open_v, ""]
+          "#define DC_OPEN_V %.4ff                         /* what a jack with nothing on it floats to, and reads */" % open_v,
+          "#define DC_OPEN_BAND_V %.2ff                      /* .. give or take this: %.3f V by the resistors, the buffer and the ADC at their worst */"
+          % (math.ceil(100 * OPEN_MARGIN * open_spread(chans)) / 100, open_spread(chans)),
+          "#define DC_LEAST_V %.2ff                       /* the ends of the range: 0 V and the reference at the ADC */" % (-2.5 * dc[0] / dc[1]),
+          "#define DC_MOST_V %.2ff" % (2.5 * (1 - dc[0]) / dc[1]),
+          "#define DC_TAP_US %.0f                            /* the taps' time constant */" % (1000 * tap_ms(chans)), ""]
     s += ["/* the detectors behind their pads: AD8317 data sheet Rev. D, table 1, typical; pad_db is CALCULATED,",
           " * not measured, from the circuit's resistors and the chip's own input impedance. None of it is calibrated */",
           "typedef struct { float ghz, slope_mv, intercept_dbm, pad_db, max_dbm, min_dbm; } detector_point;  /* max, min: at the pad */",
@@ -464,7 +523,10 @@ def tables_c(st, chans, meter_tab):
     assert len(everything - reach) == len(missed)
     s.append("const float st_freq_mhz[ST_NF] = {%s};" % ", ".join("%.1ff" % (f / 1e6) for f in ST_FREQS))
     s.append("const st_step st_steps[ST_STEPS] = {")
-    asked = [str(ST_FREQS)]                             # what is measured, and not what is expected of it
+    # The number by which stored readings are known: what is measured, and not what is expected of it. A better loss table or a new estimate of
+    # a switch's delay leaves a board's own readings as true as they were, and the judge fits them with the new figures. (Kimi's FW-03 asked
+    # for ns and dB in here: every such change would have thrown away the readings of the day when the board was known to be good.)
+    asked = [str(ST_FREQS)]
     for kind, g, b, sw, (ns, d1, d2) in rows:
         assert len(sw) <= 10
         asked.append("%s, %d, %d, %d, {%s}" % (kind, g, len(sw), b, ", ".join(
@@ -532,7 +594,11 @@ def sim_h(chans):
             break
         chips.append(nxt[0])
         net = net_at(nxt[0], "Q7S")
-    assert len(chips) == len(hc) and net == "SR_RD", (chips, net)
+    assert len(chips) == len(hc) and [o for _, o in resistors(net)] == ["SR_RD"], (chips, net)     # by the resistor at the last chip
+    for g, (n, _) in PINS.GPIO.items():                 # and each of the controller's pins: on its net, or behind one resistor of its own
+        at = C.parts["U1"].type.by_name["GPIO%d" % g][0].num
+        at = C.parts["U1"].net[at]
+        assert at == n or (len(C.nets[at]) == 2 and [o for _, o in resistors(at)] == [n]), (g, n, at)
     s += ["", "/* the shift registers in the order of the chain; each output's switch and control pin (1 to 4) */",
           "static const char *const sim_chip_name[] = {%s};" % ", ".join('"%s"' % c for c in chips),
           "static const uint8_t sim_chain[%d][8][2] = {" % len(chips)]
@@ -561,16 +627,15 @@ def sim_h(chans):
           "static const sim_adc sim_adcs[] = {"]
     code = {"ADC_DC": 0, "ADC_DET_METER": 1, "ADC_DET_SOURCE": 2, "ADC_RAIL_SYN": 3, "ADC_RAIL_USB": 4}
     for ref, a, ch, kind, idx, _, _ in chans:
-        rs = resistors(net_at(ref, "CH%d" % ch))
+        net = adc_input(ref, ch)
+        rs = resistors(net)
         ref_net = net_at(ref, "REF")
         r_ref = [o for o, n in rs if n == ref_net]
         r_gnd = [o for o, n in rs if n == "GND"]
         r_in = [(o, n) for o, n in rs if n not in (ref_net, "GND")]
         bleed = [o for o, n in resistors(r_in[0][1]) if n == "GND"] if kind == "ADC_DC" else []
-        cap = [C.parts[r].value.split()[0] for r, _ in C.nets[net_at(ref, "CH%d" % ch)] if C.parts[r].type.prefix == "C"]
-        c_nf = sum(float(x[:-1]) * {"p": 1e-3, "n": 1, "u": 1e3}[x[-1]] for x in cap)
         s.append("    {0x%02x, %d, %d, %d, %g, %g, %g, %g, %g}," % (a, ch, code[kind], JACKS.index(idx[2:]) if kind == "ADC_DC" else 0,
-                 r_ref[0] if r_ref else 0, r_gnd[0] if r_gnd else 0, r_in[0][0], par(*bleed) if bleed else 0, c_nf))
+                 r_ref[0] if r_ref else 0, r_gnd[0] if r_gnd else 0, r_in[0][0], par(*bleed) if bleed else 0, cap_nf(net)))
     s.append("};")
     det = [r for r, p in C.parts.items() if p.value == "AD8317" and pad_input(r) == "METER"][0]
     s += ["", "/* what the meter's pad takes off, GHz and dB, calculated and not measured: its resistors loaded by the AD8317's own input */",

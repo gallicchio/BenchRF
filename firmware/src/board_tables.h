@@ -13,7 +13,7 @@ enum { SW_P1, SW_E1, SW_P2, SW_E2, SW_P3, SW_E3, SW_P4, SW_E4, SW_P5, SW_E5, SW_
 /* what a throw is for */
 enum use { U_OFF, U_JACK, U_SHORT, U_OPEN, U_LOAD, U_R100, U_R25, U_THRU, U_LINK, U_METER, U_SOURCE, U_AUX, U_EXPA, U_EXPB, U_X, U_T1, U_T2, U_T3, U_T4, U_P1, U_P2, U_P3, U_P4, U_P5, U_P6, U_P7, U_P8, U_SHORT2, U_OPEN2, N_USE };
 
-/* the jacks, in the order of gen/circuit.py; J_STATUS is the LED by the USB connector */
+/* the jacks, in the order of gen/circuit.py; J_STATUS is no jack but the STATUS LED, west of B1 */
 enum { J_B1, J_B2, J_B3, J_B4, J_B5, J_B6, J_B7, J_B8, J_I1, J_I2, J_I3, J_I4, J_E1A, J_E1B, J_E2A, J_E2B, J_E3A, J_E3B, J_E4A, J_E4B, J_AUX1, J_AUX2, J_STATUS, N_JACK };
 
 extern const char *const switch_name[N_SWITCH];
@@ -45,6 +45,10 @@ extern const adc_channel adc_channels[];
 #define N_ADC_CHANNEL 16
 #define ADC_VREF 2.5f                            /* the ADS7828's own, 1 % */
 #define DC_OPEN_V 1.2500f                         /* what a jack with nothing on it floats to, and reads */
+#define DC_OPEN_BAND_V 0.14f                      /* .. give or take this: 0.102 V by the resistors, the buffer and the ADC at their worst */
+#define DC_LEAST_V -27.50f                       /* the ends of the range: 0 V and the reference at the ADC */
+#define DC_MOST_V 30.00f
+#define DC_TAP_US 500                            /* the taps' time constant */
 
 /* the detectors behind their pads: AD8317 data sheet Rev. D, table 1, typical; pad_db is CALCULATED,
  * not measured, from the circuit's resistors and the chip's own input impedance. None of it is calibrated */
