@@ -246,9 +246,9 @@ designed this board, so my review does not replace one by another model or a per
 | # | Severity | Finding | Fix |
 |---|---|---|---|
 | 1 | major, as a claim | Signal leaks round the link's attenuators. At 6 GHz a setting is within 1 dB only up to about 21 dB for a typical pair of ports, and 8 dB for the worst pair (B4 and B5). Computed. | patch: state the range |
-| 2 | minor | No check notices a pull-up or setting resistor on the wrong net. All 144 places are right today. | patch: a new check |
-| 3 | minor | The board has no fiducials, and the note to JLCPCB allows assembly without rails. | reword the note |
-| 4 | note | The isolation figure leaves out one leakage path: 46 dB at 6 GHz for the worst pair, not 47. | patch |
+| 3 | minor | No check notices a pull-up or setting resistor on the wrong net. All 144 places are right today. | patch: a new check |
+| 4 | minor | The board has no fiducials, and the note to JLCPCB allows assembly without rails. | reword the note |
+| 2 | note | The isolation figure leaves out one leakage path: 46 dB at 6 GHz for the worst pair, not 47. | patch |
 | 5 | note | The DC sense covers -25 to +27.5 V, not +-26 V as a comment says. | correct the comment |
 
 None of these changes the board's copper. The board checks, 159 firmware tests, the order package and the case all pass in a separate clone. I did not
