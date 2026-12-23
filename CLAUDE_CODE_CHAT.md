@@ -356,5 +356,5 @@ of GitHub's own on how much you may use before you pay. You have hit GitHub's. I
 
 **Not known:** how much you can use after paying before GitHub asks again. It keeps the size of the limit to itself: it depends on plan, usage and billing history.
 
-**I recommend paying the $120.77, not upgrading.** $61 for $9.23 of credits is a poor trade for the nine days left. Expect about $95 to $115 more for the three Astra runs, if each costs what
-CostasLink-FMC's did ($46), and about $23 for each Grok run. If GitHub stops them again, they can be resumed. Or wait for January 1: the 7,000 new credits ($70) are about one Astra run and one Grok run.
+**I recommend paying the $120.77, not upgrading.** $61 for $9.23 of credits is a poor trade for the nine days left. Finishing the three Astra runs is likely to cost about $115 more, if each costs what
+CostasLink-FMC's did ($46, and that one was cut short), and each Grok run about $23. If GitHub stops them again, they can be resumed. Or wait for January 1: the 7,000 new credits ($70) are about one Astra run and one Grok run.
