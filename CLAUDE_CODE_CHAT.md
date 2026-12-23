@@ -414,3 +414,28 @@ Nothing says they will.
 
 **Grok is on hold** for all three boards; I have told the other two sessions. BenchRF's Astra is running. The three Astra reviews may still cost about $115 in all, at list price, and GitHub may ask for another
 payment before they end. If it does, what they have found is already in their reports.
+
+## Prompt 16 (2026-12-23, 12:06)
+
+> When I click to upgrade before I confirm, it says:
+>
+> GitHub Copilot Max
+>
+> $100.00 $61.00
+>
+> You will be billed $61.00 today, which covers your additional usage and unlocks up to $200.00 in Copilot agentic credits. Your next payment will be $100.00 on January 9, 2027.
+
+## Response 16 2026-12-23 12:06 - 12:07 Claude Opus 5.6
+
+**Yes, upgrade, and right after that set the downgrade back to Pro+ so that January 9 costs $39, not $100.** This reverses what I said a few minutes ago. The date in that message is the reason: you would
+still be on Max on January 1, when the credits start again, so January would have 20,000 credits instead of 7,000. That is $130 more for $61.
+
+**The downgrade does not take them away,** by GitHub's own FAQ: you stay on Max "until your next billing cycle", and "the lower included usage will take effect the next calendar month", which is February.
+
+**What it does for today is less certain.** It covers the additional usage since you paid. Beyond that, "up to $200" is before what you have used. If the paid $120.77 still counts, almost nothing is left for
+today, and the Astra reviews go on as additional usage. If not, up to $130 is left until January 1.
+
+**It is worth it if you will use more than about 13,000 credits in January.** The three Grok reviews are 7,000, and a second Astra round on the three corrected boards would be about 13,700. If you plan neither
+a second round nor other Copilot work, don't upgrade.
+
+**After upgrading, tell me what the page says is used out of 20,000.** If about 10,000 or more are left, I would run the Grok reviews now after all, because unused credits are lost on January 1.
