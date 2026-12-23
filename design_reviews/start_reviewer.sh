@@ -6,8 +6,10 @@
 #
 # - It costs money: a credit is $0.01, and four reviewers at once spent a month's plan in 67 minutes. Cap each run.
 # - Makes design_reviews/<date>_<Model-Version>/ and tells the model its name and that directory.
-# - With --sandbox its shell can write only there, and has no network; Copilot's own web tool can read public pages. What it may read is in
-#   Copilot's settings (`copilot config sandbox`): ~/pcbs, KiCad and the simulation Python must be among the read-only paths.
+# - With --sandbox it can write only there, and has no network: neither its shell nor Copilot's web tool (tested 2026-12-23).
+# - Copilot makes the project's tree and its .git writable unless each is named, by its real path, in sandbox.userPolicy.filesystem.readonlyPaths of
+#   ~/.copilot/settings.json; a parent (~/pcbs) is not enough. This script refuses to start without them. KiCad, the simulation Python and
+#   /usr/include (the firmware's tests) must be there too.
 # - Runs at nice 19, detached. Its transcript, usage and output go to design_reviews/_runs/, which git ignores.
 # - A run that stops early goes on with: copilot --resume <session id> -p "continue the review" and the same options.
 set -e
@@ -19,21 +21,28 @@ DATE=$(date +%F)
 D=$HERE/${DATE}_$NAME
 RUNS=$HERE/_runs
 LOG=$RUNS/${DATE}_$NAME
+python3 - "$ROOT" <<'PY' || exit 1
+import json, os, sys
+root = sys.argv[1]
+have = json.load(open(os.path.expanduser('~/.copilot/settings.json')))['sandbox']['userPolicy']['filesystem']['readonlyPaths']
+missing = [p for p in (root, root + '/.git', '/usr/include') if p not in have]
+if missing: sys.exit("not started: Copilot's sandbox settings do not name as read-only: " + ', '.join(missing))
+PY
 [ -e "$D" ] && { echo "$D exists: choose another name (add _r2)"; exit 1; }
 mkdir -p "$D/work/big/tmp" "$RUNS"
 
 PROMPT="You are $NAME (Copilot model id $MODEL), run through $(copilot --version | head -1) at reasoning effort $EFFORT, started $(date '+%F %H:%M %Z') \
 to do an outside design review of a circuit board. Your directory was made for you: design_reviews/${DATE}_$NAME/ ($D). It is your working directory and the \
-only place you can write: your shell runs in a sandbox that makes everything else read-only and has no network, but your web tool can read public pages. \
+only place you can write: you run in a sandbox that makes everything else read-only and has no network, neither for your shell nor for a web tool. \
 Read $HERE/DESIGN_REVIEW_PROMPT.md in full now, then do the whole review it describes. Nobody will answer questions while you work: make reasonable \
 choices and record them in REPORT.md. Write each finding into REPORT.md as soon as it is verified: the run can be stopped at any moment, and only what is in \
 the file counts. Keep going until every section of REPORT.md is filled."
 
 cd "$D"
-TMPDIR=$D/work/big/tmp EM_SCRATCH=$D/work/big/tmp MPLCONFIGDIR=$D/work/big/mpl OMP_NUM_THREADS=6 \
+COPILOT_AUTO_UPDATE=false TMPDIR=$D/work/big/tmp EM_SCRATCH=$D/work/big/tmp MPLCONFIGDIR=$D/work/big/mpl OMP_NUM_THREADS=6 \
 nohup nice -n 19 ionice -c 3 setsid copilot -p "$PROMPT" \
     --model "$MODEL" --reasoning-effort "$EFFORT" ${MAXCRED:+--max-ai-credits "$MAXCRED"} \
-    --sandbox --allow-all-tools --allow-all-paths --allow-all-urls --no-ask-user --add-dir "$ROOT" \
+    --sandbox --allow-all-tools --allow-all-paths --allow-all-urls --no-ask-user --no-custom-instructions --add-dir "$ROOT" \
     --share "$LOG.session.md" --usage-output-file "$LOG.usage.json" --log-dir "$LOG.logs" \
     > "$LOG.out" 2>&1 < /dev/null &
 echo $! > "$LOG.pid"

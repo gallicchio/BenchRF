@@ -285,3 +285,7 @@ the rails stand clear of the jacks. The fabrication notes say the same.
 - **Review prompt for other LLMs:** updated to match, so they do not spend time finding these again.
 
 BenchRF, `lab-instrument-control` and `ai-pcb-design` still need your push. After that the board is ready for outside reviewers.
+
+## Prompt 11 (2026-12-23, 10:41)
+
+> You launch the design reviews yourself through github copilot as you did for CostasLink-FMC. I've increased the budget to $400.

@@ -82,7 +82,9 @@ bell has 32 cores and 122 GB, shared with other people's long jobs. Its disk is 
 
 - Run long jobs as `nice -n 19 ionice -c 3 ...` on 6 cores at most, one at a time, and only when a finding depends on it. Keep their PIDs in
   `work/pids.txt` and stop only your own, by PID.
-- **The network:** you may read public pages. **Send nothing of this project anywhere:** no uploads, no design pasted into a form.
+- **The network:** when `start_reviewer.sh` started you there is none, neither for the shell nor for a web tool. Work from `datasheets/`, which has a data
+  sheet or drawing for every part that matters and Raspberry Pi's hardware guide; say in section 7 of the report what you would have looked up. With any other
+  agent you may read public pages. **Send nothing of this project anywhere:** no uploads, no design pasted into a form.
 - `datasheets/` (not in git) has the makers' PDFs; `docs/DATASHEETS.md` says what was read in each.
 
 ## 3. The board, and the claim to break
