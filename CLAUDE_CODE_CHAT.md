@@ -306,3 +306,23 @@ the brief now says so.
 **The budget is shared.** The BenchPower session and the radar beacon boards' session were also told $400, on the same account. CostasLink-FMC used $100 beyond the plan this
 month, so I take it that about $300 is left. The three sessions agreed to spend at most $230 together: one Astra run each, then Grok if there is room. No Kimi ($85 last time)
 unless Jason asks. I cannot see GitHub's billing page.
+
+## Response 11, continued 2026-12-23 11:10 - 11:11 Claude Opus 5.6
+
+**The review stopped at 11:10. GitHub said "You've reached your additional usage limit for your plan."** Astra had used 845 credits ($8.45) of its $90 cap. BenchPower's run stopped the
+same way a minute earlier, after 478. So the $400 does not seem to be in effect: the limit came within about $15 of these two runs, on top of the $100 already spent on CostasLink-FMC.
+
+**Do not order the board yet.** Astra had written 19 findings (2 blockers, 15 major, 2 minor by its own count) and most of its data sheet tables. These I have checked and they are true:
+
+| # | What is wrong | Fix |
+|---|---|---|
+| 07 | **`*TST?` connects the RF source to jacks that it then reports as skipped,** for example one with a transmitter on it. It works out which jacks are busy and looks at that only after the sweep. The command page promises the opposite. My mistake, and my own review missed it. | firmware |
+| 12 | `*RST` can leave the old route connected if the shift registers fail just then. | firmware |
+| 11 | After the self-test the old routes come back without a new check for DC at the port. | firmware |
+| 17 | Raspberry Pi asks for the ground layer to be cut away under the core regulator's switching node on boards of four layers or more. Ours has solid ground there. | copper |
+| 08 | The board says "trigger jacks: 0 to 5 V", but TRIG OUT is an output, and 5 V into it is more than its chip allows. | silkscreen |
+
+The other 14 I have not checked yet. Astra had not answered the numbered questions or the table of states without firmware.
+
+**Nothing is fixed yet:** Astra can go on from where it stopped, and one set of changes after the review means one rebuild. Its report is in
+`design_reviews/2026-12-23_GPT-6.3-Astra/REPORT.md`, not committed until it is complete.
