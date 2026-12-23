@@ -143,3 +143,52 @@ A local git repository with one commit; no remote.
 | How will it sit on the bench? | "Design the board for both M3 holes with standoffs and eventual placement in an enclosure. I will test revA as a bare board with standoffs, but go through the 3D-printed enclosure design and I'll test that too." |
 | Where should calibration files live? | **On the unit, in flash** (the recommendation): 16 MB, read and written by commands |
 | Static and live DC on the board ports? | **Fit ESD diodes on the board ports** (the recommendation). The largest signal there drops from +30 dBm to about +23 to +25 dBm (*est.*, to be checked against the diode's data sheet). Instrument ports are left without |
+
+## Response 7 2026-12-23 00:57 - 06:45 Claude Opus 5.6
+
+**BenchRF rev A is designed: schematic, routed board, firmware, case and order files. Every check passes. It is not ordered, nothing has been measured, and the firmware has only run on a simulated board.**
+
+The board is 200 x 74 mm on six layers, with 22 SMA jacks and 26 RF switches. `python3 build.py` makes and checks all of it.
+
+| Computed for a route | 1 GHz | 3 GHz | 6 GHz |
+|---|---|---|---|
+| Loss, typical | 3.8 to 5.8 dB | 4.9 to 7.4 dB | 6.1 to 9.6 dB |
+| Loss, with the switches at their data-sheet worst | up to 7.1 dB | up to 11.1 dB | up to 14.8 dB |
+| Return loss at a board jack, middle case / worst twentieth | 21 / 15 dB | 14 / 9 dB | 15 / 8 dB |
+| Isolation between two routes in use, worst pair | 60 dB | | 47 dB |
+
+**What you should know first**
+
+- **The limit is +18 dBm at any RF jack, not +30.** I had printed +30 dBm. A second agent's review showed that the calibration loads are 1/16 W, and that every "all off" (a new route, a fault, a pulled USB cable) puts the signal into a switch rated for about +20. A steady route still stands +30 dBm, under conditions given in `docs/COMMANDS.md`.
+- **The ESD diodes cost no signal level.** I had told you they would limit the board ports to about +23 to +25 dBm. The diode I found works to 15 V, so that no longer applies.
+- **Connect DC first, then switch it on.** Plugging in a live 25 V cable could damage a switch. I cut the blocking capacitors to 10 nF, which lowers that risk but does not remove it.
+- **An empty jack reads +1.25 V,** so a real bias between 0.95 and 1.55 V looks like an empty jack.
+- **The self-test reaches 180 of the 208 switch positions** with nothing connected, and it does not test the attenuators.
+- **I2 and I3 see an open until the firmware starts.** Every other port sees 50 ohm from the start.
+
+**What I need from you**
+
+1. **How many boards?** I recommend 3 assembled out of 5 made.
+
+   | Assembled, of 5 made | Estimated total, with duty and shipping |
+   |---|---|
+   | 2 | $1,130 |
+   | **3** | **$1,480** |
+   | 5 | $2,050 |
+
+   JLCPCB will also add a drilling charge that I could not price: the board has about 200,000 holes per square metre, and they charge extra above 150,000. The cart will show it. The reasons for 3 are in `docs/REV_A_RISK.md`.
+2. **Upload the order** from `mfg/release/`. Check every part in JLCPCB's placement preview before paying; nobody has done that yet. `FABRICATION_NOTES.txt` there says what to select.
+3. **Send the USB ID request** in `docs/usb/`, once both repositories are public. Is `gallicchio` the right organisation name?
+
+**Not done**
+
+- No person and no other AI model has reviewed the board. Both agent reviews found faults I had missed, so an outside look before ordering is worth it.
+- The synthesizer's loop filter was calculated, not run through the maker's tool.
+- The case has not been printed.
+
+**Outside this repository, waiting for your word**
+
+- A Python driver, `bench/benchrf.py` in `~/mudd/lab-instrument-control`, passes its tests against the simulated board. It is not committed, because that repository commits only when you ask.
+- Two commits of lessons in `~/pcbs/ai-pcb-design` are local and not pushed.
+
+This repository is pushed to GitHub.

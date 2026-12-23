@@ -119,6 +119,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 ### Where things stand
 
 - **Rev A is designed and passes every check here. It is not ordered, and nothing is measured.** `python3 build.py` makes and checks all of it.
+- **A change near the bus or the jacks can cost several routing passes:** `gen/board.py` puts nets that found no way first and routes again, up to five
+  times, 5 minutes each. It keeps the order in `gen/route_first.json`.
 - **Section 1 is history** from "Where things stand" to "Order of work"; what it says of Jason, the shared bench and the other repositories holds.
 - **What the board is:** [`PLAN.md`](PLAN.md). **Why:** [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md). **What may go wrong:** [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 
@@ -131,7 +133,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### To order
 
-1. `python3 build.py --only release` on the day: stock and prices are asked again. Everything to upload is then in `mfg/release/`;
+1. `python3 mfg/make_release.py --boards 5 --assembled 3 --refresh` on the day: stock and prices are asked again. (`build.py` makes it for 2.) Everything to upload is then in `mfg/release/`;
    `FABRICATION_NOTES.txt` says what to tick and what to paste.
 2. In JLCPCB's placement preview look at every part in `PLACEMENT_CHECKS.txt`, and write what was seen into `mfg/jlc_rotation.py`.
 3. The jacks have no drawing at JLCPCB: the remark in the notes says how they go on.
@@ -144,7 +146,9 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Not done, and not known
 
-- **Not solved:** the group of capacitor, ESD diode and DC tap at each jack; the link's, the meter's and the source's paths.
+- **Reviewed twice by agents, by no person and no other model:** [`docs/REVIEWS.md`](docs/REVIEWS.md). Both found faults the author had missed.
+- **Not solved:** the link's, the meter's and the source's paths.
+- **The switch's limit for a DC level plugged in live is not published.** 10 nF blocks and the text on the board lower the risk; they do not remove it.
 - **Not simulated with the maker's tool:** the synthesizer's loop filter.
 - **The firmware has run on the simulated board only.** `firmware/README.md` lists what needs the first board.
 - **The case is not printed** ([`mech/README.md`](mech/README.md)).
