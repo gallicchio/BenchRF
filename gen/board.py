@@ -132,6 +132,17 @@ def outline(board):
         board.Add(s)
 
 
+def give_model(fp):
+    """A 3D body for a footprint that brings none that exists (gen/models3d.py)."""
+    import models3d
+    name = models3d.MODEL.get(str(fp.GetFPID().GetLibItemName()))
+    if name:
+        fp.Models().clear()
+        m = pcbnew.FP_3DMODEL()
+        m.m_Filename = name
+        fp.Add3DModel(m)
+
+
 def place_parts(board, c):
     netinfo = {}
     for name in sorted(c.nets):
@@ -152,6 +163,7 @@ def place_parts(board, c):
             f.SetVisible(False)
             f.SetLayer(pcbnew.F_Fab)
         board.Add(fp)
+        give_model(fp)
         x, y, rot = PL.P[ref]
         fp.SetOrientationDegrees(rot)
         fp.SetPosition(P(x, y))

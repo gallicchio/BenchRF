@@ -1040,6 +1040,17 @@
 			(uuid "2a29327d-d9d3-4dff-837b-9e849fb02c7b")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -1401,7 +1412,7 @@
 			(uuid "1d785086-71ec-4342-a55f-7637b1a7c3bc")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1676,6 +1687,17 @@
 			(uuid "2698682c-4760-4f2f-8615-571b917be106")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -3665,7 +3687,7 @@
 			(uuid "157f3595-ce86-4634-b4ec-bb2f418d2504")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4358,6 +4380,17 @@
 			(uuid "baf7e13e-eef9-45aa-a53d-ea86ddcade76")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -5139,7 +5172,7 @@
 			(uuid "42c284d5-648d-4236-a469-f59c551c9ebd")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5554,6 +5587,17 @@
 			(uuid "0081ee35-b639-42f4-9f20-0412d2fad150")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "BenchRF:RP2350A_QFN-60_7x7mm_P0.4mm_RPi"
 		(layer "F.Cu")
@@ -7187,7 +7231,7 @@
 			(uuid "192215a1-d86f-48b1-8773-2c8521a36126")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/GPiBridge.3dshapes/QFN-60-1EP_7x7mm_P0.4mm.wrl"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/QFN-60_7x7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -7933,7 +7977,7 @@
 			(uuid "782d5bf0-eed6-4b3d-838e-cd3b9f53f0c8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8208,6 +8252,17 @@
 			(uuid "e5617c8d-7c46-4b55-9cfd-d6fe4b9968f7")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -8567,7 +8622,7 @@
 			(uuid "a3c44084-a721-4c5a-b070-b4c57cdfa0a2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9920,7 +9975,7 @@
 			(uuid "d7b21dd4-8d5c-4c89-a772-26ba8c23c7ee")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -11585,7 +11640,7 @@
 			(uuid "be5f8d93-4c48-48a2-8a86-ddedcd225e73")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -12784,6 +12839,17 @@
 			(uuid "ddd5d58f-58e6-4d60-a152-beb477d2e0b8")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -13867,6 +13933,17 @@
 			(uuid "62bc8dc9-21ca-4c39-9a7f-1994fcc9fa3d")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -14817,6 +14894,17 @@
 			(uuid "f5a3b035-c0c2-4039-a1c5-6e06ad59af00")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
@@ -15456,6 +15544,17 @@
 			(uuid "fb738035-1d5f-4964-84ce-6d06f38e35b4")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
@@ -16340,7 +16439,7 @@
 			(uuid "8a3b0705-76e4-43a1-8521-7cd0085dc07c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -17386,7 +17485,7 @@
 			(uuid "fd1e1b54-1bd4-4301-8633-d1811ba3254f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -17931,7 +18030,7 @@
 			(uuid "248e04c9-a0ce-480b-ae13-6d298d67c3c2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18474,6 +18573,17 @@
 			(uuid "3d32eb33-a3f5-4e03-93cc-f3d252cfa72e")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -19982,6 +20092,17 @@
 			(uuid "42bc3b74-04fe-41dd-978e-61de41c0e2c1")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -20656,7 +20777,7 @@
 			(uuid "2523dbff-18a5-4e82-a1fd-4c405c7cf033")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21121,7 +21242,7 @@
 			(uuid "f34b5d9f-cf82-416e-8607-c327d2bb548a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Oscillator.3dshapes/Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SiT_3225.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21317,7 +21438,7 @@
 			(uuid "4b277e93-f725-48ea-a9fd-fc8a84d52020")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/Nexperia_DSN0603-2_0.6x0.3mm_P0.4mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DSN0603.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21860,6 +21981,17 @@
 			(uuid "49da5ca6-cdb9-47c6-95fe-d43c11c359a9")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -22950,6 +23082,17 @@
 			(uuid "50afd786-2df0-461f-a31b-ad5ff296bcf9")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -23622,6 +23765,17 @@
 			(uuid "aee46553-c1aa-48ee-bdc3-21ffc7f1758b")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm"
 		(layer "F.Cu")
@@ -23843,7 +23997,7 @@
 			(uuid "f4d23ffb-cdbf-4345-9d70-abdfa050c4bd")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -24213,7 +24367,7 @@
 			(uuid "efcc4077-eacb-467c-97eb-c0635ff16443")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -27118,6 +27272,17 @@
 			(uuid "b9248c59-2dc3-463a-93fb-cffda875bcae")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -27522,6 +27687,17 @@
 			(uuid "60cd83fc-cd55-4b6c-8175-38fe5aed1ee0")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_Array_Convex_4x0402"
 		(layer "F.Cu")
@@ -29099,6 +29275,17 @@
 			(uuid "4ea95670-d6cb-4393-bdcd-6f466448b772")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_Array_Convex_4x0402"
 		(layer "F.Cu")
@@ -30719,6 +30906,17 @@
 			(uuid "694d4ef4-36d4-43be-8462-4c90d5c1c9e2")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/TSLP-2-20.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_Array_Convex_4x0402"
 		(layer "F.Cu")
@@ -31767,6 +31965,17 @@
 			(uuid "68a1d078-b4e5-4318-bed5-3ffb872498e7")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -33607,6 +33816,17 @@
 			(uuid "956db223-26b6-4dcb-ba29-26325d8d36de")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm"
 		(layer "F.Cu")
@@ -33828,7 +34048,7 @@
 			(uuid "3d225f80-49dc-4689-8086-aebcfcbe5054")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -34513,7 +34733,7 @@
 			(uuid "8fd1a867-5e1f-4518-ae31-aa463c77d555")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -35198,7 +35418,7 @@
 			(uuid "fb128889-5fbc-4913-b0dc-9f81ae5d9cdf")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -37541,7 +37761,7 @@
 			(uuid "634a3636-5144-447a-b230-d69aa7271aba")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -38051,7 +38271,7 @@
 			(uuid "4e79dc08-34ce-4137-ba52-d3bec9e634bb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -38326,6 +38546,17 @@
 			(uuid "ef8c9699-afec-4a84-93e1-b4378b9038a0")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -39775,6 +40006,17 @@
 			(uuid "e0ed9b66-f91c-4e89-8331-66875b738b41")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm"
 		(layer "F.Cu")
@@ -39996,7 +40238,7 @@
 			(uuid "813ae553-ef0a-4d38-8dbf-c0d855862253")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40541,7 +40783,7 @@
 			(uuid "489dbcc0-ca5e-418d-a404-d215d95c3867")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41563,7 +41805,7 @@
 			(uuid "8d7c92ba-ecf5-46c8-a9e2-fc382c1620f7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42604,6 +42846,17 @@
 			(uuid "e21d9a44-8b40-441e-a50e-0c11f4f55ac0")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -45644,7 +45897,7 @@
 			(uuid "ef2e418f-9a6b-479a-bea5-12f232f0479a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -46327,6 +46580,17 @@
 			(uuid "24ea2713-8050-4245-8e94-a94a4c5c02d0")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -47375,6 +47639,17 @@
 			(uuid "6cb0dabf-979d-4620-8eee-aac59fb9df00")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -48333,7 +48608,7 @@
 			(uuid "c3717f35-2d0b-4bac-bc57-572eff4988d2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/TQFN-32-1EP_5x5mm_P0.5mm_EP3.1x3.1mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/TQFN-32_5x5.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -48876,6 +49151,17 @@
 			(uuid "d4688263-d2e1-4c85-88bf-b1cf70500cab")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -49681,7 +49967,7 @@
 			(uuid "b18dea6a-5c00-4b16-9d09-8f49ba7e47dd")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/USB-C_HRO.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -50644,6 +50930,17 @@
 			(uuid "4f4eb4fe-df47-4453-9c2b-6c805115cd81")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -51669,6 +51966,17 @@
 			(uuid "7418d786-3f29-49d3-90b7-7ff7c38d81ea")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -52897,6 +53205,17 @@
 			(uuid "80e938e0-136f-4344-b02a-69b907ed897f")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "BenchRF:pSemi_QFN-24-1EP_4x4mm_P0.5mm_EP2.75mm"
 		(layer "F.Cu")
@@ -53429,6 +53748,17 @@
 			(uuid "372a660c-53b0-4ffe-9fb8-93f4fb5c80a0")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -54638,6 +54968,17 @@
 			(uuid "1eb34ba6-b9cf-47b7-912b-7cdb351ffd5f")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -55593,7 +55934,7 @@
 			(uuid "fde6dbce-6d0d-47ee-94f1-fe6625994c81")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -56405,6 +56746,17 @@
 			(uuid "00a8f450-c06b-41da-8d1f-dc2baf6f4038")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -57840,7 +58192,7 @@
 			(uuid "8811b33a-d878-4a5f-92e0-f74d258a3db2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -58621,7 +58973,7 @@
 			(uuid "a6d94d97-78ff-4c4d-9308-d6a707c588c2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -59440,7 +59792,7 @@
 			(uuid "c4632587-b95e-45b6-acdf-03fd5048f72e")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/GPiBridge.3dshapes/L_Abracon_AOTA-B201610.wrl"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/AOTA-2016.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -60125,7 +60477,7 @@
 			(uuid "18f9535b-79e7-4399-b77f-6ec34188d2bb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -60310,6 +60662,17 @@
 			(uuid "16ec6c53-7795-47ba-b8b0-52241f5a43df")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/TSLP-2-20.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -60902,6 +61265,17 @@
 			(uuid "cfcd1fc7-c173-4876-8532-8a9875aae718")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/TSLP-2-20.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "BenchRF:C_0402_RPi_wide"
 		(layer "F.Cu")
@@ -61038,7 +61412,7 @@
 			(uuid "76ae0f0d-9b1c-4788-b777-13fc4b25415b")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/GPiBridge.3dshapes/C_0402_1005Metric.step"
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -62139,6 +62513,17 @@
 			(uuid "6bc77b17-ed3a-484b-a9ba-e92a174ca3a2")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -62873,6 +63258,17 @@
 			(uuid "d991e6cb-6691-4e7f-97e0-6bd0f4199e4d")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/TSLP-2-20.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -65691,6 +66087,17 @@
 			(uuid "94a7740a-5944-4e42-983f-6fdb64dca419")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -66643,7 +67050,7 @@
 			(uuid "8371a2c8-33cf-43a9-a2e7-4c44cce87295")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -70319,6 +70726,17 @@
 			(uuid "083371bb-9cde-4dd6-a56e-dcfc17294788")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -70830,6 +71248,17 @@
 			(uuid "8469de31-aebd-4f3b-a82b-948dfe077983")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -71424,6 +71853,17 @@
 			(uuid "099618bb-fe19-4cbe-b988-3e94df1273bd")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/TSLP-2-20.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm"
 		(layer "F.Cu")
@@ -71645,7 +72085,7 @@
 			(uuid "17427bc8-f803-4b2b-bb24-6311728959ed")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -72060,6 +72500,17 @@
 			(uuid "84d6ae74-9412-462c-a51e-cd55fafef2d7")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "TestPoint:TestPoint_Pad_D1.0mm"
 		(layer "F.Cu")
@@ -72829,6 +73280,17 @@
 			(uuid "522ca139-16ff-4d75-82ab-ec2f49d5f592")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -73606,7 +74068,7 @@
 			(uuid "3bc18561-903c-4335-b0ef-3e7a00f4f6f6")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -74741,6 +75203,17 @@
 			(uuid "1648744b-e7fd-4844-b0df-73202a7790f5")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/TSLP-2-20.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -75157,7 +75630,7 @@
 			(uuid "ca99d4d6-0f40-4bb9-ae91-69cee650e4ed")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/lib/GPiBridge.3dshapes/C_0402_1005Metric.step"
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -77164,6 +77637,17 @@
 			(uuid "6923e199-42a8-426d-bc9d-db59106f2a9d")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -78114,6 +78598,17 @@
 			(uuid "0fc8fc27-5ac0-4872-834c-2c995ad4a15e")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
 		(layer "F.Cu")
@@ -79549,6 +80044,17 @@
 			(uuid "e1add01c-56c8-4e98-b0b7-e886a0e7e5ac")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "BenchRF:pSemi_QFN-24-1EP_4x4mm_P0.5mm_EP2.75mm"
 		(layer "F.Cu")
@@ -80081,6 +80587,17 @@
 			(uuid "ebb422ab-2402-41d1-8a2f-a4c572baae13")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -82088,6 +82605,17 @@
 			(uuid "3ba32d64-2f97-4cc4-adf1-533f52b0c9ff")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -83036,6 +83564,17 @@
 			(uuid "3a882874-25ff-4cbd-9606-1a90f1d1e290")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -83440,6 +83979,17 @@
 			(uuid "cf5d3ff8-95eb-4007-b174-78d4abca86bd")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm"
 		(layer "F.Cu")
@@ -83661,7 +84211,7 @@
 			(uuid "05aa2b82-7bb7-4a87-b236-c69e45d80301")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -84214,6 +84764,17 @@
 			(uuid "58037938-7df5-4e80-aff7-c927f457542e")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm"
 		(layer "F.Cu")
@@ -85599,7 +86160,7 @@
 			(uuid "68d24039-2e16-46ed-940e-82c1e804f6f3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -86292,6 +86853,17 @@
 			(uuid "7fdae06c-74fe-4a8a-bf72-5d7762b83e26")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
 		(layer "F.Cu")
@@ -87218,7 +87790,7 @@
 			(uuid "bfff802e-e503-4221-8222-182aba2bf2b9")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -88386,7 +88958,7 @@
 			(uuid "1d4d462f-3ddc-4738-93ad-92e611c5948a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/Nexperia_DSN0603-2_0.6x0.3mm_P0.4mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DSN0603.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -88923,6 +89495,17 @@
 			(uuid "4d0172a3-611e-4811-b1e2-d15d8f506429")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/TSLP-2-20.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -89607,6 +90190,17 @@
 			(uuid "c7d35303-64e8-49ab-9a5d-cbf11d80a7bc")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -90118,6 +90712,17 @@
 			(uuid "aa196869-8317-45e8-9882-ce8a7aacca33")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -90940,6 +91545,17 @@
 			(uuid "e6de6a5d-0ea7-49d3-9459-e33c4cba7996")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm"
 		(layer "F.Cu")
@@ -91161,7 +91777,7 @@
 			(uuid "24e30e96-770d-44b8-8c43-7857cea43bf3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -92124,7 +92740,7 @@
 			(uuid "5d70c09a-d3ab-4fbb-ad38-1b1af143346d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DHVQFN-16-1EP_2.5x3.5mm_P0.5mm_EP1x2mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/DHVQFN-16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -93743,6 +94359,17 @@
 			(uuid "2bfba552-6ca1-459b-b560-3673ed3a161e")
 		)
 		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -94195,6 +94822,17 @@
 			(uuid "4f1f1829-1b8c-488a-849f-6b9d90b0d1f1")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/TSLP-2-20.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -94554,7 +95192,7 @@
 			(uuid "8f61ac51-8a32-43bb-99bd-9a5cedc6e888")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -95203,6 +95841,17 @@
 			(uuid "b74067bd-2d27-448e-8d76-e097676f6ec0")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
@@ -95747,6 +96396,17 @@
 			(uuid "19d487c6-2329-4ff4-afa4-52ef7168d883")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/SMA_132322.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
@@ -96664,7 +97324,7 @@
 			(uuid "bbd1a50c-6cf6-4982-8def-df9b1524434e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_WS2812B-2020_PLCC4_2.0x2.0mm.step"
+		(model "${KIPRJMOD}/lib/BenchRF.3dshapes/WS2812B-2020.wrl"
 			(offset
 				(xyz 0 0 0)
 			)

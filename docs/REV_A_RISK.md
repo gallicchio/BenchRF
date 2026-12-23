@@ -1,0 +1,57 @@
+# Rev A: what can go wrong, what the board is still good for, and how many to order
+
+For Jason, before the order. 2026-12-23. **Nothing here is measured: no BenchRF exists.** "Computed" is from the routed board's own
+copper with solved lines, launch and via, and the data sheet's switch figures; "judgement" is the design agent's.
+
+## Recommendation: 3 assembled, of 5 boards made
+
+| Assembled | Landed, US$ (est.) | A board | What it gives |
+|---|---|---|---|
+| 2 | 1,130 | 565 | one to characterize, one to use; chained, 16 ports |
+| **3** | **1,480** | **493** | **24 ports: AMOD-N in one cabling instead of three. Or 16 and a spare** |
+| 5 | 2,050 | 410 | two benches |
+
+- **Why not 2:** your test was "sure we'll get back a useful thing, even if it's not optimal". The likely ways to miss leave a useful board
+  (the table below), and the third costs about $350.
+- **Why not 5:** the faults that would make boards useless are shared by all of them, and no one outside this project has reviewed it.
+  About one chance in eight that something needs a wire or a new board before it works at all (judgement).
+- **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
+  charge: JLCPCB adds one above 150,000 holes a square metre, and this board has about 200,000. Read it off the cart.
+- **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
+- **Stock is enough for 5** (2026-12-23): 281 PE42482 free where 5 boards take 130, 337 jacks where they take 120. 11 boards would empty it.
+
+## If it falls short
+
+| What misses | How likely (judgement) | What the board is still good for | Evidence |
+|---|---|---|---|
+| **More loss than computed** | likely, by 1 to 3 dB at 6 GHz | Everything: each route is measured once and corrected. An analyzer loses twice the route's loss from its range when it measures through two routes: with 10 dB each, 80 dB are left of 100 | Computed 4 to 6 dB at 1 GHz, 6 to 9 at 6 GHz; with the data sheet's worst switches 7 and 15 |
+| **Poor match at 6 GHz** | certain in part | Below 3 GHz as intended. Above, the correction does its work only if the switches repeat, which they should | Computed at a board jack: 21, 14, 11 dB at 1, 3, 6 GHz in the middle case; 15, 8, 6 dB in the worst twentieth. The switches' own reflections make it |
+| **Isolation** | possible at 6 GHz | Neighbouring routes leak at about -47 dB at worst. Measure a small signal with the neighbour off, or choose ports apart | Computed: 1 of 336 pairs under 60 dB at 1 GHz, none under 45 dB at 6 GHz; the coupling of lines and vias is solved |
+| **A dead route or standard** (an open joint on one of 26 QFNs) | likely on one board of several | 7 other ports. The self-test names the switch | `*TST?` checks 180 of 208 throws with nothing connected; tried on the simulated board only |
+| **The control chain** | unlikely | Nothing: every port stays at 50 ohm. One chain of 13 registers is one point of failure | 104 of 104 lines agree with the firmware's tables on the routed board (`docs/PATHS.md`). A break shows where: the chain is read back |
+| **The detector** is off by some dB | certain until corrected | Everything but absolute power. It is there to stop accidents and for the self-test | 3 to 4 dB of error expected; one correction a port fixes most of it |
+| **The band's low end** | unknown below 10 MHz | 10 MHz up | The switch is rated from 10 MHz; the 100 nF blocks put the corner at 16 kHz. The PE42582 fits the same pads |
+| **The self-test source** | possible | Everything but the self-test's RF part | The loop filter was calculated, not simulated |
+| **An instrument that needs a load** on I2 or I3 with no firmware running | certain, by design | Those two see an open until the firmware parks them | Found by the pin audit; the firmware does it at power-up |
+
+**A rev A board stays useful beside a rev B:** the jacks, the chaining and the commands are meant not to change. It can be the expansion
+board for the lower frequencies.
+
+## If the boards came back dead, what would it be?
+
+In order, with what stands against each:
+
+1. **A land pattern or a turned part,** repeated 26 times for the switch. Pins were transcribed from the data sheets by a second agent
+   and compared; pads and nets of all 2,494 pads were compared; JLCPCB's own drawing of each part was laid on the board's pads, and fits
+   to 0.1 mm for the chips. Not checked by anyone: JLCPCB's placement preview. **Look at it before paying.**
+2. **The 24 edge jacks,** soldered by hand at JLCPCB, which has no drawing of them. The remark in the order says how they go on. They
+   are easy to repair.
+3. **The controller does not start:** the core regulator's coil or the crystal. Both are copied from GPiBridge's built board.
+4. **USB:** D+ and D- were traced from the jack to the chip in the audit.
+5. **The 3.3 V supplies:** three small regulators of one type, each with its own test point.
+
+## Still open before the order
+
+- [ ] Look at every part in JLCPCB's placement preview (`mfg/release/PLACEMENT_CHECKS.txt`).
+- [ ] The jack's group of capacitor, ESD diode and tap was estimated, not solved.
+- [ ] An outside review. None has been done but the pin audit.

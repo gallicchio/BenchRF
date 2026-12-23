@@ -1,0 +1,69 @@
+# Design notes: why it is as it is
+
+Rev A, 2026-12-23. The figures are solved or computed here unless a source is given; **none is measured**. What the board is:
+[`PLAN.md`](../PLAN.md).
+
+## Stack-up and line
+
+- **JLC06161H-7628, six layers:** top, parts and the RF lines that run up and down; In1 ground; In2 control lines; In3 the 3.3 V supplies
+  and crossing control lines; In4 ground; bottom, the RF lines that run across, and nothing else.
+- **Why six:** two layers of RF that never share a ground plane, and two for 104 control lines, which must not cross under either.
+- **The line is 0.32 mm with 0.25 mm gaps,** 50.6 ohm. A wider line over a deeper plane was solved first, because the brief thought loss
+  the first problem (`sim/lines/line_study.py`). It saves little on this laminate, where the dielectric loses most, and its vias and
+  neighbours cost more.
+- **FR-4** is Jason's choice for rev A. At 6 GHz the line is 1 to 3.5 dB of a route's 6 to 9; the switches are most of the rest.
+- **Vias stand in pads,** filled and capped, which JLCPCB does free on six layers.
+
+## Where the RF parts stand
+
+- **`gen/rfplan.py` is the plan by hand:** each part's place and each line, computed from pin coordinates. The router never touches RF.
+- **The order of a switch's throws is free,** so it was chosen to undo crossings: each part's throws come off in the order their
+  lines leave.
+- **28 lines cross between trunk and port switches.** Up and down on the top, across on the bottom, one via at each turn
+  (`gen/busplan.py`). Three switches in a row and one layer change is all a route on I2 or I3 has.
+- **The tracks were ordered against crosstalk.** Two lines of different instruments and different ports can be on at once, and what
+  leaks between them passes no switch. The first order had two such lines side by side for 35 mm; now it is 7.8 mm at most, with their
+  vias counted. No length changed.
+- **A ground via stands in every cell of the bus.** Solved with 3 vias between two lines and with 24: 7 dB less far-end coupling.
+- **The jack:** end-launch, its pad over holes in all four inner planes, a 0.25 mm taper: 22.5 dB return loss at 6 GHz or better
+  (`sim/launch/README.md`).
+
+## The blocks
+
+- **Parked without firmware.** The PE42482 terminates all throws at one code only: V4 high and V1 to V3 low. Each switch has a pull-up and
+  three pull-downs, 10 k; the registers' outputs are held off by a 4.7 k pull-up on their enable, since the controller's own pull-down at
+  reset would leave too little margin against 10 k.
+- **Shift registers, not I2C expanders:** all 26 switches move on one edge, and what is in the chain can be read back.
+- **Off between two settings.** Every change goes by "all off" for about 0.1 ms, so that no two instruments ever meet through a port.
+- **The ESD diode is behind the blocking capacitor,** at 0 V. In front of it a jack with DC on it would sit nearer the diode's limit, and
+  could not take 25 V. ESD103-B1-02EL works to +-15 V: +30 dBm is 10 V peak, so it costs no level. 0.13 pF.
+- **The DC tap is 1 Mohm on the jack itself** and a divider to half the ADC's reference: -25 to +25 V fits the ADC, and an empty jack floats to
+  +1.25 V, which is how the board knows it is empty. The price: a true bias between 0.95 and 1.55 V looks like nothing.
+- **Three 3.3 V supplies:** logic, RF, and the source's own, which is off except when it is used.
+- **The LEDs run from 5 V through a silicon diode** (M7). USB-C allows 5.5 V and they are rated to 5.3 V. A Schottky drops almost nothing at
+  the microamps of dark LEDs, so it does not protect them.
+- **The detector sits behind a 12 to 13.5 dB pad** and has its data sheet's 52.3 ohm, half of it made by the pad.
+- **100 and 25 ohm** as check standards: both 9.5 dB return loss, on opposite sides of 50. If both read right after a correction, the correction is right.
+
+## The self-test
+
+- The source goes out by I4's mode switch; its detector sees the source and what comes back. The ripple against frequency tells how far
+  away the reflection is and how large, so a short, an open and a load are told apart at each switch.
+- It reaches 180 of the 208 throws. It cannot reach the attenuators, because the link takes the switches the source and meter are on.
+- **A slightly wrong standard passes** (a 12 ohm short) unless a good board's readings were learned first (`:SELFtest:LEARn`).
+
+## Made by scripts
+
+- One source of truth each: `gen/rfplan.py` for the RF, `gen/pins.py` for the controller and the chain, `gen/circuit.py` for parts and nets. The
+  schematic, the board, the firmware's tables, the case and the order are made from them.
+- **What is checked independently of them:** KiCad's netlist against the circuit; `tools/path_walk.py`, which reads only the board file and types the
+  switch's pins again; the pin audit's table, from the data sheets by another reader; `sim/aslaid/cascade.py`, which measures the copper.
+- **Routing repeats itself:** nets that failed go to the front of `gen/route_first.json`, and it routes again, five times at most.
+
+## For rev B, if there is one
+
+- Terminate I2 and I3 without firmware: other pull resistors on T2, T3, X2 and X3 (finding 1 of [`PIN_AUDIT.md`](PIN_AUDIT.md)).
+- A ground via at the synthesizer's pin 18; there was no room.
+- Fewer holes a square metre, if the charge for them turns out to be large: the bus could do with every second via between lines that are
+  never on together.
+- 8 kohm at the detectors' TADJ if they are mostly used at 1.8 to 3.6 GHz.

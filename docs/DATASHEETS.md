@@ -23,7 +23,7 @@ read in it.
 | TI SN74LVC2G17 (Chinese edition) | `datasheets/sn74lvc2g17_C10429.pdf` | lcsc.com | 2026-12-23 | Pins, 5.1 and 5.3: inputs take 5.5 V at any supply |
 | Nexperia 74HC595BQ | `datasheets/74hc595bq_C730243.pdf` | lcsc.com | 2026-12-23 | Tables 2 and 5, the output levels. **Not read: timing at 3.3 V (the clock is slow here)** |
 | Winbond W25Q128JV | `datasheets/W25Q128JVSIQ_C97521.pdf` | lcsc.com | 2026-12-23 | 3.2 (pins), 9.1, 9.2 |
-| SiTime SiT1602 | `datasheets/sit1602.pdf` | sitime.com, by way of `~/pcbs` | 2026-12-23 | Tables 1 and 2: supply, output, pins |
+| SiTime SiT1602A, the revision ordered (SIT1602AI-22-33E-25.000000D) | `datasheets/sit1602a_C70743.pdf` | lcsc.com | 2026-12-23 | Electrical table, pin table, order code: 3.2 x 2.5 mm, 3.3 V, +-25 ppm, 25 MHz in its list, output enable on pin 1 with a pull-up. The B's sheet (`sit1602.pdf`) agrees |
 | Worldsemi WS2812B-2020-V6 | `datasheets/ws2812b-2020-v6_C52917434.pdf` | lcsc.com | 2026-12-23 | Page 2 (pins, supply, input threshold 0.55 VDD), the land drawing against KiCad's |
 | Xinglight XL-1615RGBC | `datasheets/xl1615rgbc_C41413180.pdf` | lcsc.com | 2026-12-23 | Compared with the above and not used |
 | ST USBLC6-2SC6 | `datasheets/usblc6.pdf` | st.com, by way of `~/pcbs` | 2026-12-23 | Figure 1 (pins) |
@@ -31,6 +31,12 @@ read in it.
 | Samsung CL05B104KB54, 100 nF 50 V 0402 | `datasheets/cl05b104kb54_C307331.pdf` | lcsc.com | 2026-12-23 | Voltage, tolerance, size. **It has no S-parameters: the blocking capacitors' loss at 6 GHz is an estimate** |
 | Yageo RT0402, thin film | `datasheets/rt0402_C852809.pdf` | lcsc.com | 2026-12-23 | Tolerance, power, size. **No high-frequency data: the standards' residuals are to be characterized on the board** |
 | 4 x 10 k array | `datasheets/rarray4x10k_C25725.pdf` | lcsc.com | 2026-12-23 | Pins, size |
+| HRO TYPE-C-31-M-12, USB-C jack | `datasheets/usbc_type-c-31-m-12_C165948.pdf` | lcsc.com | 2026-12-23 | By the pin auditor: the drawing, pad order, the board's edge |
+| Nexperia PESD5V0R1BSF, trigger jacks | `datasheets/pesd5v0r1bsf_C461221.pdf` | lcsc.com | 2026-12-23 | By the pin auditor: 5 V working, both ways |
+| JST SH, debug connector | `datasheets/jst_sh_C160389.pdf` | lcsc.com | 2026-12-23 | By the pin auditor: the drawing |
+| M7, the LEDs' diode | `datasheets/m7_C95872.pdf` | lcsc.com | 2026-12-23 | 1.1 V at most at 1 A. **Its drop at microamps (0.3 V) is an estimate, not in the sheet** |
+| Abracon AOTA-B201610, core regulator's coil | `datasheets/aota-b201610_C42411119.pdf` | lcsc.com | 2026-12-23 | By the pin auditor. The part and its land are Raspberry Pi's and GPiBridge's |
+| ABM8-272-T3 crystal, TS-1088 buttons | not kept | | | The crystal is the one Raspberry Pi's design guide names; both are as on GPiBridge |
 | Raspberry Pi RP2350 data sheet, hardware design guide, RP2354A brief | `datasheets/rp2350-datasheet.pdf`, `hardware-design-with-rp2350.pdf`, `RP2354A.pdf` | raspberrypi.com, by way of `~/pcbs/GPiBridge` | 2026-12-23 | The QFN-60 pin table, the GPIO function table, the electrical limits, the regulator's layout (as GPiBridge built it) |
 
 "By way of" means the file was copied from another of Jason's projects, where it had been fetched from the maker.

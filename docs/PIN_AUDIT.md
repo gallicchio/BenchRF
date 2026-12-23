@@ -45,7 +45,7 @@ By the design's author, the same night; the audit's table was run again on the c
 | 5 | C911 stands beside pin 16, 2.3 mm from it. |
 | 6 | Nothing: one of the two outputs is off here, and the supply is on during the self-test and as a source only. |
 | 7 | R701 is 4.7 k: 2.88 V against the 2.33 V needed. |
-| 8 | Open: read the SiT1602A sheet before the order. |
+| 8 | Closed: the SiT1602A sheet (`sit1602a_C70743.pdf`) has the same pins, and its order code reads as wanted. |
 | 9 to 13 | Nothing on rev A. U1's RUN: unplug and plug in again. The case leaves room for the USB jack as it stands. |
 
 USBLC6-2SC6 (D51) is specified to 5.25 V working, and a 5.5 V source is over that by a little; its breakdown starts at 6 V.
