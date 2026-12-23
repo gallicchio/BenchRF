@@ -15,9 +15,9 @@ A second round is a later date and a second brief beside the first.
 
     design_reviews/start_reviewer.sh gpt-6.3-astra GPT-6.3-Astra max 5000        # Copilot's model id, the name, effort, most AI credits
 
-- **Which:** GPT-6.3 Astra first; then Kimi K3.1 Pro or Grok 4.7 if the credits allow. On CostasLink-FMC one Astra run took 4,554 credits (about $46), Kimi 8,544, Grok
-  2,275. Two at a time at most, counting other boards' runs on the same account. Look at what is left first: `/usage` in an
-  interactive `copilot` shows the plan's credits only; what is left of the additional budget is on GitHub's billing page.
+- **Which:** GPT-6.3 Astra first, then Grok 4.7, both on the Copilot plan; Kimi K3.1 Pro through OpenRouter (`moonshotai/kimi-k3.1-pro:floor`, no cap argument). On
+  CostasLink-FMC one Astra run took 4,554 credits (about $46), Grok 2,275, and Kimi 8,544; the same Kimi run is $30 to $45 at OpenRouter's cheaper hosts. Two at a time at
+  most, counting other boards' runs on the same accounts. Look at what is left first: GitHub's billing page, and OpenRouter's credits page.
 - **With any other agent:** start it in `~/pcbs/BenchRF` with a shell, tell it its model's name and version, and give it the brief.
 - **When it stops:** does `REPORT.md` exist, with a verdict? Before committing its directory take out data sheet text and page images, files over 300 kB, and full paths.
 
