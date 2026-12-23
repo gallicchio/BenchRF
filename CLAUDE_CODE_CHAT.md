@@ -326,3 +326,35 @@ The other 14 I have not checked yet. Astra had not answered the numbered questio
 
 **Nothing is fixed yet:** Astra can go on from where it stopped, and one set of changes after the review means one rebuild. Its report is in
 `design_reviews/2026-12-23_GPT-6.3-Astra/REPORT.md`, not committed until it is complete.
+
+## Prompt 12 (2026-12-23, 11:51)
+
+> I don't understand the following error on copilot:
+> You've reached your [additional usage limit](https://github.com/orgs/community/discussions/197089). Upgrade to Copilot Max for $61.00 to get an additional $9.23 in credits, or pay $120.77 to continue on Copilot Pro+. Credits reset January 1.
+> Included credits
+> Copilot Pro Plus
+>
+> 7,000 / 7,000 AI credits
+>
+> Resets in 9 days on Jan 1, 2027 UTC
+>
+> Additional usage
+>
+> $120.77/ $500 budget
+>
+> Enabled
+>
+> Does this mean that there's no amount of budget I can give to get more credits without upgrading?
+
+## Response 12 2026-12-23 11:51 - 11:52 Claude Opus 5.6
+
+**No, you don't have to upgrade: pay the $120.77 and you can go on with Pro+.** But a bigger budget alone won't help. There are two limits: your budget ($500), which you set, and a limit
+of GitHub's own on how much you may use before you pay. You have hit GitHub's. I was wrong that your $400 was not in effect.
+
+**The $120.77 is what you owe already, not an extra charge.** It is $100 from CostasLink-FMC and $20.77 from today; the usage files of today's runs add up to $20.76. GitHub's page calls it
+"Pay for your accrued additional usage immediately to unlock continued usage on your current plan without upgrading."
+
+**Not known:** how much you can use after paying before GitHub asks again. It keeps the size of the limit to itself: it depends on plan, usage and billing history.
+
+**I recommend paying the $120.77, not upgrading.** $61 for $9.23 of credits is a poor trade for the nine days left. Expect about $95 to $115 more for the three Astra runs, if each costs what
+CostasLink-FMC's did ($46), and about $23 for each Grok run. If GitHub stops them again, they can be resumed. Or wait for January 1: the 7,000 new credits ($70) are about one Astra run and one Grok run.
