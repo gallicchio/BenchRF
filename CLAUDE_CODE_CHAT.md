@@ -358,3 +358,39 @@ of GitHub's own on how much you may use before you pay. You have hit GitHub's. I
 
 **I recommend paying the $120.77, not upgrading.** $61 for $9.23 of credits is a poor trade for the nine days left. Finishing the three Astra runs is likely to cost about $115 more, if each costs what
 CostasLink-FMC's did ($46, and that one was cut short), and each Grok run about $23. If GitHub stops them again, they can be resumed. Or wait for January 1: the 7,000 new credits ($70) are about one Astra run and one Grok run.
+
+## Prompt 13 (2026-12-23, 11:53)
+
+> If that's the case, maybe it makes more economical sense to sign up through OpenAI directly and not pay API rates through github copilot. It almost certainly makes sense to do this for Kimi through some other open source model provider. Outline how this all works for me, since I've only ever paid for you (Claude) through Anthropic's Ultra plan and for the other models, which I've only occasionally used, through github.
+
+## Prompt 14 (2026-12-23, about 11:56, while I was looking this up)
+
+> I have paid, so you should be able to continue the reviews while you're looking into less expensive alternatives for the future. If yours works, tell the other agents to continue theirs too.
+
+> By "paid", I mean that I paid the $120.77, not that I upgraded the plan.
+
+## Response 13 2026-12-23 11:53 - 11:58 Claude Opus 5.6
+
+**The reviews are going again.** Astra resumed at 11:56 where it had stopped, and I have told the other two sessions to continue theirs.
+
+**I gave you bad advice: the $61 upgrade would probably have been about $60 cheaper.** Copilot Max includes 20,000 credits a month, and GitHub counts what you have used against that larger allowance.
+You had used 19,077, which leaves 923: the $9.23 in its message. So the $61 would have covered the $120.77. I called it a poor trade without working that out.
+
+**How paying works.** There are two ways to pay for any of these models: by the token (an "API key"), or a monthly plan with an allowance, used through the maker's own command-line program, as your
+Claude plan works with Claude Code. Copilot sells tokens at exactly the makers' list prices: I recomputed five of our runs and they agree to the cent. So another API at list price saves nothing.
+Plans, and cheaper hosts for Kimi, do.
+
+| Model | One review (CostasLink-FMC's size) at list price | Cheaper way |
+|---|---|---|
+| GPT-6.3 Astra | $45 | ChatGPT Plus, $20 a month: about $67 to $82 of use a week, so about one review. Pro, $100: estimates run from $175 to $988 a week. OpenAI publishes no figures; these are other people's measurements |
+| Kimi K3.1 Pro | $85 | Its weights are open and many companies host it. The same run: $28 at the cheapest host, $43 at Fireworks' interruptible rate, plus 5.5% for OpenRouter, one prepaid account for all of them |
+| Grok 4.7 | $23 | None worth a new account |
+
+**Copilot Pro+ is already a good deal up to its allowance:** $39 buys $70 of credits, about one Astra and one Grok review a month.
+
+**Recommendation.** One board a month: change nothing. Several boards in a month: ChatGPT Pro for that month, then cancel. Kimi: only through OpenRouter, with about $50 prepaid.
+
+**What each would need.** Copilot's program accepts an OpenRouter key, so our launcher and sandbox would stay. OpenAI's Codex program works from scripts with a ChatGPT sign-in, though OpenAI recommends
+API keys for automation; it needs its own launcher and sandbox test. On Plus and Pro, OpenAI may train on your content unless you turn off "Improve the model for everyone".
+
+**This month:** Grok's three reviews would cost about $69 now and nothing extra after January 1, when the 7,000 credits come back.
