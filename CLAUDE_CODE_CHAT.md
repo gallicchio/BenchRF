@@ -530,14 +530,14 @@ so that a later deposit does not raise what it can spend. If it ever leaks, dele
 
 ## Response 20 2026-12-23 12:20 - 12:24 Claude Opus 5.6
 
-**Kimi works through OpenRouter, and its review of BenchRF is running** since 12:24. The tests cost about 15 cents. In our sandbox Kimi ran commands, read files, looked at a picture and wrote its
+**Kimi works through OpenRouter, and its review of BenchRF is running** since 12:23. The tests cost about 15 cents. In our sandbox Kimi ran commands, read files, looked at a picture and wrote its
 answer; it could not read the key or write outside its own directory; and repeated input was billed at the low cached rate, which is what makes a review cheap.
 
 **I restarted Kimi after its first minute.** The brief sends reviewers to this chat log, which now tells what Astra found. The brief now says to stop at Prompt 10.
 
-**What it can cost:** I expect $30 to $45. The most it can spend is your deposit, $49.83 now. The key's own limit is $100, not $50: lower it if you plan to deposit more.
+**What it can cost:** I expect $30 to $45. The most it can spend is your deposit, of which about $49.80 is left. The key's own limit is $100, not $50: lower it if you plan to deposit more.
 
-**Astra:** running on BenchRF, and on the radar beacon boards when I last looked. BenchPower's session was still waiting for your yes when it last wrote. I passed your message on, but it may want to hear it from you there.
+**Astra is running on all three boards;** BenchPower's has resumed too.
 
 **The guide** (`ai-pcb-design`) now says to run open models through OpenRouter, how, and what was tested. It names `~/.config/openrouter/key`. That is not an official standard: OpenRouter's own examples use an environment
 variable. But a file for your account alone under `~/.config` is a common place, and a path gives nothing away. The launcher here does it all when a model's name has a slash.
