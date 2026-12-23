@@ -134,3 +134,12 @@ A local git repository with one commit; no remote.
 | Add an on-board RF source? The plan promises a self-test with nothing connected, but it has only a power detector and no source, so as drawn the board cannot test itself | **Yes, add the synthesizer** (MAX2871 class, 23.5 MHz to 6 GHz, about $15 a board, *est.*), powered off except during self-test (the recommendation). Offered instead: a clock chip to about 200 MHz; no source |
 | Pay for a low-loss RF laminate on rev A? | **FR-4 for rev A** (the recommendation). Offered instead: low-loss if under about $300 extra; low-loss whatever it costs |
 | Which USB identity for BenchRF and BenchPower? | **Apply to pid.codes for two** (the recommendation): the request files are prepared here, Jason submits them, and both boards use the test ID 1209:0001 until then |
+
+### Second set of questions, asked at 01:12, with Jason's answers
+
+| Question | Answer |
+|---|---|
+| Which edges should the jacks use? The 14 that are not board ports fit exactly along a 200 mm south edge at 14 mm, and the board can shrink from 150 to about 105 mm deep, which shortens every RF line | **All 14 on the south edge** (the recommendation): about 200 x 105 mm, board ports on the north edge, USB and triggers on a short side |
+| How will it sit on the bench? | "Design the board for both M3 holes with standoffs and eventual placement in an enclosure. I will test revA as a bare board with standoffs, but go through the 3D-printed enclosure design and I'll test that too." |
+| Where should calibration files live? | **On the unit, in flash** (the recommendation): 16 MB, read and written by commands |
+| Static and live DC on the board ports? | **Fit ESD diodes on the board ports** (the recommendation). The largest signal there drops from +30 dBm to about +23 to +25 dBm (*est.*, to be checked against the diode's data sheet). Instrument ports are left without |
