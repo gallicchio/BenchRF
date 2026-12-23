@@ -496,3 +496,26 @@ a second round nor other Copilot work, don't upgrade.
 BenchRF fits at no extra cost; the other two wait for January's credits.
 
 **Still to do for you:** schedule the downgrade to Pro+ before January 9, if you want to pay $39 that day and not $100.
+
+## Prompt 19 (2026-12-23, 12:18)
+
+> I also signed up for OpenRouter and deposited $50. I have the API key. what is the best way to deal with that securely so that you and your partner agents working on the other boards can launch Kimi through that API key?
+
+## Response 19 2026-12-23 12:18 - 12:17 Claude Opus 5.6
+
+**Put the key in one file on bell that only your account can read.** The three sessions run as you, so each one's launcher can read it there, and nobody has to pass the key around. In your own terminal on bell, not in a
+chat:
+
+       mkdir -p ~/.config/openrouter && (umask 077; read -rsp 'Key: ' k; printf %s "$k" > ~/.config/openrouter/key)
+
+It asks for the key without showing it, and the key does not land in the shell's history.
+
+**How the launchers will use it.** They tell Copilot's program where the file is, not what is in it, so the key is in no script, repository, log or process list. I tested this with a made-up key: a reviewer in the
+sandbox could not read the file with its shell, its file viewer or its search.
+
+**What it does not protect against:** any program that runs as you can read the file, the three Claude sessions included. What limits the damage is money: $50 prepaid, with automatic top-up off. Give the key a $50 limit too,
+so that a later deposit does not raise what it can spend. If it ever leaks, delete it on OpenRouter's page and make another.
+
+**One key is enough.** $50 pays for one Kimi review of CostasLink-FMC's size ($30 to $45), so the boards have to take turns in any case.
+
+**Next.** Tell me when the file is there. I will check it without printing the key, run a test for well under a dollar, and tell the other two sessions how to use it. Kimi stays on hold until you say which board goes first.
