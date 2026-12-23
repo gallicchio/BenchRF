@@ -1,0 +1,257 @@
+{
+ "tracks": 16,
+ "lines": [
+  {
+   "trunk": 1,
+   "port": 2,
+   "riser": -20,
+   "t_throw": "RF7",
+   "drop": -28,
+   "p_throw": "RF2",
+   "track": 2
+  },
+  {
+   "trunk": 1,
+   "port": 3,
+   "riser": -19,
+   "t_throw": "RF6",
+   "drop": -18,
+   "p_throw": "RF2",
+   "track": 4
+  },
+  {
+   "trunk": 1,
+   "port": 4,
+   "riser": -18,
+   "t_throw": "RF5",
+   "drop": -8,
+   "p_throw": "RF2",
+   "track": 6
+  },
+  {
+   "trunk": 1,
+   "port": 5,
+   "riser": -14,
+   "t_throw": "RF4",
+   "drop": 2,
+   "p_throw": "RF2",
+   "track": 4
+  },
+  {
+   "trunk": 1,
+   "port": 6,
+   "riser": -13,
+   "t_throw": "RF3",
+   "drop": 12,
+   "p_throw": "RF2",
+   "track": 8
+  },
+  {
+   "trunk": 1,
+   "port": 7,
+   "riser": -12,
+   "t_throw": "RF2",
+   "drop": 22,
+   "p_throw": "RF2",
+   "track": 11
+  },
+  {
+   "trunk": 1,
+   "port": 8,
+   "riser": -11,
+   "t_throw": "RF1",
+   "drop": 32,
+   "p_throw": "RF2",
+   "track": 12
+  },
+  {
+   "trunk": 2,
+   "port": 2,
+   "riser": -10,
+   "t_throw": "RF7",
+   "drop": -27,
+   "p_throw": "RF4",
+   "track": 3
+  },
+  {
+   "trunk": 2,
+   "port": 3,
+   "riser": -9,
+   "t_throw": "RF6",
+   "drop": -17,
+   "p_throw": "RF4",
+   "track": 2
+  },
+  {
+   "trunk": 2,
+   "port": 4,
+   "riser": -8,
+   "t_throw": "RF5",
+   "drop": -7,
+   "p_throw": "RF4",
+   "track": 13
+  },
+  {
+   "trunk": 2,
+   "port": 5,
+   "riser": -4,
+   "t_throw": "RF4",
+   "drop": 3,
+   "p_throw": "RF4",
+   "track": 2
+  },
+  {
+   "trunk": 2,
+   "port": 6,
+   "riser": -3,
+   "t_throw": "RF3",
+   "drop": 13,
+   "p_throw": "RF4",
+   "track": 6
+  },
+  {
+   "trunk": 2,
+   "port": 7,
+   "riser": -2,
+   "t_throw": "RF2",
+   "drop": 23,
+   "p_throw": "RF4",
+   "track": 14
+  },
+  {
+   "trunk": 2,
+   "port": 8,
+   "riser": -1,
+   "t_throw": "RF1",
+   "drop": 33,
+   "p_throw": "RF4",
+   "track": 15
+  },
+  {
+   "trunk": 3,
+   "port": 1,
+   "riser": 1,
+   "t_throw": "RF8",
+   "drop": -33,
+   "p_throw": "RF5",
+   "track": 0
+  },
+  {
+   "trunk": 3,
+   "port": 2,
+   "riser": 2,
+   "t_throw": "RF7",
+   "drop": -23,
+   "p_throw": "RF5",
+   "track": 5
+  },
+  {
+   "trunk": 3,
+   "port": 3,
+   "riser": 3,
+   "t_throw": "RF6",
+   "drop": -13,
+   "p_throw": "RF5",
+   "track": 7
+  },
+  {
+   "trunk": 3,
+   "port": 4,
+   "riser": 4,
+   "t_throw": "RF5",
+   "drop": -3,
+   "p_throw": "RF5",
+   "track": 3
+  },
+  {
+   "trunk": 3,
+   "port": 5,
+   "riser": 8,
+   "t_throw": "RF4",
+   "drop": 7,
+   "p_throw": "RF5",
+   "track": 3
+  },
+  {
+   "trunk": 3,
+   "port": 6,
+   "riser": 9,
+   "t_throw": "RF3",
+   "drop": 17,
+   "p_throw": "RF5",
+   "track": 0
+  },
+  {
+   "trunk": 3,
+   "port": 7,
+   "riser": 10,
+   "t_throw": "RF2",
+   "drop": 27,
+   "p_throw": "RF5",
+   "track": 3
+  },
+  {
+   "trunk": 4,
+   "port": 1,
+   "riser": 11,
+   "t_throw": "RF8",
+   "drop": -32,
+   "p_throw": "RF7",
+   "track": 1
+  },
+  {
+   "trunk": 4,
+   "port": 2,
+   "riser": 12,
+   "t_throw": "RF7",
+   "drop": -22,
+   "p_throw": "RF7",
+   "track": 9
+  },
+  {
+   "trunk": 4,
+   "port": 3,
+   "riser": 13,
+   "t_throw": "RF6",
+   "drop": -12,
+   "p_throw": "RF7",
+   "track": 10
+  },
+  {
+   "trunk": 4,
+   "port": 4,
+   "riser": 14,
+   "t_throw": "RF5",
+   "drop": -2,
+   "p_throw": "RF7",
+   "track": 13
+  },
+  {
+   "trunk": 4,
+   "port": 5,
+   "riser": 18,
+   "t_throw": "RF4",
+   "drop": 8,
+   "p_throw": "RF7",
+   "track": 2
+  },
+  {
+   "trunk": 4,
+   "port": 6,
+   "riser": 19,
+   "t_throw": "RF3",
+   "drop": 18,
+   "p_throw": "RF7",
+   "track": 1
+  },
+  {
+   "trunk": 4,
+   "port": 7,
+   "riser": 20,
+   "t_throw": "RF2",
+   "drop": 28,
+   "p_throw": "RF7",
+   "track": 0
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The end-launch SMA (Amphenol RF 132322, LCSC C42394535) onto CostasLink-FMC's six-layer stack, in openEMS.
+"""The end-launch SMA (Amphenol RF 132322, LCSC C42394535) onto BenchRF's six-layer stack, in openEMS.
+Copied from CostasLink-FMC sim/launch/endlaunch.py, 2026-12-23, with this board's line and band.
 
     python3 sim/launch/endlaunch.py --voids In1,In2 [--void-w 3.0] [--void-len 4.25] [--taper 1.0] [--threads 4]
 
@@ -16,14 +17,13 @@ The model, x along the line (0 at the board's edge, the board at x > 0), z up (B
   - a 50 ohm PTFE coax (1.27 / 4.10 mm, the SMA's) along x inside the connector, its axis one pin radius above F.Cu,
     stepping to the 0.76 mm pin at the face; the flange a metal plate at the face with the coax's bore;
   - the pin on the centre pad; the four legs (0.81 mm) on the ground pads, top and bottom;
-  - the top pour with the layout's 1.27 mm gap beside the centre pad, then a taper from 1.50 mm to the 0.30 mm line
-    and from the 1.27 mm gap to the line's 0.25 mm (sim/xsec.py: 49.8 ohm), along which a via fence runs;
+  - the top pour with the layout's 1.27 mm gap beside the centre pad, then a taper from 1.50 mm to the 0.32 mm line
+    and from the 1.27 mm gap to the line's 0.25 mm (sim/lines: 50.6 ohm), along which a via fence runs;
   - voids in the inner planes named by --voids under the centre pad (the pad's reference then lies deeper: In3 at
     0.81 mm below the top with In1 and In2 voided, In4 at 1.21 mm with In3 too);
   - ground vias down each ground pad (three, 0.45 mm on 0.25 mm drills) and the fence (0.675 mm off the line's
     centre, 1.2 mm apart: gen/copper.fences).
-Reports |S11| over 3.9-7.2 GHz (CLAUDE_PCB.md section 14's band), at 5.0 / 5.5 / 5.8 / 6.0 / 6.5 GHz, and the pass
-(better than 15 dB return loss throughout 4.9-6.0 GHz), as JSON on the last line.
+Reports |S11| at 1 to 7 GHz and its worst from 1 to 6 GHz, as JSON on the last line. Pass: 20 dB return loss.
 """
 import argparse
 import json
@@ -45,7 +45,7 @@ PAD_W, PAD_LEN = 1.50, 4.25
 GPAD_W, GPAD_LEN, GPAD_X0, PITCH = 1.50, 3.95, 0.30, 2.77
 LEG_W, LEG_T = 0.81, 0.30
 FLANGE = 6.35
-LINE_W, LINE_GAP = 0.30, 0.25
+LINE_W, LINE_GAP = LF._ST.LINE_W, LF._ST.LINE_GAP
 VIA_D = 0.45
 FENCE_Y, FENCE_PITCH = 0.675, 1.2
 P_SUB, P_PLANE, P_VOID, P_PORT, P_GAP, P_METAL, P_VIA = 1, 5, 20, 40, 45, 50, 55
@@ -201,12 +201,11 @@ def run(threads=4, nrts=120000, end_crit=1e-4, f_max=12e9, keep=False, dump_dir=
 
 def report(f, s11, s21, geo):
     db = 20 * np.log10(np.abs(s11) + 1e-15)
-    band = (f >= 3.9e9) & (f <= 7.2e9)
-    core = (f >= 4.9e9) & (f <= 6.0e9)
-    at = {"%.1f" % (g / 1e9): float(db[int(np.argmin(abs(f - g)))]) for g in (5.0e9, 5.5e9, 5.8e9, 6.0e9, 6.5e9)}
-    out = dict(geo=geo, s11_db=at, worst_3p9_7p2=float(db[band].max()), worst_4p9_6p0=float(db[core].max()),
+    band = (f >= 1.0e9) & (f <= 6.0e9)
+    at = {"%.1f" % (g / 1e9): float(db[int(np.argmin(abs(f - g)))]) for g in (1e9, 2e9, 3e9, 4e9, 5e9, 6e9, 7e9)}
+    out = dict(geo=geo, s11_db=at, worst_1_6=float(db[band].max()),
                passive_58=float(abs(s11[int(np.argmin(abs(f - 5.8e9)))]) ** 2 + abs(s21[int(np.argmin(abs(f - 5.8e9)))]) ** 2),
-               pass_15db=bool(db[core].max() < -15.0))
+               pass_20db=bool(db[band].max() < -20.0))
     return out
 
 
@@ -223,6 +222,6 @@ if __name__ == "__main__":
                void_len=a.void_len, taper=a.taper)
     f, s11, s21 = run(threads=a.threads, dump_dir=a.dump, **geo)
     np.savez(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                          "el_%s_w%.1f_l%.2f_t%.1f.npz" % (a.voids.replace(",", ""), a.void_w, a.void_len, a.taper)),
+                          "el_%s_w%.1f_l%.2f_t%.2f.npz" % (a.voids.replace(",", ""), a.void_w, a.void_len, a.taper)),
              f=f, s11=s11, s21=s21)
     print(json.dumps(report(f, s11, s21, {k: (list(v) if isinstance(v, tuple) else v) for k, v in geo.items()})))

@@ -12,7 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 for k in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ[k] = "1"
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "em_lib"))
 F = [1e8, 1e9, 3e9, 6e9]
 NOMASK = False
 

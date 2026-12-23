@@ -86,7 +86,7 @@ PIN = dict(d=0.9, below_face=3.5, chamfer=0.1, d_tip=0.7, leg_w=0.9, leg_xy=2.55
 PIN_EXPOSED = PIN["below_face"] - BOARD_T          # 1.9 mm of pin under the board
 COAX = dict(d_inner=1.27, d_outer=4.10, er_ptfe=2.05)
 SOLDER = dict(h=0.40, r=None)
-LINE = dict(w=0.30, gap=0.25)                 # sim/xsec.py: 49.8 ohm with the mask
+LINE = dict(w=_ST.LINE_W, gap=_ST.LINE_GAP)
 
 P_SUB, P_PLANE, P_VOID = 1, 5, 20
 P_PORT, P_GAP, P_METAL, P_VIA = 40, 45, 50, 55
