@@ -1,0 +1,110 @@
+GND components, 0/1/2+ barrels F.Cu Counter({1: 32, 2: 13, 0: 1}) largest single [(21.03, [-81.874, 25.62, -68.326, 31.058], [-80.7, 30.5]), (3.93, [-61.971, 49.667, -59.926, 52.129], [-61.5, 51.2]), (2.56, [-6.59, 66.237, -4.811, 68.386], [-5.484456, 67.905])]
+GND components, 0/1/2+ barrels B.Cu Counter({2: 10, 1: 2}) largest single [(1.74, [42.626, 20.59, 44.625, 23.019], [44.4, 21.3]), (1.73, [-27.374, 20.989, -25.375, 23.019], [-25.6, 21.3])]
+GND components, 0/1/2+ barrels In2.Cu Counter({2: 131, 1: 45}) largest single [(37.82, [-80.866, 19.876, -63.179, 24.821], [-75.5, 22.2]), (33.58, [-81.15, 26.576, -69.864, 31.224], [-80.7, 30.5]), (13.23, [-67.724, 30.414, -44.514, 34.424], [-45.5, 34.15])]
+3V3_D In3 plane pieces (mm2, connected via centres)
+  1346.69 24 [-99.0, 1.0, -73.4, 57.0]
+  opening 0.2 [24] of 24
+  opening 0.3 [24] of 24
+  opening 0.5 [24] of 24
+3V3_RF In3 plane pieces (mm2, connected via centres)
+  10396.4 132 [-99.5, 0.5, 99.5, 73.5]
+  94.66 4 [-24.52, 11.88, -12.38, 30.25]
+  at [[-22.1, 24.82], [-23.02, 24.82], [-19.7, 26.3], [-16.300001, 20.6]]
+  23.8 1 [-19.52, 42.61, -11.28, 54.26]
+  at [[-12.4, 53.1]]
+  1.64 1 [-11.12, 58.11, -10.68, 61.99]
+  at [[-10.9, 60.3]]
+  opening 0.2 [132, 4, 1, 1] of 138
+  opening 0.3 [132, 4, 1, 1] of 138
+  opening 0.5 [130, 4, 1, 1, 1] of 138
+3V3_S In3 plane pieces (mm2, connected via centres)
+  841.65 16 [57.8, 24.5, 97.0, 46.8]
+  opening 0.2 [16] of 16
+  opening 0.3 [16] of 16
+  opening 0.5 [16] of 16
+LX zone 2.24196 underlying G F.Cu 0.0
+LX zone 2.24196 underlying G In1.Cu 2.24196
+N max distance to grounded barrel 3.754 at [-95.5   0. ]
+S max distance to grounded barrel 3.536 at [-98.  74.]
+W max distance to grounded barrel 5.061 at [-100.    46.9]
+E max distance to grounded barrel 4.272 at [100.   58.5]
+9 grounded holes to both planes 28
+shunt R[2345][0-9][123] count 42 no GND via centre in land []
+shunt D[1-8] count 8 no GND via centre in land [('D1', 0.5701), ('D2', 0.5701), ('D3', 0.4528), ('D4', 0.5701), ('D5', 0.5701), ('D6', 0.5701), ('D7', 0.5701), ('D8', 0.5701)]
+shunt D4[12] count 2 no GND via centre in land [('D41', 0.4), ('D42', 0.4)]
+shunt R6[34][13]|R659|C6[34]2 count 7 no GND via centre in land [('C632', 0.6877), ('C642', 1.03), ('R631', 0.6664), ('R633', 0.7118), ('R641', 0.6001), ('R643', 0.6935), ('R659', 0.6001)]
+shunt C[1-5][0-9][12]|C6[12][12] count 56 no GND via centre in land []
+shunt C6[34][45]|C65[1-6] count 10 no GND via centre in land [('C634', 0.7354), ('C644', 0.6003)]
+shunt C7[1-9]1|C8[0-3]1 count 13 no GND via centre in land [('C711', 0.6003), ('C721', 0.6053), ('C731', 0.6053), ('C741', 0.6053), ('C751', 0.6053), ('C761', 0.6053), ('C771', 0.6003), ('C781', 0.6053), ('C791', 0.6053), ('C801', 0.6053), ('C811', 0.6003), ('C821', 0.6003), ('C831', 0.6053)]
+shunt C10[0-2][0-9] count 24 no GND via centre in land [('C1000', 0.6003)]
+ground pads over 1mm from nearest GND barrel [('C642', '2', 1.03), ('R644', '2', 1.0304)]
+nearest, F joins pin Counter({('3V3_RF', True): 34, ('3V3_RF', False): 29, ('VLED', True): 23, ('3V3_D', False): 12, ('3V3_S', True): 8, ('VBUS', True): 5, ('1V1', False): 3, ('3V3_D', True): 3, ('3V3_S', False): 3, ('VREG_AVDD', True): 1, ('1V1', True): 1})
+over 2.5 mm [('D101.4', 'C1001', 2.716), ('D102.4', 'C1002', 2.716), ('D103.4', 'C1003', 2.716), ('D104.4', 'C1004', 2.716), ('D105.4', 'C1005', 2.716), ('D106.4', 'C1006', 2.716), ('D107.4', 'C1007', 2.716), ('D108.4', 'C1008', 2.716), ('U1.6', 'C14', 4.91), ('U1.11', 'C60', 4.519), ('U1.20', 'C63', 4.825), ('U1.23', 'C15', 5.177), ('U1.46', 'C11', 2.507), ('U5.5', 'C905', 2.646), ('U62.3', 'C622', 2.722), ('U71.10', 'C711', 3.873), ('U71.16', 'C711', 3.351), ('U72.10', 'C721', 3.873), ('U72.16', 'C721', 3.351), ('U73.10', 'C731', 3.873), ('U73.16', 'C731', 3.351), ('U74.10', 'C741', 3.873), ('U74.16', 'C741', 3.351), ('U75.10', 'C751', 3.873), ('U75.16', 'C751', 3.351), ('U76.10', 'C761', 3.873), ('U76.16', 'C761', 3.351), ('U77.10', 'C771', 3.873), ('U77.16', 'C771', 3.351), ('U78.10', 'C781', 3.873), ('U78.16', 'C781', 3.351), ('U79.10', 'C791', 4.285), ('U80.10', 'C801', 4.285), ('U81.10', 'C811', 4.359), ('U82.10', 'C921', 3.096), ('U83.10', 'C212', 3.633), ('U92.12', 'C921', 3.625), ('U93.5', 'C931', 2.676), ('U94.3', 'C905', 5.046), ('U94.7', 'C943', 4.975), ('U94.8', 'C943', 4.369), ('Y2.1', 'C664', 4.248), ('Y2.4', 'C664', 4.028)]
+nearest, F joins cap Counter({('3V3_RF', True): 53, ('3V3_RF', False): 24, ('VLED', True): 23, ('3V3_D', False): 11, ('3V3_S', True): 6, ('1V1', False): 3, ('VBUS', True): 3, ('3V3_S', False): 3, ('3V3_D', True): 2, ('VLED', False): 1, ('VREG_AVDD', True): 1, ('1V1', True): 1, ('VBUS', False): 1})
+over 2.5 mm [('D121.4', 'C1000', 24.957), ('D101.4', 'C1001', 2.716), ('D102.4', 'C1002', 2.716), ('D103.4', 'C1003', 2.716), ('D104.4', 'C1004', 2.716), ('D105.4', 'C1005', 2.716), ('D106.4', 'C1006', 2.716), ('D107.4', 'C1007', 2.716), ('D108.4', 'C1008', 2.716), ('U1.46', 'C11', 2.507), ('U1.6', 'C14', 4.91), ('U1.23', 'C15', 5.177), ('U52.8', 'C521', 3.415), ('U54.8', 'C541', 3.415), ('U56.8', 'C561', 3.415), ('U58.8', 'C581', 3.415), ('U1.1', 'C62', 3.271), ('U62.2', 'C621', 3.26), ('U64.7', 'C644', 2.602), ('U65.17', 'C657', 4.479), ('U1.54', 'C66', 3.909), ('Y2.4', 'C664', 4.028), ('U1.1', 'C67', 4.125), ('U71.16', 'C711', 3.351), ('U72.16', 'C721', 3.351), ('U73.16', 'C731', 3.351), ('U74.16', 'C741', 3.351), ('U75.16', 'C751', 3.351), ('U76.16', 'C761', 3.351), ('U77.16', 'C771', 3.351), ('U78.16', 'C781', 3.351), ('U5.5', 'C905', 2.646), ('U2.1', 'C906', 11.406), ('U93.5', 'C931', 2.676), ('U94.8', 'C943', 4.369)]
+CP mm 14.923 vias 2 layers ['F.Cu', 'In2.Cu']
+LF mm 0.7 vias 0 layers ['F.Cu']
+REFIN mm 1.284 vias 0 layers ['F.Cu']
+RFA_N mm 1.824 vias 0 layers ['F.Cu']
+RFA_P mm 1.824 vias 0 layers ['F.Cu']
+RSET mm 1.189 vias 0 layers ['F.Cu']
+SCL mm 187.665 vias 10 layers ['B.Cu', 'F.Cu', 'In2.Cu', 'In3.Cu']
+SDA mm 197.971 vias 11 layers ['B.Cu', 'F.Cu', 'In2.Cu', 'In3.Cu']
+SR_CLK mm 297.436 vias 22 layers ['B.Cu', 'F.Cu', 'In2.Cu']
+SR_LATCH mm 328.044 vias 15 layers ['F.Cu', 'In2.Cu']
+SR_OE_N mm 319.202 vias 25 layers ['B.Cu', 'F.Cu', 'In2.Cu']
+TUNE mm 3.514 vias 0 layers ['F.Cu']
+USB_CM mm 12.506 vias 3 layers ['F.Cu', 'In2.Cu']
+USB_CP mm 11.268 vias 0 layers ['F.Cu']
+USB_DM mm 3.855 vias 0 layers ['F.Cu']
+USB_DP mm 4.103 vias 0 layers ['F.Cu']
+VBUS mm 206.425 vias 5 layers ['F.Cu', 'In2.Cu']
+VLED mm 497.392 vias 25 layers ['F.Cu', 'In2.Cu']
+VREG_AVDD mm 3.532 vias 0 layers ['F.Cu']
+XIN mm 3.2 vias 0 layers ['F.Cu']
+XO mm 1.773 vias 0 layers ['F.Cu']
+XOUT mm 4.946 vias 0 layers ['F.Cu']
+XO_12 mm 1.5 vias 0 layers ['F.Cu']
+XO_R mm 0.7 vias 0 layers ['F.Cu']
+U65 8 nearest barrel 1.2415 [64.9, 40.8] straight G gap to EP 0.0
+U65 9 nearest barrel 1.2182 [67.2, 41.2] straight G gap to EP 0.0
+U65 11 nearest barrel 0.7641 [67.2, 41.2] straight G gap to EP 0.0
+U65 18 nearest barrel 1.4591 [69.0, 39.0] straight G gap to EP 0.0
+U65 21 nearest barrel 0.55 [70.9875, 37.75] straight G gap to EP 0.0
+U65 27 nearest barrel 0.55 [68.75, 35.0125] straight G gap to EP 0.0
+U65 31 nearest barrel 0.55 [66.75, 35.0125] straight G gap to EP 0.0
+IP2 POINT (-8.15 59.325) to -14.15 edge-pour 0.2505
+IP2 POINT (-8.15 59.325) to -2.15 edge-pour 0.7155
+CP nearby non-G traces on own layers <0.5 gap [(0.325, '3V3_S'), (0.486, 'V_SYN')]
+TUNE nearby non-G traces on own layers <0.5 gap [(0.35, 'NF')]
+RFA_P nearby non-G traces on own layers <0.5 gap [(0.45, 'RFA_N')]
+RFA_N nearby non-G traces on own layers <0.5 gap [(0.275, '3V3_S'), (0.45, 'RFA_P')]
+REFIN nearby non-G traces on own layers <0.5 gap [(0.325, '3V3_S'), (0.388, 'SYN_MUX_R')]
+SYN_CLK_R nearby non-G traces on own layers <0.5 gap [(0.35, 'SYN_DAT_R')]
+RF vias F-B 70 return count Counter({4: 52, 3: 9, 5: 7, 2: 2}) widest empty sectors [('T2_P7', 32.2, 45.2, 2, 225.0, 0.8), ('T3_X3', 9.65, 55.0, 2, 225.0, 0.8), ('T4_X4', 25.85, 56.3, 3, 225.0, 0.8), ('T4_P6', 25.2, 29.6, 3, 209.89, 0.8), ('T1_P3', -25.2, 28.3, 3, 197.31, 0.8), ('SRC_A', 37.2, 57.75, 3, 193.75, 0.8)]
+launch window overlaps with inner fills [('GND', 'In1.Cu', 0.0), ('GND', 'In2.Cu', 0.0), ('3V3_D', 'In3.Cu', 0.0), ('3V3_S', 'In3.Cu', 0.0), ('3V3_RF', 'In3.Cu', 0.0), ('GND', 'In4.Cu', 0.0)]
+bottom void under launch x +/-1.5, >0.31 from edge 0.03934
+missing ground under pad only >0.31 from edge 0.0
+group In1 G mm2, In2 G mm2 / needed 0.0 60.2535 62.92
+group In2 partial [('J11', 0.1507), ('J21', 0.0703), ('J31', 0.0703), ('J12', 0.1507), ('J13', 0.1762), ('J23', 0.0703), ('J24', 0.0703), ('J25', 0.0703), ('J26', 0.0703), ('J14', 0.1507), ('J27', 0.0703), ('J28', 0.0703), ('J32', 0.0703), ('J1', 0.1206), ('J2', 0.0266), ('J2', 0.2221), ('J3', 0.0265), ('J3', 0.1719), ('J4', 0.0265), ('J4', 0.1206), ('J5', 0.0265), ('J5', 0.1206), ('J6', 0.0265), ('J6', 0.1206), ('J7', 0.0265), ('J7', 0.1206), ('J8', 0.0266), ('J8', 0.2221)]
+non-G tracks crossing launches (or under group on In2) In2.Cu []
+non-G tracks crossing launches (or under group on In2) In3.Cu []
+non-G tracks crossing launches (or under group on In2) B.Cu []
+F.Cu length, sampled outside groups and own transitions 1666.58 1597.22
+  missed ground at 0 0 nets []
+  missed ground at -0.15 0.781 nets [np.str_('BP2'), np.str_('BP4'), np.str_('BP6'), np.str_('BP8')]
+  missed ground at 0.15 0.781 nets [np.str_('BP1'), np.str_('BP3'), np.str_('BP5'), np.str_('BP7')]
+  one/both sides no ground within 0.26 mm 235.21 longest by segment [(6.374, 'IP2', -8.15, 60.52), (2.669, 'IP1', -19.5, 65.05), (2.441, 'BP6', 21.03, 7.93)]
+  one/both sides no ground within 0.4 mm 132.802 longest by segment [(6.374, 'IP2', -8.15, 60.52), (2.57, 'IP1', -19.5, 65.05), (2.441, 'BP6', 21.03, 7.93)]
+  one/both sides no ground within 0.6 mm 127.964 longest by segment [(6.374, 'IP2', -8.15, 60.52), (2.57, 'IP1', -19.5, 65.05), (2.441, 'BP6', 21.03, 7.93)]
+  behind reference plane: In3 power fill under centreline, mm [('3V3_D', 0), ('3V3_RF', np.float64(1528.0)), ('3V3_S', np.float64(3.7))]
+  distinct inner nets projected onto line envelopes 122 incl ['LED_1', 'LED_2', 'LED_21', 'LED_22', 'LED_3', 'LED_4', 'LED_5', 'LED_6', 'LED_7', 'LED_8', 'SCL', 'SDA', 'SR_10', 'SR_11', 'SR_12', 'SR_3', 'SR_4', 'SR_7', 'SR_8', 'SR_9', 'SR_CLK', 'SR_DAT', 'SR_LATCH', 'SR_OE_N', 'SYN_CE', 'SYN_CLK', 'SYN_DAT', 'SYN_LD', 'SYN_LE', 'SYN_MUX', 'SYN_PWR_EN', 'SYN_RFEN', 'VBUS', 'VLED']
+B.Cu length, sampled outside groups and own transitions 841.57 799.82
+  missed ground at 0 0 nets []
+  missed ground at -0.15 0 nets []
+  missed ground at 0.15 0 nets []
+  one/both sides no ground within 0.26 mm 35.96 longest by segment [(1.397, 'T2_X2', -12.79, 55.0), (1.375, 'T4_X4', 46.56, 58.54), (1.288, 'LINK4', 15.56, 58.25)]
+  one/both sides no ground within 0.4 mm 28.026 longest by segment [(1.298, 'T2_X2', -12.89, 55.0), (1.288, 'LINK4', 15.56, 58.25), (1.288, 'LINK1', -10.81, 58.25)]
+  one/both sides no ground within 0.6 mm 27.727 longest by segment [(1.298, 'T2_X2', -12.89, 55.0), (1.288, 'LINK4', 15.56, 58.25), (1.288, 'LINK1', -10.81, 58.25)]
+  behind reference plane: In3 power fill under centreline, mm [('3V3_D', 0), ('3V3_RF', np.float64(764.6)), ('3V3_S', 0)]
+  distinct inner nets projected onto line envelopes 38 incl ['SCL', 'SDA', 'SR_12', 'SR_9', 'SR_CLK', 'SR_LATCH', 'SR_OE_N', 'SYN_CE', 'SYN_CLK', 'SYN_DAT', 'SYN_LD', 'SYN_LE', 'SYN_MUX', 'SYN_PWR_EN', 'SYN_RFEN', 'VBUS']

@@ -1,0 +1,48 @@
+diff --git a/firmware/test/sim.h b/firmware/test/sim.h
+index 1a241f8..b604eb9 100644
+--- a/firmware/test/sim.h
++++ b/firmware/test/sim.h
+@@ -43,6 +43,7 @@ typedef struct {
+     double source_level;        /* dB more or less from the source than it should give, or that its detector reads */
+     sim_breaches breach;
+     long latches;                   /* latch edges that changed a switch */
++    long source_rf_stimulus, source_dc_stimulus; /* review observability: live jacks connected to SOURCE at a latch */
+     long trig_out, trig_in, led_frames;
+     uint32_t led[64];
+     double att[2];                  /* dB */
+diff --git a/firmware/test/sim_board.c b/firmware/test/sim_board.c
+index f737a47..5b71d56 100644
+--- a/firmware/test/sim_board.c
++++ b/firmware/test/sim_board.c
+@@ -109,6 +109,16 @@ static void switches(void)
+     }
+     S.latches += any;
+     changed();
++    for (int j = 0; j < N_JK; j++) {
++        char trace[512];
++        sim_trace(j, trace, sizeof trace);
++        if (strstr(trace, " > SOURCE")) {
++            if (isfinite(S.rf_dbm[j]))
++                S.source_rf_stimulus++;
++            if (!isnan(S.dc[j]))
++                S.source_dc_stimulus++;
++        }
++    }
+ }
+ 
+ void sim_switches_again(void) { switches(); }
+diff --git a/firmware/test/sim_main.c b/firmware/test/sim_main.c
+index c3e1acd..6e66140 100644
+--- a/firmware/test/sim_main.c
++++ b/firmware/test/sim_main.c
+@@ -93,8 +93,8 @@ static void state(void)
+     printf("\"meter_dbm\": %.3f, \"refl_dbm\": %.3f, \"over_us_max\": %.1f, ", sim_meter_dbm(), sim_reflectometer_dbm(), S.over_us_max);
+     printf("\"breaches\": {\"undefined\": %d, \"direct\": %d, \"held\": %d, \"timing\": %d, \"synth\": %d, \"reference\": %d, \"flash\": %d}, ",
+            S.breach.undefined, S.breach.direct, S.breach.held, S.breach.timing, S.breach.synth, S.breach.reference, flash_chip.breaches);
+-    printf("\"latches\": %ld, \"trig_out\": %ld, \"led_frames\": %ld, \"flash_ops\": %d, \"leds\": [", S.latches, S.trig_out, S.led_frames,
+-           flash_chip.programs + flash_chip.erases);
++    printf("\"latches\": %ld, \"source_rf_stimulus\": %ld, \"source_dc_stimulus\": %ld, \"trig_out\": %ld, \"led_frames\": %ld, \"flash_ops\": %d, \"leds\": [",
++           S.latches, S.source_rf_stimulus, S.source_dc_stimulus, S.trig_out, S.led_frames, flash_chip.programs + flash_chip.erases);
+     for (int i = 0; i < SIM_LEDS; i++)
+         printf("%s%u", i ? ", " : "", S.led[i]);
+     printf("]}");

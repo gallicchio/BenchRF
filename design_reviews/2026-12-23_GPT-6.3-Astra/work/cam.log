@@ -1,0 +1,113 @@
+18 files match upload, job {'ProjectId': {'Name': 'BenchRF', 'GUID': '42656e63-6852-4462-9e6b-696361645f70', 'Revision': 'rev?'}, 'Size': {'X': 200.1, 'Y': 74.1}, 'LayerNumber': 6, 'BoardThickness': 1.6, 'Finish': 'None'}
+Job layers [('Top Solder Mask', 0.01), ('F.Cu', 0.035), ('F.Cu/In1.Cu', 0.274), ('In1.Cu', 0.035), ('In1.Cu/In2.Cu', 0.274), ('In2.Cu', 0.035), ('In2.Cu/In3.Cu', 0.274), ('In3.Cu', 0.035), ('In3.Cu/In4.Cu', 0.274), ('In4.Cu', 0.035), ('In4.Cu/B.Cu', 0.274), ('B.Cu', 0.035), ('Bottom Solder Mask', 0.01)]
+slot 1.7 34.32 1.1 34.32 tool 0.6 finished outline length before plating adjustment 1.2
+slot 1.7 25.68 1.1 25.68 tool 0.6 finished outline length before plating adjustment 1.2
+slot 6.13 34.32 5.03 34.32 tool 0.6 finished outline length before plating adjustment 1.7
+slot 6.13 25.68 5.03 25.68 tool 0.6 finished outline length before plating adjustment 1.7
+PTH 3192 3192 max per-axis mm 0.0005
+NPTH 9 9 max per-axis mm 0.0
+smallest round drill web (excluding slots) (0.274215, [77.776, 33.335], [78.3, 33.35])
+board graphics 22 netted tapers Counter({0.2366: 22})
+F.Cu flash centres 5377 5377 missing, extra 0 0 [] []
+F.Cu tracks 2451 2451 missing, extra 0 0 [] []
+F.Cu filled areas incl tapers 63 63 missing, extra 0 0 [] []
+F.Cu different-net gaps (excl large pours) (0.12653, '3V3_D', '1V1', [13.28, 35.115, 13.75, 35.665]) under .126 0
+F min mask webs [(0.1, [5.01, 41.45, 5.39, 41.75], [5.01, 41.85, 5.39, 42.15]), (0.1, [5.01, 55.35, 5.39, 55.65], [5.01, 55.75, 5.39, 56.05]), (0.14, [42.77, 17.72, 43.43, 18.08], [42.77, 18.22, 43.43, 18.58])] below .10 0
+mask, paste openings 2194 2434 paste not in mask mm2 0.0017
+via centres inside mask openings 544 [('GND', 386), ('3V3_RF', 84), ('REF_91', 8), ('3V3_S', 6), ('REF_92', 4)]
+land centres not in mask [('U1', '61')] 1
+U1 1 0.7 0.23 area, mask, paste, windows, % nominal 0.161 0.161 0.161 1 100.0
+U1 61 3.4 3.4 area, mask, paste, windows, % nominal 11.56 9.0443 4.42 16 38.24
+U11 25 2.75 2.75 area, mask, paste, windows, % nominal 7.5625 7.5625 4.1616 9 55.03
+U61 25 2.75 2.75 area, mask, paste, windows, % nominal 7.5625 7.5625 4.1616 9 55.03
+U63 9 0.61 2.2 area, mask, paste, windows, % nominal 1.342 1.342 0.8464 2 63.07
+U65 33 3.1 3.1 area, mask, paste, windows, % nominal 9.61 9.61 6.0353 4 62.8
+U71 17 2.0 1.0 area, mask, paste, windows, % nominal 2.0 2.0 1.2418 2 62.09
+U93 7 1.0 1.6 area, mask, paste, windows, % nominal 1.6 1.6 0.9928 2 62.05
+D41 1 0.28 0.2 area, mask, paste, windows, % nominal 0.056 0.056 0.0452 1 80.71
+U1 pin 1 Gerber aperture extents on paste [[18.15, 37.11, 18.75, 37.29], [18.1, 37.085, 18.8, 37.315]]
+U1 perimeter two paste shapes 60
+In1.Cu flash centres 2298 2298 missing, extra 0 0 [] []
+In1.Cu tracks 0 0 missing, extra 0 0 [] []
+In1.Cu filled areas incl tapers 1 1 missing, extra 0 0 [] []
+In1.Cu different-net gaps (excl large pours) None under .126 0
+In2.Cu flash centres 2778 2778 missing, extra 0 0 [] []
+In2.Cu tracks 1510 1510 missing, extra 0 0 [] []
+In2.Cu filled areas incl tapers 176 176 missing, extra 0 0 [] []
+In2.Cu different-net gaps (excl large pours) (0.13, 'GND', 'REF_92', [83.425, 5.245, 83.875, 5.695]) under .126 0
+In3.Cu flash centres 550 550 missing, extra 0 0 [] []
+In3.Cu tracks 290 290 missing, extra 0 0 [] []
+In3.Cu filled areas incl tapers 6 6 missing, extra 0 0 [] []
+In3.Cu different-net gaps (excl large pours) (0.15, 'P1_V4', 'E1_V1', [57.025, 50.595, 57.475, 51.045]) under .126 0
+In4.Cu flash centres 2298 2298 missing, extra 0 0 [] []
+In4.Cu tracks 0 0 missing, extra 0 0 [] []
+In4.Cu filled areas incl tapers 1 1 missing, extra 0 0 [] []
+In4.Cu different-net gaps (excl large pours) None under .126 0
+B.Cu flash centres 3240 3240 missing, extra 0 0 [] []
+B.Cu tracks 492 492 missing, extra 0 0 [] []
+B.Cu filled areas incl tapers 12 12 missing, extra 0 0 [] []
+B.Cu different-net gaps (excl large pours) (0.13, 'GND', 'SCL', [97.425, 67.345, 97.875, 67.795]) under .126 0
+B min mask webs [] below .10 0
+mask, paste openings 61 48 paste not in mask mm2 0.0
+via centres inside mask openings 144 [('GND', 144)]
+land centres not in mask [] 0
+bottom stencil refs Counter({'J31': 2, 'J14': 2, 'J24': 2, 'J13': 2, 'J11': 2, 'J1': 2, 'J22': 2, 'J25': 2, 'J4': 2, 'J7': 2, 'J23': 2, 'J42': 2, 'J8': 2, 'J6': 2, 'J27': 2, 'J26': 2, 'J5': 2, 'J2': 2, 'J3': 2, 'J32': 2, 'J41': 2, 'J28': 2, 'J21': 2, 'J12': 2})
+part C1525 105 100n CL05B104KO5NNNC 0402 100nF 16V X7R ?10% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C1546 30 100p 0402CG101J500NT 0402 100pF 50V C0G ?5% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C25741 28 100k 0402WGF1003TCE 0402 -55?~+155? 100k? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount
+part C15195 26 10n/10n 50V CL05B103KB5NNNC 0402 10nF 50V X7R ?10% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C2073524 26 49R9 0.1% TNPW040249R9BEED 0402 -55?~+155? 100mW 49.9? 50V Thin Film Resistor ?0.1% ?25ppm/? 0402 Chip Resistor - Surface Mount 
+part C25725 26 4x10k 4D02WGJ0103TCE 0402x4 10k? 4 62.5mW 8 ?200ppm/? ?5% 0402x4 Resistor Networks, Arrays ROHS
+part C5121458 26 PE42482 PE42482A-X QFN-24 -40?~+105? 10MHz~8GHz 2.2dB 2.3V~5.5V 85dB Integrated control logic?Hot-switch capability Single
+part C42394535 24 SMA 132322 Plugin Plugin Coaxial Connectors (RF) ROHS
+part C52917434 23 WS2812B-2020 WS2812B-2020-V6 SMD2020-4P -40?~+85? 0.84mm 120us 160mcd 1uA 200mcd 2kHz 2mm 2mm 3.3V~5.3V 300ns 465nm~470nm 515nm~520nm 52
+part C730243 13 74HC595BQ 74HC595BQ,115 DHVQFN-16(2.5x3.5) -40?~+125? 100MHz 19ns@4.5V,50pF 2V~6V 35mA 35mA 35mA 74HC 8 Asynchronous clear function?Output 
+part C11702 12 1k 0402WGF1001TCE 0402 -55?~+155? 1k? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount R
+part C26083 12 1M 0402WGF1004TCE 0402 -55?~+155? 1M? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount R
+part C705627 12 100R 0.1% RT0402BRD07100RL 0402 -55?~+155? 100? 50V 62.5mW Thin Film Resistor ?0.1% ?25ppm/? 0402 Chip Resistor - Surface Mount 
+part C52923 8 1u CL05A105KA5NQNC 0402 1uF 25V X5R ?10% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C535146 8 ESD103-B1 ESD103-B1-02EL E6327 TSLP-2-20 -55?~+125? 0.09pF 100pA 15V 48V Bidirectional IEC 61000-4-2 Single-channel TVS TSLP-2-20 ESD and
+part C852667 8 24R9 0.1% RT0402BRD0724R9L 0402 -55?~+155? 24.9? 50V 62.5mW Thin Film Resistor ?0.1% ?25ppm/? 0402 Chip Resistor - Surface Mount
+part C25744 7 10k 0402WGF1002TCE 0402 -55?~+155? 10k? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount 
+part C25105 6 33R 0402WGF330JTCE 0402 -55?~+155? 33? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount R
+part C23733 5 4u7 CL05A475MP5NRNC 0402 10V 4.7uF X5R ?20% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C19702 4 10u CL10A106KP8NNNC 0603 10V 10uF X5R ?10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C880605 4 47n TCC0402X7R473K500AT 0402 47nF 50V X7R ?10% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C2076780 3 16R5 ERJ2RKF16R5X 0402 -55?~+155? 100mW 16.5? 50V Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount 
+part C25900 3 4k7 0402WGF4701TCE 0402 -55?~+155? 4.7k? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount
+part C25905 3 5k1 0402WGF5101TCE 0402 -55?~+155? 5.1k? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount
+part C2862740 3 TPS7A2033 TPS7A2033PDBVR SOT-23-5 -40?~+125?@(Tj) 1 10uVrms 140mV@(300mA) 3.3V 300mA 65dB@(100kHz) 6V 8.5uA Fixed Over Current Pro
+part C720477 3 button TS-1088-AR02016 SMD,4x3mm -30?~+80? 1.6N 100,000 cycles 12V 2mm 3.9mm 3mm 50mA Black Round Button SMD(SMT) Tab SPST Surfac
+part C14442 2 1n CL05B102KB5NNNC 0402 1nF 50V X7R ?10% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C1548 2 15p 0402CG150J500NT 0402 15pF 50V C0G ?5% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C25100 2 27R 0402WGF270JTCE 0402 -55?~+155? 27? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount R
+part C25123 2 510R 0402WGF5100TCE 0402 -55?~+155? 50V 510? 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount 
+part C461221 2 PESD5V0R1BSF PESD5V0R1BSFYL DSN0603-2 -40?~+125? 0.1pF 1 1nA 4.5A@8/20us 5V 6V 9.2V Bidirectional ESD IEC 61000-4-2 DSN0603-2 ESD and 
+part C470929 2 PE43711 PE43711B-Z QFN-24-EP(4x4) -40?~+105? 0.25dB?0.5dB?1dB 0dB~31.75dB 1.5dB?1.85dB?2.4dB?2.8dB 50? 9kHz~6GHz Electrostatic pro
+part C49655028 2 93R1 GR0402F93R1TAG00 0402 -55?~+155? 50V 62.5mW 93.1? Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount
+part C52037 2 82R5 0402WGF825JTCE 0402 -55?~+155? 50V 62.5mW 82.5? Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount
+part C578693 2 AD8317 AD8317ACPZ-R7 LFCSP-8(2x3) -40?~+85? 22mA 3V~5.5V Logarithmic Amplifier On-chip temperature compensation?Automatic gain con
+part C701650 2 ADS7828 ADS7828EB/2K5 TSSOP-16 -40?~+85? 12 15ppm/? 1LSB 2.7V~5V 3.4MHz 400nA 50kHz 72dB 8 Built-in Built-in I2C SAR Yes TSSOP-
+part C10429 1 SN74LVC2G17 SN74LVC2G17DBVR SOT-23-6 -40?~+85? 1 1.65V~5.5V 10uA 2 32mA 32mA 5.4ns@3.3V,50pF 74LVC Schmitt trigger SOT-23-6 Buffers, 
+part C12220 1 150p 0402CG151J500NT 0402 150pF 50V C0G ?5% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C160389 1 DEBUG BM03B-SRSS-TB(LF)(SN) SMD,P=1mm -25?~+85? 1 1A 1mm 1x3P 3 3.6mm 3P 4.25mm 50V 5mm Auxiliary Solder Pin Copper alloy PA SH Surfac
+part C165948 1 USB-C TYPE-C-31-M-12 SMD -30?~+80? 1 10,000 cycles 16P 20V 5A 7.35mm Female Surface Mount, Right Angle Type-C SMD USB Con
+part C190579 1 330p 0402CG331J500NT 0402 330pF 50V C0G ?5% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C20625731 1 12 MHz ABM8-272-T3 SMD3225-4P -40?~+85? 10pF 12MHz 50? SMD crystal oscillator ?30ppm ?30ppm SMD3225-4P Crystals ROHS
+part C25076 1 100R 0402WGF1000TCE 0402 -55?~+155? 100? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount 
+part C25897 1 49k9 0402WGF4992TCE 0402 -55?~+155? 49.9k? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Moun
+part C2909387 1 820R FRC0402F8200TS 0402 -55?~+155? 50V 62.5mW 820? Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount 
+part C4109 1 2k 0402WGF2001TCE 0402 -55?~+155? 2k? 50V 62.5mW Thick Film Resistor ?1% ?100ppm/? 0402 Chip Resistor - Surface Mount R
+part C41378174 1 RP2354A RP2354A QFN-60(7x7) 150MHz 32 Bit ARM Cortex-M33 Built-in+External Power-on reset (POR)?Undervoltage detection (BOR/
+part C42411119 1 3u3 AOTA-B201610S3R3-101-T 0806 115m? 2.1A 2.4A 3.3uH Consumer grade Molded inductor 0806 Molding Power Inductors ROHS
+part C699536 1 TMP117 TMP117AIDRVR WDFN-6-EP(2x2) -55?~+150? 1.7V~5.5V 15.5ms 16bit 3.1uA Factory temperature calibration?Temperature threshold mo
+part C70743 1 25 MHz SIT1602AI-22-33E-25.000000D SMD3225-4P -40?~+85? 25MHz 3.3V LVCMOS?HCMOS ?25ppm SMD3225-4P Programmable Oscillators ROHS
+part C7458627 1 MAX2871 MAX2871ETJ+T TQFN-32(5x5) -40?~+85? 23.5MHz~6GHz 3V~3.6V General Purpose VCO With lock detection function TQFN-32(5x5) Clo
+part C7519 1 USBLC6-2SC6 USBLC6-2SC6 SOT-23-6L -40?~+125? 150nA 17V 2 3.5pF 5.25V 5A 6V ESD IEC 61000-4-2 Unidirectional SOT-23-6L ESD and Surg
+part C93654 1 6n8 CC0402KRX7R9BB682 0402 50V 6.8nF X7R ?10% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+part C95872 1 M7 M7 SMA(DO-214AC) -55?~+150? 1.1V@1A 1A 1kV 30A 5uA@1kV Independent SMA(DO-214AC) Diodes - General Purpose ROHS
+part C97521 1 W25Q128JV W25Q128JVSIQ SOIC-8-208mil -40?~+85? 100,000 cycles 120ms@(32KB) 128Mbit 133MHz 1uA 2.7V~3.6V 20 Years 3ms Power-on reset?H
+not ordered ['TP1', 'TP2', 'TP3', 'TP4', 'TP5']
+matched case input pad positions for 479 footprints
+kicad_native 467 position corrections [] rotation deltas {}
+jlcpcb_upload 467 position corrections [('J51', 1.572, 0.0)] rotation deltas {270.0: ['D51', 'U5', 'U61', 'U62', 'U63', 'U64', 'U71', 'U72', 'U73', 'U74', 'U75', 'U76', 'U77', 'U78', 'U79', 'U80', 'U81', 'U82', 'U83', 'U91', 'U92', 'U94'], 180.0: ['J52', 'L1', 'U2', 'U3', 'U4'], 90.0: ['RN11', 'RN12', 'RN13', 'RN14', 'RN21', 'RN22', 'RN23', 'RN24', 'RN31', 'RN34', 'RN41', 'RN42', 'RN43', 'RN44', 'RN45', 'RN46', 'RN47', 'RN48', 'RN51', 'RN52', 'RN53', 'RN54', 'RN55', 'RN56', 'RN57', 'RN58']}

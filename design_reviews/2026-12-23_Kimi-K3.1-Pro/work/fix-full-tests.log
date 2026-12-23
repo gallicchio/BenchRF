@@ -1,0 +1,10 @@
+firmware/build-host/benchrf-sim: the simulated board
+firmware/build/benchrf.uf2: flash 134680 bytes of 2097152 (6.4 %), RAM 78448 of 532480 (14.7 %), the stack's 4096 among them
+util: numbers and the checksum are right
+store: the power was cut at 876 places, and a second time at 6: nothing that was stored was lost
+judge: 3398 verdicts are right; the delay scale is within 0.031 with the lines as drawn, within 0.030 rms with each off by up to 3 mm;
+       a switch that stays at the only throw in reach does not show (4 kinds)
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+160 passed in 78.62s (0:01:18)

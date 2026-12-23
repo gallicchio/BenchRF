@@ -1,0 +1,409 @@
+netlist: ~/pcbs/BenchRF/design_reviews/2026-12-23_Kimi-K3.1-Pro/project/tools/pin_audit/../../hardware/checks/netlist.net (472 parts, 447 nets)
+not fitted (DNP): none
+
+== 1. power pins by voltage, as built: 525 rows, 0 FAIL ==
+(525 pass rows hidden; -v shows them)
+
+== 2. pair polarity, as built: 194 rows, 0 FAIL ==
+pass USB A6                       from J51.A6   reaches J51.B6(DP_B6), U1.52(USB_DP_52)  [want U1 ^USB_DP_52$]
+       path: USB_CP -> USB_DP
+pass USB B6                       from J51.B6   reaches J51.A6(DP_A6), U1.52(USB_DP_52)  [want U1 ^USB_DP_52$]
+       path: USB_CP -> USB_DP
+pass USB A7                       from J51.A7   reaches J51.B7(DM_B7), U1.51(USB_DM_51)  [want U1 ^USB_DM_51$]
+       path: USB_CM -> USB_DM
+pass USB B7                       from J51.B7   reaches J51.A7(DM_A7), U1.51(USB_DM_51)  [want U1 ^USB_DM_51$]
+       path: USB_CM -> USB_DM
+pass RF_CLK, GPIO0                from U1.2     reaches U61.17(CLK_17), U62.17(CLK_17)  [want U61 ^CLK_17$]
+       path: RF_CLK
+pass RF_CLK, GPIO0                from U1.2     reaches U61.17(CLK_17), U62.17(CLK_17)  [want U62 ^CLK_17$]
+       path: RF_CLK
+pass RF_DAT, GPIO1                from U1.3     reaches U61.18(SI_18), U62.18(SI_18)  [want U61 ^SI_18$]
+       path: RF_DAT
+pass RF_DAT, GPIO1                from U1.3     reaches U61.18(SI_18), U62.18(SI_18)  [want U62 ^SI_18$]
+       path: RF_DAT
+pass ATT1_LE, GPIO2               from U1.4     reaches U61.16(LE_16)  [want U61 ^LE_16$]
+       path: ATT1_LE
+pass ATT2_LE, GPIO3               from U1.5     reaches U62.16(LE_16)  [want U62 ^LE_16$]
+       path: ATT2_LE
+pass SYN_CLK, GPIO5               from U1.8     reaches U65.1(CLK_1)  [want U65 ^CLK_1$]
+       path: SYN_CLK -> SYN_CLK_R
+pass SYN_DAT, GPIO6               from U1.9     reaches U65.2(DATA_2)  [want U65 ^DATA_2$]
+       path: SYN_DAT -> SYN_DAT_R
+pass SYN_LE, GPIO7                from U1.10    reaches U65.3(LE_3)  [want U65 ^LE_3$]
+       path: SYN_LE -> SYN_LE_R
+pass SYN_CE, GPIO8                from U1.12    reaches U65.4(CE_4)  [want U65 ^CE_4$]
+       path: SYN_CE -> SYN_CE_R
+pass SYN_RFEN, GPIO9              from U1.13    reaches U65.26(RFOUT_EN_26)  [want U65 ^RFOUT_EN_26$]
+       path: SYN_RFEN -> SYN_RFEN_R
+pass SYN_LD, GPIO10               from U1.14    reaches U65.25(LD_25)  [want U65 ^LD_25$]
+       path: SYN_LD -> SYN_LD_R
+pass SYN_MUX, GPIO11              from U1.15    reaches U65.30(MUX_30)  [want U65 ^MUX_30$]
+       path: SYN_MUX -> SYN_MUX_R
+pass SYN_PWR_EN, GPIO19           from U1.31    reaches U4.3(EN_3)  [want U4 ^EN_3$]
+       path: SYN_PWR_EN
+pass 25 MHz reference             from Y2.3     reaches U65.29(REF_IN_29)  [want U65 ^REF_IN_29$]
+       path: XO -> XO_R -> REFIN
+pass flash DO to SPI0 RX, GPIO20  from U1.32    reaches U94.2(DO_2)  [want U94 ^DO_2$]
+       path: FL_MISO
+pass flash CS, GPIO21             from U1.33    reaches U94.1(CS_1)  [want U94 ^CS_1$]
+       path: FL_CS_N
+pass flash CLK, GPIO22            from U1.34    reaches U94.6(CLK_6)  [want U94 ^CLK_6$]
+       path: FL_SCK
+pass flash DI from SPI0 TX, GPIO23 from U1.35    reaches U94.5(DI_5)  [want U94 ^DI_5$]
+       path: FL_MOSI
+pass trigger in to U5             from J41.1    reaches U5.1(1A_1)  [want U5 ^1A_1$]
+       path: TRIG_J -> TRIG_B
+pass U5 to GPIO24                 from U5.6     reaches U1.36(GPIO24_36)  [want U1 ^GPIO24_36$]
+       path: TRIG_IN
+pass GPIO25 to U5                 from U1.37    reaches U5.3(2A_3)  [want U5 ^2A_3$]
+       path: TRIG_OUT
+pass U5 to trigger out            from U5.4     reaches J42.1(In_1)  [want J42 ^In_1$]
+       path: TRIG_Y -> TRIG_O
+pass synthesizer to M4 throw 8    from U65.12   reaches U34.19(RF8_19)  [want U34 ^RF8_19$]
+       path: RFA_P -> SRC_A -> SRC_STAR -> REFL -> REFL_PAD -> SOURCE
+pass SWD clock                    from J52.1    reaches U1.24(SWCLK_24)  [want U1 ^SWCLK_24$]
+       path: SWCLK
+pass SWD data                     from J52.3    reaches U1.25(SWDIO_25)  [want U1 ^SWDIO_25$]
+       path: SWDIO
+pass chain data, GPIO15           from U1.19    reaches U71.14(DS_14)  [want U71 ^DS_14$]
+       path: SR_DAT
+pass chain read-back, GPIO4       from U83.9    reaches U1.7(GPIO4_7)  [want U1 ^GPIO4_7$]
+       path: SR_RD
+pass SDA, GPIO12, ADS7828         from U1.16    reaches U91.15(SDA_15), U92.15(SDA_15), U93.4(ADD0_4), U93.6(SDA_6)  [want U91 ^SDA_15$]
+       path: SDA
+pass SCL, GPIO13, ADS7828         from U1.17    reaches U91.14(SCL_14), U92.14(SCL_14), U93.1(SCL_1)  [want U91 ^SCL_14$]
+       path: SCL
+pass SDA, GPIO12, ADS7828         from U1.16    reaches U91.15(SDA_15), U92.15(SDA_15), U93.4(ADD0_4), U93.6(SDA_6)  [want U92 ^SDA_15$]
+       path: SDA
+pass SCL, GPIO13, ADS7828         from U1.17    reaches U91.14(SCL_14), U92.14(SCL_14), U93.1(SCL_1)  [want U92 ^SCL_14$]
+       path: SCL
+pass SDA, GPIO12, TMP117          from U1.16    reaches U91.15(SDA_15), U92.15(SDA_15), U93.4(ADD0_4), U93.6(SDA_6)  [want U93 ^SDA_6$]
+       path: SDA
+pass SCL, GPIO13, TMP117          from U1.17    reaches U91.14(SCL_14), U92.14(SCL_14), U93.1(SCL_1)  [want U93 ^SCL_1$]
+       path: SCL
+pass address: ADD0 on SDA         from U93.4    reaches U1.16(GPIO12_16), U91.15(SDA_15), U92.15(SDA_15), U93.6(SDA_6)  [want U93 ^SDA_6$]
+       path: SDA
+pass U71 Q7S to U72 DS            from U71.9    reaches U72.14(DS_14)  [want U72 ^DS_14$]
+       path: SR_1
+pass U72 Q7S to U73 DS            from U72.9    reaches U73.14(DS_14)  [want U73 ^DS_14$]
+       path: SR_2
+pass U73 Q7S to U74 DS            from U73.9    reaches U74.14(DS_14)  [want U74 ^DS_14$]
+       path: SR_3
+pass U74 Q7S to U75 DS            from U74.9    reaches U75.14(DS_14)  [want U75 ^DS_14$]
+       path: SR_4
+pass U75 Q7S to U76 DS            from U75.9    reaches U76.14(DS_14)  [want U76 ^DS_14$]
+       path: SR_5
+pass U76 Q7S to U77 DS            from U76.9    reaches U77.14(DS_14)  [want U77 ^DS_14$]
+       path: SR_6
+pass U77 Q7S to U78 DS            from U77.9    reaches U78.14(DS_14)  [want U78 ^DS_14$]
+       path: SR_7
+pass U78 Q7S to U79 DS            from U78.9    reaches U79.14(DS_14)  [want U79 ^DS_14$]
+       path: SR_8
+pass U79 Q7S to U80 DS            from U79.9    reaches U80.14(DS_14)  [want U80 ^DS_14$]
+       path: SR_9
+pass U80 Q7S to U81 DS            from U80.9    reaches U81.14(DS_14)  [want U81 ^DS_14$]
+       path: SR_10
+pass U81 Q7S to U82 DS            from U81.9    reaches U82.14(DS_14)  [want U82 ^DS_14$]
+       path: SR_11
+pass U82 Q7S to U83 DS            from U82.9    reaches U83.14(DS_14)  [want U83 ^DS_14$]
+       path: SR_12
+pass shift clock U71              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U71 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U71                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U71 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U71            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U71 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U72              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U72 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U72                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U72 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U72            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U72 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U73              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U73 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U73                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U73 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U73            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U73 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U74              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U74 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U74                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U74 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U74            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U74 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U75              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U75 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U75                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U75 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U75            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U75 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U76              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U76 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U76                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U76 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U76            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U76 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U77              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U77 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U77                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U77 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U77            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U77 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U78              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U78 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U78                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U78 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U78            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U78 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U79              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U79 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U79                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U79 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U79            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U79 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U80              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U80 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U80                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U80 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U80            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U80 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U81              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U81 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U81                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U81 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U81            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U81 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U82              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U82 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U82                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U82 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U82            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U82 ^OE_13$]
+       path: SR_OE_N
+pass shift clock U83              from U1.18    reaches U71.11(SHCP_11), U72.11(SHCP_11), U73.11(SHCP_11), U74.11(SHCP_11), U75.11(SHCP_11), U76.11(SHCP_11), U77.11(SHCP_11), U78.11(SHCP_11), U79.11(SHCP_11), U80.11(SHCP_11), U81.11(SHCP_11), U82.11(SHCP_11), U83.11(SHCP_11)  [want U83 ^SHCP_11$]
+       path: SR_CLK_MCU -> SR_CLK
+pass latch U83                    from U1.27    reaches U71.12(STCP_12), U72.12(STCP_12), U73.12(STCP_12), U74.12(STCP_12), U75.12(STCP_12), U76.12(STCP_12), U77.12(STCP_12), U78.12(STCP_12), U79.12(STCP_12), U80.12(STCP_12), U81.12(STCP_12), U82.12(STCP_12), U83.12(STCP_12)  [want U83 ^STCP_12$]
+       path: SR_LATCH_MCU -> SR_LATCH
+pass output enable U83            from U1.28    reaches U71.13(OE_13), U72.13(OE_13), U73.13(OE_13), U74.13(OE_13), U75.13(OE_13), U76.13(OE_13), U77.13(OE_13), U78.13(OE_13), U79.13(OE_13), U80.13(OE_13), U81.13(OE_13), U82.13(OE_13), U83.13(OE_13)  [want U83 ^OE_13$]
+       path: SR_OE_N
+pass U71 Q0 to U41 V1             from U71.15   reaches RN41.4(4_4), U41.9(V1_9)  [want U41 ^V1_9$]
+       path: P1_V1
+pass U71 Q1 to U41 V2             from U71.1    reaches RN41.3(3_3), U41.10(V2_10)  [want U41 ^V2_10$]
+       path: P1_V2
+pass U71 Q2 to U41 V3             from U71.2    reaches RN41.2(2_2), U41.11(V3_11)  [want U41 ^V3_11$]
+       path: P1_V3
+pass U71 Q3 to U41 V4             from U71.3    reaches RN41.1(1_1), U41.12(V4_12)  [want U41 ^V4_12$]
+       path: P1_V4
+pass U71 Q4 to U51 V1             from U71.4    reaches RN51.4(4_4), U51.9(V1_9)  [want U51 ^V1_9$]
+       path: E1_V1
+pass U71 Q5 to U51 V2             from U71.5    reaches RN51.3(3_3), U51.10(V2_10)  [want U51 ^V2_10$]
+       path: E1_V2
+pass U71 Q6 to U51 V3             from U71.6    reaches RN51.2(2_2), U51.11(V3_11)  [want U51 ^V3_11$]
+       path: E1_V3
+pass U71 Q7 to U51 V4             from U71.7    reaches RN51.1(1_1), U51.12(V4_12)  [want U51 ^V4_12$]
+       path: E1_V4
+pass U72 Q0 to U42 V1             from U72.15   reaches RN42.4(4_4), U42.9(V1_9)  [want U42 ^V1_9$]
+       path: P2_V1
+pass U72 Q1 to U42 V2             from U72.1    reaches RN42.3(3_3), U42.10(V2_10)  [want U42 ^V2_10$]
+       path: P2_V2
+pass U72 Q2 to U42 V3             from U72.2    reaches RN42.2(2_2), U42.11(V3_11)  [want U42 ^V3_11$]
+       path: P2_V3
+pass U72 Q3 to U42 V4             from U72.3    reaches RN42.1(1_1), U42.12(V4_12)  [want U42 ^V4_12$]
+       path: P2_V4
+pass U72 Q4 to U52 V1             from U72.4    reaches RN52.4(4_4), U52.9(V1_9)  [want U52 ^V1_9$]
+       path: E2_V1
+pass U72 Q5 to U52 V2             from U72.5    reaches RN52.3(3_3), U52.10(V2_10)  [want U52 ^V2_10$]
+       path: E2_V2
+pass U72 Q6 to U52 V3             from U72.6    reaches RN52.2(2_2), U52.11(V3_11)  [want U52 ^V3_11$]
+       path: E2_V3
+pass U72 Q7 to U52 V4             from U72.7    reaches RN52.1(1_1), U52.12(V4_12)  [want U52 ^V4_12$]
+       path: E2_V4
+pass U73 Q0 to U43 V1             from U73.15   reaches RN43.4(4_4), U43.9(V1_9)  [want U43 ^V1_9$]
+       path: P3_V1
+pass U73 Q1 to U43 V2             from U73.1    reaches RN43.3(3_3), U43.10(V2_10)  [want U43 ^V2_10$]
+       path: P3_V2
+pass U73 Q2 to U43 V3             from U73.2    reaches RN43.2(2_2), U43.11(V3_11)  [want U43 ^V3_11$]
+       path: P3_V3
+pass U73 Q3 to U43 V4             from U73.3    reaches RN43.1(1_1), U43.12(V4_12)  [want U43 ^V4_12$]
+       path: P3_V4
+pass U73 Q4 to U53 V1             from U73.4    reaches RN53.4(4_4), U53.9(V1_9)  [want U53 ^V1_9$]
+       path: E3_V1
+pass U73 Q5 to U53 V2             from U73.5    reaches RN53.3(3_3), U53.10(V2_10)  [want U53 ^V2_10$]
+       path: E3_V2
+pass U73 Q6 to U53 V3             from U73.6    reaches RN53.2(2_2), U53.11(V3_11)  [want U53 ^V3_11$]
+       path: E3_V3
+pass U73 Q7 to U53 V4             from U73.7    reaches RN53.1(1_1), U53.12(V4_12)  [want U53 ^V4_12$]
+       path: E3_V4
+pass U74 Q0 to U44 V1             from U74.15   reaches RN44.4(4_4), U44.9(V1_9)  [want U44 ^V1_9$]
+       path: P4_V1
+pass U74 Q1 to U44 V2             from U74.1    reaches RN44.3(3_3), U44.10(V2_10)  [want U44 ^V2_10$]
+       path: P4_V2
+pass U74 Q2 to U44 V3             from U74.2    reaches RN44.2(2_2), U44.11(V3_11)  [want U44 ^V3_11$]
+       path: P4_V3
+pass U74 Q3 to U44 V4             from U74.3    reaches RN44.1(1_1), U44.12(V4_12)  [want U44 ^V4_12$]
+       path: P4_V4
+pass U74 Q4 to U54 V1             from U74.4    reaches RN54.4(4_4), U54.9(V1_9)  [want U54 ^V1_9$]
+       path: E4_V1
+pass U74 Q5 to U54 V2             from U74.5    reaches RN54.3(3_3), U54.10(V2_10)  [want U54 ^V2_10$]
+       path: E4_V2
+pass U74 Q6 to U54 V3             from U74.6    reaches RN54.2(2_2), U54.11(V3_11)  [want U54 ^V3_11$]
+       path: E4_V3
+pass U74 Q7 to U54 V4             from U74.7    reaches RN54.1(1_1), U54.12(V4_12)  [want U54 ^V4_12$]
+       path: E4_V4
+pass U75 Q0 to U45 V1             from U75.15   reaches RN45.4(4_4), U45.9(V1_9)  [want U45 ^V1_9$]
+       path: P5_V1
+pass U75 Q1 to U45 V2             from U75.1    reaches RN45.3(3_3), U45.10(V2_10)  [want U45 ^V2_10$]
+       path: P5_V2
+pass U75 Q2 to U45 V3             from U75.2    reaches RN45.2(2_2), U45.11(V3_11)  [want U45 ^V3_11$]
+       path: P5_V3
+pass U75 Q3 to U45 V4             from U75.3    reaches RN45.1(1_1), U45.12(V4_12)  [want U45 ^V4_12$]
+       path: P5_V4
+pass U75 Q4 to U55 V1             from U75.4    reaches RN55.4(4_4), U55.9(V1_9)  [want U55 ^V1_9$]
+       path: E5_V1
+pass U75 Q5 to U55 V2             from U75.5    reaches RN55.3(3_3), U55.10(V2_10)  [want U55 ^V2_10$]
+       path: E5_V2
+pass U75 Q6 to U55 V3             from U75.6    reaches RN55.2(2_2), U55.11(V3_11)  [want U55 ^V3_11$]
+       path: E5_V3
+pass U75 Q7 to U55 V4             from U75.7    reaches RN55.1(1_1), U55.12(V4_12)  [want U55 ^V4_12$]
+       path: E5_V4
+pass U76 Q0 to U46 V1             from U76.15   reaches RN46.4(4_4), U46.9(V1_9)  [want U46 ^V1_9$]
+       path: P6_V1
+pass U76 Q1 to U46 V2             from U76.1    reaches RN46.3(3_3), U46.10(V2_10)  [want U46 ^V2_10$]
+       path: P6_V2
+pass U76 Q2 to U46 V3             from U76.2    reaches RN46.2(2_2), U46.11(V3_11)  [want U46 ^V3_11$]
+       path: P6_V3
+pass U76 Q3 to U46 V4             from U76.3    reaches RN46.1(1_1), U46.12(V4_12)  [want U46 ^V4_12$]
+       path: P6_V4
+pass U76 Q4 to U56 V1             from U76.4    reaches RN56.4(4_4), U56.9(V1_9)  [want U56 ^V1_9$]
+       path: E6_V1
+pass U76 Q5 to U56 V2             from U76.5    reaches RN56.3(3_3), U56.10(V2_10)  [want U56 ^V2_10$]
+       path: E6_V2
+pass U76 Q6 to U56 V3             from U76.6    reaches RN56.2(2_2), U56.11(V3_11)  [want U56 ^V3_11$]
+       path: E6_V3
+pass U76 Q7 to U56 V4             from U76.7    reaches RN56.1(1_1), U56.12(V4_12)  [want U56 ^V4_12$]
+       path: E6_V4
+pass U77 Q0 to U47 V1             from U77.15   reaches RN47.4(4_4), U47.9(V1_9)  [want U47 ^V1_9$]
+       path: P7_V1
+pass U77 Q1 to U47 V2             from U77.1    reaches RN47.3(3_3), U47.10(V2_10)  [want U47 ^V2_10$]
+       path: P7_V2
+pass U77 Q2 to U47 V3             from U77.2    reaches RN47.2(2_2), U47.11(V3_11)  [want U47 ^V3_11$]
+       path: P7_V3
+pass U77 Q3 to U47 V4             from U77.3    reaches RN47.1(1_1), U47.12(V4_12)  [want U47 ^V4_12$]
+       path: P7_V4
+pass U77 Q4 to U57 V1             from U77.4    reaches RN57.4(4_4), U57.9(V1_9)  [want U57 ^V1_9$]
+       path: E7_V1
+pass U77 Q5 to U57 V2             from U77.5    reaches RN57.3(3_3), U57.10(V2_10)  [want U57 ^V2_10$]
+       path: E7_V2
+pass U77 Q6 to U57 V3             from U77.6    reaches RN57.2(2_2), U57.11(V3_11)  [want U57 ^V3_11$]
+       path: E7_V3
+pass U77 Q7 to U57 V4             from U77.7    reaches RN57.1(1_1), U57.12(V4_12)  [want U57 ^V4_12$]
+       path: E7_V4
+pass U78 Q0 to U48 V1             from U78.15   reaches RN48.4(4_4), U48.9(V1_9)  [want U48 ^V1_9$]
+       path: P8_V1
+pass U78 Q1 to U48 V2             from U78.1    reaches RN48.3(3_3), U48.10(V2_10)  [want U48 ^V2_10$]
+       path: P8_V2
+pass U78 Q2 to U48 V3             from U78.2    reaches RN48.2(2_2), U48.11(V3_11)  [want U48 ^V3_11$]
+       path: P8_V3
+pass U78 Q3 to U48 V4             from U78.3    reaches RN48.1(1_1), U48.12(V4_12)  [want U48 ^V4_12$]
+       path: P8_V4
+pass U78 Q4 to U58 V1             from U78.4    reaches RN58.4(4_4), U58.9(V1_9)  [want U58 ^V1_9$]
+       path: E8_V1
+pass U78 Q5 to U58 V2             from U78.5    reaches RN58.3(3_3), U58.10(V2_10)  [want U58 ^V2_10$]
+       path: E8_V2
+pass U78 Q6 to U58 V3             from U78.6    reaches RN58.2(2_2), U58.11(V3_11)  [want U58 ^V3_11$]
+       path: E8_V3
+pass U78 Q7 to U58 V4             from U78.7    reaches RN58.1(1_1), U58.12(V4_12)  [want U58 ^V4_12$]
+       path: E8_V4
+pass U79 Q0 to U24 V1             from U79.15   reaches RN24.4(4_4), U24.9(V1_9)  [want U24 ^V1_9$]
+       path: X4_V1
+pass U79 Q1 to U24 V2             from U79.1    reaches RN24.3(3_3), U24.10(V2_10)  [want U24 ^V2_10$]
+       path: X4_V2
+pass U79 Q2 to U24 V3             from U79.2    reaches RN24.2(2_2), U24.11(V3_11)  [want U24 ^V3_11$]
+       path: X4_V3
+pass U79 Q3 to U24 V4             from U79.3    reaches RN24.1(1_1), U24.12(V4_12)  [want U24 ^V4_12$]
+       path: X4_V4
+pass U79 Q4 to U23 V1             from U79.4    reaches RN23.4(4_4), U23.9(V1_9)  [want U23 ^V1_9$]
+       path: X3_V1
+pass U79 Q5 to U23 V2             from U79.5    reaches RN23.3(3_3), U23.10(V2_10)  [want U23 ^V2_10$]
+       path: X3_V2
+pass U79 Q6 to U23 V3             from U79.6    reaches RN23.2(2_2), U23.11(V3_11)  [want U23 ^V3_11$]
+       path: X3_V3
+pass U79 Q7 to U23 V4             from U79.7    reaches RN23.1(1_1), U23.12(V4_12)  [want U23 ^V4_12$]
+       path: X3_V4
+pass U80 Q0 to U14 V1             from U80.15   reaches RN14.4(4_4), U14.9(V1_9)  [want U14 ^V1_9$]
+       path: T4_V1
+pass U80 Q1 to U14 V2             from U80.1    reaches RN14.3(3_3), U14.10(V2_10)  [want U14 ^V2_10$]
+       path: T4_V2
+pass U80 Q2 to U14 V3             from U80.2    reaches RN14.2(2_2), U14.11(V3_11)  [want U14 ^V3_11$]
+       path: T4_V3
+pass U80 Q3 to U14 V4             from U80.3    reaches RN14.1(1_1), U14.12(V4_12)  [want U14 ^V4_12$]
+       path: T4_V4
+pass U80 Q4 to U34 V1             from U80.4    reaches RN34.4(4_4), U34.9(V1_9)  [want U34 ^V1_9$]
+       path: M4_V1
+pass U80 Q5 to U34 V2             from U80.5    reaches RN34.3(3_3), U34.10(V2_10)  [want U34 ^V2_10$]
+       path: M4_V2
+pass U80 Q6 to U34 V3             from U80.6    reaches RN34.2(2_2), U34.11(V3_11)  [want U34 ^V3_11$]
+       path: M4_V3
+pass U80 Q7 to U34 V4             from U80.7    reaches RN34.1(1_1), U34.12(V4_12)  [want U34 ^V4_12$]
+       path: M4_V4
+pass U81 Q0 to U13 V1             from U81.15   reaches RN13.4(4_4), U13.9(V1_9)  [want U13 ^V1_9$]
+       path: T3_V1
+pass U81 Q1 to U13 V2             from U81.1    reaches RN13.3(3_3), U13.10(V2_10)  [want U13 ^V2_10$]
+       path: T3_V2
+pass U81 Q2 to U13 V3             from U81.2    reaches RN13.2(2_2), U13.11(V3_11)  [want U13 ^V3_11$]
+       path: T3_V3
+pass U81 Q3 to U13 V4             from U81.3    reaches RN13.1(1_1), U13.12(V4_12)  [want U13 ^V4_12$]
+       path: T3_V4
+pass U81 Q4 to U12 V1             from U81.4    reaches RN12.4(4_4), U12.9(V1_9)  [want U12 ^V1_9$]
+       path: T2_V1
+pass U81 Q5 to U12 V2             from U81.5    reaches RN12.3(3_3), U12.10(V2_10)  [want U12 ^V2_10$]
+       path: T2_V2
+pass U81 Q6 to U12 V3             from U81.6    reaches RN12.2(2_2), U12.11(V3_11)  [want U12 ^V3_11$]
+       path: T2_V3
+pass U81 Q7 to U12 V4             from U81.7    reaches RN12.1(1_1), U12.12(V4_12)  [want U12 ^V4_12$]
+       path: T2_V4
+pass U82 Q0 to U31 V1             from U82.15   reaches RN31.4(4_4), U31.9(V1_9)  [want U31 ^V1_9$]
+       path: M1_V1
+pass U82 Q1 to U31 V2             from U82.1    reaches RN31.3(3_3), U31.10(V2_10)  [want U31 ^V2_10$]
+       path: M1_V2
+pass U82 Q2 to U31 V3             from U82.2    reaches RN31.2(2_2), U31.11(V3_11)  [want U31 ^V3_11$]
+       path: M1_V3
+pass U82 Q3 to U31 V4             from U82.3    reaches RN31.1(1_1), U31.12(V4_12)  [want U31 ^V4_12$]
+       path: M1_V4
+pass U82 Q4 to U11 V1             from U82.4    reaches RN11.4(4_4), U11.9(V1_9)  [want U11 ^V1_9$]
+       path: T1_V1
+pass U82 Q5 to U11 V2             from U82.5    reaches RN11.3(3_3), U11.10(V2_10)  [want U11 ^V2_10$]
+       path: T1_V2
+pass U82 Q6 to U11 V3             from U82.6    reaches RN11.2(2_2), U11.11(V3_11)  [want U11 ^V3_11$]
+       path: T1_V3
+pass U82 Q7 to U11 V4             from U82.7    reaches RN11.1(1_1), U11.12(V4_12)  [want U11 ^V4_12$]
+       path: T1_V4
+pass U83 Q0 to U22 V1             from U83.15   reaches RN22.4(4_4), U22.9(V1_9)  [want U22 ^V1_9$]
+       path: X2_V1
+pass U83 Q1 to U22 V2             from U83.1    reaches RN22.3(3_3), U22.10(V2_10)  [want U22 ^V2_10$]
+       path: X2_V2
+pass U83 Q2 to U22 V3             from U83.2    reaches RN22.2(2_2), U22.11(V3_11)  [want U22 ^V3_11$]
+       path: X2_V3
+pass U83 Q3 to U22 V4             from U83.3    reaches RN22.1(1_1), U22.12(V4_12)  [want U22 ^V4_12$]
+       path: X2_V4
+pass U83 Q4 to U21 V1             from U83.4    reaches RN21.4(4_4), U21.9(V1_9)  [want U21 ^V1_9$]
+       path: X1_V1
+pass U83 Q5 to U21 V2             from U83.5    reaches RN21.3(3_3), U21.10(V2_10)  [want U21 ^V2_10$]
+       path: X1_V2
+pass U83 Q6 to U21 V3             from U83.6    reaches RN21.2(2_2), U21.11(V3_11)  [want U21 ^V3_11$]
+       path: X1_V3
+pass U83 Q7 to U21 V4             from U83.7    reaches RN21.1(1_1), U21.12(V4_12)  [want U21 ^V4_12$]
+       path: X1_V4
+
+== 2b. pair coverage and polarity, as built: 3 rows, 0 FAIL ==
+pass J51 DP/DM                  USB-C          walked by PAIRS: U1 RP2354A USB_DP/USB_DM: straight
+       nets: USB_CP | USB_CM
+pass U1 USB_DP/USB_DM           RP2354A        walked by PAIRS: J51 USB-C DP_A6/DM_A7: straight
+       nets: USB_DP | USB_DM
+pass U65 RFOUTA_P/RFOUTA_N      MAX2871        walked (a terminated leg needs no row): RFOUTA_P -> U34.RF8; RFOUTA_N -> no pin (terminated: resistors to rails or ground only)
+       nets: RFA_P | RFA_N
+
+== 3. rails joined, as built: 0 rows, 0 FAIL ==
+
+== 4. diodes across rails, as built: 0 rows, 0 FAIL ==
+
+RESULT: PASS (as built: 0 power, 0 pairs, 0 cover, 0 joins, 0 diodes failures; 0 DNP variant(s) add failures)

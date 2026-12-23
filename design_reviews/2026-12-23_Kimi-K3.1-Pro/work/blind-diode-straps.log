@@ -1,0 +1,3 @@
+  FAULT D100.1 is on VBUS, not VLED (the LEDs behind their diode)
+  FAULT D100.2 is on VLED, not VBUS (the LEDs behind their diode)
+straps: 144 resistors, capacitors and ties looked at, 2 faults

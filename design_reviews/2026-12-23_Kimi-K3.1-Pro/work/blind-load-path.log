@@ -1,0 +1,3 @@
+E1: standards are ['100 ohm (R511)', 'line THRU12', 'SHORT', 'open', 'line BP1', 'open', '24.9 ohm (R513)', '100 ohm (R512)']
+E1 RF1: the firmware has LOAD there, the board 100 ohm (R511)
+docs/PATHS.md: 2 faults

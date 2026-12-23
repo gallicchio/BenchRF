@@ -1,0 +1,18 @@
+self-test: 126 steps and 34 base lines; 180 of 208 throws in reach
+  out of reach: X1 RF1 (LOAD), RF2 (OPEN2), RF3 (OPEN), RF5 (EXPB), RF6 (SHORT), RF7 (EXPA), RF8 (R100)
+  out of reach: X2 RF1 (LOAD), RF2 (OPEN2), RF3 (OPEN), RF5 (EXPB), RF6 (SHORT), RF7 (EXPA), RF8 (R100)
+  out of reach: X3 RF1 (LOAD), RF2 (EXPA), RF3 (SHORT), RF4 (EXPB), RF6 (OPEN), RF7 (OPEN2), RF8 (R100)
+  out of reach: M4 RF1 (LOAD), RF2 (LINK), RF3 (SHORT2), RF4 (JACK), RF5 (SHORT), RF6 (AUX), RF7 (OPEN2)
+an empty jack floats to 1.25 V; the meter reads to +5.5 dBm at its pad
+wrote firmware/src/board_tables.h
+wrote firmware/src/board_tables.c
+const uint32_t st_plan_id = 0xed19c133u;
+self-test: 126 steps and 34 base lines; 180 of 208 throws in reach
+  out of reach: X1 RF1 (LOAD), RF2 (OPEN2), RF3 (OPEN), RF5 (EXPB), RF6 (SHORT), RF7 (EXPA), RF8 (R100)
+  out of reach: X2 RF1 (LOAD), RF2 (OPEN2), RF3 (OPEN), RF5 (EXPB), RF6 (SHORT), RF7 (EXPA), RF8 (R100)
+  out of reach: X3 RF1 (LOAD), RF2 (EXPA), RF3 (SHORT), RF4 (EXPB), RF6 (OPEN), RF7 (OPEN2), RF8 (R100)
+  out of reach: M4 RF1 (LOAD), RF2 (LINK), RF3 (SHORT2), RF4 (JACK), RF5 (SHORT), RF6 (AUX), RF7 (OPEN2)
+an empty jack floats to 1.25 V; the meter reads to +5.5 dBm at its pad
+wrote firmware/src/board_tables.h
+wrote firmware/src/board_tables.c
+const uint32_t st_plan_id = 0xe5cd5f7cu;

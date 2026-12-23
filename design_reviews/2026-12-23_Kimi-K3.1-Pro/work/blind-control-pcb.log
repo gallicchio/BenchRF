@@ -1,0 +1,6 @@
+    2  error    hole_clearance
+    2  error    parity net_conflict
+    4  error    shorting_items
+    4  error    solder_mask_bridge
+    2  error    unconnected unconnected_items
+DRC: 14 errors, 0 warnings, 2 unconnected

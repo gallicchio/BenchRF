@@ -1,0 +1,7 @@
+RP2350 Arm-S UF2 headers, order, lengths, padding, binary match: 525 blocks, 134368 bytes
+SP, PC 0x20082000 0x1000015d
+block loop markers at ['0x138', '0x20ccc']
+steps 160 Counter({'REFLECT': 99, 'BASE': 34, 'MATCH': 19, 'THROUGH': 8}) throws in through/reflection 161 including matched ends 180
+no unique throws: [(64, [('M4', '8'), ('T4', '3'), ('P6', '7'), ('E6', '7'), ('E5', '2'), ('P5', '2'), ('T1', '4'), ('M1', '1')])]
+limit 0 UNKNOWN V 0.61336 6 GHz V 0.6235 implied 6 GHz trip dBm 0.46090909090909093
+limit 5 UNKNOWN V 0.50336 6 GHz V 0.5135 implied 6 GHz trip dBm 5.460909090909091

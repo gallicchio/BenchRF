@@ -1,0 +1,48 @@
+BenchRF rev A: FABRICATION NOTES (written 2026-12-23; design date 2026-12-23)
+
+BOARD: upload BenchRF_gerbers.zip
+  Layers 6. 200 x 74 mm. Quantity 5. Thickness 1.6 mm: the edge jacks' slot is 1.73 mm, so no thicker.
+  Specify stack-up: yes, JLC06161H-7628. Impedance control: +-10 %: 0.32 mm lines beside ground 0.25 mm away, 50 ohm, on the
+  top (reference: layer 2) and on the bottom (reference: layer 5).
+  Surface finish ENIG, 1 U". Green mask, white silkscreen. Remove order number: yes.
+  Via covering: EPOXY FILLED & CAPPED (vias stand in pads; free on six layers). Smallest via 0.35 mm with a 0.2 mm hole.
+  2927 vias, 198 thousand a square metre: over 150 thousand JLCPCB adds a charge, whose size its page shows only as a
+  picture. Read it off the cart. Confirm production file: yes.
+  Pads that meet the board's edge are meant to: the 24 end-launch jacks'.
+
+ASSEMBLY: Standard PCBA, top side, 3 of the 5 boards
+  Upload BenchRF_bom.csv and BenchRF_cpl_jlcpcb_upload.csv: 467 placements, 55 codes, 33 of them Extended.
+  Remark to paste: 'J1-J8, J11-J14, J21-J28, J31, J32, J41, J42 are end-launch SMA jacks that clamp the board's edge and
+  stand 9.5 mm out from both long edges and from the short edge with the USB socket J51. Please solder the centre pin and
+  both ground legs on the top and both legs on the bottom. The board has no fiducials of its own: please put them on the
+  rails. Rails on the two short edges only, with a routed gap of 10.5 mm along the edge with J41, J42 and J51 and of 2 mm
+  along the other. No tab within 1 mm of J41, J42 or J51, and no rail or tab on the long edges.'
+  Tick: Edge Rails/Fiducials 'Added by JLCPCB'; 'Depanel boards & edge rail before delivery'. Before confirming the production
+  file, look that the rails and tabs in it stand clear of the jacks.
+  Look at every part in PLACEMENT_CHECKS.txt in the placement preview before paying.
+
+COST, US$, estimated for 5 boards of which 3 assembled
+  engineering fee, six layers                        33.00
+  board                                              10.39
+  confirm production file                             1.05
+  surface finish, ENIG                               14.96
+  stack-up fee, JLC06161H-7628                       26.04
+  material                                            3.00
+  assembly: setup and stencil, one side              34.02
+  parts for 3 boards                                816.39
+  feeders, 33 Extended codes                         89.12
+  placing 2532 pads a board                          17.38
+  hand work, X-ray, fixture, rails                   28.24
+  US duty, 35 % (JLCPCB collects it)                375.75
+  shipping, est.                                     35.00
+  TOTAL                                            1484.33
+  a working board: 495
+  Fees: a real cart for the same stack-up, 2026-10-09, scaled to this board's area. Not in it: the drilling charge.
+
+THIN STOCK (less than three times what this order buys):
+  none
+
+Checks passed: DRC clean (DRC: 0 errors, 0 warnings, 0 unconnected); 237 filled zone polygons; every part has a code whose description matches its value and
+package. Land patterns: no part wants a hole; 6 note(s) to read (FOOTPRINT_CHECK.txt).
+Files: BenchRF-B_Cu.gbr, BenchRF-B_Mask.gbr, BenchRF-B_Paste.gbr, BenchRF-B_Silkscreen.gbr, BenchRF-Edge_Cuts.gbr, BenchRF-F_Cu.gbr, BenchRF-F_Mask.gbr, BenchRF-F_Paste.gbr, BenchRF-F_Silkscreen.gbr, BenchRF-In1_Cu.gbr, BenchRF-In2_Cu.gbr, BenchRF-In3_Cu.gbr, BenchRF-In4_Cu.gbr, BenchRF-NPTH-drl_map.gbr, BenchRF-NPTH.drl, BenchRF-PTH-drl_map.gbr, BenchRF-PTH.drl, BenchRF-job.gbrjob
+release in mfg/release

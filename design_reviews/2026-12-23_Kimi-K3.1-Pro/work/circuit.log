@@ -1,0 +1,10 @@
+note     held low by firmware [running, synthesizer off] U1 GPIO5 -> U65 CLK on SYN_CLK: this part is off in this state and only the firmware keeps the line low (a series resistor limits a mistake)
+note     held low by firmware [running, synthesizer off] U1 GPIO6 -> U65 DATA on SYN_DAT: this part is off in this state and only the firmware keeps the line low (a series resistor limits a mistake)
+note     held low by firmware [running, synthesizer off] U1 GPIO7 -> U65 LE on SYN_LE: this part is off in this state and only the firmware keeps the line low (a series resistor limits a mistake)
+note     held low by firmware [running, synthesizer off] U1 GPIO8 -> U65 CE on SYN_CE: this part is off in this state and only the firmware keeps the line low (a series resistor limits a mistake)
+note     held low by firmware [running, synthesizer off] U1 GPIO9 -> U65 RFOUT_EN on SYN_RFEN: this part is off in this state and only the firmware keeps the line low (a series resistor limits a mistake)
+  3V3_D    {'own': 45.0, 'total': 45.0}
+  3V3_RF   {'own': 48.3, 'total': 48.3}
+  3V3_S    {'own': 125.8, 'total': 125.8}
+  VBUS     {'own': 34.5, 'total': 253.6}
+472 parts, 389 nets, 0 errors, 5 other findings

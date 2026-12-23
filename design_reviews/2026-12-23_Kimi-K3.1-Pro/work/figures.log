@@ -1,0 +1,9 @@
+schematic: 16 pages, docs/BenchRF_schematic.pdf
+renders: board_iso, board_top, board_bottom
+case
+  docs/images/board_bottom.png      253 kB
+  docs/images/board_iso.png         446 kB
+  docs/images/board_top.png         366 kB
+  docs/images/case.png              138 kB
+  docs/images/schematic.png         262 kB
+  docs/images/schematic_port.png    141 kB

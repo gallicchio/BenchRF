@@ -1,0 +1,19 @@
+routed widths Counter({0.15: 2925, 0.2: 697, 0.32: 446, 0.4: 355, 0.25: 192, 0.3: 127, 0.6: 1})
+standalone via sizes Counter({(0.45, 0.25): 2879, (0.35, 0.2): 40, (0.6, 0.25): 8})
+drilled lands Counter({('0.25', (0.45, 0.45)): 252, ('0.25', (0.6, 0.6)): 9, ('3.2', (3.2, 3.2)): 7, ('0.65', (0.65, 0.65)): 2, ('oval', (2.1, 1.0)): 2, ('oval', (1.6, 1.0)): 2})
+closest non-J land and closest USB or debug land to straight edge (1.6000000000000028, 'D101', '2') (0.6000000000000056, 'J51', 'SH')
+status to USB 56.62245579273297
+trigger text [(-96.1, 19.4), (-96.1, 33.4)]
+F.SilkS RF labels nearest intended jack 22 offsets Counter({(-5.1, -2.4): 9, (-5.1, 2.4): 8, (-4.8, -2.4): 3, (-5.1, -3.0): 2})
+B.SilkS RF labels nearest intended jack 22 offsets Counter({(-5.1, -3.0): 11, (-5.1, 3.0): 8, (-4.7, -3.0): 3})
+centre errors: SMA 0.0 mounts 0.0
+apertures 23 min radius from actual component 1.499798206998205 worst centre error 9.999999992515995e-07
+apertures 3 min radius from actual component 1.7997590482372057 worst centre error 0.0
+ceiling above J52 1.5999999999999996 lid material at its centre True
+vent areas 648.0 1820.0
+nominal plug radius 4.618802153517007
+min SMA/SMA, SMA/USB and max coaxial tool radii on adjacent SMA side (4.76, "J1 plug's nut", "J2 plug's nut") (4.205, "J42 plug's nut", "USB plug's overmold") 9.379999999999999 8.825
+inner screw to part courtyard (1.293, 'screw at (-29, 64)', 'C311')
+codes, per-board parts, sum of rounded extended prices 55 467 811.04
+least coverage [(3.6, 'C5121458', '281', '78'), (4.68, 'C42394535', '337', '72'), (5.12, 'C535146', '123', '24')]
+most expensive [(385.97, 'C5121458'), (206.5, 'C42394535'), (79.68, 'C578693'), (29.81, 'C701650'), (25.97, 'C7458627'), (24.55, 'C470929')]

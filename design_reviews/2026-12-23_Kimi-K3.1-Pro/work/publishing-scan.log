@@ -1,0 +1,19 @@
+TRACKED VENDOR/RELEASE PATHS
+MACHINE PATHS IN TRACKED FILES
+AGENTS.md:73:  machine: `git grep -I -n -E '/home/|/Users/|/tmp/|/mnt/'`. Paths outside this repository
+PRIVATE/NETWORK STRINGS
+AGENTS.md:70:  `git@github.com:gallicchio/BenchRF.git`. Push at milestones.
+CLAUDE.md:6:@AGENTS.md
+HANDOFF.md:15:- **The git remote is set and nothing is pushed yet.** `origin` is `git@github.com:gallicchio/BenchRF.git`; Jason created the GitHub project on 2026-12-23 (Prompt 6) and it was empty when checked. `git remote -v` shows it; if the sync did not carry that setting to `bell`, run `git remote add origin git@github.com:gallicchio/BenchRF.git`. The session that set it was asked for the remote only, so the first push is yours: `git push -u origin main`, at your first milestone and after the check in [`AGENTS.md`](AGENTS.md) under Git.
+README.md:76:Questions, ideas or collaboration: Jason Gallicchio, jason@hmc.edu
+firmware/test/test_board.py:24:@pytest.fixture
+firmware/test/test_board.py:316:@pytest.mark.parametrize("busy,ms", [(":SOURce:STATe ON", 5), (":SOURce:STATe ON", 18), (":SOURce:STATe ON", 38), (":COEFFicient:FINish", 5),
+firmware/test/test_board.py:668:@pytest.mark.parametrize("chip,bit,level", [(0, 0, 0), (0, 7, 1), (5, 3, 0), (5, 3, 1), (12, 7, 0), (12, 0, 1)])
+firmware/test/test_board.py:741:@pytest.mark.parametrize("learned", [False, True])
+firmware/test/test_board.py:742:@pytest.mark.parametrize("switch,at", [("P3", 0), ("E3", 0), ("E3", 2), ("P6", 7), ("E8", 5), ("T1", 0), ("T2", 4), ("T3", 0), ("T4", 5), ("X4", 0), ("M1", 0), ("M4", 0)])
+firmware/test/test_board.py:757:@pytest.mark.parametrize("switch,throw,ohms,name", [
+firmware/test/test_board.py:777:@pytest.mark.parametrize("delay,loss,switch_ns,seed", OTHERS)
+firmware/test/test_board.py:818:@pytest.mark.parametrize("fault,part", [("synth_dead 1", "SOURCE"), ("rail_dead 1", "SOURCE"), ("flash_dead 1", "FLASH"), ("i2c_dead 0x4a", "TEMPERATURE"),
+firmware/test/test_files.py:131:@pytest.mark.parametrize("n", [1, 2, 3, 9, 18, 22, 23, 24])
+firmware/test/test_mutants.py:58:@pytest.mark.parametrize("mutant", MUTANTS, ids=[m[0].replace(" ", "_") for m in MUTANTS])
+mfg/footprint_check.py:86:      "Chrome/120.0.0.0 Safari/537.36")

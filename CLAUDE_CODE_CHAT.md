@@ -541,3 +541,17 @@ answer; it could not read the key or write outside its own directory; and repeat
 
 **The guide** (`ai-pcb-design`) now says to run open models through OpenRouter, how, and what was tested. It names `~/.config/openrouter/key`. That is not an official standard: OpenRouter's own examples use an environment
 variable. But a file for your account alone under `~/.config` is a common place, and a path gives nothing away. The launcher here does it all when a model's name has a slash.
+
+## Response 20, continued 2026-12-23 12:51 - 13:10 Claude Opus 5.6 (Astra's review had ended)
+
+**Astra's review of BenchRF finished at 12:51. Its verdict is not to order rev A as it is, and I agree.** 53 findings: 2 blockers, 26 major, 21 minor, 4 notes; about 3,430 credits ($34). I checked about half against
+our code, order files and data sheets, both blockers included; the facts held each time, though I would rate a few as less serious. Both blockers can be fixed in firmware: the self-test sends the source into ports it then
+reports as skipped, and with instrument 1 in use a transmitting board is connected to the source's chip without a check. Before an order the assembler must confirm in writing that the edge jacks are soldered on both sides.
+
+**Copilot credits:** the other two Astra reviews fit into what is left. No Grok review from leftovers before January 1: too few remain.
+
+## Prompt 22 (2026-12-23, 13:31)
+
+> As of now, github says that I've used 18,149 / 20,000 AI credits. OpenRouter reports $9 total spend.
+>
+> When all reviews are done, and you've fixed all of the legitimate issues that were brought up, I want you to do two things: Really write and debug all gateware and firmware through accurate simulation. At this stage, it's more important to me that it reveals problems with the design, schematic, and PCB than anything else. Second, go through and do SPICE and 3D field simulations of all of the connections between components and SMA inputs and outputs. Do this at the next level of detail than you did already. Feel free to divide up the cores on bell, but nice your processes and try to keep at least one core free.

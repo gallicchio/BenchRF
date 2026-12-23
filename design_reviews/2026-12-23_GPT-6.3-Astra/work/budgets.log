@@ -1,0 +1,52 @@
+I2-B4 widths .32 [('IJ2', 0.72, 0), ('IP2', 14.9963, 0), ('T2_P4', 29.5728, 2), ('EP4', 4.0071, 0), ('BP4', 8.8783, 0), ('BJ4', 0.72, 0)] throws P,E,T [4, 4, 5]
+1 GHz launches, groups, transitions, line, sw typ/max [0.0902 0.0902 0.0182 0.0187 0.0668 0.3239 3.3    3.9   ] IL typ/max 3.908 4.508
+  phase draws, maximum losses? False IL p50/95/max; RL p5/50 [3.898 3.991 4.068] [15.564 20.782]
+  phase draws, maximum losses? True IL p50/95/max; RL p5/50 [4.576 4.669 4.746] [16.008 21.288]
+  nonpassive /400, RF1..4: [np.int64(0), np.int64(0), np.int64(0), np.int64(0)]
+3 GHz launches, groups, transitions, line, sw typ/max [7.490e-02 7.490e-02 2.410e-02 2.550e-02 1.000e-04 8.422e-01 3.900e+00
+ 5.700e+00] IL typ/max 4.9417 6.7417
+  phase draws, maximum losses? False IL p50/95/max; RL p5/50 [4.922 5.35  5.563] [ 9.212 14.187]
+  phase draws, maximum losses? True IL p50/95/max; RL p5/50 [6.94  7.317 7.537] [ 9.884 14.098]
+  nonpassive /400, RF1..4: [np.int64(0), np.int64(122), np.int64(218), np.int64(166)]
+6 GHz launches, groups, transitions, line, sw typ/max [0.0849 0.0849 0.0352 0.0459 0.0475 1.5666 4.2    6.6   ] IL typ/max 6.0649 8.4649
+  phase draws, maximum losses? False IL p50/95/max; RL p5/50 [6.07  6.609 7.047] [ 8.792 14.459]
+  phase draws, maximum losses? True IL p50/95/max; RL p5/50 [8.83  9.298 9.706] [ 8.746 13.023]
+  nonpassive /400, RF1..4: [np.int64(0), np.int64(31), np.int64(291), np.int64(22)]
+1 GHz meter to pad B1-8 [5.386 4.259 4.191 4.448 4.494 4.376 4.459 4.455]
+1 GHz source after splitter to B1-8 [4.475 4.479 4.397 4.515 4.468 4.212 4.279 5.406] feed to splitter 0.321
+1 GHz link middle, min, max, B4-B5, B5-B4 [ 2.917 11.449 13.838 11.963 12.055]
+6 GHz meter to pad B1-8 [8.948 7.13  6.705 7.179 7.402 7.599 8.098 8.361]
+6 GHz source after splitter to B1-8 [8.46  8.197 7.698 7.501 7.278 6.804 7.229 9.041] feed to splitter 1.278
+6 GHz link middle, min, max, B4-B5, B5-B4 [ 5.783 19.349 23.829 20.297 20.744]
+0.9 GHz Zin (49.745-0.306j) RL, relative pad dB 47.98 11.852
+1.9 GHz Zin (49.61-0.719j) RL, relative pad dB 41.71 11.855
+2.2 GHz Zin (49.547-0.841j) RL, relative pad dB 40.36 11.857
+3.6 GHz Zin (49.157-1.028j) RL, relative pad dB 37.45 11.867
+5.8 GHz Zin (48.627-0.198j) RL, relative pad dB 37.04 11.881
+star Zin, IL 49.75 5.998858000455342
+0 nH 0 pF load RL dB 59.99
+0.15 nH 0 pF load RL dB 24.96
+0.3 nH 0 pF load RL dB 18.98
+0.3 nH 0.1 pF load RL dB 31.1
+0.6 nH 0 pF load RL dB 13.12
+block 0.2 nH at 6GHz: IL,RL 0.025 22.48
+block 0.4 nH at 6GHz: IL,RL 0.098 16.53
+block 0.6 nH at 6GHz: IL,RL 0.217 13.13
+N, Kv multiplier; crossover kHz, PM deg, closed -3dB kHz (central, low, high) 120 0.5 [ 68.54  51.28 114.75] [ 66.75  48.12 110.79] [ 70.49  54.07 118.68]
+N, Kv multiplier; crossover kHz, PM deg, closed -3dB kHz (central, low, high) 120 1.0 [123.09  48.76 219.76] [120.07  46.06 214.68] [126.28  51.29 225.03]
+N, Kv multiplier; crossover kHz, PM deg, closed -3dB kHz (central, low, high) 120 1.5 [170.81  42.64 304.09] [165.94  40.   295.58] [175.88  45.19 312.87]
+N, Kv multiplier; crossover kHz, PM deg, closed -3dB kHz (central, low, high) 180 0.5 [49.34 48.28 79.81] [47.85 44.86 76.73] [51.   51.38 83.07]
+N, Kv multiplier; crossover kHz, PM deg, closed -3dB kHz (central, low, high) 180 1.0 [ 87.37  51.52 151.01] [ 85.25  48.68 146.76] [ 89.64  54.07 155.01]
+N, Kv multiplier; crossover kHz, PM deg, closed -3dB kHz (central, low, high) 180 1.5 [123.09  48.76 219.76] [120.07  46.06 214.68] [126.28  51.29 225.03]
+N, Kv multiplier; crossover kHz, PM deg, closed -3dB kHz (central, low, high) 240 0.5 [39.65 44.85 63.23] [38.32 41.42 60.69] [41.16 48.01 66.02]
+N, Kv multiplier; crossover kHz, PM deg, closed -3dB kHz (central, low, high) 240 1.0 [ 68.54  51.28 114.75] [ 66.75  48.12 110.79] [ 70.49  54.07 118.68]
+N, Kv multiplier; crossover kHz, PM deg, closed -3dB kHz (central, low, high) 240 1.5 [ 96.58  51.1  168.97] [ 94.27  48.35 164.84] [ 99.02  53.59 173.07]
+Vjack, Vpin, raw, zeroed, headroom; corners no droop -25 [ -0.03592 -25.76194 -25.76194   2.46321] [  0.03585 -24.2546  -24.26163   2.53713]
+Vjack, Vpin, raw, zeroed, headroom; corners no droop 0 [ 1.16623 -0.26178 -0.02452  1.28408] [1.21498 0.26203 0.02429 1.33521]
+Vjack, Vpin, raw, zeroed, headroom; corners no droop 25 [ 2.34647 24.27842 24.30882  0.0834 ] [ 2.41564 25.73089 25.71389  0.15494]
+bare CPWG 0.32 0.25 0.2104 Z0 (1,3,6 GHz) [54.94+0.47j 55.26+0.47j 55.46+0.48j] loss dB/mm [0.00389 0.01009 0.01893]
+bare CPWG 0.3 0.27 0.2104 Z0 (1,3,6 GHz) [57.34+0.49j 57.68+0.49j 57.88+0.5j ] loss dB/mm [0.00389 0.0101  0.01896]
+bare CPWG 0.34 0.23 0.2104 Z0 (1,3,6 GHz) [52.65+0.45j 52.96+0.45j 53.15+0.46j] loss dB/mm [0.00389 0.01008 0.0189 ]
+bare CPWG 0.32 0.25 0.19 Z0 (1,3,6 GHz) [52.47+0.45j 52.78+0.46j 52.97+0.46j] loss dB/mm [0.00394 0.01022 0.01919]
+bare CPWG 0.32 0.25 0.23 Z0 (1,3,6 GHz) [57.05+0.48j 57.39+0.49j 57.59+0.49j] loss dB/mm [0.00384 0.00997 0.0187 ]
+bare CPWG 0.32 1.0 0.2104 Z0 (1,3,6 GHz) [60.52+0.55j 60.91+0.56j 61.14+0.56j] loss dB/mm [0.00381 0.01045 0.02012]

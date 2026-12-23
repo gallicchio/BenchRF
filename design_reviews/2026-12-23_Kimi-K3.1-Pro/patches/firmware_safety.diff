@@ -1,0 +1,265 @@
+diff --git a/docs/COMMANDS.md b/docs/COMMANDS.md
+index 3f69223..9419f26 100644
+--- a/docs/COMMANDS.md
++++ b/docs/COMMANDS.md
+@@ -154,7 +154,7 @@ detector tells within 1 dB. At the jack the range is about -36 to +10 dBm at 1 G
+ :SOURce:STATe OFF
+ ```
+ 
+-It is off after power-up, after `*RST` and after every self-test.
++It is off after power-up, after `*RST` and after every self-test. Every off→on transition rechecks DC and incoming RF at an already routed port; `:SOURce:STATe ON,FORCE` overrides those checks deliberately.
+ 
+ **A board that transmits can destroy the source's chip.** Before the source goes to a jack, the meter listens there and refuses it from about +5 dBm. It
+ cannot while instrument 1 or AUX1 is routed, because it needs their place: then nothing is checked. The self-test listens at every board port and
+diff --git a/firmware/src/board_tables.c b/firmware/src/board_tables.c
+index b7ba5a7..4dc9afb 100644
+--- a/firmware/src/board_tables.c
++++ b/firmware/src/board_tables.c
+@@ -304,7 +304,7 @@ const st_step st_steps[ST_STEPS] = {
+     {ST_BASE, 0, 8, -1, {{SW_M4, 8}, {SW_T4, 7}, {SW_P2, 7}, {SW_E2, 7}, {SW_E1, 2}, {SW_P1, 4}, {SW_X2, 4}, {SW_T2, 0}}, 0.0000f, {0.000f, 0.000f}},
+     {ST_REFLECT, 100, 8, 158, {{SW_M4, 8}, {SW_T4, 7}, {SW_P2, 7}, {SW_E2, 7}, {SW_E1, 2}, {SW_P1, 4}, {SW_X2, 4}, {SW_T2, 8}}, 1.2268f, {8.943f, 15.733f}},
+ };
+-const uint32_t st_plan_id = 0x7cbf5a43u;
++const uint32_t st_plan_id = 0xe5cd5f7cu;
+ const uint8_t st_reach[N_SWITCH][9] = {
+     [SW_P1] = {0, 1, 1, 1, 1, 1, 1, 1, 1},
+     [SW_E1] = {0, 1, 1, 1, 1, 1, 1, 1, 1},
+diff --git a/firmware/src/commands.c b/firmware/src/commands.c
+index 9455423..4495162 100644
+--- a/firmware/src/commands.c
++++ b/firmware/src/commands.c
+@@ -513,9 +513,9 @@ static void source_power_q(args *a) { (void)a; put_int(SOURCE_DBM(source_power()
+ 
+ static void source_state_set(args *a)
+ {
+-    bool on;
++    bool force = take_force(a), on;
+     if (get_on(a->v[0], &on))
+-        source_state(on);
++        source_state(on, force);
+ }
+ static void source_state_q(args *a) { (void)a; put(synth_is_on() ? "ON" : "OFF"); }
+ 
+@@ -1096,7 +1096,7 @@ static const command commands[] = {
+     {":SOURce:FREQuency?", source_freq_q, 0, 0},
+     {":SOURce:POWer", source_power_set, 1, 1},
+     {":SOURce:POWer?", source_power_q, 0, 0},
+-    {":SOURce:STATe", source_state_set, 1, 1},
++    {":SOURce:STATe", source_state_set, 1, 2},
+     {":SOURce:STATe?", source_state_q, 0, 0},
+     {":SOURce:PORT", source_port, 1, 2},
+     {":SOURce:PORT?", source_port_q, 0, 0},
+diff --git a/firmware/src/selftest.c b/firmware/src/selftest.c
+index d873ea7..11210ab 100644
+--- a/firmware/src/selftest.c
++++ b/firmware/src/selftest.c
+@@ -100,6 +100,13 @@ static bool measure(void)
+         for (int j2 = 1; j2 <= N_PORT; j2++)
+             busy[j] |= jack_of_port[j2] == j && rf_in[j2];
+     }
++    for (int i = 0; i < ST_STEPS; i++) {
++        int j;
++        outcome[i] = to_jack(&st_steps[i], &j) && busy[j] ? S_SKIPPED : S_PASS;
++    }
++    for (int i = 0; i < ST_STEPS; i++)
++        if (st_steps[i].base >= 0 && outcome[st_steps[i].base] == S_SKIPPED)
++            outcome[i] = S_SKIPPED;
+     for (int f = 0; f < ST_NF && ok; f++) {
+         double hz = st_freq_mhz[f] * 1e6;
+         if (!synth_tune(&hz, ST_POWER))
+@@ -108,6 +115,10 @@ static bool measure(void)
+             const st_step *s = &st_steps[i];
+             uint8_t sw[N_SWITCH] = {0};
+             float y = 0, y0 = 0;
++            if (outcome[i] == S_SKIPPED) {
++                got.y[i][f] = 0;
++                continue;
++            }
+             for (int k = 0; k < s->n; k++)
+                 sw[s->path[k].sw] = s->path[k].rf;
+             board_poll();
+@@ -128,10 +139,6 @@ static bool measure(void)
+     }
+     if (!ok)
+         selftest_part[PART_ADC] = R_FAIL;
+-    for (int i = 0; i < ST_STEPS; i++) {
+-        int j;
+-        outcome[i] = to_jack(&st_steps[i], &j) && busy[j] ? S_SKIPPED : S_PASS;
+-    }
+     return ok;
+ }
+ 
+diff --git a/firmware/src/setup.c b/firmware/src/setup.c
+index 4e31427..f304434 100644
+--- a/firmware/src/setup.c
++++ b/firmware/src/setup.c
+@@ -194,7 +194,7 @@ bool port_dc_ok(int port, bool say)
+ 
+ /* A board that transmits into the source's chip can destroy it. Where instrument 1 is in use the meter cannot listen, and the
+  * source is connected unheard, as the command page says. */
+-static bool port_rf_ok(const setup *s, int port)
++bool port_rf_ok(const setup *s, int port)
+ {
+     float dbm;
+     char t[24];
+diff --git a/firmware/src/setup.h b/firmware/src/setup.h
+index 74b02a5..972940b 100644
+--- a/firmware/src/setup.h
++++ b/firmware/src/setup.h
+@@ -44,6 +44,7 @@ bool setup_connected(const setup *s);           /* is anything connected to anyt
+ int setup_user(const setup *s, int port);       /* the end connected to a port, or 0 (the link: 7, the meter: 8, the source: 9) */
+ int trunk_of(int end);
+ bool port_dc_ok(int port, bool say);            /* DC within the limit, or an open jack; say: queue the error if not */
++bool port_rf_ok(const setup *s, int port);       /* listen for incoming RF before connecting the source */
+ 
+ /* The limits. */
+ extern float limit_dc_v, limit_meter_dbm;
+diff --git a/firmware/src/source.c b/firmware/src/source.c
+index b602c17..0c4fa1e 100644
+--- a/firmware/src/source.c
++++ b/firmware/src/source.c
+@@ -3,6 +3,7 @@
+ #include "board_tables.h"
+ #include "detector.h"
+ #include "errors.h"
++#include "setup.h"
+ #include "synth.h"
+ #include "hal.h"
+ 
+@@ -24,11 +25,16 @@ void source_reset(void)
+ double source_hz(void) { return synth_nearest(hz); }
+ int source_power(void) { return power; }
+ 
+-bool source_state(bool on)
++bool source_state(bool on, bool force)
+ {
+     double f = hz;
+-    if (on)
++    if (on) {
++        const setup *s = setup_now();
++        int j = s->source;
++        if (j && !force && (!port_dc_ok(j, true) || !port_rf_ok(s, j)))
++            return false;
+         return synth_on(&f, power);
++    }
+     synth_off();
+     return true;
+ }
+diff --git a/firmware/src/source.h b/firmware/src/source.h
+index f813ccb..2db46ff 100644
+--- a/firmware/src/source.h
++++ b/firmware/src/source.h
+@@ -5,7 +5,7 @@
+ 
+ void source_init(void);
+ void source_reset(void);
+-bool source_state(bool on);
++bool source_state(bool on, bool force);
+ bool source_set(double hz, int power);      /* checked by the caller; on at once if the source is on */
+ bool source_reflectometer(float *dbm, int *range);
+ double source_hz(void);
+diff --git a/firmware/test/sim.h b/firmware/test/sim.h
+index 1a241f8..bf16787 100644
+--- a/firmware/test/sim.h
++++ b/firmware/test/sim.h
+@@ -43,6 +43,7 @@ typedef struct {
+     double source_level;        /* dB more or less from the source than it should give, or that its detector reads */
+     sim_breaches breach;
+     long latches;                   /* latch edges that changed a switch */
++    long source_rf_stimulus, source_dc_stimulus; /* live jacks connected to SOURCE at a latch */
+     long trig_out, trig_in, led_frames;
+     uint32_t led[64];
+     double att[2];                  /* dB */
+diff --git a/firmware/test/sim_board.c b/firmware/test/sim_board.c
+index f737a47..c467694 100644
+--- a/firmware/test/sim_board.c
++++ b/firmware/test/sim_board.c
+@@ -109,6 +109,16 @@ static void switches(void)
+     }
+     S.latches += any;
+     changed();
++    for (int j = 0; j < N_JK; j++) {
++        if (isfinite(S.rf_dbm[j]) || !isnan(S.dc[j])) {
++            char trace[512];
++            sim_trace(j, trace, sizeof trace);
++            if (strstr(trace, " > SOURCE")) {
++                S.source_rf_stimulus += isfinite(S.rf_dbm[j]);
++                S.source_dc_stimulus += !isnan(S.dc[j]);
++            }
++        }
++    }
+ }
+ 
+ void sim_switches_again(void) { switches(); }
+diff --git a/firmware/test/sim_main.c b/firmware/test/sim_main.c
+index c3e1acd..6e66140 100644
+--- a/firmware/test/sim_main.c
++++ b/firmware/test/sim_main.c
+@@ -93,8 +93,8 @@ static void state(void)
+     printf("\"meter_dbm\": %.3f, \"refl_dbm\": %.3f, \"over_us_max\": %.1f, ", sim_meter_dbm(), sim_reflectometer_dbm(), S.over_us_max);
+     printf("\"breaches\": {\"undefined\": %d, \"direct\": %d, \"held\": %d, \"timing\": %d, \"synth\": %d, \"reference\": %d, \"flash\": %d}, ",
+            S.breach.undefined, S.breach.direct, S.breach.held, S.breach.timing, S.breach.synth, S.breach.reference, flash_chip.breaches);
+-    printf("\"latches\": %ld, \"trig_out\": %ld, \"led_frames\": %ld, \"flash_ops\": %d, \"leds\": [", S.latches, S.trig_out, S.led_frames,
+-           flash_chip.programs + flash_chip.erases);
++    printf("\"latches\": %ld, \"source_rf_stimulus\": %ld, \"source_dc_stimulus\": %ld, \"trig_out\": %ld, \"led_frames\": %ld, \"flash_ops\": %d, \"leds\": [",
++           S.latches, S.source_rf_stimulus, S.source_dc_stimulus, S.trig_out, S.led_frames, flash_chip.programs + flash_chip.erases);
+     for (int i = 0; i < SIM_LEDS; i++)
+         printf("%s%u", i ? ", " : "", S.led[i]);
+     printf("]}");
+diff --git a/firmware/test/test_board.py b/firmware/test/test_board.py
+index fdc5034..4dabdfe 100644
+--- a/firmware/test/test_board.py
++++ b/firmware/test/test_board.py
+@@ -833,6 +833,7 @@ def test_selftest_passes_over_a_jack_in_use(b):
+     b.side("advance 0.1")
+     assert b.ask("*TST?") == "0" and b.ask(":SELFtest:UNTESTED?") == "E4 JACK"
+     assert b.ask(":SELFtest:SUMMary?") == "PASS,179,0,0,1,28"
++    assert b.state()["source_dc_stimulus"] == 0
+ 
+ 
+ # ---- RF coming in where the source is to go -----------------------------------------------------------------------
+@@ -860,6 +861,22 @@ def test_source_is_kept_from_a_board_that_transmits(b):
+ def test_selftest_keeps_the_source_from_a_board_that_transmits(b):
+     b.side("rf B5 12 2400")
+     assert b.ask("*TST?") == "0" and b.ask(":SELFtest:UNTESTED?") == "E5 JACK"
++    assert b.state()["source_rf_stimulus"] == 0
++
++
++def test_source_enable_rechecks_a_port_that_became_live(b):
++    b.do(":SOURce:PORT 6")
++    b.side("rf B6 10 2400")
++    assert b.fails(":SOURce:STATe ON") == RF
++    assert b.ask(":SOURce:STATe?") == "OFF" and b.state()["synth"]["rail"] == 0
++    b.do(":SOURce:STATe ON,FORCE")
++    assert b.ask(":SOURce:STATe?") == "ON"
++    b.do(":SOURce:STATe OFF")
++    b.side("rf B6 off")
++    b.side("dc B6 3.3")
++    b.side("advance 0.1")
++    assert b.fails(":SOURce:STATe ON") == DC
++    assert b.ask(":SOURce:STATe?") == "OFF" and b.state()["synth"]["rail"] == 0
+ 
+ 
+ def test_selftest_hears_the_source_whatever_its_detector(b):
+diff --git a/gen/firmware_tables.py b/gen/firmware_tables.py
+index 241b77d..362cef3 100644
+--- a/gen/firmware_tables.py
++++ b/gen/firmware_tables.py
+@@ -464,12 +464,13 @@ def tables_c(st, chans, meter_tab):
+     assert len(everything - reach) == len(missed)
+     s.append("const float st_freq_mhz[ST_NF] = {%s};" % ", ".join("%.1ff" % (f / 1e6) for f in ST_FREQS))
+     s.append("const st_step st_steps[ST_STEPS] = {")
+-    asked = [str(ST_FREQS)]                             # what is measured, and not what is expected of it
++    asked = [str(ST_FREQS), "ST_SWITCH_NS=%r" % SW_DELAY]    # what is measured, and not what is expected of it
+     for kind, g, b, sw, (ns, d1, d2) in rows:
+         assert len(sw) <= 10
+-        asked.append("%s, %d, %d, %d, {%s}" % (kind, g, len(sw), b, ", ".join(
+-            "{SW_%s, %s}" % (a, "0" if r == "OFF" else r[2]) for a, r in sw)))
+-        s.append("    {%s, %.4ff, {%.3ff, %.3ff}}," % (asked[-1], ns, d1, d2))
++        what = "%s, %d, %d, %d, {%s}" % (kind, g, len(sw), b, ", ".join(
++            "{SW_%s, %s}" % (a, "0" if r == "OFF" else r[2]) for a, r in sw))
++        asked.append("%s; ns=%r; d1=%r; d2=%r" % (what, ns, d1, d2))
++        s.append("    {%s, %.4ff, {%.3ff, %.3ff}}," % (what, ns, d1, d2))
+     s.append("};")
+     h = 2166136261
+     for ch in "\n".join(asked).encode():

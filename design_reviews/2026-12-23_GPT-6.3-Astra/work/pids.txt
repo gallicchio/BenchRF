@@ -1,0 +1,28 @@
+6 python3 gen/circuit.py
+8 python3 gen/draw.py
+163 python3 build.py --only checks
+6 python3 firmware/build.py --test
+6 python3 mfg/make_release.py --boards 5 --assembled 3
+6 python3 -u work/probes.py
+6 python3 work/physical.py
+6 python3 -u work/probes.py
+6 ~/.local/micromamba/envs/em/bin/python mech/build.py
+8 python3 -u work/mutations.py
+6 ~/.local/micromamba/envs/em/bin/python work/budgets.py
+6 ~/.local/micromamba/envs/em/bin/python -u work/layout.py
+6 ~/.local/micromamba/envs/em/bin/python -
+6 ~/.local/micromamba/envs/em/bin/python -
+6 ~/.local/micromamba/envs/em/bin/python work/section.py
+8 ~/.local/micromamba/envs/em/bin/python -u work/layout.py
+6 ~/.local/micromamba/envs/em/bin/python -u work/cam.py
+7 ~/.local/micromamba/envs/em/bin/python -u work/cam.py
+6 ~/.local/micromamba/envs/em/bin/python -
+6 ~/.local/micromamba/envs/em/bin/python -u work/fit.py
+6 python3 -
+6 python3 -u work/probes.py
+6 python3 -u work/probes.py
+6 python3 -c import build; build.host("work/big/candidate")
+91 python3 -m pytest -q -p no:cacheprovider project/firmware/test/test_board.py project/firmware/test/test_files.py -k selftest or synthesizers_lines
+7 python3 -u work/probes.py
+135 work/big/candidate/test_judge
+136 python3 -c import build; build.OUT="work/big/candidate/target"; build.target()

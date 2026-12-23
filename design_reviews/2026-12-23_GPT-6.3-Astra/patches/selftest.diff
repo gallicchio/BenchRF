@@ -1,0 +1,232 @@
+diff --git a/docs/COMMANDS.md b/docs/COMMANDS.md
+index 3f69223..7522da2 100644
+--- a/docs/COMMANDS.md
++++ b/docs/COMMANDS.md
+@@ -228,6 +228,9 @@ if the power goes, the old one stays. LibreCAL's commands, where they fit.
+ 
+ ## The self-test
+ 
++**Use only on a disconnected fixture.** Turn off drive and bias, then remove all RF cables, including instruments, AUX and
++expansion jumpers. The source reaches external jacks. DC and RF checks cannot detect every connection or a change during the test.
++
+ ```
+ *TST?                           → 0             # failures; takes a few seconds. Disconnects everything, and puts it back
+ :SELFtest:SUMMary?              → PASS,180,0,0,0,28     # throws: passed, failed, suspect, untested, out of reach
+@@ -240,8 +243,10 @@ if the power goes, the old one stays. LibreCAL's commands, where they fit.
+ :SELFtest:REFerence?            → LEARNED       # COMPUTED: compared with what the layout ought to give, which is coarser
+ ```
+ 
+-**Unplug the board ports first.** The source goes out of the jacks one after another at about -6 dBm. A jack that is not at "open" DC is
+-passed over (`UNTESTED`), but one that is AC-coupled looks empty.
++A sensed jack that is not at "open" DC is passed over (`UNTESTED`), but one that is AC-coupled looks empty.
++An aborted sweep fails and does not request restoration of the previous routes. Check the error queue and state before reconnecting.
++`STEP n` is a failed measurement not explained by a particular throw (zero-based in `st_steps`); it counts as a failure even if
++the throw counts look good. An aborted sweep, skipped measurement or unexplained failure prevents learning, even with `FORCE`.
+ 
+ `STILL`: the switch does not move. `?`: it is this one or another with a `?`, which no reading can tell apart. A `LOAD` that passes is neither open
+ nor shorted; it reads the same as a switch that is off. 28 of the 208 throws are out of the source's reach: M4 except SOURCE, and X1, X2 and X3
+diff --git a/firmware/src/commands.c b/firmware/src/commands.c
+index 9455423..fc58f2c 100644
+--- a/firmware/src/commands.c
++++ b/firmware/src/commands.c
+@@ -908,7 +908,7 @@ static void selftest_fit_q(args *a)
+ 
+ static void selftest_summary_q(args *a)
+ {
+-    int n[N_RESULT] = {0}, parts = 0;
++    int n[N_RESULT] = {0}, other = 0;
+     (void)a;
+     if (!tested())
+         return;
+@@ -916,8 +916,10 @@ static void selftest_summary_q(args *a)
+         for (int rf = 1; rf <= 8; rf++)
+             n[selftest_result[s][rf]]++;
+     for (int p = 0; p < N_PART; p++)
+-        parts += selftest_part[p] != R_PASS;
+-    put(n[R_FAIL] + n[R_SUSPECT] + parts ? "FAIL" : "PASS");
++        other += selftest_part[p] != R_PASS;
++    for (int i = 0; i < ST_STEPS; i++)
++        other += selftest_unexplained(i);
++    put(n[R_FAIL] + n[R_SUSPECT] + other ? "FAIL" : "PASS");
+     static const uint8_t order[] = {R_PASS, R_FAIL, R_SUSPECT, R_UNTESTED, R_UNREACHABLE};
+     for (unsigned k = 0; k < sizeof order; k++) {
+         put(",");
+@@ -959,6 +961,13 @@ static void selftest_failures_q(args *a)
+             first = false;
+         }
+     put_throws(R_FAIL, R_SUSPECT, &first);
++    for (int i = 0; i < ST_STEPS; i++)
++        if (selftest_unexplained(i)) {
++            char t[24];
++            snprintf(t, sizeof t, "STEP %d", i);
++            item(t, first);
++            first = false;
++        }
+     if (first)
+         put("NONE");
+ }
+diff --git a/firmware/src/judge.c b/firmware/src/judge.c
+index 6137f0a..ac83f18 100644
+--- a/firmware/src/judge.c
++++ b/firmware/src/judge.c
+@@ -303,7 +303,7 @@ static void blame(uint8_t *still)
+                 if ((!rf || !ok[s][rf]) && explains(s, rf) > best)
+                     best = explains(s, rf);
+         if (!best)
+-            break;                                  /* cannot be: every failed step has a throw that nothing has proved */
++            break;                                  /* all remaining paths can consist entirely of throws that passed elsewhere */
+         static bool pick[N_SWITCH][9], doubt[N_SWITCH][9];
+         for (int s = 0; s < N_SWITCH; s++)
+             for (int rf = 0; rf <= 8; rf++) {
+@@ -375,4 +375,7 @@ void judge(const int16_t (*y)[ST_NF], const int16_t (*ref)[ST_NF], const board_f
+                 selftest_result[s->path[k].sw][s->path[k].rf] = R_PASS;
+     }
+     blame(still);
++    for (int i = 0; i < ST_STEPS; i++)
++        if (left_open[i])
++            outcome[i] = S_UNCLEAR;
+ }
+diff --git a/firmware/src/selftest.c b/firmware/src/selftest.c
+index d873ea7..708c635 100644
+--- a/firmware/src/selftest.c
++++ b/firmware/src/selftest.c
+@@ -44,6 +44,7 @@ void selftest_init(void)
+ 
+ bool selftest_done(void) { return done; }
+ int selftest_still(int sw) { return still[sw]; }
++bool selftest_unexplained(int step) { return outcome[step] == S_UNCLEAR; }
+ 
+ bool selftest_learned(void)
+ {
+@@ -88,6 +89,7 @@ static bool measure(void)
+     static bool busy[N_JACK];
+     bool ok = true;
+     got.plan = st_plan_id;
++    memset(got.y, 0, sizeof got.y);
+     for (int j = 0; j < N_JACK; j++) {
+         float v;
+         bool open;
+@@ -100,11 +102,23 @@ static bool measure(void)
+         for (int j2 = 1; j2 <= N_PORT; j2++)
+             busy[j] |= jack_of_port[j2] == j && rf_in[j2];
+     }
++    /* Decide before switching. Each base precedes the steps that need it. */
++    for (int i = 0; i < ST_STEPS; i++) {
++        const st_step *s = &st_steps[i];
++        int j;
++        if ((s->base >= 0 && outcome[s->base] == S_SKIPPED) || (to_jack(s, &j) && busy[j]))
++            continue;
++        outcome[i] = S_PASS;
++    }
+     for (int f = 0; f < ST_NF && ok; f++) {
+         double hz = st_freq_mhz[f] * 1e6;
+-        if (!synth_tune(&hz, ST_POWER))
++        if (!synth_tune(&hz, ST_POWER)) {
++            selftest_part[PART_SOURCE] = R_FAIL;
+             return false;
++        }
+         for (int i = 0; i < ST_STEPS && ok; i++) {
++            if (outcome[i] == S_SKIPPED)
++                continue;
+             const st_step *s = &st_steps[i];
+             uint8_t sw[N_SWITCH] = {0};
+             float y = 0, y0 = 0;
+@@ -128,10 +142,6 @@ static bool measure(void)
+     }
+     if (!ok)
+         selftest_part[PART_ADC] = R_FAIL;
+-    for (int i = 0; i < ST_STEPS; i++) {
+-        int j;
+-        outcome[i] = to_jack(&st_steps[i], &j) && busy[j] ? S_SKIPPED : S_PASS;
+-    }
+     return ok;
+ }
+ 
+@@ -194,8 +204,10 @@ int selftest_run(void)
+         for (int rf = 0; rf <= 8; rf++)
+             selftest_result[s][rf] = st_reach[s][rf] ? R_UNTESTED : R_UNREACHABLE;
+     setup_default(&none);
+-    setup_apply_internal(&none);
++    bool parked = setup_apply_internal(&none);
+     parts();
++    if (!parked)
++        selftest_part[PART_CHAIN] = R_FAIL;
+     for (int j = 1; j <= N_PORT; j++) {
+         float dbm;
+         rf_in[j] = selftest_part[PART_ADC] == R_PASS && selftest_part[PART_CHAIN] == R_PASS && meter_listen(&none, j, &dbm) != RF_QUIET;
+@@ -208,8 +220,10 @@ int selftest_run(void)
+     }
+     /* From wherever the self-test left the switches to everything off, and from there to what the user had */
+     uint8_t off[N_SWITCH] = {0};
+-    if (switches_set(off))
+-        setup_apply_internal(&was);
++    if (!switches_set(off) || !setup_apply_internal(read ? &was : &none))
++        selftest_part[PART_CHAIN] = R_FAIL;
++    for (int i = 0; i < ST_STEPS; i++)
++        bad += selftest_unexplained(i);
+     for (int s = 0; s < N_SWITCH; s++)
+         for (int rf = 1; rf <= 8; rf++)
+             bad += selftest_result[s][rf] == R_FAIL || selftest_result[s][rf] == R_SUSPECT;
+@@ -224,11 +238,16 @@ int selftest_run(void)
+ bool selftest_learn(bool force)
+ {
+     int bad = selftest_run();
+-    if (bad && !force)
+-        return err(E_SELFTEST, "%d failures: nothing was stored; FORCE stores anyway", bad);
+     for (int p = 0; p < N_PART; p++)
+         if (selftest_part[p] != R_PASS)
+             return err(E_SELFTEST, "%s has not passed: there are no readings", part_name[p]);
++    for (int i = 0; i < ST_STEPS; i++)
++        if (st_steps[i].kind != ST_BASE && outcome[i] == S_SKIPPED)
++            return err(E_SELFTEST, "step %d was skipped: nothing was stored", i);
++        else if (selftest_unexplained(i))
++            return err(E_SELFTEST, "step %d failed without an explanation: nothing was stored", i);
++    if (bad && !force)
++        return err(E_SELFTEST, "%d failures: nothing was stored; FORCE stores anyway", bad);
+     if (!store_begin(REF_SET, REF_NAME))
+         return false;
+     store_kind(K_BLOB);
+diff --git a/firmware/src/selftest.h b/firmware/src/selftest.h
+index a595508..8014d51 100644
+--- a/firmware/src/selftest.h
++++ b/firmware/src/selftest.h
+@@ -20,11 +20,12 @@ extern const char *const part_name[N_PART];
+ 
+ void selftest_init(void);
+ /* Runs it: about 3 s, and an estimated half a second of arithmetic (twice that against learned readings). Whatever was connected is
+- * disconnected meanwhile and put back; the source is off afterwards, always.
+- * Returns the number of throws and parts that failed. */
++ * disconnected meanwhile and put back after a complete sweep; the source is off afterwards, always.
++ * Returns the number of failed or suspect throws, failed parts and unlocalized failures. */
+ int selftest_run(void);
+ bool selftest_learn(bool force);        /* run, and keep the readings to compare later runs with */
+ bool selftest_done(void);
++bool selftest_unexplained(int step);    /* the measurement failed but no throw explains it */
+ bool selftest_learned(void);            /* are there stored readings that fit this plan? */
+ int selftest_still(int sw);             /* R_FAIL: the last run found that the switch does not move at all; R_SUSPECT: it, or another */
+ 
+diff --git a/firmware/test/test_board.py b/firmware/test/test_board.py
+index fdc5034..d0a698c 100644
+--- a/firmware/test/test_board.py
++++ b/firmware/test/test_board.py
+@@ -833,6 +833,20 @@ def test_selftest_passes_over_a_jack_in_use(b):
+     b.side("advance 0.1")
+     assert b.ask("*TST?") == "0" and b.ask(":SELFtest:UNTESTED?") == "E4 JACK"
+     assert b.ask(":SELFtest:SUMMary?") == "PASS,179,0,0,1,28"
++    assert b.fails(":SELFtest:LEARn FORCE") == -330
++    assert b.ask(":SELFtest:REFerence?") == "COMPUTED"
++
++
++def test_selftest_loses_lock_after_the_source_check(b):
++    b.side("later 500 synth_dead 1")
++    assert b.ask("*TST?") != "0" and "SOURCE" in failures(b)
++    assert b.errors()[0][0] == HARDWARE
++    assert b.ask(":SELFtest:SUMMary?").startswith("FAIL,0,")
++    b.side("synth_dead 0")
++    b.side("later 500 synth_dead 1")
++    b.send(":SELFtest:LEARn")
++    assert [code for code, _ in b.errors()] == [HARDWARE, -330]
++    assert b.ask(":SELFtest:REFerence?") == "COMPUTED"
+ 
+ 
+ # ---- RF coming in where the source is to go -----------------------------------------------------------------------

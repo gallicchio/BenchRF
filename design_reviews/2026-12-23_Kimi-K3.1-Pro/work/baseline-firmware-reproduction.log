@@ -1,0 +1,42 @@
+{
+  "delayed_enable_dc_B6": {
+    "breaches": {},
+    "error_count": "0",
+    "plant": "dc B6 3.3",
+    "source_state": "ON",
+    "synth": {
+      "dbm": -4,
+      "hz": 1000000000.0,
+      "rail": 3.3
+    },
+    "trace_B6": "E6.RF4 P6.RF7 T4.RF3 M4.RF8 > SOURCE"
+  },
+  "delayed_enable_rf_B6": {
+    "breaches": {},
+    "error_count": "0",
+    "plant": "rf B6 10 2400",
+    "source_state": "ON",
+    "synth": {
+      "dbm": -4,
+      "hz": 1000000000.0,
+      "rail": 3.3
+    },
+    "trace_B6": "E6.RF4 P6.RF7 T4.RF3 M4.RF8 > SOURCE"
+  },
+  "selftest_dc_B4": {
+    "breaches": {},
+    "plant": "dc B4 0",
+    "reply": "0",
+    "source_dc_stimulus": 8,
+    "source_rf_stimulus": 0,
+    "untested": "E4 JACK"
+  },
+  "selftest_rf_live_B5": {
+    "breaches": {},
+    "plant": "rf B5 12 2400",
+    "reply": "0",
+    "source_dc_stimulus": 0,
+    "source_rf_stimulus": 8,
+    "untested": "E5 JACK"
+  }
+}

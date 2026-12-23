@@ -1,0 +1,187 @@
+..........................................................               [100%]
+58 passed, 65 deselected in 21.29s
+judge: 3398 verdicts are right; the delay scale is within 0.031 with the lines as drawn, within 0.030 rms with each off by up to 3 mm;
+       a switch that stays at the only throw in reach does not show (4 kinds)
+../work/big/candidate/target/benchrf.uf2: flash 135024 bytes of 2097152 (6.4 %), RAM 78448 of 532480 (14.7 %), the stack's 4096 among them
+B4=3.3V B5=+12dBm I1=0V, B3 rises midtest; *TST? 0
+untested E4 JACK,E5 JACK,M1 JACK PASS,177,0,0,3,28 []
+restore 4.957,DC {'trace': 'E3.RF5 P3.RF4 T2.RF6 > I2'}
+latched with RF on [('AUX1', 8), ('B1', 8), ('B2', 8), ('B3', 8), ('B6', 8), ('B7', 8), ('B8', 8), ('E4A', 8), ('E4B', 8), ('I2', 64), ('I3', 64)]
+B4 none
+B5 none
+I1 none
+AUX1 245 150.00 AUX1 M1.RF3 T1.RF4 P5.RF2 E5.RF2 E6.RF7 P6.RF7 T4.RF3 M4.RF8 > SOURCE
+E4A 26 150.00 E4A X4.RF2 T4.RF1 M4.RF8 > SOURCE
+
+no meter resource
+:ROUT 1,B2 []
+@rf B6 20 1000 {}
+:SOUR:PORT 6 []
+@trace B6 {'trace': 'E6.RF4 P6.RF7 T4.RF3 M4.RF8 > SOURCE'}
+:SOUR:STAT? OFF
+@state {'oe': True, 'synth': {'rail': 0.0, 'hz': 0.0, 'dbm': -99}, 'breaches': {'undefined': 0, 'direct': 0, 'held': 0, 'timing': 0, 'synth': 0, 'reference': 0, 'flash': 0}, 'att': [31.75, 31.75]}
+
+partner port
+:PORT 1 THRU []
+:ROUT 2,B2 []
+@rf I2 20 1000 {}
+:SOUR:PORT 1 []
+@trace I2 {'trace': 'T2.RF7 P2.RF4 E2.RF7 E1.RF2 P1.RF7 T4.RF8 M4.RF8 > SOURCE'}
+@trace B1 {'trace': 'E1.OFF > TERM'}
+:SOUR:STAT ON []
+:SOUR:STAT OFF []
+@trace I2 {'trace': 'T2.RF7 P2.RF4 E2.RF7 E1.RF2 P1.RF7 T4.RF8 M4.RF8 > SOURCE'}
+@advance 0.1 {}
+@state {'oe': True, 'synth': {'rail': 0.0, 'hz': 0.0, 'dbm': -99}, 'breaches': {'undefined': 0, 'direct': 0, 'held': 0, 'timing': 0, 'synth': 0, 'reference': 0, 'flash': 0}, 'att': [31.75, 31.75]}
+
+THRU
+:ROUT 2,B1,3,B2 []
+:PORT 1 THRU []
+@trace I2 {'trace': 'T2.RF8 X2.RF4 P1.RF4 E1.RF2 E2.RF7 P2.RF5 T3.RF7 > I3'}
+@trace B1 {'trace': 'E1.OFF > TERM'}
+
+I side
+@dc I3 -9 {}
+@advance 0.05 {}
+:MEAS:VOLT? I3 -8.930,DC
+:ROUT 3,B6 []
+@trace I3 {'trace': 'T3.RF3 P6.RF5 E6.RF4 > B6'}
+
+link reversal
+:LINK 1,2,10 []
+@dc B1 4 {}
+@advance 0.1 {}
+:MEAS:VOLT? B1 4.047,DC
+:LINK 2,1,0 []
+:LINK? B2,B1,0.00
+@trace B1 {'trace': 'E1.RF5 P1.RF7 T4.RF8 M4.RF2 ATT0.00 M1.RF7 T1.RF7 P2.RF2 E2.RF4 > B2'}
+
+readback
+:ROUT 2,B3 []
+@stuck_switch E3 0 {}
+:SYST:SWIT? P1 OFF,E1 OFF,P2 OFF,E2 OFF,P3 T2,E3 JACK,P4 OFF,E4 OFF,P5 OFF,E5 OFF,P6 OFF,E6 OFF,P7 OFF,E7 OFF,P8 OFF,E8 OFF,T1 OFF,X1 OFF,T2 P3,X2 OFF,T3 X,X3 LOAD,T4 OFF,X4 OFF,M1 OFF,M4 OFF
+@trace I2 {'trace': 'T2.RF6 P3.RF4 E3.OFF > COMMON'}
+
+reset with a chain fault
+:ROUT 2,B3 []
+@stuck_shift 1 3 0 {}
+*RST [(-240, '-240,"Hardware error; the shift registers do not read back: nothing was changed"')]
+:ROUT? NONE,B3,NONE,NONE,NONE,NONE
+@trace I2 {'trace': 'T2.RF6 P3.RF4 E3.RF5 > B3'}
+@state {'oe': True, 'synth': {'rail': 0.0, 'hz': 0.0, 'dbm': -99}, 'breaches': {'undefined': 0, 'direct': 0, 'held': 0, 'timing': 0, 'synth': 0, 'reference': 0, 'flash': 0}, 'att': [31.75, 31.75]}
+!:SYST:SWIT? -240
+@trace I2 {'trace': 'T2.OFF > COMMON'}
+
+loss of shift chain with source on
+:SOUR:STAT ON []
+:SOUR:PORT 1 []
+@stuck_shift 1 3 0 {}
+:ROUT 2,B2 [(-240, '-240,"Hardware error; the shift registers do not read back: nothing was changed"')]
+@trace B1 {'trace': 'E1.RF5 P1.RF7 T4.RF8 M4.RF8 > SOURCE'}
+:SOUR:STAT? ON
+@state {'oe': True, 'synth': {'rail': 3.3, 'hz': 1000000000.0, 'dbm': -4}, 'breaches': {'undefined': 0, 'direct': 0, 'held': 0, 'timing': 0, 'synth': 0, 'reference': 0, 'flash': 0}, 'att': [31.75, 31.75]}
+
+what is the meter reading?
+@rf B3 -8 1000 {}
+:MEAS:POW? 3,1GHz -10.24,UNCAL
+:PORT 3 SHORT []
+:MEAS:POW? 3,1GHz -45.17,UNDER
+:MET:PORT 3 []
+@trace B3 {'trace': 'E3.OFF > TERM'}
+:MET:POW? 1GHz -45.17,UNDER
+@rf B3 off {}
+@rf I2 -3 1000 {}
+:PORT 3 THRU []
+:ROUT 2,B4 []
+@trace B3 {'trace': 'E3.OFF > TERM'}
+@trace I2 {'trace': 'T2.RF5 P4.RF4 E4.RF7 E3.RF2 P3.RF2 T1.RF6 M1.RF1 > METER'}
+:MET:PORT? B3
+:MET:POW? 1GHz -8.84,UNCAL
+:MEAS:POW? 3,1GHz -8.84,UNCAL
+:SYST:ERR? 0,"No error"
+
+clear with a board-side standard
+:BOAR 2 SHORT []
+:SOUR:STAT ON []
+:SOUR:PORT 1 []
+:ROUT:CLE []
+:ROUT? NONE,NONE,NONE,NONE,NONE,NONE
+:SOUR:PORT? NONE
+:SOUR:STAT? ON
+:BOAR? 2 SHORT
+@trace B2 {'trace': 'E2.RF4 P2.RF3 > SHORT'}
+
+list with I2-B1 and SOURCE-B6, listening before accepting it
+0 4731.06 us B6 E6.OFF > TERM
+0 4744.48 us I2 T2.OFF > COMMON
+1 4950.31 us B6 E6.OFF > TERM
+1 4952.52 us I2 T2.RF8 X2.RF1 > 49.9
+2 65384.47 us B6 E6.OFF > TERM
+2 65387.55 us I2 T2.RF8 X2.OFF > COMMON
+3 65502.81 us B6 E6.OFF > TERM
+3 65504.86 us I2 T2.RF8 X2.RF4 P1.RF4 E1.RF5 > B1
+4 66224.28 us B6 E6.RF4 P6.RF2 T1.RF3 M1.RF1 > METER
+4 66226.39 us I2 T2.RF8 X2.RF4 P1.RF4 E1.RF5 > B1
+5 70168.29 us B6 E6.OFF > TERM
+5 70169.96 us I2 T2.RF8 X2.RF4 P1.RF4 E1.RF5 > B1
+6 70285.78 us B6 E6.RF4 P6.RF7 T4.RF3 M4.RF8 > SOURCE
+6 70287.42 us I2 T2.RF8 X2.RF4 P1.RF4 E1.RF5 > B1
+7 70451.84 us B6 E6.OFF > TERM
+7 70453.37 us I2 T2.RF8 X2.OFF > COMMON
+8 70568.38 us B6 E6.OFF > TERM
+8 70570.03 us I2 T2.RF8 X2.RF1 > 49.9
+9 71160.69 us B6 E6.OFF > TERM
+9 71162.07 us I2 T2.OFF > COMMON
+10 71281.48 us B6 E6.OFF > TERM
+10 71284.13 us I2 T2.RF6 P3.RF4 E3.RF5 > B3
+before 10 NONE,B3,NONE,NONE,NONE,NONE NONE,B1,NONE,NONE,NONE,NONE,SOURCE B6
+11 72469.98 us B6 E6.OFF > TERM
+11 72471.58 us I2 T2.OFF > COMMON
+12 72587.47 us B6 E6.RF4 P6.RF2 T1.RF3 M1.RF1 > METER
+12 72589.17 us I2 T2.RF8 X2.RF4 P1.RF4 E1.RF5 > B1
+13 76545.01 us B6 E6.OFF > TERM
+13 76546.32 us I2 T2.OFF > COMMON
+14 76661.48 us B6 E6.OFF > TERM
+14 76663.04 us I2 T2.RF6 P3.RF4 E3.RF5 > B3
+errors [(104, '104,"RF on the port; about 6 dBm comes in at port 6; FORCE connects the source anyway"'), (103, '103,"List stopped; at step 1"')]
+after 14 NONE,B3,NONE,NONE,NONE,NONE trig_out 0
+
+lock lost after presence test
+:SELF:REF? COMPUTED
+@later 500 synth_dead 1 {}
+*TST? 1
+:SELF:SUMM? FAIL,0,0,0,180,28
+:SELF:FAIL? SOURCE
+:SELF:REF? COMPUTED
+:SYST:ERR? -240,"Hardware error; the source: it does not lock"
+@synth_dead 0 {}
+*TST? 0
+:SELF:SUMM? PASS,180,0,0,0,28
+
+lock lost after presence test
+:SELF:REF? COMPUTED
+@later 500 synth_dead 1 {}
+:SELF:LEAR [(-240, '-240,"Hardware error; the source: it does not lock"'), (-330, '-330,"Self-test failed; SOURCE has not passed: there are no readings"')]
+:SELF:SUMM? FAIL,0,0,0,180,28
+:SELF:FAIL? SOURCE
+:SELF:REF? COMPUTED
+:SYST:ERR? 0,"No error"
+@synth_dead 0 {}
+*TST? 0
+:SELF:SUMM? PASS,180,0,0,0,28
+step 64 910 MHz: -9967 -> -19967 mdB, S_FAIL=0
+
+through path 64 1 FAIL,180,0,0,0,28 STEP 64 []
+step 65 910 MHz: -10057 -> -20057 mdB, S_FAIL=1
+
+through path 65 2 FAIL,178,0,2,0,28 P3 T1?,T1 P3? []
+step 64 910 MHz: -9967 -> -17467 mdB, S_FAIL=1
+step 65 910 MHz: -10057 -> -17557 mdB, S_FAIL=1
+step 66 910 MHz: -9171 -> -16671 mdB, S_FAIL=1
+step 67 910 MHz: -9826 -> -17326 mdB, S_FAIL=1
+step 68 910 MHz: -10059 -> -17559 mdB, S_FAIL=1
+step 69 910 MHz: -9826 -> -17326 mdB, S_FAIL=1
+step 70 910 MHz: -10371 -> -17871 mdB, S_FAIL=1
+step 71 910 MHz: -11193 -> -18693 mdB, S_FAIL=1
+
+through path all 1 FAIL,164,1,0,15,28 M1 METER []

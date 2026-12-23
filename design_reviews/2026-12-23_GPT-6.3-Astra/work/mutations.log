@@ -1,0 +1,78 @@
+GND via removed at -46.760001 17.3
+GND via removed at 32.2 46.0
+
+TEST control
+path_walk.py exit 1
+  U71 Q0 is P1_V2, not P1's V1
+  U71 Q1 is P1_V1, not P1's V2
+  docs/PATHS.md: 2 faults
+pin_audit.py exit 1
+  == 1. power pins by voltage, as built: 525 rows, 0 FAIL ==
+  == 2. pair polarity, as built: 194 rows, 2 FAIL ==
+  FAIL U71 Q0 to U41 V1             from U71.15   reaches RN41.3(3_3), U41.10(V2_10)  [want U41 ^V1_9$; not reached]
+  FAIL U71 Q1 to U41 V2             from U71.1    reaches RN41.4(4_4), U41.9(V1_9)  [want U41 ^V2_10$; not reached]
+  == 2b. pair coverage and polarity, as built: 3 rows, 0 FAIL ==
+  == 3. rails joined, as built: 0 rows, 0 FAIL ==
+  == 4. diodes across rails, as built: 0 rows, 0 FAIL ==
+straps_check.py exit 0
+  straps: 144 resistors, capacitors and ties looked at, 0 faults
+pcb_check.py exit 1
+      2  error    parity net_conflict
+      2  error    shorting_items
+      2  error    solder_mask_bridge
+      2  error    unconnected unconnected_items
+  DRC: 8 errors, 0 warnings, 2 unconnected
+
+TEST diode
+path_walk.py exit 0
+  every path as it should be
+  docs/PATHS.md: 0 faults
+pin_audit.py exit 0
+  == 1. power pins by voltage, as built: 525 rows, 0 FAIL ==
+  == 2. pair polarity, as built: 194 rows, 0 FAIL ==
+  == 2b. pair coverage and polarity, as built: 3 rows, 0 FAIL ==
+  == 3. rails joined, as built: 0 rows, 0 FAIL ==
+  == 4. diodes across rails, as built: 0 rows, 0 FAIL ==
+straps_check.py exit 1
+    FAULT D100.1 is on VBUS, not VLED (the LEDs behind their diode)
+    FAULT D100.2 is on VLED, not VBUS (the LEDs behind their diode)
+  straps: 144 resistors, capacitors and ties looked at, 2 faults
+pcb_check.py exit 1
+      2  error    parity net_conflict
+  DRC: 2 errors, 0 warnings, 0 unconnected
+
+TEST via-shunt
+path_walk.py exit 0
+  every path as it should be
+  docs/PATHS.md: 0 faults
+cascade.py exit 0
+  lines as laid: 106 nets, 2508 mm; ground under each at least 93 %; second nearest ground via at most 3.0 mm away; 70 RF vias with 2 to 5 ground vias within 1.15 mm
+pcb_check.py exit 0
+  DRC: 0 errors, 0 warnings, 0 unconnected
+
+TEST via-transition
+path_walk.py exit 0
+  every path as it should be
+  docs/PATHS.md: 0 faults
+cascade.py exit 1
+  lines as laid: 106 nets, 2508 mm; ground under each at least 93 %; second nearest ground via at most 3.0 mm away; 70 RF vias with 1 to 5 ground vias within 1.15 mm
+    FINDING T2_P7: a via with 1 ground vias within 1.15 mm
+pcb_check.py exit 0
+  DRC: 0 errors, 0 warnings, 0 unconnected
+
+TEST load
+path_walk.py exit 1
+  E1: standards are ['100 ohm (R511)', 'line THRU12', 'SHORT', 'open', 'line BP1', 'open', '24.9 ohm (R513)', '100 ohm (R512)']
+  E1 RF1: the firmware has LOAD there, the board 100 ohm (R511)
+  docs/PATHS.md: 2 faults
+pin_audit.py exit 0
+  == 1. power pins by voltage, as built: 525 rows, 0 FAIL ==
+  == 2. pair polarity, as built: 194 rows, 0 FAIL ==
+  == 2b. pair coverage and polarity, as built: 3 rows, 0 FAIL ==
+  == 3. rails joined, as built: 0 rows, 0 FAIL ==
+  == 4. diodes across rails, as built: 0 rows, 0 FAIL ==
+straps_check.py exit 0
+  straps: 144 resistors, capacitors and ties looked at, 0 faults
+code_value_check R511 100R 0.1% C2073524 ([], [])
+pcb_check.py exit 0
+  DRC: 0 errors, 0 warnings, 0 unconnected
