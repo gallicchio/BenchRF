@@ -14,12 +14,20 @@ otherwise. |S11| is seen from the jack.
    | as laid | 0.032 | 0.056 | 0.085 | 0.116 | 0.147 | 16.7 dB |
    | as laid, finer mesh | 0.030 | 0.053 | 0.081 | 0.111 | 0.141 | 17.0 dB |
    | **In1 strip to 0.55 mm** | 0.019 | 0.027 | 0.032 | 0.030 | 0.022 | **29.9 dB** |
+   | In1 strip to 0.55 mm, finer mesh | 0.024 | 0.033 | 0.038 | 0.038 | 0.034 | 28.3 dB |
    | In1 strip to 0.75 mm | 0.040 | 0.057 | 0.070 | 0.081 | 0.099 | 20.1 dB |
    | void 2.4 mm wide (3.0 as laid) | 0.019 | 0.040 | 0.066 | 0.094 | 0.122 | 18.3 dB |
    | void 2.0 mm wide | 0.047 | 0.075 | 0.105 | 0.136 | 0.166 | 15.6 dB |
    | voids in In1 and In2 only | 0.028 | 0.051 | 0.079 | 0.109 | 0.140 | 17.1 dB |
    | void in In1 only | 0.062 | 0.097 | 0.134 | 0.173 | 0.212 | 13.5 dB |
    | pad 1.8 mm wide (1.5 as laid) | 0.029 | 0.053 | 0.084 | 0.116 | 0.149 | 16.5 dB |
+
+   On the real B3, from the jack to the E switch's pin with the capacitor, tap, diode and the 10 k of item 2, |S11| at the edge:
+
+   | | 2 GHz | 3 GHz | 4 GHz | 5 GHz | 6 GHz | worst to 6 GHz | loss at 6 GHz |
+   |---|---|---|---|---|---|---|---|
+   | without the strip | 0.005 | 0.064 | 0.148 | 0.205 | 0.213 | 13.4 dB | 0.36 dB |
+   | with it | 0.042 | 0.080 | 0.099 | 0.089 | 0.049 | 20.0 dB | 0.16 dB |
 
    Why sim/launch said 0.075 (its model run again: 0.079): on its mesh the 0.32 mm line comes out at 53 to 55 ohm, and that mismatch takes away part of the launch's. With such a
    line and its laminate this model gives 0.121 and the same shape over frequency, a dip near 3 GHz. Not the cause: mesh, laminate constants (0.144), the ground vias' width (0.149 in
@@ -38,6 +46,10 @@ otherwise. |S11| is seen from the jack.
 
    Place: pad 1 (0402) 2.9 mm from the jack's axis, the part pointing away from the port's switches; In1 open from 0.32 mm inside to 0.70 mm outside the line's middle,
    0.9 mm wide. Solved at B3 only. An 0201 at the same place gives 12.5 dB at 6 GHz: no better, so the 0402 is the choice.
+
+3. **Side by side at a P switch** (col3, port 3): the throws T1_P3 and T2_P3 (RF2 and RF4, 4 mm of parallel lines 1.4 mm apart) couple -52 / -43 / -37 dB at 1 / 3 / 6 GHz;
+   T3_P3 and T4_P3 -58 / -49 / -45 dB; the common line EP3 and the LOAD's pad next to it -48 / -39 / -33 dB. Pads into their lines reflect -24 to -32 dB at 6 GHz. The
+   switch itself isolates less than most of these at 6 GHz (`switch.json`, from its data sheet), so this is for the chain to weigh.
 
 ## The method
 
