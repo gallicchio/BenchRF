@@ -169,6 +169,11 @@ def test_link(b):
     assert b.ask(":LINK:ATT?") == "3.50" and b.state()["att"] == [3.5, 0]
     b.do(":ROUTe 2,B1,3,B2")                        # the two in the middle are free meanwhile
     assert b.fails(":ROUTe 1,B3") == CONFLICT and b.fails(":ROUTe 4,B3") == CONFLICT
+    for line, words in ((":ROUTe 1,B3", "I1 and the link both need trunk 1"), (":MEASure:POWer? 5,1GHz", "the link and the meter both need trunk 1"),
+                        (":ROUTe 3,B5", "I3 and the link both need port 5")):
+        b.send(line)                                # the words name both, and not the one that is not there as the one that is
+        said = b.errors()
+        assert len(said) == 1 and words in said[0][1], (line, said)
     assert b.fails(":LINK 3,3,10") == CONFLICT and b.fails(":LINK 3,4,63.75") == RANGE and b.fails(":LINK 3,4,1.1") == ILLEGAL
     b.do(":LINK:CLEar")
     assert b.state()["att"] == [31.75, 31.75] and b.ask(":LINK?") == "NONE"

@@ -56,12 +56,13 @@ static void claim(claims *c, int sw, int rf, const char *who)
     c->sw[sw] = (uint8_t)rf;
 }
 
-/* The trunk is one user's alone, even if a second one asks for the same throws. */
+/* The trunk is one user's alone, even if a second one asks for the same throws. The claims are made in the order of setup_compile(), not
+ * in the order in which the user asked: so the words name the two and do not say which was there first. */
 static void claim_trunk(claims *c, int trunk, const char *who, int mode)
 {
     int t = sw_T[trunk], m = sw_M[trunk];
     if (c->ok && c->by[t])
-        c->ok = conflict("trunk %d is used by %s: %s needs it", trunk, c->by[t], who);
+        c->ok = conflict("%s and %s both need trunk %d", c->by[t], who, trunk);
     if (m != SW_NONE)
         claim(c, m, throw_for(m, mode), who);
 }
@@ -70,7 +71,7 @@ static void claim_port(claims *c, int trunk, int port, const char *who)
 {
     const trunk_path *p = &trunk_to_port[trunk][port];
     if (c->ok && c->by[sw_P[port]])
-        c->ok = conflict("port %d is used by %s: %s needs it", port, c->by[sw_P[port]], who);
+        c->ok = conflict("%s and %s both need port %d", c->by[sw_P[port]], who, port);
     for (int k = 0; k < p->n; k++)
         claim(c, p->at[k].sw, p->at[k].rf, who);
 }
