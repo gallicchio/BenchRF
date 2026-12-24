@@ -26,7 +26,7 @@ STEPS = [
     ("schematic", "hardware/*.kicad_sch: its netlist must equal the circuit's, KiCad's rule check must be clean, no text may overlap",
      [[PY, "gen/draw.py"]]),
     ("board", "hardware/BenchRF.kicad_pcb, placed and routed, with its 3D bodies: every net must be routed",
-     [[PY, "gen/models3d.py"], [PY, "gen/board.py", "--planned"], [PY, "tools/pcb_check.py", "--planned"], [PY, "gen/board.py"]]),
+     [[PY, "gen/footprints.py"], [PY, "gen/models3d.py"], [PY, "gen/board.py", "--planned"], [PY, "tools/pcb_check.py", "--planned"], [PY, "gen/board.py"]]),
     ("checks", "the built board: design rules and parity; the RF plan; every path and control line against the firmware's tables; every pin "
      "against its data sheet; loss, match, isolation and ground from the copper",
      [[PY, "tools/pcb_check.py"], [EM, "tools/rfplan_check.py"], [PY, "tools/path_walk.py"], [PY, "tools/pin_audit/pin_audit.py", "tools/pin_audit/BenchRF.py"], [PY, "tools/straps_check.py"],

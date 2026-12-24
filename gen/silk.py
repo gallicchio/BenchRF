@@ -404,6 +404,17 @@ def labels(S, fps, B):
         S.label_any(name, spots, h=h, stroke=0.26 if h > 1.3 else 0.2)
         S.label_any(name, [(x - 5.1 + dx, Y(d), a) for d in (3.0, 4.0, 5.0) for dx in (0, 0.4, -0.4) for a in ((0,) if len(name) < 3 else (90,))],
                     h=h, stroke=0.26 if h > 1.3 else 0.2, bottom=True)
+    for name in CI.LED_ORDER:                           # and once more, small, at each jack's LED: it stands east of its jack, which
+        if name == "STATUS":                            # is beside the next jack's name, and a light is read with the name nearest to it
+            continue
+        north = name[0] == "B"
+        x = (RP.PORT_X[int(name[1:])] if north else RP.SOUTH_X[name]) + 5.2
+        Y = (lambda d: d) if north else (lambda d: H - d)
+        spots = [(x + dx, Y(d)) for d in (4.35, 4.45, 4.25, 4.6, 4.8, 5.0) for dx in (0, 0.3, 0.6, 0.9, -0.3, 1.2, -0.6)]
+        n = len(S.problems)
+        if S.label_any(name, spots, h=1.0, stroke=0.15) is None:
+            del S.problems[n:]
+            S.label_any(name, spots, h=0.9, w=0.8, stroke=0.15)
     for ref, name in (("J41", "TRIG IN"), ("J42", "TRIG OUT")):
         x, y, _ = PL.P[ref]
         S.label_any(name, [(x + 3.9 + e, y + s * (4.4 + d)) for d in (0, 0.3, 0.6, 0.9) for s in (-1, 1) for e in (0, 0.5, 1.0)], h=1.0)

@@ -94,11 +94,13 @@ def tslp2():
 def sma():
     f = FP("SMA_EndLaunch_Amphenol_132322", "SMA end-launch jack, Amphenol RF 132322 (LCSC C42394535), 1.57 mm board, the "
            "maker's layout; the launch (voids, taper, vias) is the board's: gen/launch_geom.py", (-2.2, -4.4), (4.0, 4.4))
-    f.pad("1", -LG.PAD_LEN / 2, 0.0, LG.PAD_LEN, LG.PAD_W)
+    # No paste: the jack clamps the edge and goes on with an iron after the oven. Paste would leave a dome of solder on each land,
+    # and the slot is 1.73 mm for a board of up to 1.70.
+    f.pad("1", -LG.PAD_LEN / 2, 0.0, LG.PAD_LEN, LG.PAD_W, '"F.Cu" "F.Mask"')
     gx = -(LG.GPAD_X0 + LG.GPAD_LEN / 2)
     for side in "FB":
         for sy in (-1, 1):
-            f.pad("2", gx, sy * LG.PITCH, LG.GPAD_LEN, LG.GPAD_W, '"%s.Cu" "%s.Paste" "%s.Mask"' % (side, side, side))
+            f.pad("2", gx, sy * LG.PITCH, LG.GPAD_LEN, LG.GPAD_W, '"%s.Cu" "%s.Mask"' % (side, side))
     h = LG.FLANGE / 2
     f.rect(0.0, -h, LG.BODY_LEN, h, "F.Fab", 0.1)
     f.rect(-LG.PIN_LEN, -LG.PIN_D / 2, 0.0, LG.PIN_D / 2, "F.Fab", 0.05)
