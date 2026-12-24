@@ -17,7 +17,7 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
   now corrected; no person has.
   About one chance in eight that something needs a wire or a new board before it works at all (judgement).
 - **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
-  charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 222,000 (3,279 holes). Read it off the cart.
+  charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 236,000 (3,496 holes). Read it off the cart.
 - **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
 - **Stock is enough for 5** (2026-12-23): 269 PE42482 free where 5 boards take 130, 337 jacks where they take 120. 11 boards would empty it.
 
