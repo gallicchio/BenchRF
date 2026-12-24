@@ -146,6 +146,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **That ground also has vias of its own, on each side of each line** (`sides` in `gen/copper.py`, before the router and after; limit in `tools/ground_check.py`, 4 mm). The field solves
   showed why: the strip between two lines to B8 had no via for 19 mm and rang at 4.1 GHz, the one to B1 for 14 mm at 5.55 GHz, each with 12 to 15 % of the power lost. 18 places were like that,
   and two checks had passed them, because they counted a via across the line. T4_X4 and T1_X1 moved by 0.2 mm to make room.
+  Solved again on the final copper (58cd335): both resonances are gone, the neighbours at -31 dB or lower to 6 GHz, and I2 loses 3 % of its power at 6 GHz where it lost 10.
 - **The firmware runs on an emulated RP2354A wired from the board's netlist** (`firmware/emu/`): the real `benchrf.elf`, not a build for the PC. It found faults that the simulated board could not.
 - **SPICE of every circuit** is in `sim/spice/`, **3D field solves of the board's own windows** in `sim/field/`; each has a `NOTES.md` with what it found and what it leaves out.
 
