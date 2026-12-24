@@ -616,3 +616,29 @@ to change; these solve each window as it is laid instead of by its twin.
 
 Commits `973155a` (board), `bed1e1b` (order), `af1d059` (review), `6eaa2f2` (firmware); `de6f965` in `~/pcbs/ai-pcb-design`. Nothing is pushed.
 
+## Prompt 26 (2026-12-24, 07:10, while the field solves of Prompt 22 ran)
+
+> In ai-pcb-design, add a rule to avoid the "stopped its own script with pkill -f and a pattern" problem, which comes up with Claude agents all the time.
+
+## Response 26 2026-12-24 07:10 - 07:21 Claude Fable 5.2
+
+**The rule is in, as the first rule of its topic and on the repository's start page, and with it a hook that enforces it.** Commit `b527e57` in
+`~/pcbs/ai-pcb-design`, not pushed.
+
+A rule against this had been there since 2026-11-04, and I had sharpened it this morning. It did not work, so I counted: of the 3,738 shell commands of this
+session and its 19 sub-agents, 32 stopped processes by a pattern, in 6 of the 20 transcripts, the main session's among them. 18 of the 32 named a script by
+a relative path or by its interpreter, which another session could have been running too. Text that has to be remembered is not enough for this one.
+
+- **The rule** (`guide/agent-ops/jobs-and-sessions.md`, and a line in `AGENTS.md`): never `pkill`, `killall`, `kill $(pgrep ...)` or `pgrep ... | xargs kill`. Stop
+  only what you started, by the handle you took: the task's id, a PID file, a tool's own stop command. If the handle is lost, look in one command and stop the
+  number in the next. A sentence to paste into every sub-agent's brief. Two older rules about `pkill` are folded into it.
+- **The hook** (`tools/claude_hooks/no_kill_by_pattern.py`): Claude Code runs it before every shell command. It refuses those commands and tells the agent what
+  to do instead; it passes `kill 12345`, `kill "$(cat run.pid)"`, `kill -0` and `pkill -P PID`. Hooks from the settings file also run inside sub-agents, which
+  read no guide.
+- **Tested:** its own 93 cases; all of this session's commands read through it, each refusal and each kill that passed looked at by hand; and a throwaway
+  session of Claude Code 2.1.358 with the hook switched on for it alone: its `pkill` was refused, and so was its sub-agent's. It is a check, not a fence: a
+  kill inside a script file passes.
+
+**It is not switched on.** That takes three lines in `~/.claude/settings.json`, which holds for every session of yours on this machine at once, the twenty that
+are running included. That is your decision.
+
