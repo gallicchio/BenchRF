@@ -70,6 +70,9 @@ def audit(B):
         rf = [t for t in tr if abs(t[6] - stack.LINE_W) < 1e-3]
         L = sum(math.hypot(t[4] - t[2], t[5] - t[3]) for t in rf)
         board_len[net] = L
+        thin = sum(math.hypot(t[4] - t[2], t[5] - t[3]) for t in tr if abs(t[6] - stack.LINE_W) >= 1e-3)
+        if thin > 0.5:
+            bad.append("%s: %.1f mm of thin track hangs on the line" % (net, thin))
         if abs(L - want) > 0.05:
             bad.append("%s: %.2f mm on the board, %.2f in the plan" % (net, L, want))
         least_cover, most_gap, far = 1.0, 0.0, 0.0

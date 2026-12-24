@@ -245,6 +245,10 @@ def tap_copper(R, fps, c):
             n = "8" + ref[1:].zfill(2)
             for r, num in (("R%s2" % n, 1), ("R%s3" % n, 2), ("C%s1" % n, 1), ("C%s1" % n, 2)):
                 R.via(c.parts[r].net[str(num)], *pad_at(fps, r, num), size=VIA)
+            # The divider's first pad to the capacitor's, straight across: 0.4 mm. Left to the router it went 1.5 mm round by the launch's pad,
+            # a stub that resonates a little above 8 GHz (sim/field/NOTES.md)
+            a, xj = pad_at(fps, "R%s1" % n, 1), (RP.PORT_X[int(name[1:])] if name[0] == "B" else RP.SOUTH_X[name])
+            R.track(c.parts["R%s1" % n].net["1"], F, *((xj + math.copysign(d, a[0] - xj), a[1]) for d in (0.6, 0.2)), 0.15)
             if name in CI.BLEED:                        # 10 k from the line to ground, laid as sim/field solved it: In1 open under its first pad,
                 r, px = "R%s4" % n, RP.PORT_X[int(name[1:])]            # nothing on In2 there, the ground via in the outer half of the other pad
                 e, (x0, y0, x1, y1) = LG.bleed(int(name[1:]))
