@@ -59,13 +59,13 @@ static bool set_step(int n)
         return err(E_LIST_STOPPED, "at step %d", n);
     }
     at = n;
-    uint32_t came = hal_trigger_edges() - before;   /* before TRIG OUT has said that it is time: too soon, and no step of its own */
-    edges += came;
-    if (list_source == LIST_TRIGGER)
-        missed += came;
     hal_put(PIN_TRIG_OUT, true);                    /* the switches have settled: whoever measures may start */
     hal_delay_us(10);
     hal_put(PIN_TRIG_OUT, false);
+    uint32_t came = hal_trigger_edges() - before;   /* too soon, and no step of its own. With the pulse: should that come back at TRIG IN, no list runs away */
+    edges += came;
+    if (list_source == LIST_TRIGGER)
+        missed += came;
     return true;
 }
 

@@ -35,7 +35,7 @@ static const char help[] =
     "rf_rail_dead 0|1 | rf_rail_gap | rf_rail_rise US1 US2 (as a gap, and the ADCs answer that late) | unlock 0|1 (the source's loop) | flicker US (its lock pin changes this often; 0: no)\\n"
     "pair NAME THROW NAME THROW DB|off (two throws that lose this when closed together)\\n"
     "met (which jacks have been connected to what, at any latch since clear)\\n"
-    "advance SECONDS | later MS COMMAND | trigger N | trigger_at_latch N | button port|state 0|1 | over DBM (times the meter above it) | clear";
+    "advance SECONDS | later MS COMMAND | trigger N | trigger_at_latch N | trigger_loop 0|1 (TRIG OUT at TRIG IN) | button port|state 0|1 | over DBM (times the meter above it) | clear";
 
 /* ---- hal.h's last few */
 
@@ -248,6 +248,8 @@ static bool side(char *line)
         return false;
     } else if (!strcmp(v[0], "trigger") && n == 2) {
         S.trig_in += atoi(v[1]);
+    } else if (!strcmp(v[0], "trigger_loop") && n == 2) {
+        S.trig_loop = x != 0;
     } else if (!strcmp(v[0], "trigger_at_latch") && n == 2) {
         S.trig_at_latch = atoi(v[1]);
     } else if (!strcmp(v[0], "button") && n == 3) {

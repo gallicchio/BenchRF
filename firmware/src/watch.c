@@ -64,12 +64,13 @@ static void look(int jack)
     int is = moved(jack, &level);
     if (is)                                         /* a second look, for one bad conversion */
         is = moved(jack, &level);
-    if (is < 0) {
-        if (!rf_rail())
-            setup_verify();                         /* which says so, and lets everything go */
-        else if (!blind[jack])
-            err(E_HARDWARE, "the ADC does not answer: the DC at %s is not watched", jack_name[jack]);
+    if (is < 0) {                                   /* the supply first, and what a gap in it has left: after one the ADCs are the last to answer */
+        bool said = blind[jack];
         blind[jack] = true;
+        if ((!said || !rf_rail()) && !setup_verify())
+            return;                                 /* which has said so, and has let everything go */
+        if (!said)
+            err(E_HARDWARE, "the ADC does not answer: the DC at %s is not watched", jack_name[jack]);
         return;
     }
     blind[jack] = false;

@@ -45,6 +45,7 @@ typedef struct {
     bool rail_dead, synth_dead;
     bool rf_rail_dead;              /* 3V3_RF: both ADCs, the thermometer, the shift registers, the switches, the attenuators */
     double adc_late_us[2];          /* planted: the RF side's supply rises: the ADCs answer that much later than the thermometer */
+    bool trig_loop;                 /* planted: TRIG OUT comes back at TRIG IN */
     int trig_at_latch;              /* planted: so many triggers come with the next latch edge that changes a switch */
     bool unlock;                    /* planted: the loop has lost its lock, and the VCO runs on somewhere */
     double flicker_us;              /* planted: LD changes its level this often */

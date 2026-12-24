@@ -38,24 +38,32 @@ static void pattern(const uint8_t set[N_SWITCH], uint8_t out[N_CHAIN])
         out[c] = (uint8_t)(switch_code[set[chain_switch[c][0]]] | switch_code[set[chain_switch[c][1]]] << 4);
 }
 
-/* Shift, check, latch, check. If it fails, *latched tells whether the switches have it. */
-static bool send(const uint8_t set[N_SWITCH], bool *latched)
+/* Shift, check, latch, check. If it fails, *lose tells whether the switches have it, or anything else that is not what they had: then all has to go off. */
+static bool send(const uint8_t set[N_SWITCH], bool *lose)
 {
-    uint8_t p[N_CHAIN];
-    bool same = false;
+    uint8_t p[N_CHAIN], old[N_CHAIN];
+    bool same = false, ours = true;
     pattern(set, p);
-    *latched = false;
+    pattern(now, old);
+    *lose = false;
     for (int go = 0; go < 2 && !same; go++) {       /* a second try, for a glitch: a broken line fails again */
-        shift(p, NULL);
+        bool was = shift(p, go || fault ? NULL : old);
+        ours = ours && was;
         same = shift(p, p);
     }
     if (!same)
         return false;
+    /* The chain is sound, and what came out of it first was not what had been put in: the supply has been away. The switches are anywhere, and the DC that was
+     * read just now was read without a reference. This pass has wiped out the only trace of it */
+    if (!ours) {
+        *lose = true;
+        return false;
+    }
     hal_tick();
     hal_put(PIN_SR_LATCH, true);
     hal_tick();
     hal_put(PIN_SR_LATCH, false);
-    *latched = true;
+    *lose = true;
     return shift(p, p);                             /* what was latched was the second pass: this reads that one back */
 }
 
@@ -93,13 +101,13 @@ static bool unchanged(void)
 bool switches_init(void)
 {
     static const uint8_t off[N_SWITCH];
-    bool latched;
+    bool lose;
     switches_off();
     if (!rf_rail())
         return no_rail();
     hal_pin_out(PIN_SR_OE_N, true);
     hal_pin_in(PIN_SR_RD, PULL_DOWN);            /* nothing drives it while 3V3_RF is missing */
-    if (!send(off, &latched))
+    if (!send(off, &lose))
         return lost();
     memset(now, 0, sizeof now);
     fault = false;
@@ -110,7 +118,7 @@ bool switches_init(void)
 bool switches_set(const uint8_t want[N_SWITCH])
 {
     uint8_t mid[N_SWITCH];
-    bool latched, moved = false;
+    bool lose, moved = false;
     if (!fault && !rf_rail())
         return no_rail();
     if (fault && !switches_init())
@@ -120,15 +128,15 @@ bool switches_set(const uint8_t want[N_SWITCH])
     for (int s = 0; s < N_SWITCH; s++)
         mid[s] = want[s] == now[s] ? now[s] : 0;
     if (memcmp(mid, now, sizeof now)) {
-        if (!send(mid, &latched))
-            return latched ? lost() : unchanged();
+        if (!send(mid, &lose))
+            return lose ? lost() : unchanged();
         moved = true;
         memcpy(now, mid, sizeof now);
         hal_delay_us(SWITCH_SETTLE_US);
     }
     if (memcmp(want, now, sizeof now)) {
-        if (!send(want, &latched))                  /* half way there is no way back that could be trusted: all off */
-            return latched || moved ? lost() : unchanged();
+        if (!send(want, &lose))                     /* half way there is no way back that could be trusted: all off */
+            return lose || moved ? lost() : unchanged();
         memcpy(now, want, sizeof now);
         hal_delay_us(SWITCH_SETTLE_US);
     }

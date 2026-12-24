@@ -58,8 +58,6 @@ bool meter_read(double hz, float *dbm, int *range)
     int port = setup_now()->meter;
     if (!port)
         return err(E_CONFLICT, "the meter is at no port");
-    if (!setup_no_gap())
-        return false;
     double was = meter_hz;
     meter_hz = hz;                                  /* the limit is looked at with what is known of the signal */
     hal_delay_us(SETTLE_US);
@@ -71,6 +69,8 @@ bool meter_read(double hz, float *dbm, int *range)
         return false;                               /* the guard has said why */
     if (!there)
         return err(E_HARDWARE, "the meter's ADC does not answer");
+    if (!setup_no_gap())                            /* after the guard, which must not wait for it */
+        return false;
     *dbm = detector_dbm(v, hz, range) + port_loss_db(port, hz) + meter_correction[port];
     return true;
 }

@@ -301,11 +301,12 @@ def test_the_meter_is_left_with_a_broken_chain(b):
     assert b.state()["over_us_max"] < 5000
 
 
-@pytest.mark.parametrize("ms", [0.2 + 0.15 * k for k in range(24)])
-def test_a_visit_of_the_meter_that_cannot_end_turns_everything_off(b, ms):
-    """The chain breaks at one moment after another of a visit that takes some 2 ms, or after it."""
+@pytest.mark.parametrize("ms,bit", [(0.2 + 0.15 * k, "1 3 0") for k in range(24)] + [(0.2 + 0.4 * k, "0 0 1") for k in range(9)])
+def test_a_visit_of_the_meter_that_cannot_end_turns_everything_off(b, ms, bit):
+    """The chain breaks at one moment after another of a visit that takes some 2 ms, or after it. The second bit sticks where the visit has it anyway:
+    nothing shows until the visit is to end."""
     b.do(":ROUTe 2,B3")
-    b.side("later %g stuck_shift 1 3 0" % ms)
+    b.side("later %g stuck_shift %s" % (ms, bit))
     b.send(":MEASure:POWer? 5,1GHz")
     time.sleep(0.05)
     b.send("*OPC?")

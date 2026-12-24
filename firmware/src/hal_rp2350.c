@@ -75,10 +75,10 @@ bool hal_get(unsigned pin)
 {
     if (!(while_read >> pin & 1))
         return gpio_get(pin);
-    gpio_set_input_enabled(pin, true);
+    hw_set_bits(&pads_bank0_hw->io[pin], PADS_BANK0_GPIO0_IE_BITS);     /* and not by a call: this is done for every bit of the shift registers */
     busy_wait_at_least_cycles(8);               /* the pad, and the two stages that bring it to the clock */
     bool level = gpio_get(pin);
-    gpio_set_input_enabled(pin, false);
+    hw_clear_bits(&pads_bank0_hw->io[pin], PADS_BANK0_GPIO0_IE_BITS);
     return level;
 }
 

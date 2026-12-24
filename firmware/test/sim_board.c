@@ -376,6 +376,7 @@ static void edge(unsigned pin)
         break;
     case PIN_TRIG_OUT:
         S.trig_out += up;
+        S.trig_in += up && S.trig_loop;
         break;
     }
     edge_at[pin] = skew_ns;
