@@ -17,7 +17,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 
 ROOT = FM.ROOT
 LG_STRIP = 0.55
-PCB = os.environ.get("EM_BOARD") or os.path.join(ROOT, "build", "field", "board", "BenchRF_abfc10d.kicad_pcb")
+PCB = os.environ.get("EM_BOARD") or os.path.join(ROOT, "build", "field", "board", "BenchRF_58cd335.kicad_pcb")
 CHIPS = ["U1%d" % k for k in range(1, 5)] + ["U2%d" % k for k in range(1, 5)] + ["U31", "U34"] + ["U4%d" % k for k in range(1, 9)] + [
     "U5%d" % k for k in range(1, 9)] + ["U61", "U62"]
 SHORTS_OPENS = ["U2%d" % k for k in range(1, 5)] + ["U4%d" % k for k in range(1, 9)] + ["U5%d" % k for k in range(1, 9)]

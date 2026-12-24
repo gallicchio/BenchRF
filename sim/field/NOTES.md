@@ -78,6 +78,10 @@ and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and wha
    The first had not died out when the solve ended (its power balance is off by up to 2 % beside the dip), so its depth is a rough figure; with the laminate's loss the dip is
    wider and shallower. The three places are free of copper on abfc10d by a search of the board file; DRC was not run with them.
 
+   The mirror strip, between X1_P1 and X2_P1 (routes I1-B1 and I2-B1), has 14 mm between two vias and rings at 5.55 GHz (`pairX1_P1`): 0.9 dB, about 15 % of the power, -18.5 dB
+   into the neighbour. Both cases: a strip held at both ends rings at about 78 GHz / (mm between the vias). So 8 mm between vias, or an open end of 4 mm, is near 10 GHz (scaled
+   from these two, not solved). `gen/copper.py` lays vias by that rule after abfc10d.
+
 7. **I2 from jack to switch pin loses 10 % of its power at 6 GHz and 24 % at 7.1 GHz where B3 loses 3 % at 6 GHz.** The cause is the sliver of top ground on the west side of IP2,
    x about -8.7, y 57 to 62: with it taken out of the window the loss is 3 % at 6 GHz and 5 % at 7.1. That is no cure, the match goes from 22.1 to 19.0 dB. It costs about 0.3 dB
    at 6 GHz, so it stays as it is. Room for a via: only at the sliver's end, (-8.85, 57.0).
@@ -88,6 +92,26 @@ and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and wha
    (`islandI3`): 1.7 % of the power lost at 6 GHz, no resonance below 8 GHz. A search for ground far from a via (by way along the copper) finds such places, but only a solve tells
    which of them matter: this one does not, those of items 6 and 7, on the line's own layer and beside it, do.
 
+10. **The link's copper is clean** (window `link`, of abfc10d; its copper differs on 58cd335 up to 0.3 mm from the line, so it is solved again there; the attenuators' pads driven, their insides not in it). Reflection of a pad with its line at 1 / 3 / 6 GHz: -37 / -27 /
+   -20 dB at A1's input, -35 / -26 / -21 dB between the two, -38 / -28 / -20 dB at A2's output; 0.1 dB lost at most, power that leaves by the ports 0.985 to 1.000 to 6 GHz. Past one
+   attenuator over the board -65 dB, past both -84 dB at 6 GHz: with 31.5 dB set in one the leak is 33 dB below the signal, with 63 dB in both 21 dB below, at most 0.8 dB
+   of error at the last step at 6 GHz (from the copper alone; the chip's own is in its data sheet).
+
+11. **The final board, commit 58cd335, has the cures of items 6 and 7, solved again:** ground vias along both sides of every RF line (`gen/copper.py`, sides()).
+
+   | | abfc10d | 58cd335 |
+   |---|---|---|
+   | X4_P8 (I4-B8), loss at 4.1 GHz | 0.62 dB, 12 % lost | 0.07 dB, no resonance to 8 GHz |
+   | X4_P8 to X3_P8, worst to 6 GHz | -22 dB at 4.1 GHz | -31 dB, at 6 GHz, no peak |
+   | X1_P1 (I1-B1), loss at 5.5 to 5.6 GHz | 0.8 to 0.9 dB, 15 % lost | 0.06 dB, no resonance to 8 GHz |
+   | X1_P1 to X2_P1, worst to 6 GHz | -18.5 dB at 5.5 GHz | -33 dB, at 6 GHz, no peak |
+   | X1_P1's own match, worst to 6 GHz | 18.6 dB | 30.3 dB |
+   | I2 jack to pin, power lost at 6.0 / 7.1 GHz | 10 / 24 % | 3.4 / 5.5 % |
+   | I2 jack to pin, loss at 6 GHz | 0.47 dB | 0.18 dB |
+   | I2 jack to pin, match, worst to 6 GHz | 22.1 dB | 20.9 dB |
+
+   The windows' losses carry the ports' error (below): the two pairs lose 0.06 and 0.03 dB at 6 GHz by the mean of both directions. Copper and laminate loss are not in these.
+
 ## The method
 
 - A plain line of the board (0.32 mm, gap 0.25 mm): 49.8 ohm against 50.6 of the 2D solution, whatever the step, once copper edges stand a sixth of a step outside a
@@ -96,4 +120,37 @@ and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and wha
 - The launch, |S11| at 6 GHz: 0.147 with the usual step (0.09 and 0.15 mm), 0.141 with 0.07 and 0.10; with the strip 0.022 and 0.034. So a jack's |S11| is good to about
   0.01. Side walls 8 mm out in place of 5 change nothing in the third decimal, to 8 GHz (two runs: v / i at the jack differs by 0.02 %).
 - The coax comes out at 48.3 ohm on this mesh. S11 "at the edge" is stepped back along that coax to the board's edge and then put against 50 ohm.
+- A port's level is good to about 0.07 dB at 6 GHz: X4_P8 gives -0.13 dB one way and +0.01 dB the other, and a passive line has the same both ways. Loss below 0.1 dB is not
+  to be read from one direction.
 - Power that leaves a window by its ports: 0.998 to 1.002 of what goes in on a line, 0.97 to 1.00 at a jack (the rest is radiated).
+
+## The windows' boxes
+
+`windows.rects()` has them all; these are the ones solved or in the queue. A window that holds only F.Cu and In1 stops at In1 as a floor: what is below it does not matter to it.
+`run.py` finds a window's old result by a hash of all the copper in it, so any change in the box, on those layers, asks for a new solve.
+
+| window | x0, y0, x1, y1 (mm) | layers |
+|---|---|---|
+| pairX4_P8 | 49.7, 28.6, 55.3, 48.4 | all six |
+| pairX1_P1 | -55.3, 28.6, -49.7, 48.4 | all six |
+| boardB3 | -26.6, 0, -17, 14.65 | all six |
+| boardI2 | -12.2, 52.2, -2.6, 74 | all six |
+| link | -7.7, 54.8, 7.7, 61.6 | all six |
+| vco | 61.5, 37, 71.5, 50.6 | F.Cu In1.Cu |
+| meter | -37.5, 54.3, -19.6, 61.4 | F.Cu In1.Cu |
+| X3S | 28.5, 47.2, 45.2, 60 | all six |
+| X2 | -45.2, 49.2, -33.1, 60 | all six |
+| col1 | -54.6, 11.66, -43.4, 26 | F.Cu In1.Cu |
+| col3 | -26.6, 11.66, -15.4, 26 | F.Cu In1.Cu |
+| col8 | 43.4, 11.66, 54.6, 26 | F.Cu In1.Cu |
+| T1M1 | -29.7, 47.3, -14.4, 62.3 | all six |
+| T2 | -14.9, 47.3, -0.45, 57.4 | all six |
+| X1 | -59.5, 46.2, -44.6, 60.1 | all six |
+| jackB3 | -26, 0, -16, 12.6 | all six |
+| jackS11 | -26, 61.2, -16, 74 | all six |
+| jackS12 | -12, 63.3, -2, 74 | all six |
+| jackS21 | -82, 63.3, -72, 74 | all six |
+| jackS31 | -40, 63.3, -30, 74 | all six |
+| via1_T1_P7 | -19.1, 44.2, -14.5, 48.5 | all six |
+| via2_T1_P7 | 28.5, 44.2, 33.1, 48.5 | all six |
+| wholeT2_P4 | -13.4, 22.2, -7.6, 51.2 | all six |
