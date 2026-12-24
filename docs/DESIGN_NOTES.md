@@ -25,6 +25,8 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
   leaks between them passes no switch. The first order had two such lines side by side for 35 mm; now it is 7.8 mm at most, with their
   vias counted. No length changed.
 - **A ground via stands in every cell of the bus.** Solved with 3 vias between two lines and with 24: 7 dB less far-end coupling.
+- **The ground beside a line has vias of its own at most 8 mm apart, on each side.** Solved: a strip between two lines resonates at about 78 GHz divided by the mm between its vias
+  (4.1 GHz with 19 mm, 5.55 with 14; `sim/field/NOTES.md`). Scaled from those two, 8 mm puts it near 10 GHz.
 - **The jack:** end-launch, its pad over holes in all four inner planes, a 0.25 mm taper, and a strip of In1's ground 0.25 mm wide left across the hole at
   the board's edge: 28 dB return loss or better to 6 GHz (*solved*, `sim/field/NOTES.md`). The planes reach the jack's flange only through its legs, about
   0.35 nH; the strip's 0.1 pF answers it. Without it 17 dB. It helps up to about 9 GHz and does harm above (12 dB at 10 GHz

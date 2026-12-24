@@ -236,7 +236,7 @@ def build():
         else:
             y1, xv = 56.3, X_X[i] - s * 5.0
             xa = a[0] + s * 2.2
-            yb = YX + 4.0                               # past the inner extras switch, south of its paddle's vias
+            yb = YX + 4.2                               # past the inner extras switch, south of its paddle's vias; 1.3 mm from SRC_A, a ground via between
             xq = X_X[2 if i == 1 else 3] - s * 7.2
             line("T%d_X%d" % (i, i), (F, [a, (a[0], a[1] + 0.95), (xa, a[1] + 0.95), (xa, y1)]),
                  (B, [(xa, y1), (xq, y1), (xq + s * (yb - y1), yb), (xv - s * (yb - c[1]), yb), (xv, c[1])]),

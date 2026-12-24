@@ -9,6 +9,8 @@
 4. Beside every 50 ohm line ground stands at the solved gap on both sides; no stretch longer than BARE without it.
 5. At every RF jack the strip of In1 at the board's edge is there and as wide as it was solved (LG.STRIP_TO), the other inner planes open:
    a strip under the zone's least width is left out of the fill without a word.
+6. That ground hangs on vias of its own: from any place beside a line, on each side, one within OWN along the copper that stands there. A via across
+   the line does not count: such a strip rang at 4.1 GHz with 19 mm between its vias (sim/field/NOTES.md).
 From the reviews of 2026-12-23 (Astra 24, 26, 35, 36; Kimi LAY-01, LAY-02).
 """
 import collections
@@ -32,6 +34,7 @@ import stack                                                            # noqa: 
 AREA, SINGLE = 1.0, 30                                  # mm2; how many pieces may hang on one via (no room for a second)
 REACH = {"R": 0.35, "C": 0.35, "D": 0.60}               # mm from the ground pad's middle to its via's: in the pad, or beside a diode's
 BARE = 3.0                                              # mm: a sixteenth of a wave at 6 GHz is 1.8, an eighth 3.5
+OWN = 4.0                                               # mm: 8 between two vias are half a wave at 9.7 GHz
 SHUNTS = ("R631", "R633", "R641", "R643", "C632", "C642", "R659")       # gen/copper.py: the detectors' and the source's
 
 
@@ -106,6 +109,34 @@ def strips(B):
                     yield "%s: %s has ground from %s mm at the edge, %s wanted" % (name, l, got, want)
 
 
+def own_vias(B, far=6.5):
+    """[(mm to the nearest ground via on the ground's own copper, at most `far`, net, layer, place)]: the worst place on each side of each RF line."""
+    vias = [Point(v[0], v[1]) for v in B.items["vias"] if v[4] == "GND"] + [Point(p[7]) for p in B.items["pads"] if p[2] == "GND" and p[5]]
+    vt, worst = STRtree(vias), {}
+    for lay in ("F.Cu", "B.Cu"):
+        ps = [q for (L, n, g) in B.items["fills"] if L == lay and n == "GND" for q in getattr(g, "geoms", [g])]
+        pt = STRtree(ps)
+        for (l, net, xa, ya, xb, yb, w) in B.items["tracks"]:
+            L = math.hypot(xb - xa, yb - ya)
+            if l != lay or net == "GND" or abs(w - stack.LINE_W) > 1e-3 or L < 0.3:
+                continue
+            ux, uy = (xb - xa) / L, (yb - ya) / L
+            for s in (-1, 1):
+                d = s * (w / 2 + stack.LINE_GAP + 0.08)
+                for k in range(int(L) + 1):
+                    a = min(L, 0.5 + k)
+                    p = Point(xa + ux * a - d * uy, ya + uy * a + d * ux)
+                    on = next((ps[i] for i in pt.query(p) if ps[i].contains(p)), None)
+                    if on is None:
+                        continue
+                    here = on.intersection(p.buffer(far, 8))
+                    here = next((g for g in getattr(here, "geoms", [here]) if g.contains(p)), here)
+                    m = min([vias[i].distance(p) for i in vt.query(p.buffer(far)) if here.distance(vias[i]) < 0.24] + [far])
+                    if m > worst.get((net, lay, s), (0,))[0]:
+                        worst[(net, lay, s)] = (m, net, lay, [round(p.x, 1), round(p.y, 1)])
+    return sorted(worst.values(), reverse=True)
+
+
 def main(argv):
     B = board_geom.Board(argv[0] if argv else os.path.join(ROOT, "hardware", "BenchRF.kicad_pcb"))
     bad = []
@@ -133,6 +164,9 @@ def main(argv):
     print("beside the lines: the longest stretches with no ground at the gap on one side: %s"
           % ("; ".join("%s %.1f mm %s at %s" % (net, m, lay, at) for m, net, lay, at in worst[:6]) or "none"))
     bad += ["%s: %.1f mm with no ground beside it, %s, at %s" % (net, m, lay, at) for m, net, lay, at in worst if m > BARE]
+    own = own_vias(B)
+    print("the ground beside the lines is farthest from a via of its own: %s" % "; ".join("%s %.1f mm %s at %s" % (n, m, l, at) for m, n, l, at in own[:5]))
+    bad += ["%s: the ground beside it has no via of its own within %.1f mm, %s, at %s" % (n, m, l, at) for m, n, l, at in own if m > OWN]
     odd = list(strips(B))
     print("launches: %d faults at the mouths of %d jacks" % (len(odd), len(RP.PORT_X) + len(RP.SOUTH_X)))
     bad += odd

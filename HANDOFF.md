@@ -135,7 +135,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 5. **Reviewers from outside:** GPT-6.3-Astra (53 findings) and Kimi (19) have read the board; each finding has its answer in
    [`design_reviews/README.md`](design_reviews/README.md). Grok waits for January 1 (Prompt 15). A run costs money: only when he says so. No person has reviewed the board.
 
-### Changed on 2026-12-23, in the afternoon (Prompts 11 to 22)
+### Changed on 2026-12-23, in the afternoon and evening (Prompts 11 to 24)
 
 - **Circuit, from the reviews and from SPICE:** every DC tap is buffered (U96 to U98), the USB inlet has a diode and a resistor against ringing and back-current, 330 ohm in
   the slow lines to the attenuators and switches, 22 pF at the trigger input, and 10 k to ground on the switches' side of each board jack's capacitor, so that no route floats between two capacitors.
@@ -143,6 +143,9 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **The DC taps' joints to their lines are fixed copper** (`tap_copper` in `gen/copper.py`): the router had gone 1.5 mm round and cost 10 dB of match at 6 GHz. `sim/aslaid/cascade.py` fails on
   thin track on an RF net.
 - **Ground beside every RF line:** `tools/ground_check.py` wants the top pour whole on both sides; the router pays five times for a step next to a line.
+- **That ground also has vias of its own, on each side of each line** (`sides` in `gen/copper.py`, before the router and after; limit in `tools/ground_check.py`, 4 mm). The field solves
+  showed why: the strip between two lines to B8 had no via for 19 mm and rang at 4.1 GHz, the one to B1 for 14 mm at 5.55 GHz, each with 12 to 15 % of the power lost. 18 places were like that,
+  and two checks had passed them, because they counted a via across the line. T4_X4 and T1_X1 moved by 0.2 mm to make room.
 - **The firmware runs on an emulated RP2354A wired from the board's netlist** (`firmware/emu/`): the real `benchrf.elf`, not a build for the PC. It found faults that the simulated board could not.
 - **SPICE of every circuit** is in `sim/spice/`, **3D field solves of the board's own windows** in `sim/field/`; each has a `NOTES.md` with what it found and what it leaves out.
 

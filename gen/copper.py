@@ -39,6 +39,7 @@ LOGIC_BOX = (-99.0, 1.0, -73.4, 57.0)                   # and the controller's
 
 TEXTS = silk.reserved()                                 # the largest labels' places on the top
 COUNT = {}
+OPENINGS = []                                           # what In1 has open under the jacks' parts: no via's copper in it
 
 
 def bump(k, n=1):
@@ -132,6 +133,7 @@ def launches(R, board):
             y0, y1 = sorted((Y(d0), Y(d1)))
             rule_area(board, ["In1.Cu"], [(x + x0, y0), (x + x1, y0), (x + x1, y1), (x + x0, y1)], name="group " + name)
             R.keepout(x + x0 - m, y0 - m, x + x1 + m, y1 + m, [IN2], via=True)
+            OPENINGS.append((x + x0, y0, x + x1, y1))
     for ref in ("J41", "J42"):
         jx, jy, _ = PL.P[ref]
         ground_pads(R, [(jx + d, jy + s * LG.PITCH) for s in (-1, 1) for d in LG.GND_VIAS_X])
@@ -396,6 +398,8 @@ def try_via(R, x, y, what="stitch"):
         return False
     if any(R.g.keep[L][k] for L in range(GR.NL)):
         return False
+    if any(math.hypot(max(a - x, 0, x - c), max(b - y, 0, y - d)) < VIA[0] / 2 + 0.02 for a, b, c, d in OPENINGS):
+        return False
     b = LOGIC_BOX                                       # the controller's copper has shapes that only the grid knows
     if b[0] < x < b[2] and b[1] < y < b[3] and (R.g.novia[k] or any(R.g.g[(L, "via")][k] for L in range(GR.NL))):
         return False
@@ -505,6 +509,86 @@ def fences(R):
                             if try_via(R, x, y, what="fence"):
                                 placed.append((x, y))
                                 break
+
+
+def in_the_way(R, L, x, y):
+    """Whether another net's copper keeps the ground off (x, y) on layer L."""
+    for it in R.tiles.get((int(x // 2), int(y // 2)), ()):
+        if it.net == "GND" or L not in it.cells:
+            continue
+        s = it.shape
+        if s[0] == "disc":
+            d = math.hypot(x - s[1], y - s[2]) - s[3]
+        elif s[0] == "seg":
+            dx, dy = s[3] - s[1], s[4] - s[2]
+            t = min(1.0, max(0.0, ((x - s[1]) * dx + (y - s[2]) * dy) / max(dx * dx + dy * dy, 1e-12)))
+            d = math.hypot(x - s[1] - t * dx, y - s[2] - t * dy) - s[5]
+        else:
+            ca, sa = math.cos(math.radians(s[5])), math.sin(math.radians(s[5]))
+            ux, uy = (x - s[1]) * ca + (y - s[2]) * sa, -(x - s[1]) * sa + (y - s[2]) * ca
+            d = math.hypot(max(0.0, abs(ux) - s[3]), max(0.0, abs(uy) - s[4]))
+        if d < it.clear - 0.02:
+            return True
+    return False
+
+
+CORNERS = ("T4_P5",)                                    # lines whose corner stands among a switch's control tracks
+
+
+def corners(R, room=0.85):
+    """No signal's via within `room` of the short diagonals of these lines: two, one on each side, took 14 % of the plane that the line's field stands on."""
+    for ln in RP.LINES:
+        if ln.net not in CORNERS:
+            continue
+        for _, pts in ln.segs:
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                L = math.hypot(x1 - x0, y1 - y0)
+                if L > 1.2 or abs(x1 - x0) < 0.1 or abs(y1 - y0) < 0.1:
+                    continue
+                for n in range(9):
+                    for k in R.g._disc(x0 + (x1 - x0) * n / 8, y0 + (y1 - y0) * n / 8, room):
+                        R.g.novia[k] = 1
+
+
+def sides(R, limit):
+    """The ground beside an RF line hangs on vias of its own: from every place along a line, on each side, one within `limit` that the copper there leads to.
+    A via across the line does nothing for it. A strip between two lines with 19 mm between its vias rang at 4.1 GHz (half a wave), took 12 % of the
+    power and coupled the lines at -22 dB; with vias each 4 mm nothing was left of it (sim/field/NOTES.md). 8 mm between two vias is half a wave at 9.7 GHz."""
+    G = {}
+    for it in R.items:
+        if it.net == "GND" and it.plane and it.shape:
+            G.setdefault((int(it.shape[1] // 4), int(it.shape[2] // 4)), []).append((it.shape[1], it.shape[2]))
+    seen = lambda L, ax, ay, bx, by: not any(                                                                # noqa: E731
+        in_the_way(R, L, ax + (bx - ax) * k / n, ay + (by - ay) * k / n) for n in (max(1, int(math.hypot(bx - ax, by - ay) / 0.15)),) for k in range(n))
+    bare, off = 0, stack.LINE_W / 2 + stack.LINE_GAP + 0.08
+    for ln in RP.LINES:
+        for layer, pts in ln.segs:
+            L = F if layer == "F.Cu" else BK
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                D = math.hypot(x1 - x0, y1 - y0)
+                if D < 0.3:
+                    continue
+                ux, uy, m = (x1 - x0) / D, (y1 - y0) / D, max(1, round(D))
+                for s in (-1, 1):
+                    at = lambda t, o: (x0 + ux * t - uy * s * o, y0 + uy * t + ux * s * o)                   # noqa: E731,B023
+                    for k in range(m):
+                        t = D * (k + 0.5) / m
+                        px, py = at(t, off)
+                        if in_the_way(R, L, px, py):
+                            continue                    # no ground here: a neighbour's line or a pad
+                        i, j = int(px // 4), int(py // 4)
+                        near = sorted((math.hypot(a - px, b - py), a, b) for u in (i - 1, i, i + 1) for v in (j - 1, j, j + 1) for a, b in G.get((u, v), ()))
+                        if any(d <= limit and seen(L, px, py, a, b) for d, a, b in near):
+                            continue
+                        for dt, o in sorted(((dt, o) for dt in (0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5) for o in (0, 0.06, 0.12, 0.2, 0.3, 0.45, 0.6, 0.8, 1.1)),
+                                            key=lambda q: abs(q[0]) + 2 * q[1]):
+                            x, y = at(t + dt, FENCE_OFF + o)
+                            if math.hypot(x - px, y - py) <= limit and seen(L, px, py, x, y) and try_via(R, x, y, what="sides"):
+                                G.setdefault((int(x // 4), int(y // 4)), []).append((x, y))
+                                break
+                        else:
+                            bare += 1
+    print("beside the lines: %d mm with no ground via of their own within %.1f mm" % (bare, limit), flush=True)
 
 
 def sparse(R, limit=3.2):
@@ -928,6 +1012,8 @@ def lay(board, fps, c, args):
     with lifted(R):
         via_rings(R)
         bus_vias(R)
+        sides(R, 4.0)                                   # before the tracks take the room
+    corners(R)
     local, rest = plan(R, c)
     if "--planned" not in args:
         for n in local:
@@ -946,6 +1032,7 @@ def lay(board, fps, c, args):
         print("routed: %d tracks, %d vias, %.0f s" % (R.n_tracks, R.n_vias, time.time() - t0))
     with lifted(R):
         fences(R)
+        sides(R, 3.0)
         sparse(R)
         stitch(R)
     print("ground vias: %s; all vias %d; %.0f s" % (COUNT, R.n_vias, time.time() - t0))
