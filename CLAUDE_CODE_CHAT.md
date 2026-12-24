@@ -573,3 +573,7 @@ I checked that board's filled planes: both antenna jacks have the same geometry 
 ## Response 24 2026-12-23 19:22 - 19:25 Claude Opus 5.6
 
 Both sessions have your answer, word for word. BenchPower goes first and tells the radar boards' session when its run has ended, so two never run at once. $40.73 of the $50 are left; at about $9 a review the two leave about $22. Each session was told to run one, and BenchPower to stop and tell you if its run passes $15. Grok still waits for January 1.
+
+## Prompt 25 (2026-12-24, 04:19, while the last field solves of Prompt 22 ran; Response 22 follows when they end)
+
+> I'm switching you to Fable to do a high level review of the whole concept and parts selection and a second top to bottom design review. Let's be very sure that this will work on the first try.
