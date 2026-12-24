@@ -54,7 +54,7 @@ def line(net, corner, rs=None, c=CI, fall=False):
         d.copper(mcu)
         if rs is not None:
             d.done.add(r)
-            d.add("R%s %s %s %g" % (r, d.pin(r, 1), d.pin(r, 2), rs))
+            d.add("R%s %s %s %g" % (r, d.pin(r, 1), d.pin(r, 2), max(rs, 0.1)))      # ngspice makes 0 a milliohm, and rounding a current of 0.7 mA
         else:
             d.part(r)
     if net == "SR_OE_N":
