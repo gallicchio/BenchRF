@@ -251,7 +251,7 @@ class Net:
         self.S, self.names, self.notes, self.conn, ends = [], [], {}, [], {}
         rects = W.rects()
         for name in rects:
-            if name == "vco" or name.startswith(("board", "whole")):
+            if name == "vco" or name.startswith(("board", "whole", "island", "pair")):
                 continue
             w, S, note = loaded(name, only_ideal)
             if note:

@@ -124,6 +124,17 @@ def with_bridge(B, V, jack):
     return N, V
 
 
+def with_vias(B, places):
+    """What if: ground vias (0.45 mm on 0.25) at these places; on every layer the ground round them is as it was, the via's own pad is added."""
+    N = copy.copy(B)
+    N.items = {k: list(v) for k, v in B.items.items()}
+    a = next(v for v in B.items["vias"] if v[4] == "GND" and abs(v[2] - 0.45) < 1e-6 and abs(v[3] - 0.25) < 1e-6)
+    for x, y in places:
+        N.items["vias"].append((x, y) + tuple(a[2:]))
+        N.items["fills"] = [(l, n, g.difference(Point(x, y).buffer(0.4)) if n != "GND" and g.distance(Point(x, y)) < 0.4 else g) for l, n, g in N.items["fills"]]
+    return N
+
+
 def ports_in(B, rect, coax=None, floor=None, leave=()):
     """{n: spec} of all the ports in a rectangle, chips' pads first: those are driven."""
     r = box(*rect)
@@ -188,6 +199,11 @@ def rects():
     out["boardB3"], out["boardB4"] = (r[3], dict(coax="J3", whole=True)), (r[4], dict(coax="J4", whole=True))
     out["boardB3+bridge"] = (r[3], dict(coax="J3", whole=True, bridge="J3"))
     out["boardI2"] = ((-7 - 5.2, 52.2, -7 + 4.4, RP.H), dict(coax="J12", whole=True))
+    # instrument 3's jack with the whole island of In2 ground that lies under its capacitor; ground vias added in the island
+    out["islandI3"] = ((-5.0, 63.3, 13.0, RP.H), dict(coax="J13", whole=True))
+    # two of the bus's lines with 20 mm of top ground between them that has no via for 9 mm
+    out["pairX4_P8"] = ((49.7, 28.6, 55.3, 48.4), dict(own="X4_P8", floor=None))
+    out["pairX1_P1"] = ((-55.3, 28.6, -49.7, 48.4), dict(own="X1_P1", floor=None))
     # one line from switch to switch in a single piece, to prove that windows joined by plain line come to the same
     out["wholeT2_P4"] = ((-13.4, 22.2, -7.6, 51.2), dict(own="T2_P4", floor=None))
     if "0f6db4b" in PCB:                                                # what if, on the board before the 10 k and the strip
@@ -213,6 +229,18 @@ def window(name, pcb=PCB, **over):
         w.drive = [1]
         return w
     B, V = board(pcb)
+    if name.count("+bare"):                                             # boardI2+bare-8.95,56.9,-8.45,62.4: no top ground in this box
+        name, q = name.split("+bare")
+        B = copy.copy(B)
+        q = box(*(float(v) for v in q.split(",")))
+        B.items = dict(B.items, fills=[(l, n, g.difference(q) if l == "F.Cu" and n == "GND" and g.intersects(q) else g) for l, n, g in B.items["fills"]])
+        full = name + "+bare"
+    elif name.count("+via"):                                              # islandI3+via7.9,68.5+via5.4,67.5
+        name, *at = name.split("+via")
+        B = with_vias(B, [tuple(float(q) for q in a.split(",")) for a in at])
+        full = name + "+vias"
+    else:
+        full = name
     rect, kw = rects()[name]
     kw = dict(kw, **over)
     if "add" in kw:
@@ -238,7 +266,7 @@ def window(name, pcb=PCB, **over):
         ports = {k + 1: s for k, s in enumerate(sorted(ports.values(), key=lambda s: s[1] != own))}
     while True:
         try:
-            w = FM.Window(B, name, rect, ports, parts=V, **kw)
+            w = FM.Window(B, full, rect, ports, parts=V, **kw)
             break
         except ValueError as e:                                         # a neighbour's bend or via is at the edge: its copper stays, without a port
             bad = [n for n, s in ports.items() if own and s[1] != own and (s[1] in str(e).split() or "port %d's" % n in str(e))]

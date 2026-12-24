@@ -67,6 +67,27 @@ and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and wha
    0.13 pF too much, the line past the diode, over In1's opening, about 0.10 pF too little; they undo each other for the most part, and to trim one alone would make it worse. The
    bare launch's share is 0.02 to 0.03. The jack's own maker allows VSWR 1.3, 17.7 dB, and the switch behind it reflects more than the 22.5 dB (its data sheet: 12 to 26 dB at 6 GHz, by throw).
 
+6. **Two lines with a strip of top ground between them, X3_P8 and X4_P8 (routes I3-B8 and I4-B8), ring at 4.1 GHz; three ground vias in the strip end it.** On abfc10d the
+   strip at x 52.5 has no ground via from y 28.9 to about 48: held at its ends, it is half a wave long at 4.1 GHz and a whole one at 8.2. Window `pairX4_P8`, X4_P8 driven:
+
+   | | loss at 4.1 GHz | power that comes out at no port, 4.1 GHz | to X3_P8, 4.1 GHz (near, far end) |
+   |---|---|---|---|
+   | as laid | 0.62 dB, a dip 0.2 GHz wide | about 12 % | -22 / -23 dB |
+   | 0.45 mm vias at (52.50, 35.05), (52.50, 39.35), (52.50, 43.35) | 0.01 dB | none | -53 / -37 dB |
+
+   The first had not died out when the solve ended (its power balance is off by up to 2 % beside the dip), so its depth is a rough figure; with the laminate's loss the dip is
+   wider and shallower. The three places are free of copper on abfc10d by a search of the board file; DRC was not run with them.
+
+7. **I2 from jack to switch pin loses 10 % of its power at 6 GHz and 24 % at 7.1 GHz where B3 loses 3 % at 6 GHz.** The cause is the sliver of top ground on the west side of IP2,
+   x about -8.7, y 57 to 62: with it taken out of the window the loss is 3 % at 6 GHz and 5 % at 7.1. That is no cure, the match goes from 22.1 to 19.0 dB. It costs about 0.3 dB
+   at 6 GHz, so it stays as it is. Room for a via: only at the sliver's end, (-8.85, 57.0).
+
+8. **Match from jack to switch pin on abfc10d, worst to 6 GHz: B3 22.2 dB, I2 22.1 dB.** Jack to line alone: I1 22.6, I2 20.0, I3 25.1 dB.
+
+9. **Not a fault: the islands of In2 ground under I2's and I3's capacitors,** held by vias at one end only. I3's, 16 mm long with its vias 10 mm from the jack, was solved whole
+   (`islandI3`): 1.7 % of the power lost at 6 GHz, no resonance below 8 GHz. A search for ground far from a via (by way along the copper) finds such places, but only a solve tells
+   which of them matter: this one does not, those of items 6 and 7, on the line's own layer and beside it, do.
+
 ## The method
 
 - A plain line of the board (0.32 mm, gap 0.25 mm): 49.8 ohm against 50.6 of the 2D solution, whatever the step, once copper edges stand a sixth of a step outside a
