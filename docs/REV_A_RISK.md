@@ -7,9 +7,9 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 
 | Assembled | Landed, US$ (est.) | A board | What it gives |
 |---|---|---|---|
-| 2 | 1,130 | 565 | one to characterize, one to use; chained, 16 ports |
-| **3** | **1,480** | **493** | **24 ports: AMOD-N in one cabling instead of three. Or 16 and a spare** |
-| 5 | 2,050 | 410 | two benches |
+| 2 | 1,155 | 577 | one to characterize, one to use; chained, 16 ports |
+| **3** | **1,508** | **503** | **24 ports: AMOD-N in one cabling instead of three. Or 16 and a spare** |
+| 5 | 2,086 | 417 | two benches |
 
 - **Why not 2:** your test was "sure we'll get back a useful thing, even if it's not optimal". The likely ways to miss leave a useful board
   (the table below), and the third costs about $350.
@@ -17,9 +17,9 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
   now corrected; no person has.
   About one chance in eight that something needs a wire or a new board before it works at all (judgement).
 - **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
-  charge: JLCPCB adds one above 150,000 holes a square metre, and this board has about 200,000. Read it off the cart.
+  charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 222,000 (3,279 holes). Read it off the cart.
 - **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
-- **Stock is enough for 5** (2026-12-23): 281 PE42482 free where 5 boards take 130, 337 jacks where they take 120. 11 boards would empty it.
+- **Stock is enough for 5** (2026-12-23): 269 PE42482 free where 5 boards take 130, 337 jacks where they take 120. 11 boards would empty it.
 
 ## If it falls short
 

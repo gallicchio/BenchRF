@@ -42,7 +42,8 @@ GERBER_LAYERS = ("F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.Silksc
 NOT_PARTS = ("TP", "H")                        # bare pads and holes: nothing to place
 # JLCPCB publishes no land pattern for these: what was compared instead, by a person or in a review
 READ_BY_HAND = {"C42394535": "the jack: gen/launch_geom.py's land is Amphenol's own drawing, 132322",
-                "C49655028": "a 0402 resistor on the same land as every other one"}
+                "C49655028": "a 0402 resistor on the same land as every other one",
+                "C2079459": "ERJ2RK, a 0402 resistor of 1.00 x 0.50 mm (its data sheet, 2026-12-23) on the same land as every other one"}
 HAND = {}                                      # JLCPCB fits everything, the 24 edge jacks too
 
 
@@ -310,9 +311,9 @@ def asked(value):
 
 
 def stated(desc, unit):
-    """The same out of JLCPCB's description: '4.7kΩ', '10nF'."""
-    m = re.search("([\\d.]+)\\s*([kM]?)Ω" if unit == "ohm" else "([\\d.]+)\\s*([pnuµ])F\\b", desc)
-    return m and float(m.group(1)) * {"": 1.0, "k": 1e3, "M": 1e6, "p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6}[m.group(2)]
+    """The same out of JLCPCB's description: '4.7kΩ', '470mΩ', '10nF'."""
+    m = re.search("([\\d.]+)\\s*([kMm]?)Ω" if unit == "ohm" else "([\\d.]+)\\s*([pnuµ])F\\b", desc)
+    return m and float(m.group(1)) * {"": 1.0, "m": 1e-3, "k": 1e3, "M": 1e6, "p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6}[m.group(2)]
 
 
 def volts_on(ref, C):

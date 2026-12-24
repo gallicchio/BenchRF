@@ -555,3 +555,13 @@ reports as skipped, and with instrument 1 in use a transmitting board is connect
 > As of now, github says that I've used 18,149 / 20,000 AI credits. OpenRouter reports $9 total spend.
 >
 > When all reviews are done, and you've fixed all of the legitimate issues that were brought up, I want you to do two things: Really write and debug all gateware and firmware through accurate simulation. At this stage, it's more important to me that it reveals problems with the design, schematic, and PCB than anything else. Second, go through and do SPICE and 3D field simulations of all of the connections between components and SMA inputs and outputs. Do this at the next level of detail than you did already. Feel free to divide up the cores on bell, but nice your processes and try to keep at least one core free.
+
+## Prompt 23 (2026-12-23, 16:53, while the work of Prompt 22 went on)
+
+> If CostasLink-FMC probably has the same fault, write something about it in it's files so that when an agent starts there, it'll know to fix this.
+
+## Response 23 2026-12-23 16:53 - 16:58 Claude Opus 5.6
+
+Written, and committed there locally as `4ff4c9e` (not pushed). The first section of `~/pcbs/CostasLink-FMC/HANDOFF.md` now says what is known, what is not, and the five steps to mend it before the order. Its "Before the order", `docs/ORDER_NOTES.md` and the constant in `gen/launch_geom.py` point to it.
+
+I checked that board's filled planes: both antenna jacks have the same geometry as BenchRF's had. Its launch was not solved again, so "very probably" stands. It would not stop that board from working: about 2 % of the power reflected, still inside its own 15 dB mark. The design itself is unchanged.

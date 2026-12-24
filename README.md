@@ -29,7 +29,7 @@ below is computed or from a data sheet, and the firmware has run on a simulated 
 | Return loss at a board jack, middle case at 1, 3 and 6 GHz | 21, 14 and 15 dB | |
 | **At most, at any RF jack** | **+20 dBm (+18 dBm below 100 MHz); 25 V DC, connected before it is switched on**, with the board powered and sources of about 50 ohm ([why](docs/COMMANDS.md#how-much-it-stands)) | |
 | Size | 200 x 74 mm, six layers, 22 RF jacks and 2 for the trigger, all SMA | |
-| Cost | about $495 a board for 3 assembled by JLCPCB, landed (estimate) | |
+| Cost | about $503 a board for 3 assembled by JLCPCB, landed (estimate) | |
 
 ## Schematic
 

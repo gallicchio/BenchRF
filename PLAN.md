@@ -196,7 +196,7 @@ what is still to check before the order.
 Jason, Prompt 1: "If we're sure we'll get back a useful thing, even if it's not optimal, I'm happy to do 3 or even maybe 5 in revA. If I'm
 probably never going to use these once we are quickly forced to do a revB, I'd only go with 2."
 
-**3 assembled is the recommendation,** about US$1,480 landed; 2 are about 1,130, 5 about 2,050 (*est.*). The reasons are in
+**3 assembled is the recommendation,** about US$1,508 landed; 2 are about 1,155, 5 about 2,086 (*est.*). The reasons are in
 [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 
 ---
@@ -250,7 +250,7 @@ The list with codes, stock and prices is made with the order: `mfg/release/Bench
 
 ## 12. Cost
 
-- **A board, landed, about US$565, 493 or 410** when 2, 3 or 5 of the 5 are assembled: [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
+- **A board, landed, about US$577, 503 or 417** when 2, 3 or 5 of the 5 are assembled: [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 - **Cables:** 16 phase-stable SMA, about $400 (*est.*).
 - **Why build:** a Mini-Circuits USB one-to-eight switch is $1,668 and a 4 x 8 takes twelve; Keysight's CalPod is roughly $12,000 a module at one
   distributor (*search summary*, and the planning agent's currency conversion from memory).

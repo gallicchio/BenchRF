@@ -163,7 +163,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
    `FABRICATION_NOTES.txt` says what to tick and what to paste.
 2. In JLCPCB's placement preview look at every part in `PLACEMENT_CHECKS.txt`, and write what was seen into `mfg/jlc_rotation.py`.
 3. The jacks have no drawing at JLCPCB: the remark in the notes says how they go on.
-4. Read the charge for drilling off the cart (about 200,000 holes a square metre; extra above 150,000) and put it into `docs/REV_A_RISK.md`.
+4. Read the charge for drilling off the cart (222,000 holes a square metre; extra above 150,000) and put it into `docs/REV_A_RISK.md`.
 
 ### When boards come
 
