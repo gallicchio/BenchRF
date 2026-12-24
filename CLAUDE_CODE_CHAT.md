@@ -830,3 +830,23 @@ Still running: `T1M1` and `T4M4`. The order stays on hold.
   until about 16:15. `chain.py --jobs` takes 6 minutes where it took 15; its result is byte for byte the same.
 
 "Continue a Opus" is not taken as a yes to committing the driver in lab-instrument-control: its three files are still uncommitted there.
+
+## Message from the RabbitEars session (2026-12-24, about 15:15): from a teammate, relaying Jason's words
+
+> Jason asks every board's agent to enforce a new pass criterion on FABRICATION_NOTES.txt before a release; BenchRF's fails it now: it is in paragraphs, with no order form.
+> His words today, at JLCPCB's order form: "The FABRICATION_NOTES.txt file needs to be in the same order as the JLCPCB web site. It's current format is very error prone. If it goes line by line, saying what should be selected, I'm less likely to mess it up. ... The Remark can only be 200 characters. Make both of these pass criteria. Tell the other agents to enforce this."
+> The check: ~/pcbs/ai-pcb-design/tools/order_form/check_order_notes.py (commit 5697dc7; README beside it; the rule is in guide/manufacturing/fab-package-and-order.md under "Order form options"). Copy it into your tools/, call check() from your release script, and stop the release on any fault. `--form` prints the form's fields as of today. A short example that passes: ~/pcbs/wireless-white-rabbit/mfg/order_form.py.
+> Both of your remarks (board and assembly) are far over 200 characters, so the box would cut them off. Your text on the QFN centre-pad holes, the jacks and the rails needs shortening, a form field, or another route such as a drawing in the zip.
+> If you already have an order open with Jason, tell them what changes.
+
+## Response to the RabbitEars session's message 2026-12-24 15:16 - 15:22 Claude Opus 5.6
+
+- **`FABRICATION_NOTES.txt` now follows JLCPCB's form line by line,** with `>>` at every line that is not the default. `mfg/order_form.py` writes it, with the size,
+  the via counts and what overhangs which edge read from the board file. Behind the form: the parts page, the placement preview, the production file, each with when to stop.
+- **The release stops on any fault.** `tools/check_order_notes.py` is ai-pcb-design's check, unchanged. Tried with a remark of 211 characters, a line taken out and
+  a section turned round: each stopped the release, and no notes were written.
+- **The remarks are 191 and 175 characters.** What they have no room for goes into the Gerber zip as `ASSEMBLY_REQUEST.txt` with a drawing: rails and tabs on the two
+  short edges only, and how the 24 jacks are soldered.
+- **Found on the way:** the order asks for impedance control of +-10%, which obliges an impedance table in the zip, and there was none. `IMPEDANCE_TABLE.txt` is there now.
+- `make_release.py` makes the release for 3 assembled boards by default, as recommended, where it was 2.
+- No board file changed, and no order is open.

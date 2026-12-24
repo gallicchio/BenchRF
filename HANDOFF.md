@@ -203,7 +203,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **No copper moved:** `tools/same_copper.py` says the board is the one that was solved (58cd335) over its whole area. The field solves stand.
 - **The jacks' lands carry no paste** (`gen/footprints.py`), and `build.py`'s board step now writes the footprints first: it had not, so a change there never reached the board.
 - **The port's name stands once more, small, at each jack's LED** (`gen/silk.py`): the LED is east of its jack, beside the next jack's name.
-- **The remark to JLCPCB names the holes to fill** (`mfg/make_release.py`): all 3,483 of 0.20 and 0.25 mm, the nine in each QFN-24's centre pad among them, which carry paste.
+- **The remark to JLCPCB names the holes to fill** (`mfg/order_form.py`): all 3,483 of 0.20 and 0.25 mm, the nine in each QFN-24's centre pad among them, which carry paste.
 - **Firmware:** the synthesizer's die number no longer stops the self-test; TRIG IN goes deaf after 64 edges nobody has looked at; the watchdog starts before anything else;
   2.8 V counts as the source's supply being up.
 - **The simulator's time is the PC's.** On a busy one a test of a moment can miss it: `at_command` puts a fault at the moment a command arrives; use it for any new test of that kind.
@@ -228,7 +228,12 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 - **Everything about reviews is in `design_reviews/`:** the brief for other models, the index with every finding and its answer, one directory a reviewer.
 - **The author reviewed the board by that brief:** no blocker, five findings, all answered (Prompt 10). The main one: the link is good to about 20 dB at 6 GHz, not to 63.5.
-- **The order's remark now asks for rails with fiducials** on the two short edges, clear of J41, J42 and J51. Look at the rails in the production file before confirming it.
+- **The order asks for rails with fiducials** on the two short edges only, clear of J41, J42 and J51. Look at the rails in the production file before confirming it.
+- **`FABRICATION_NOTES.txt` is JLCPCB's order form, line by line,** in the form's own order; `>>` marks what must be changed from the default (Jason, 2026-12-24).
+  `mfg/order_form.py` writes it with sizes, counts and overhangs read from the board. The release stops if a line is missing or out of order, or a remark is over the
+  200 characters its box takes (`tools/check_order_notes.py`, a copy of ai-pcb-design's). Both old remarks were far over, so the box would have cut them off.
+- **What the remarks have no room for is in the Gerber zip:** `ASSEMBLY_REQUEST.txt` and `.png` (rails, tabs, the 24 jacks), and `IMPEDANCE_TABLE.txt`, which
+  "Impedance Control: +-10%" asks for and the zip did not have.
 - **A new check, `tools/straps_check.py`:** a new pull-up, strap or setting part needs a row in its table.
 
 ### Changed on 2026-12-23, in the morning (Prompt 8)
@@ -239,11 +244,11 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### To order
 
-1. `python3 mfg/make_release.py --boards 5 --assembled 3 --refresh` on the day: stock and prices are asked again. (`build.py` makes it for 2.) Everything to upload is then in `mfg/release/`;
-   `FABRICATION_NOTES.txt` says what to tick and what to paste.
+1. `python3 mfg/make_release.py --boards 5 --assembled 3 --refresh` on the day: stock and prices are asked again. (`build.py` makes it for the same 5 and 3 without asking again.) Everything to upload is then in `mfg/release/`;
+   go down `FABRICATION_NOTES.txt` beside the form, line by line.
 2. In JLCPCB's placement preview look at every part in `PLACEMENT_CHECKS.txt`, and write what was seen into `mfg/jlc_rotation.py`. The coil L1 goes by its dot: at the 1.1 V end.
    In the production file of the board: the nine holes in each QFN-24's centre pad are among the filled ones (the paste is printed onto them).
-3. The jacks have no drawing at JLCPCB: the remark in the notes says how they go on.
+3. The jacks have no drawing at JLCPCB: `ASSEMBLY_REQUEST.txt` and `.png` say how they go on. Send both with the question about the jacks, before paying.
 4. Read the charge for drilling off the cart (236,000 holes a square metre; extra above 150,000) and put it into `docs/REV_A_RISK.md`.
 
 ### When boards come

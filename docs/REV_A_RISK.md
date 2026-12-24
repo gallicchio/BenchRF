@@ -45,7 +45,7 @@ In order, with what stands against each:
 1. **A land pattern or a turned part,** repeated 26 times for the switch. Pins were transcribed from the data sheets by a second agent
    and compared; pads and nets of all 2,494 pads were compared; JLCPCB's own drawing of each part was laid on the board's pads, and fits
    to 0.1 mm for the chips. Not checked by anyone: JLCPCB's placement preview. **Look at it before paying.**
-2. **The 24 edge jacks,** soldered by hand at JLCPCB, which has no drawing of them. The remark in the order says how they go on. They
+2. **The 24 edge jacks,** soldered by hand at JLCPCB, which has no drawing of them. The order says how they go on (`ASSEMBLY_REQUEST.txt` and its drawing, in the Gerber zip). They
    are easy to repair.
 3. **The controller does not start:** the core regulator's coil or the crystal. Both are copied from GPiBridge's built board.
 4. **USB:** D+ and D- were traced from the jack to the chip in the audit.

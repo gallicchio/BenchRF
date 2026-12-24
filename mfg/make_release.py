@@ -3,10 +3,10 @@
 
     python3 mfg/make_release.py [--boards N] [--assembled N] [--refresh]
 
---boards is the number of bare boards ordered (JLCPCB's minimum, 5), --assembled how many of them JLCPCB fits parts to (their
-minimum, 2). Writes mfg/release/ (ignored by git: built again on the day of the order):
+--boards is the number of bare boards ordered (JLCPCB's minimum, 5), --assembled how many of them JLCPCB fits parts to (3;
+their minimum is 2). Writes mfg/release/ (ignored by git: built again on the day of the order):
 
-    BenchRF_gerbers.zip              Gerbers and drill files
+    BenchRF_gerbers.zip              Gerbers and drill files, IMPEDANCE_TABLE.txt, ASSEMBLY_REQUEST.txt and its drawing
     BenchRF_bom.csv                  one line per LCSC code
     BenchRF_cpl_jlcpcb_upload.csv    the placements to upload: turned and moved to JLCPCB's own drawings of the parts
     BenchRF_cpl_kicad_native.csv     the same as KiCad has them, for reference: not uploaded
@@ -14,12 +14,12 @@ minimum, 2). Writes mfg/release/ (ignored by git: built again on the day of the 
     FOOTPRINT_CHECK.txt              each part's land pattern at JLCPCB against the board's copper
     BenchRF_assembly_*.pdf           every designator
     cost_estimate.csv                stock and price per code, with the time asked
-    FABRICATION_NOTES.txt            what to tick on the order form, and the total
+    FABRICATION_NOTES.txt            JLCPCB's order form line by line (mfg/order_form.py), and the total
 
 It stops if a part has no code, a code's description disagrees with the schematic's value or package, the board has no filled
 zones, the rule check is not clean, a part wants a hole that the board lacks, JLCPCB's drawing of a part cannot be read and
-nobody has compared it by hand (READ_BY_HAND), a rating is below what the circuit asks (ratings()), or the Gerber job file has
-another stack-up than gen/stack.py. After GPiBridge's mfg/make_release.py.
+nobody has compared it by hand (READ_BY_HAND), a rating is below what the circuit asks (ratings()), the Gerber job file has
+another stack-up than gen/stack.py, or the notes do not follow the order form (tools/check_order_notes.py). After GPiBridge's mfg/make_release.py.
 """
 import collections, csv, datetime, json, math, os, re, shutil, subprocess, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +28,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "gen"))
 import kienv, jlc_api, jlc_rotation  # noqa: E401
+import check_order_notes, order_form as OF  # noqa: E401
 import circuit as CI
 import board_info as BI
 import stack as ST
@@ -231,7 +232,8 @@ def placement_checks(rows, unchecked, fits, moved):
     return L
 
 
-def export_gerbers():
+def export_gerbers(papers):
+    """papers: what goes into the zip beside the Gerbers, {name: a function that writes it to a path}."""
     gerb = os.path.join(OUT, "gerbers")
     if os.path.isdir(gerb):
         shutil.rmtree(gerb)
@@ -245,6 +247,9 @@ def export_gerbers():
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for fn in sorted(os.listdir(gerb)):
             z.write(os.path.join(gerb, fn), fn)
+        for fn, write in papers.items():
+            write(os.path.join(OUT, fn))
+            z.write(os.path.join(OUT, fn), fn)
     for side, layers, mirror in (("top", "F.Fab,F.Silkscreen,Edge.Cuts", False),
                                  ("bottom", "B.Fab,B.Silkscreen,Edge.Cuts", True)):
         p = os.path.join(OUT, "%s_assembly_%s.pdf" % (NAME, side))
@@ -470,62 +475,43 @@ def money(smt, boards, assembled, refresh):
     return rows + [("TOTAL", sum(v for _, v in rows))], lines, thin, ext
 
 
-def notes(smt, by, fits, unchecked, moved, boards, assembled, refresh, drc, nf, fp_verdict, gfiles):
+def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles):
     rows, lines, thin, ext = money(smt, boards, assembled, refresh)
     with open(os.path.join(OUT, "cost_estimate.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["LCSC", "a board", "library", "free stock", "to buy for %d" % assembled, "unit US$", "US$", "asked", "part"])
         w.writerows(lines)
     holes = drilled(os.path.join(OUT, "gerbers"))
-    vias = sum(holes.values())
-    per_m2 = vias / (RP.W * RP.H * 1e-6)
+    total = sum(holes.values())
     fill = sum(n for (kind, d), n in holes.items() if kind == "PTH" and d <= 0.3)       # vias, and the holes in the QFN-24s' centre pads
-    stay = sum(n for (kind, d), n in holes.items() if kind == "PTH" and d > 0.3)
     paddle = 9 * sum(1 for r in smt if "QFN-24" in r["fp"])
-    N = ["%s rev %s: FABRICATION NOTES (written %s; design date %s)" % (NAME, BI.REV, datetime.date.today().isoformat(), BI.DATE), "",
-         "BOARD: upload %s_gerbers.zip" % NAME,
-         "  Layers 6. %g x %g mm. Quantity %d. Thickness 1.6 mm: the edge jacks' slot is 1.73 mm, so no thicker." % (RP.W, RP.H, boards),
-         "  Specify stack-up: yes, %s. Impedance control: +-10 %%: 0.32 mm lines beside ground 0.25 mm away, 50 ohm, on the" % BI.STACKUP,
-         "  top (reference: layer 2) and on the bottom (reference: layer 5).",
-         "  Surface finish ENIG, 1 U\". Green mask, white silkscreen. Remove order number: yes.",
-         "  Via covering: EPOXY FILLED & CAPPED (vias stand in pads; free on six layers). Smallest via 0.35 mm with a 0.2 mm hole.",
-         "  %d drilled holes, %.0f thousand a square metre: over 150 thousand JLCPCB adds a charge, whose size its page shows only as a" % (vias, per_m2 / 1000),
-         "  picture. Read it off the cart. Confirm production file: yes.",
-         "  By tool, mm: " + ", ".join("%s %g x %d" % (k[0], k[1], n) for k, n in sorted(holes.items())) + ".",
-         "  Remark to paste: '1. Every plated hole of 0.20 and 0.25 mm is a via, the nine in the centre pad of each QFN-24 included:",
-         "  please fill with epoxy and cap all %d of them. Only the %d plated slots of 0.6 mm at J51 stay open. 2. The centre lands of the" % (fill, stay),
-         "  24 end-launch SMA jacks reach the board's edge on purpose; if your rule asks for it, cut them back by 0.2 mm. 3. Finished",
-         "  thickness at the edge, copper, mask and finish included, 1.45 to 1.70 mm: end-launch jacks with a 1.73 mm slot clamp it.'",
-         "  Why 1: the drill file calls the switches' centre-pad holes component holes, and their solder paste is printed onto them. Why 3:",
-         "  JLCPCB's own tolerance on 1.6 mm is 10 %, so 1.76 mm would be within it and not go in.",
-         "  In the production file, look that the %d centre-pad holes of the QFN-24s are among the filled ones." % paddle, "",
-         "BEFORE ORDERING, in writing from JLCPCB: that they fit C42394535 to the board's edge and solder it on both sides under",
-         "  Standard PCBA, top side, and what that costs. The estimate below counts it as hand joints; nobody has confirmed it.", "",
-         "ASSEMBLY: Standard PCBA, top side, %d of the %d boards" % (assembled, boards),
-         "  Upload %s_bom.csv and %s_cpl_jlcpcb_upload.csv: %d placements, %d codes, %d of them Extended." % (NAME, NAME, len(smt), len(by), ext),
-         "  Remark to paste: 'J1-J8, J11-J14, J21-J28, J31, J32, J41, J42 are end-launch SMA jacks that clamp the board's edge and",
-         "  stand 9.5 mm out from both long edges and from the short edge with the USB socket J51. Please solder the centre pin and",
-         "  both ground legs on the top and both legs on the bottom; their lands carry no paste. Beside one leg of each jack on the long",
-         "  edges stands an LED, 0.4 mm from the leg's land: please keep solder off it. The board has no fiducials of its own: please put them on the",
-         "  rails. Rails on the two short edges only, with a routed gap of 10.5 mm along the edge with J41, J42 and J51 and of 2 mm",
-         "  along the other. No tab within 1 mm of J41, J42 or J51, and no rail or tab on the long edges.'",
-         "  Tick: Edge Rails/Fiducials 'Added by JLCPCB'; 'Depanel boards & edge rail before delivery'. Before confirming the production",
-         "  file, look that the rails and tabs in it stand clear of the jacks.",
-         "  Look at every part in PLACEMENT_CHECKS.txt in the placement preview before paying. L1 is placed by its dot, not by its pad",
-         "  numbers: the dot belongs at its 1.1 V end, by the silkscreen's dot.", ""]
-    N += ["COST, US$, estimated for %d boards of which %d assembled" % (boards, assembled)]
+    N = ["%s rev %s: the order at JLCPCB (written %s; design date %s)" % (NAME, BI.REV, datetime.date.today().isoformat(), BI.DATE), "",
+         "BEFORE ORDERING, in writing from JLCPCB, with ASSEMBLY_REQUEST.txt and .png sent to them: that they fit the %d jacks %s" % (
+             len(OF.jacks(smt)), next(r["lcsc"] for r in smt if r["ref"] == "J1")),
+         "   to the board's edge and solder them on both sides under Standard PCBA, top side, and at what price; and that the rails go on the two",
+         "   short edges. The estimate below counts the jacks as hand joints; nobody has confirmed it.", ""]
+    N += OF.lines(B, smt, by, boards, assembled, fill) + OF.after(B, smt, by, assembled, paddle)
+    N += ["COST, US$, estimated for %d boards of which %d assembled; %d placements a board, %d codes, %d of them Extended" % (boards, assembled, len(smt), len(by), ext)]
     N += ["  %-46s %9.2f" % r for r in rows]
-    N += ["  a working board: %.0f" % (rows[-1][1] / assembled), "  Fees: a real cart for the same stack-up, 2026-10-09, scaled to this board's area. Not in it: the drilling charge.", ""]
+    N += ["  a working board: %.0f" % (rows[-1][1] / assembled), "  Fees: a real cart for the same stack-up, 2026-10-09, scaled to this board's area.",
+          "  Not in it: the charge for drilling. %d holes are %.0f thousand a square metre, and over 150 thousand JLCPCB adds one, whose size its page" % (
+              total, total / (RP.W * RP.H * 1e-6) / 1000),
+          "  shows only as a picture. Read it off the cart.", ""]
     N += ["THIN STOCK (less than three times what this order buys):"] + (["  " + t for t in thin] or ["  none"]) + [""]
-    N += ["Checks passed: DRC clean (%s); %d filled zone polygons; every part has a code whose description matches its value and" % (drc, nf),
-          "package. Land patterns: %s (FOOTPRINT_CHECK.txt)." % fp_verdict, "Files: " + ", ".join(gfiles)]
+    N += ["Holes by tool, mm: " + ", ".join("%s %g x %d" % (k[0], k[1], n) for k, n in sorted(holes.items())) + ".",
+          "Checks passed: DRC clean (%s); %d filled zone polygons; every part has a code whose description matches its value and" % (drc, nf),
+          "package; these notes follow JLCPCB's form of %s. Land patterns: %s (FOOTPRINT_CHECK.txt)." % (check_order_notes.FORM_DATE, fp_verdict),
+          "Files: " + ", ".join(gfiles)]
+    bad, unsure = check_order_notes.check("\n".join(N))
+    if bad:
+        raise SystemExit("FAILED: the notes do not follow JLCPCB's order form (mfg/order_form.py):\n  " + "\n  ".join(bad))
     open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write("\n".join(N) + "\n")
-    return N
+    return N + ["NOTE: " + x for x in unsure]
 
 
 def main(argv):
     boards = int(argv[argv.index("--boards") + 1]) if "--boards" in argv else 5
-    assembled = int(argv[argv.index("--assembled") + 1]) if "--assembled" in argv else 2
+    assembled = int(argv[argv.index("--assembled") + 1]) if "--assembled" in argv else 3
     refresh = "--refresh" in argv
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -547,10 +533,13 @@ def main(argv):
         raise SystemExit("FAILED: LCSC codes that do not match the schematic, or were not answered for:\n  " + "\n  ".join(bad + unasked))
     fp_verdict, fits = footprint_check(refresh)          # before the CPL: it says where JLCPCB's origins are
     unchecked, moved = write_cpl(smt, fits)
-    zpath, gfiles = export_gerbers()
+    B = OF.Board()
+    text = lambda t: lambda path: open(path, "w").write(t)              # noqa: E731
+    zpath, gfiles = export_gerbers({"IMPEDANCE_TABLE.txt": text(OF.impedance_table(B)), "ASSEMBLY_REQUEST.txt": text(OF.assembly_request(B, smt)),
+                                    "ASSEMBLY_REQUEST.png": lambda path: OF.drawing(B, smt, path)})
     job_file(os.path.join(OUT, "gerbers"))
     placement_checks(rows, unchecked, fits, moved)
-    print("\n".join(notes(smt, by, fits, unchecked, moved, boards, assembled, refresh, drc, nf, fp_verdict, gfiles)))
+    print("\n".join(notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles)))
     print("release in", os.path.relpath(OUT, ROOT))
     return 0
 
