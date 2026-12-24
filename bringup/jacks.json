@@ -1,0 +1,354 @@
+{
+ "format": "bench-jacks 1",
+ "board": "BenchRF",
+ "made_from": "gen/jacks.py of github.com/gallicchio/BenchRF, revision A of 2026-12-23: from gen/circuit.py, gen/board_info.py, gen/firmware_tables.py, sim/aslaid/routes.json and the documents each source names. Design figures, computed or from data sheets: no board exists yet",
+ "jacks": {
+  "B1": {
+   "direction": "both",
+   "coupling": "AC",
+   "impedance_ohm": 50,
+   "dc_v": [
+    1.23,
+    1.27
+   ],
+   "max_in_dbm": [
+    [
+     0,
+     18
+    ],
+    [
+     100000000.0,
+     20
+    ]
+   ],
+   "max_in_v": [
+    -25,
+    25
+   ],
+   "max_out_dbm": -4,
+   "max_out_v": [
+    0.8,
+    1.7
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/rfplan.py: every route is switches and lines, which pass both ways",
+    "coupling": "gen/circuit.py, jacks(): J1 with C1201 (10n 50V) in series, and behind that D1 (ESD103-B1) and R8014 (10k) to ground",
+    "impedance_ohm": "docs/COMMANDS.md, \"Routes\": 50 ohm, connected or not, while the board has power; computed, with the PE42482's data sheet",
+    "dc_v": "gen/circuit.py, dc_sense(): R8011, R8012 and R8013, half of the ADC's 2.5 V reference (1 %) through 1.15 Mohm; computed",
+    "max_in_dbm": "gen/board_info.py, RF_LIMIT, as printed at the jacks; docs/COMMANDS.md, \"How much it stands\", has the reasons (the PE42482's data sheet). From a 50 ohm source, with the board powered",
+    "max_in_v": "gen/board_info.py, DC_LIMIT: 25 V DC, connected before it is switched on; at most 5 V may be plugged in live (docs/COMMANDS.md, computed in sim/spice/NOTES.md)",
+    "max_out_dbm": "firmware/src/source.h: the board's own source at its largest setting, where it reaches the switches; the jack gets less by the way to it. Computed, not measured",
+    "max_out_v": "computed here: dc_v, and that source into an open circuit (0.40 V peak)",
+    "open_ok": "docs/COMMANDS.md, \"Routes\": a port that is not connected ends in 50 ohm inside the board"
+   },
+   "note": "It puts out nothing by itself, except in a self-test (*TST?) and while the board's own source is at it (:SOURce:PORT): max_out is that. Below 10 MHz it is out of the board's band, and nobody has rated it there. An empty jack floats to 1.25 V through 1.15 Mohm, about a microampere into a short; the board itself reads 1.11 to 1.39 V there as OPEN, and a bias in that band looks the same to it."
+  },
+  "B2": {
+   "same_as": "B1"
+  },
+  "B3": {
+   "same_as": "B1"
+  },
+  "B4": {
+   "same_as": "B1"
+  },
+  "B5": {
+   "same_as": "B1"
+  },
+  "B6": {
+   "same_as": "B1"
+  },
+  "B7": {
+   "same_as": "B1"
+  },
+  "B8": {
+   "same_as": "B1"
+  },
+  "I1": {
+   "direction": "both",
+   "coupling": "AC",
+   "impedance_ohm": 50,
+   "dc_v": [
+    1.23,
+    1.27
+   ],
+   "max_in_dbm": [
+    [
+     0,
+     18
+    ],
+    [
+     100000000.0,
+     20
+    ]
+   ],
+   "max_in_v": [
+    -25,
+    25
+   ],
+   "max_out_dbm": -4,
+   "max_out_v": [
+    0.8,
+    1.7
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/rfplan.py: every route is switches and lines, which pass both ways",
+    "coupling": "gen/circuit.py, jacks(): J11 with C1211 (10n 50V) in series",
+    "impedance_ohm": "docs/COMMANDS.md, \"Routes\": 50 ohm, connected or not, while the board has power; computed, with the PE42482's data sheet",
+    "dc_v": "gen/circuit.py, dc_sense(): R8111, R8112 and R8113, half of the ADC's 2.5 V reference (1 %) through 1.15 Mohm; computed",
+    "max_in_dbm": "gen/board_info.py, RF_LIMIT, as printed at the jacks; docs/COMMANDS.md, \"How much it stands\", has the reasons (the PE42482's data sheet). From a 50 ohm source, with the board powered",
+    "max_in_v": "gen/board_info.py, DC_LIMIT: 25 V DC, connected before it is switched on; at most 5 V may be plugged in live (docs/COMMANDS.md, computed in sim/spice/NOTES.md)",
+    "max_out_dbm": "firmware/src/source.h: the board's own source at its largest setting, where it reaches the switches; the jack gets less by the way to it. Computed, not measured",
+    "max_out_v": "computed here: dc_v, and that source into an open circuit (0.40 V peak)",
+    "open_ok": "docs/COMMANDS.md, \"Routes\": a port that is not connected ends in 50 ohm inside the board"
+   },
+   "note": "It puts out nothing by itself, except in a self-test (*TST?) and while the board's own source is at it (:SOURce:PORT): max_out is that. Below 10 MHz it is out of the board's band, and nobody has rated it there. An empty jack floats to 1.25 V through 1.15 Mohm, about a microampere into a short; the board itself reads 1.11 to 1.39 V there as OPEN, and a bias in that band looks the same to it."
+  },
+  "I2": {
+   "direction": "both",
+   "coupling": "AC",
+   "impedance_ohm": 50,
+   "dc_v": [
+    1.23,
+    1.27
+   ],
+   "max_in_dbm": [
+    [
+     0,
+     18
+    ],
+    [
+     100000000.0,
+     20
+    ]
+   ],
+   "max_in_v": [
+    -25,
+    25
+   ],
+   "max_out_dbm": -4,
+   "max_out_v": [
+    0.8,
+    1.7
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/rfplan.py: every route is switches and lines, which pass both ways",
+    "coupling": "gen/circuit.py, jacks(): J12 with C1212 (10n 50V) in series",
+    "impedance_ohm": "docs/COMMANDS.md, \"Routes\": 50 ohm, connected or not, while the board has power; computed, with the PE42482's data sheet",
+    "dc_v": "gen/circuit.py, dc_sense(): R8121, R8122 and R8123, half of the ADC's 2.5 V reference (1 %) through 1.15 Mohm; computed",
+    "max_in_dbm": "gen/board_info.py, RF_LIMIT, as printed at the jacks; docs/COMMANDS.md, \"How much it stands\", has the reasons (the PE42482's data sheet). From a 50 ohm source, with the board powered",
+    "max_in_v": "gen/board_info.py, DC_LIMIT: 25 V DC, connected before it is switched on; at most 5 V may be plugged in live (docs/COMMANDS.md, computed in sim/spice/NOTES.md)",
+    "max_out_dbm": "firmware/src/source.h: the board's own source at its largest setting, where it reaches the switches; the jack gets less by the way to it. Computed, not measured",
+    "max_out_v": "computed here: dc_v, and that source into an open circuit (0.40 V peak)",
+    "open_ok": "docs/COMMANDS.md, \"Routes\": a port that is not connected ends in 50 ohm inside the board"
+   },
+   "note": "It puts out nothing by itself, except in a self-test (*TST?) and while the board's own source is at it (:SOURce:PORT): max_out is that. Below 10 MHz it is out of the board's band, and nobody has rated it there. An empty jack floats to 1.25 V through 1.15 Mohm, about a microampere into a short; the board itself reads 1.11 to 1.39 V there as OPEN, and a bias in that band looks the same to it. Until the firmware runs it is an open circuit, not 50 ohm: its switch has no resistor that parks it."
+  },
+  "I3": {
+   "same_as": "I2"
+  },
+  "I4": {
+   "same_as": "I1"
+  },
+  "E1A": {
+   "direction": "both",
+   "coupling": "AC",
+   "impedance_ohm": 50,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": [
+    [
+     0,
+     18
+    ],
+    [
+     100000000.0,
+     20
+    ]
+   ],
+   "max_in_v": [
+    -25,
+    25
+   ],
+   "max_out_dbm": -4,
+   "max_out_v": [
+    -0.4,
+    0.4
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/rfplan.py: every route is switches and lines, which pass both ways",
+    "coupling": "gen/circuit.py, jacks(): J21 with C1221 (10n 50V) in series",
+    "impedance_ohm": "docs/COMMANDS.md, \"Routes\": 50 ohm, connected or not, while the board has power; computed, with the PE42482's data sheet",
+    "dc_v": "gen/circuit.py, jacks(): nothing but the capacitor is on the jack",
+    "max_in_dbm": "gen/board_info.py, RF_LIMIT, as printed at the jacks; docs/COMMANDS.md, \"How much it stands\", has the reasons (the PE42482's data sheet). From a 50 ohm source, with the board powered",
+    "max_in_v": "gen/board_info.py, DC_LIMIT: 25 V DC, connected before it is switched on; at most 5 V may be plugged in live (docs/COMMANDS.md, computed in sim/spice/NOTES.md)",
+    "max_out_dbm": "firmware/src/source.h: the board's own source at its largest setting, where it reaches the switches; the jack gets less by the way to it. Computed, not measured",
+    "max_out_v": "computed here: dc_v, and that source into an open circuit (0.40 V peak)",
+    "open_ok": "docs/COMMANDS.md, \"Routes\": a port that is not connected ends in 50 ohm inside the board"
+   },
+   "note": "It puts out nothing by itself, except in a self-test (*TST?) and while the board's own source is at it (:SOURce:PORT): max_out is that. Below 10 MHz it is out of the board's band, and nobody has rated it there. Nothing on the board reads its DC, and nothing watches it."
+  },
+  "E1B": {
+   "same_as": "E1A"
+  },
+  "E2A": {
+   "same_as": "E1A"
+  },
+  "E2B": {
+   "same_as": "E1A"
+  },
+  "E3A": {
+   "same_as": "E1A"
+  },
+  "E3B": {
+   "same_as": "E1A"
+  },
+  "E4A": {
+   "same_as": "E1A"
+  },
+  "E4B": {
+   "same_as": "E1A"
+  },
+  "AUX1": {
+   "same_as": "E1A"
+  },
+  "AUX2": {
+   "same_as": "E1A"
+  },
+  "TRIG IN": {
+   "direction": "in",
+   "coupling": "DC",
+   "impedance_ohm": 10000.0,
+   "dc_v": [
+    0,
+    0
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    5
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": "none",
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/circuit.py, trigger(): J41 into a Schmitt buffer",
+    "coupling": "gen/circuit.py, trigger(): no capacitor",
+    "impedance_ohm": "gen/circuit.py, trigger(): R902 to ground",
+    "dc_v": "gen/circuit.py, trigger(): pulled to ground",
+    "max_in_v": "gen/board_info.py, LIMITS, as printed at the jack; docs/COMMANDS.md, \"How much it stands\"",
+    "max_out_dbm": "it is an input",
+    "max_out_v": "it is an input",
+    "open_ok": "gen/circuit.py, trigger(): the pull-down holds it low"
+   },
+   "note": "A logic input for edges now and then: a rising edge steps a list. No RF limit is given, because a sine about 0 V goes below 0 V."
+  },
+  "TRIG OUT": {
+   "direction": "out",
+   "coupling": "DC",
+   "impedance_ohm": 50,
+   "dc_v": [
+    0,
+    3.3
+   ],
+   "max_in_dbm": null,
+   "max_in_v": [
+    0,
+    0
+   ],
+   "max_out_dbm": "none",
+   "max_out_v": [
+    0,
+    3.3
+   ],
+   "open_ok": true,
+   "sources": {
+    "direction": "gen/circuit.py, trigger(): a buffer's output to J42",
+    "coupling": "gen/circuit.py, trigger(): no capacitor",
+    "impedance_ohm": "gen/circuit.py, trigger(): R904 (49R9 0.1%) in series",
+    "dc_v": "gen/circuit.py, trigger(): 3.3 V logic, low but for a pulse of 10 us after each step",
+    "max_in_v": "docs/COMMANDS.md, \"How much it stands\": nothing may drive it; another output on it, 5 V or a short can destroy its driver",
+    "max_out_dbm": "it puts out pulses, no RF",
+    "max_out_v": "gen/board_info.py, LIMITS: 3.3 V into a high impedance, about 1.4 V into 50 ohm (docs/COMMANDS.md)",
+    "open_ok": "an output behind its series resistor"
+   },
+   "note": "max_in_v of 0 to 0 means: connect it to inputs only."
+  }
+ },
+ "matrix": {
+  "band_hz": [
+   10000000.0,
+   6000000000.0
+  ],
+  "max_switching_dbm": [
+   [
+    0,
+    0
+   ],
+   [
+    100000001.0,
+    20
+   ]
+  ],
+  "live_plug_v": 5,
+  "loss_db": [
+   [
+    1000000000.0,
+    3.7,
+    5.7
+   ],
+   [
+    3000000000.0,
+    4.9,
+    7.4
+   ],
+   [
+    6000000000.0,
+    6.3,
+    9.7
+   ]
+  ],
+  "loss_most_db": [
+   [
+    1000000000.0,
+    7.0
+   ],
+   [
+    3000000000.0,
+    11.2
+   ],
+   [
+    6000000000.0,
+    15.0
+   ]
+  ],
+  "empty_reads_v": [
+   1.11,
+   1.39
+  ],
+  "dc_refused_v": 0.5,
+  "source_dbm": -4,
+  "own_file_sets": [
+   "BOARD",
+   "SELFTEST",
+   "FACTORY"
+  ],
+  "sources": {
+   "band_hz": "gen/board_info.py, TAGLINE",
+   "max_switching_dbm": "docs/COMMANDS.md, \"How much it stands\": while switches move at 100 MHz and below the RF is off, or at 0 dBm at the most, which is an estimate; above 100 MHz the jacks' own limit",
+   "live_plug_v": "docs/COMMANDS.md, \"How much it stands\"; computed in sim/spice/NOTES.md",
+   "loss_db": "sim/aslaid/routes.json: the 32 routes at 1, 3 and 6 GHz, the least and the most, with typical switches; computed from the copper as laid",
+   "loss_most_db": "the same, the longest route with every switch at its data sheet's largest loss",
+   "empty_reads_v": "gen/firmware_tables.py, DC_OPEN_V and DC_OPEN_BAND_V: what the board's own reading of a jack calls OPEN",
+   "dc_refused_v": "docs/COMMANDS.md, \"DC\": the limit at power-up (:LIMit:DC), either sign",
+   "source_dbm": "firmware/src/source.h: see the jacks' max_out_dbm",
+   "own_file_sets": "docs/COMMANDS.md, \"Calibration files\": no file of a user's is written into these (-258)"
+  }
+ }
+}

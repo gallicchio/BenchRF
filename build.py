@@ -31,6 +31,8 @@ STEPS = [
      "against its data sheet; loss, match, isolation and ground from the copper",
      [[PY, "tools/pcb_check.py"], [EM, "tools/rfplan_check.py"], [PY, "tools/path_walk.py"], [PY, "tools/pin_audit/pin_audit.py", "tools/pin_audit/BenchRF.py"], [PY, "tools/straps_check.py"],
       [EM, "tools/ground_check.py"], [EM, "tools/etch_check.py"], [EM, "sim/aslaid/cascade.py"]]),
+    ("jacks", "bringup/jacks.json: what each jack is and stands, for the bench's route layer; its figures must be the ones on the board and in "
+     "docs/COMMANDS.md", [[PY, "gen/jacks.py"]]),
     ("firmware", "firmware/build/benchrf.uf2 and the simulated board, with every test", [[PY, "firmware/build.py", "--test"]]),
     ("case", "mech/base.stl, lid.stl and buttons.stl, checked against every part, jack, screw and text", [[EM, "mech/build.py"]]),
     ("pictures", "the schematic's PDF in docs/, and README.md's pictures: renders, the schematic's first page, the case", [[PY, "tools/readme_figures.py"]]),

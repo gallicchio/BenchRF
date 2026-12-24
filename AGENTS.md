@@ -30,9 +30,10 @@ RF scripts run in `~/.local/micromamba/envs/em/bin/python`; KiCad's Python is fo
 | `gen/silk.py` | silkscreen |
 | `gen/board_info.py`: name, revision, date, stack-up, the limits printed at the jacks | title block, silkscreen, lid, schematic notes, order |
 | `gen/sheet_*.py`, `gen/sch_root.py`: the drawing; page 1, the block diagram, is drawn from `gen/rfplan.py` | schematic, its PDF |
+| `gen/jacks.py`: what each jack is and stands, from the circuit and the printed limits | `bringup/jacks.json`, which the bench's route layer reads |
 
 Never edit what is written by a script: `hardware/*.kicad_*`, `firmware/src/board_tables.*`, `board_pins.h`,
-`docs/PATHS.md`, `docs/BenchRF_schematic.pdf`, `docs/images/`, `mech/*.scad`, `mfg/release/`.
+`docs/PATHS.md`, `docs/BenchRF_schematic.pdf`, `docs/images/`, `mech/*.scad`, `mfg/release/`, `bringup/jacks.json`.
 
 ## Ground rules
 
