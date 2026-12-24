@@ -166,10 +166,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 0. **The push**, if `git status` still says that `main` is ahead: `git push -u origin main`, here and in `~/pcbs/ai-pcb-design`. The SSH key forwarded from his login was gone by the morning.
 1. **How many boards:** 3 assembled of 5 recommended ([`docs/REV_A_RISK.md`](docs/REV_A_RISK.md)). He uploads the order himself.
 2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
-3. **The push of lab-instrument-control,** when he wants it: the driver (`bench/benchrf.py`, its tests and page) is committed there as `7205829` (Prompt 9) and
-   `6b64d2f` (Prompt 29, 2026-12-24), the second not pushed. It holds the figures of the present `docs/COMMANDS.md`, `reset()`, `untested()`, and a `link()` that
-   respects another project's I1 and I4. `off()`, `link_off()`, `clear()` and `reset()` are always sent, also after Ctrl-C in the middle of a query. 21 tests pass
-   against the firmware's simulator. The other changed files in that folder are other sessions'.
+3. Nothing about the driver: `bench/benchrf.py`, its tests and page are committed in `~/mudd/lab-instrument-control` (`6b64d2f`, Prompt 29) and pushed with the
+   route layer on it (`e9bf063`, by the big-plans session on Jason's word, 2026-12-24). It has not met a real unit. Its 21 tests pass against the firmware's simulator.
 4. **JLCPCB's written word** that it will fit and solder the 24 edge jacks, and at what price, before the order is paid.
 5. **Reviewers from outside:** GPT-6.3-Astra (53 findings) and Kimi (19) have read the board; each finding has its answer in
    [`design_reviews/README.md`](design_reviews/README.md). Grok waits for January 1 (Prompt 15). A run costs money: only when he says so. No person has reviewed the board.
@@ -177,7 +175,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Changed on 2026-12-24, from midday (a message of the big-plans session; Claude Fable 5.2)
 
-- **A route layer now stands on the driver** (`bench/routes.md` in lab-instrument-control, written by a sub-agent of the big-plans session; not committed there).
+- **A route layer now stands on the driver** (`bench/routes.md` in lab-instrument-control, written by a sub-agent of the big-plans session; committed and pushed there as `e9bf063`).
   Its author found the driver behind this repository's `docs/COMMANDS.md`: the driver dated from 2026-12-23, 08:17, before the reviews' fixes. Mended there, see
   "Waiting for Jason", 3. **After any change to `docs/COMMANDS.md` or to a limit, read `benchrf.py` and `benchrf.md` against it:** nothing checks that yet.
 - **`bringup/jacks.json`** is new: what each jack is and stands, in the route layer's format, written by `gen/jacks.py` from the circuit and the printed limits

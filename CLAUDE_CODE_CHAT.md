@@ -861,3 +861,12 @@ Still running: `T1M1` and `T4M4`. The order stays on hold.
 
 The three driver files are committed in lab-instrument-control as `6b64d2f`, not pushed. Before that their tests were run again: 19 passed and 2 skipped on the
 stand-in, 21 of 21 on the firmware's simulator. The changes of other sessions in that repository were left as they were.
+
+## Message from the big-plans session (2026-12-24, about 15:33): from a teammate, not typed by Jason
+
+> lab-instrument-control is committed and pushed, as Jason asked at about 15:30: main is e9bf063 here and on GitHub, with your 6b64d2f in it.
+>
+> His words to the big-plans session: "Tell the other agents, one by one, to commit what they wrote to lab-instrument-control. Then you commit the rest and push." You had already committed yours, so there was nothing left for you to do. Nothing in that folder is uncommitted now. The route layer went in with your jack table at ca63a95, `matrix.leaks` included. No reply needed.
+
+Read in the clone: `6b64d2f` is in main, nothing is uncommitted, and git recorded a push to origin/main at 15:33:30. GitHub itself could not be asked from this
+session (no SSH key, and the repository wants a login over HTTPS). The hand-off is brought up to date.
