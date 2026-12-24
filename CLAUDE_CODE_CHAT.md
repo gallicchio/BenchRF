@@ -577,3 +577,42 @@ Both sessions have your answer, word for word. BenchPower goes first and tells t
 ## Prompt 25 (2026-12-24, 04:19, while the last field solves of Prompt 22 ran; Response 22 follows when they end)
 
 > I'm switching you to Fable to do a high level review of the whole concept and parts selection and a second top to bottom design review. Let's be very sure that this will work on the first try.
+
+## Response 25 2026-12-24 04:19 - 06:40 Claude Fable 5.2
+
+**No blocker. The concept and the parts stand. I found nothing that would stop a board from working, and nothing that asks for new copper.** The report is
+[`design_reviews/2026-12-24_Claude-Fable-5.2/REPORT.md`](design_reviews/2026-12-24_Claude-Fable-5.2/REPORT.md). Nothing is measured: no board exists.
+
+**How it was done.** I walked the netlist from the board file against every data sheet by a method that uses none of the design's own tables (all 26 switches' pins,
+throws, codes and pull resistors; every other chip's pins; the DC taps; the jacks' order), and compared the controller's block part by part with GPiBridge's, which
+runs. Three agents that had seen nothing of the design's history took the order's files, the firmware against the data sheets, and the layout from pictures. I checked
+each of their findings in the file or data sheet before it counted.
+
+**16 findings, 9 mended, none by moving copper** (`tools/same_copper.py`: the board's copper is that of the solved board, over its whole area):
+
+- The paste of the 28 QFN-24s is printed onto the nine holes of each centre pad, and the order had not said which holes to fill. The remark to JLCPCB now names all
+  3,483 holes of 0.20 and 0.25 mm. Look for the 252 in the production file.
+- No paste on the 120 lands of the jacks, which go on by hand. `build.py` had never run the footprint generator; it does now.
+- Each port's LED stood beside the next port's name: the port's own name is now at each LED.
+- Firmware: `*TST?` no longer breaks off when the synthesizer's die number does not read back; a fast signal at TRIG IN no longer stops the board (shown on the emulated
+  chip with 5 MHz); the watchdog starts first; 2.8 V counts as the source's supply being up.
+- The firmware's tests failed one or two at a time on this busy PC, another each time. I traced the worst-looking one, a route made right after a dip in the supply: the
+  firmware had seen the dip by itself, said so and recovered. The test is now exact about the moment. 365 of 365 twice; 292 on the emulated chip.
+
+**Left, with the reason:** the controller's 1.1 V capacitors are 8 to 15 mm from their pins by an inner layer (2 to 9 mm on GPiBridge; nobody expects a failure); an LED
+0.4 mm from each jack's leg (the remark says to keep solder off); 139 small parts with one land in the ground pour (a look before power is now the first test); the
+source's regulator has little copper. A list for a rev B is at the end of `docs/REV_A_RISK.md`.
+
+**One thing went wrong.** The agent that reviewed the layout stopped a script of its own with `pkill -f` and a pattern. It killed one field solve of this board, one of
+the radar boards' session and one in the white-rabbit session's review. Each lost that one run; both sessions were told within the hour and confirmed no other harm.
+The rule is now in every sub-agent's brief, and in the lessons repository.
+
+**What is left is not in the files:** whether JLCPCB fits the 24 jacks (ask in writing), how it turns the parts (the placement preview, part by part), the filled holes in
+the production file, a board not thicker than 1.70 mm, stock on the day. My judgement: about nine in ten that at least one of three boards works on the day it comes.
+
+**The order stays on hold for the field solves of Prompt 22:** 141 runs were left at 06:30. I changed their order so that the six columns, the vias and the pairs of
+jacks come first (a few hours), then the two large windows at I1 and I4 (25 runs of 30 to 43 minutes each: about 15 hours at this load). The first pass found nothing
+to change; these solve each window as it is laid instead of by its twin.
+
+Commits `973155a` (board), `bed1e1b` (order), `af1d059` (review), `6eaa2f2` (firmware); `de6f965` in `~/pcbs/ai-pcb-design`. Nothing is pushed.
+
