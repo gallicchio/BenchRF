@@ -99,7 +99,7 @@ static void state(void)
            "\"unlocked\": %d, \"floating\": %d, \"flash\": %d}, \"poll_gap_us\": %.0f, ",
            S.breach.undefined, S.breach.direct, S.breach.held, S.breach.timing, S.breach.synth, S.breach.reference, S.breach.backfed,
            S.breach.unlocked, S.breach.floating, flash_chip.breaches, S.poll_gap_us);
-    printf("\"latches\": %ld, \"trig_out\": %ld, \"led_frames\": %ld, \"flash_ops\": %d, \"leds\": [", S.latches, S.trig_out, S.led_frames,
+    printf("\"latches\": %ld, \"bad_latches\": %d, \"trig_out\": %ld, \"led_frames\": %ld, \"flash_ops\": %d, \"leds\": [", S.latches, S.bad_latches, S.trig_out, S.led_frames,
            flash_chip.programs + flash_chip.erases);
     for (int i = 0; i < SIM_LEDS; i++)
         printf("%s%u", i ? ", " : "", S.led[i]);
@@ -260,7 +260,7 @@ static bool side(char *line)
     } else if (!strcmp(v[0], "clear")) {
         hal_poll();                                 /* the gap is counted from here */
         memset(&S.breach, 0, sizeof S.breach);
-        S.latches = S.trig_out = 0;
+        S.latches = S.trig_out = S.bad_latches = 0;
         S.over_us = S.over_us_max = S.poll_gap_us = 0;
         memset(S.met, 0, sizeof S.met);
         flash_chip.breaches = 0;

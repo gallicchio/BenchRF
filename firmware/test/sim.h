@@ -57,6 +57,7 @@ typedef struct {
     double source_level;        /* dB more or less from the source than it should give, or that its detector reads */
     sim_breaches breach;
     long latches;                   /* latch edges that changed a switch */
+    int bad_latches;                /* those that gave any switch an undefined code */
     long trig_out, trig_in, led_frames;
     uint32_t led[64];
     double att[2];                  /* dB */

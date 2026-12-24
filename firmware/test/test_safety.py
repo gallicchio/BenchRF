@@ -61,6 +61,8 @@ def test_a_sweep_that_breaks_off_is_a_failure(b, fault, part):
     assert part is None or part in failures(b)
     assert codes(b)
     assert b.state()["synth"]["hz"] == 0
+    if part == "CHAIN":                             # it may break between the check and the latch: test_drift.py has every moment
+        b.side("clear")
 
 
 def test_nothing_is_learned_from_a_sweep_that_breaks_off(b):

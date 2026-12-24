@@ -313,3 +313,19 @@ def test_with_another_source_a_trigger_is_not_counted(b):
     b.do(":LIST:NEXT")
     b.side("advance 0.05")
     assert b.ask(":LIST:STATe?") == "RUN,2,1,0"
+
+
+def test_a_register_that_breaks_at_any_moment_is_latched_once_at_most():
+    """The pass that fills the registers can be read back only after the latch, by the next one. A bit that breaks within its 31 us reaches the switches, as with any
+    chain of registers; once, and then the board lets go of them all."""
+    seen = []
+    for k in range(80):
+        with Board() as b:
+            b.do(":ROUTe 2,B3")
+            b.side("later %.3f stuck_shift 3 3 1" % (700 + 0.0137 * k))
+            assert int(b.ask("*TST?")) > 0 and HARDWARE in codes(b)
+            s = b.state()
+            assert s["bad_latches"] <= 1 and not s["oe"], k
+            assert {q for q, n in s["breaches"].items() if n} <= {"undefined", "direct"}, k
+            seen.append(s["bad_latches"])
+    assert 0 < sum(seen) < 40                       # both kinds of moment were met

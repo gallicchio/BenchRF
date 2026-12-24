@@ -92,6 +92,7 @@ static int throw_at(int code)
 static void switches(void)
 {
     bool any = false;
+    int undefined = S.breach.undefined;
     int code[N_SW] = {0};
     for (int c = 0; c < N_CHIP; c++)
         for (int q = 0; q < 8; q++) {
@@ -116,6 +117,7 @@ static void switches(void)
         S.at[s] = at;
     }
     S.latches += any;
+    S.bad_latches += S.breach.undefined != undefined;
     if (any) {
         S.trig_in += S.trig_at_latch;
         S.trig_at_latch = 0;
