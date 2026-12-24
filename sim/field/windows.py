@@ -165,8 +165,8 @@ def rects():
     U = "In2.Cu"                                                        # In1 is whole: over it, a floor at In2 changes nothing (proof.py)
     for j in range(1, 9):                                               # a port's two switches: E, P, their standards, the way in and the bus's ends
         X = RP.PORT_X[j]
-        out["col%d" % j] = ((X - 5.6, 11.66, X + 5.6, 26.0), dict(lens={("BP%d" % j, "y0"): 0.44}, floor=U))         # they meet past the 10 k
-        out["jackB%d" % j] = ((X - 5.0, 0.0, X + 5.0, 12.6), dict(coax="J%d" % j, lens={("BP%d" % j, "y1"): 0.5}))
+        out["col%d" % j] = ((X - 5.6, 11.84, X + 5.6, 26.0), dict(lens={("BP%d" % j, "y0"): 0.44}, floor=U))         # past the opening in In1 under the 10 k (y 11.75)
+        out["jackB%d" % j] = ((X - 5.0, 0.0, X + 5.0, 12.6), dict(coax="J%d" % j, lens={("BP%d" % j, "y1"): 0.32}))
     # the trunks' switches; at the outer two the switch of the link, the meter and the source with them (4 mm away)
     out["T1M1"] = ((-29.7, 47.3, -14.4, 62.3), dict(cut=[(-30.0, 56.6, -25.9, 58.75)], leave=("METER", "METER_PAD")))      # the meter's line is cut here: "meter" has it
     out["T4M4"] = ((14.4, 47.3, 29.7, 62.3), {})

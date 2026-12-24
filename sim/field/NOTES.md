@@ -116,6 +116,25 @@ and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and wha
    others 0.02 or less. Neighbours at 1 / 3 / 6 GHz: IP2 to T2_P8 -49 / -40 / -34 dB, the closest pair; T2_P7 to T2_P6 -48 / -39 / -37; other throws side by side -51 / -42 / -39.
    The switch's own isolation is 32 to 41 dB at 6 GHz, so IP2 to P8 leaks about as much over the board as through the chip.
 
+13. **The columns, P and E switches with their standards** (58cd335): column 1, at the end, and column 3 agree within 0.03 in every reflection to 6 GHz and within 1.5 dB in every
+   coupling, so the other six are taken from column 3. Pads with their lines reflect -24 to -31 dB at 6 GHz. EP3, the short line between the two switches, -24 dB; to the LOADs' pads
+   beside it -33 dB (P) and -35 dB (E), to R100's pad -49 dB.
+
+   What the standards reflect at the E switch's pad, copper, resistor's body and vias as laid, the switch's own way not in it:
+
+   | | at 1 GHz | at 3 GHz | at 6 GHz | impedance at 6 GHz |
+   |---|---|---|---|---|
+   | LOAD (49.9 ohm) | 0.004 | 0.010 | 0.011 (-39 dB) | 50.2 + 1.1j |
+   | R100 | 0.333 at -11 deg | 0.331 at -34 | 0.330 at -71 | 50 - 35j |
+   | R25 | 0.336 at 166 | 0.343 at 139 | 0.357 at 100 | 35 + 28j |
+   | SHORT (the pad's own way to ground) | 1.00 at 179 | 1.00 at 176 | 1.00 at 172 | 3.6j, 0.10 nH |
+   | OPEN (a bare pad) | 1.00 at -4 | 1.00 at -11 | 1.00 at -23 | -250j, 0.11 pF |
+
+   So R100 and R25 are not resistors at 6 GHz but known, smooth reflections of a third: their figures belong in the calibration's definitions. LOAD is good as it stands.
+
+14. **X3 and the source's splitter are clean** (58cd335, `X3S`): pads -23 to -30 dB at 6 GHz; X3_LOAD beside the common -33 dB; T3_X3 to T4_X4 -35 to -38 dB; the detector's tap takes
+   -21 dB from the source's line, flat from 1 to 6 GHz.
+
 ## The method
 
 - A plain line of the board (0.32 mm, gap 0.25 mm): 49.8 ohm against 50.6 of the 2D solution, whatever the step, once copper edges stand a sixth of a step outside a
@@ -124,6 +143,8 @@ and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and wha
 - The launch, |S11| at 6 GHz: 0.147 with the usual step (0.09 and 0.15 mm), 0.141 with 0.07 and 0.10; with the strip 0.022 and 0.034. So a jack's |S11| is good to about
   0.01. Side walls 8 mm out in place of 5 change nothing in the third decimal, to 8 GHz (two runs: v / i at the jack differs by 0.02 %).
 - The coax comes out at 48.3 ohm on this mesh. S11 "at the edge" is stepped back along that coax to the board's edge and then put against 50 ohm.
+- A cut must not lie in an opening of In1: with the columns' lower edge at y 11.66, in the opening under the 10 k (to y 11.75), the window's outer end was a line of 70 ohm and
+  BP3's pad seemed to reflect -15 dB at 1 GHz. At y 11.84 it is -39 dB.
 - A port's level is good to about 0.07 dB at 6 GHz: X4_P8 gives -0.13 dB one way and +0.01 dB the other, and a passive line has the same both ways. Loss below 0.1 dB is not
   to be read from one direction.
 - Power that leaves a window by its ports: 0.998 to 1.002 of what goes in on a line, 0.97 to 1.00 at a jack (the rest is radiated).
