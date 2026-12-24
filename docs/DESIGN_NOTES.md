@@ -78,6 +78,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
   last resistor keeps the sensitive node short; the pump's line has the filter's big capacitors on it.
 - **The detector sits behind a 12 to 13.5 dB pad** and has its data sheet's 52.3 ohm, half of it made by the pad.
 - **100 and 25 ohm** as check standards: both 9.5 dB return loss, on opposite sides of 50. If both read right after a correction, the correction is right.
+  "Right" at 6 GHz is 50 - 35j and 35 + 28j ohm (solved): the table in `docs/COMMANDS.md`, "Standards".
 
 ## The self-test
 

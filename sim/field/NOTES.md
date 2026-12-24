@@ -153,7 +153,7 @@ and 5 of 1362a99, items 6 to 10 of abfc10d, the rest of **58cd335, the final boa
 | two routes on together, worst of 336 pairs | 59.6 dB | | 47.4 dB |
 | the same, sim/aslaid | 59.2 dB | | 45.9 dB |
 | a link's loss at 0 dB set, 43 pairs of ports | 10.9 to 11.7 | 12.9 to 15.3 | 17.5 to 21.3 dB |
-| a link is good to a setting of (under 1 dB of error by leaks), worst pair B5-B4 | 33 dB | 25 dB | 13 dB |
+| a link is good to a setting of (under 1 dB of error by leaks), worst pair: B5-B4, at 3 GHz B8-B3 | 33 dB | 23 dB | 13 dB |
 | the same, a middling pair | 72 dB | 52 dB | 38 dB |
 
 - Return loss of a route, worst from 0.3 to 6 GHz: 11.3 to 13.5 dB at the board's jack, 10.0 to 13.2 dB at the instrument's, mostly at 1 to 1.5 GHz. That is the switches: without any

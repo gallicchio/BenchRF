@@ -148,6 +148,18 @@ jacks B5 and B6 end in 50 ohm. So switch off whatever transmits before a `THRU`:
 `TERM` is the switch's own 50 ohm and what every port shows with no firmware running (without power: the data sheet does not say). `LOAD` is a
 resistor of its own. While an instrument sees a standard, the board's jack is terminated.
 
+**`R100` and `R25` are not 100 and 25 ohm at 6 GHz.** They stay smooth reflections of about a third, but their phase turns, by the resistor's body and
+its way to ground. Use these figures (or your own measurement) as their definitions, not plain resistors. Computed by a 3D field solve of the copper at
+the end switch's pin, the switch and the route not in it (`sim/field/NOTES.md`); not measured:
+
+| reflection at the switch's pin | 1 GHz | 3 GHz | 6 GHz | at 6 GHz that is |
+|---|---|---|---|---|
+| `LOAD` | 0.004 | 0.010 | 0.011 | 50.2 + 1.1j ohm |
+| `R100` | 0.333, -11 deg | 0.331, -34 deg | 0.330, -71 deg | 50 - 35j ohm |
+| `R25` | 0.336, 166 deg | 0.343, 139 deg | 0.357, 100 deg | 35 + 28j ohm |
+| `SHORT` | 1.00, 179 deg | 1.00, 176 deg | 1.00, 172 deg | 0.10 nH |
+| `OPEN` | 1.00, -4 deg | 1.00, -11 deg | 1.00, -23 deg | 0.11 pF |
+
 ## The link: two board ports through 0 to 63.5 dB
 
 ```
