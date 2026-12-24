@@ -14,7 +14,7 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 - **Why not 2:** your test was "sure we'll get back a useful thing, even if it's not optimal". The likely ways to miss leave a useful board
   (the table below), and the third costs about $350.
 - **Why not 5:** the faults that would make boards useless are shared by all of them. Two other models have reviewed it and found faults that are
-  now corrected; no person has.
+  now corrected, and a newer one of the author's maker has reviewed the corrected board and found no blocker; no person has.
   About one chance in eight that something needs a wire or a new board before it works at all (judgement).
 - **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
   charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 236,000 (3,496 holes). Read it off the cart.
@@ -59,5 +59,18 @@ In order, with what stands against each:
   (`design_reviews/2026-12-23_Claude-Opus-5.6_values/`): nothing that stops the board, 4 high findings, all acted on; [`design_reviews/`](../design_reviews/README.md).
 - [x] Reviews by two different models, GPT-6.3 Astra (53 findings) and Kimi K3.1 Pro (19), of commits be219a8 and 0ae5c01 (the same board): every finding is answered in
   [`design_reviews/`](../design_reviews/README.md). Neither has seen the corrected board.
+- [x] The concept, the parts and the corrected board from top to bottom, by Claude Fable 5.2 (2026-12-24, `design_reviews/2026-12-24_Claude-Fable-5.2/`): no blocker; 16
+  findings, 9 mended with no copper moved. Its judgement: about nine in ten that at least one of three boards works on the day it comes, with no more work than the jacks.
+- [ ] **In JLCPCB's production file: the nine holes in each QFN-24's centre pad among the filled ones** (252; the remark asks for them). The paste is printed onto them.
 - [ ] A review by a person. None has been done.
 - [ ] **JLCPCB's written word, before paying, on the 24 edge jacks:** that they solder them on both faces, and at what price. Both reviewers asked for it.
+
+## For a rev B, if there is one
+
+Found by the reviews and left, because each needs copper moved on a board that is routed, solved and checked:
+
+- **The controller's 1.1 V capacitors nearer their pins:** the one beside pin 39 on the 1.1 V, the one above it on 3.3 V, which is a plane (review of 2026-12-24, L1).
+- **Copper at the source's regulator U4,** and a wider 5 V feed to it (L5).
+- **Each port's LED on the side of its own name,** further from the jack's leg, with a mark for its first pin (L2, L3).
+- **The end switches turned by a quarter,** so that the jack is not on the throw with the most loss: about 0.3 dB a route (the same review, section 2).
+- **A limiter before the source's chip** (GPT-6.3 Astra, 10), and a clock of its own for the firmware's simulator (F4).

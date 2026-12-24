@@ -134,6 +134,18 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 4. **JLCPCB's written word** that it will fit and solder the 24 edge jacks, and at what price, before the order is paid.
 5. **Reviewers from outside:** GPT-6.3-Astra (53 findings) and Kimi (19) have read the board; each finding has its answer in
    [`design_reviews/README.md`](design_reviews/README.md). Grok waits for January 1 (Prompt 15). A run costs money: only when he says so. No person has reviewed the board.
+   **The corrected board was reviewed on 2026-12-24 by Claude Fable 5.2** (Prompt 25): the concept, the parts, and everything again from the data sheets. No blocker.
+
+### Changed on 2026-12-24 (Prompt 25, Claude Fable 5.2)
+
+- **No copper moved:** `tools/same_copper.py` says the board is the one that was solved (58cd335) over its whole area. The field solves stand.
+- **The jacks' lands carry no paste** (`gen/footprints.py`), and `build.py`'s board step now writes the footprints first: it had not, so a change there never reached the board.
+- **The port's name stands once more, small, at each jack's LED** (`gen/silk.py`): the LED is east of its jack, beside the next jack's name.
+- **The remark to JLCPCB names the holes to fill** (`mfg/make_release.py`): all 3,483 of 0.20 and 0.25 mm, the nine in each QFN-24's centre pad among them, which carry paste.
+- **Firmware:** the synthesizer's die number no longer stops the self-test; TRIG IN goes deaf after 64 edges nobody has looked at; the watchdog starts before anything else;
+  2.8 V counts as the source's supply being up.
+- **The simulator's time is the PC's.** On a busy one a test of a moment can miss it: `at_command` puts a fault at the moment a command arrives; use it for any new test of that kind.
+- **Left for a rev B:** the list at the end of [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 
 ### Changed on 2026-12-23, in the afternoon and evening (Prompts 11 to 24)
 
@@ -167,7 +179,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 1. `python3 mfg/make_release.py --boards 5 --assembled 3 --refresh` on the day: stock and prices are asked again. (`build.py` makes it for 2.) Everything to upload is then in `mfg/release/`;
    `FABRICATION_NOTES.txt` says what to tick and what to paste.
-2. In JLCPCB's placement preview look at every part in `PLACEMENT_CHECKS.txt`, and write what was seen into `mfg/jlc_rotation.py`.
+2. In JLCPCB's placement preview look at every part in `PLACEMENT_CHECKS.txt`, and write what was seen into `mfg/jlc_rotation.py`. The coil L1 goes by its dot: at the 1.1 V end.
+   In the production file of the board: the nine holes in each QFN-24's centre pad are among the filled ones (the paste is printed onto them).
 3. The jacks have no drawing at JLCPCB: the remark in the notes says how they go on.
 4. Read the charge for drilling off the cart (236,000 holes a square metre; extra above 150,000) and put it into `docs/REV_A_RISK.md`.
 
@@ -179,6 +192,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 ### Not done, and not known
 
 - **Reviewed by agents and by two other models, by no person:** [`design_reviews/`](design_reviews/README.md). Every one of them found faults the author had missed.
+  The last round, on the corrected board, found no blocker and nothing that asked for new copper.
 - **The switch's limit for a DC level plugged in live is not published.** 10 nF blocks and the text on the board lower the risk; they do not remove it.
 - **The synthesizer's loop filter** was simulated here (`sim/spice/loop.py`), not with the maker's tool.
 - **The firmware has run on a simulated board and on an emulated chip only.** `firmware/README.md` lists what needs the first board: RF levels, the synthesizer's lock, noise,

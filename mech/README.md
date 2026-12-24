@@ -13,7 +13,7 @@ Closest approach: 0.30 mm.
 | What | How many | Where |
 |---|---|---|
 | M3 x 4 heat-set inserts, for 4.0 mm holes | 7 | the posts of the base. Check the hole against the inserts you have (`INSERT_D` in `build.py`) |
-| M3 x 6 cap screws | 3 | the board's inner holes |
+| M3 x 6 cap screws | 3 | the board's inner holes. **No washers:** at H5 a via of a DC tap is 3.4 mm from the hole's centre under the mask; a 5.5 mm head clears it by 0.6 mm, a 7 mm washer sits on it |
 | M3 x 10 cap screws | 4 | the corners, through lid and board |
 
 - **Print** the base as it stands and the lid with its outside down, which should need no supports. 0.2 mm layers; PETG or PLA. The wall

@@ -216,7 +216,7 @@ probably never going to use these once we are quickly forced to do a revB, I'd o
 
 | # | Test | Passes when |
 |---|---|---|
-| 1 | Resistance from each supply's test point to ground, before power | none under 100 ohm |
+| 1 | Under a magnifier, before power: the standards' and loads' resistors (49.9, 100 and 24.9 ohm, each with one land in the ground pour: an end may have lifted in the oven); the dot of L1 at its 1.1 V end; each jack's five joints and the LED beside one of its legs. Then the resistance from each supply's test point to ground | all flat and whole; none under 100 ohm |
 | 2 | 5 V from a current-limited supply: TP2 and TP3, then TP4 | 3.3 V within 2 % at TP2 and TP3; **TP4 stays at 0** until `:SOURce:STATe ON` (its regulator is held off) |
 | 3 | Load the firmware by USB; `*IDN?`; `:SYSTem:SWITches?` | answers; every switch OFF but T2 and T3 at X, X2 and X3 at LOAD: the parked I2 and I3 |
 | 4 | Jacks empty: `:MEASure:VOLTage:ZERO`, then `*TST?` | 0 failures |

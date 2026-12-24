@@ -35,10 +35,30 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-23 | the author itself, by the brief, as if for the first time: [report](2026-12-23_Claude-Opus-5.6/REPORT.md) | the whole board, commit 27efc6b | no blocker; one claim was wrong (the link's range); all five findings answered |
 | 2026-12-23 | GPT-6.3 Astra, by the brief: [report](2026-12-23_GPT-6.3-Astra/REPORT.md) | the whole board, commit be219a8 | do not order yet: 2 blockers, 26 major, all answered below |
 | 2026-12-23 | Kimi K3.1 Pro, by the brief: [report](2026-12-23_Kimi-K3.1-Pro/REPORT.md) | the same board, commit 0ae5c01 | order after its fixes: 6 major, no blocker, all answered below |
+| 2026-12-24 | Claude Fable 5.2, asked by Jason for the concept, the parts and a second review from top to bottom: [report](2026-12-24_Claude-Fable-5.2/REPORT.md). Three agents of its own that had seen nothing of the history took the order's files, the firmware and the layout | **the corrected board,** commit 58cd335 | order it, once the field solves are through and JLCPCB has answered about the jacks: no blocker, 16 findings, 9 mended, none by moving copper |
 
-No person has reviewed it, and nobody has reviewed the corrected board.
+No person has reviewed it. Of the other models, none has seen the corrected board: Fable is the author's maker's own, a newer model.
 
 ## What was found, and what was done
+
+### Claude Fable 5.2 (2026-12-24)
+
+[The report](2026-12-24_Claude-Fable-5.2/REPORT.md) has each finding with how it was checked. The concept and the parts stand. Nothing is measured.
+
+| # | Severity | Finding | Done |
+|---|---|---|---|
+| O1 | minor; major if it happened | The paste of all 28 QFN-24s is printed onto the nine holes of their centre pads, which the drill file calls component holes; the order did not say which holes to fill | The remark to JLCPCB names every plated hole of 0.20 and 0.25 mm, all 3,483, the centre pads' included. **Look for them in the production file** |
+| O2 | minor | Paste on the 120 lands of the jacks, which go on by hand after the oven, into a slot of 1.73 mm | No paste there |
+| F1 | major as a risk | `*TST?` broke off if the synthesizer's die number did not read back, the one read-back the data sheet leaves in doubt | It says so and goes on; the detector is the proof |
+| F2 | minor | A fast signal at TRIG IN took every cycle of the processor, and the watchdog started after it | Deaf after 64 edges until somebody looks; the watchdog starts first. Tested on the emulated chip with 5 MHz |
+| F3 | minor | 3.0 V as "the source's supply is up" was thin on a tap with no buffer | 2.8 V |
+| F4 | minor, of the tests | On a busy PC the 365 tests failed one or two at a time: the simulator's time is the PC's | The tests of a dip in the supply put it at the moment the command arrives; two others try again. A clock of the simulator's own is **left** |
+| L1 | minor | The controller's 1.1 V pins reach their capacitors by 8 to 15 mm of the third layer; on GPiBridge, which runs, 2 to 9 mm | **Left, for rev B:** nobody expects a failure, and mending it is a new route |
+| L2 | minor | Each long-edge jack's LED is 0.4 mm from the land of a ground leg | **Left;** the remark says to keep solder off it |
+| L3 | minor | Each port's LED stands beside the next port's name | The port's name once more, small, at each LED |
+| L4 | minor | 139 small parts with one land in the ground pour: an end may lift | **Left;** a look at the standards' resistors before power is the first test |
+| L5 | minor | The source's regulator has little copper: 95 to 110 C, estimated, if the source stays on | **Left, for rev B** |
+| O3 to O6, L6 | notes | The coil's dot, the jacks' lands at the edge, and smaller things | In the order's notes, or left: the report |
 
 ### GPT-6.3 Astra (2026-12-23)
 
