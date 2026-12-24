@@ -924,6 +924,7 @@ void chip_reset(int cause)
     if (cause) memcpy(wd.scratch, keep, sizeof keep);
     if (cause && (psm_wdsel | 0xd) != 0x1ffffff && (psm_wdsel & 0x1ffffff) != 0x1fffffe) finding("chip", "a watchdog reset with PSM_WDSEL %07x: not everything is reset", psm_wdsel);
     if (!cause) { memset(bootram, 0, sizeof bootram); for (u32 i = 0; i < SRAM_SIZE; i++) sram[i] = (u8)(i * 167 + (i >> 8) * 59 + 13); }      /* what SRAM wakes up with */
+    bootram[0x800 / 4] = bootram[0x804 / 4] = 0;        /* WRITE_ONCE0 and 1: cleared by a reset and by nothing else (data sheet, BOOTRAM) */
     for (int i = 0; i < 8; i++) bootram[0x80c / 4 + i] = 0xffffffff;
     clk_ref_ctrl = clk_sys_ctrl = clk_peri_ctrl = 0;
     memset(clk_div, 0, sizeof clk_div);
@@ -931,7 +932,7 @@ void chip_reset(int cause)
     memset(tick_cycles, 0, sizeof tick_cycles);
     for (int k = 0; k < 2; k++) for (int b = 0; b < N_BLOCK; b++) if (store[k][b]) memset(store[k][b], 0, 0x1000);
     if (!cause) { xosc_on = 0; xosc_ready = NEVER; }
-    psm_wdsel = 0;
+    if (!cause) psm_wdsel = 0;                          /* the ROM (at 0x3e2e) reads after a watchdog's reset what that has reset, and starts over if it finds nothing (BenchPower's find) */
     sio_out = sio_oe = 0;
     spinlocks = 0;
     resets = 0x1fffffff;

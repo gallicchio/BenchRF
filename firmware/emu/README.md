@@ -71,11 +71,12 @@ These are ours and not from a data sheet. What is not in this list is meant to b
 - `KNOWN` in `emuboard.py` are two inputs that hang for a moment on every board and harm nothing: the first LED's data for 1.4 ms at plug-in,
   and SYN_MUX while the synthesizer leaves it open.
 
+- **All three ways into the boot ROM end with everything off** (`:BOOTloader`, `picotool`'s request, three hangs in a row): the real ROM runs, and the resistors on the board
+  hold every port at its load and the source without its supply. Without R701, the pull-up of SR_OE_N, the test fails.
+
 ## What no test in here runs
 
-The reset interface that `picotool -f` uses, and with it `hal_reboot_asked()` and the reboot in `main.c`; the minute after which a hang is forgiven; the way from
-`:BOOTloader` and from the third hang on into the real ROM (the emulator stops where the ROM takes over; the ROM's own drive is tested from reset); the
-chip's true serial number, since the OTP here is empty.
+The minute after which a hang is forgiven; the chip's true serial number, since the OTP here is empty.
 
 ## What is not modelled
 

@@ -120,6 +120,57 @@ def test_the_watchdog_ends_a_hang(b):
     assert b.ended == "bootloader"
 
 
+@needs_rom
+@pytest.mark.parametrize("how", ["the command", "picotool", "three hangs"])
+def test_the_bootloader_leaves_nothing_on(how):
+    """In the boot ROM no program watches anything. Whichever way the chip gets there, the resistors must have ended every route and the source."""
+    e = Emu(boot_rom=True)
+    for c in (":ROUTe 2,B3", ":SOURce:FREQuency 1GHZ", ":SOURce:PORT 7", ":SOURce:STATe ON"):
+        e.send(c)
+        assert e.ask(":SYSTem:ERRor?").startswith("0,"), c
+    assert e.trace("I2").endswith("B3") and e.volts("3V3_S") > 3.2 and e.volts("SR_OE_N") < 0.3
+    if how == "the command":
+        e.send(":BOOTloader")
+    elif how == "picotool":
+        e.lib.emu_usb_control(bytes([0x21, 1, 0, 0, 2, 0, 0, 0]), b"")  # RESET_REQUEST_BOOTSEL to interface 2; the chip is gone before it answers
+    else:
+        at = e.lib.emu_memory(1) + symbol("board_task") - 0x10000000
+        was = ct.string_at(at, 2)
+        for k in range(3):
+            ct.memmove(at, b"\xfe\xe7", 2)
+            assert e.until(lambda: e.lib.emu_usb_state() != 3, 3, 0.002)
+            ct.memmove(at, was, 2)
+            if k < 2:
+                e.boot()
+                e.run(0.05)
+    assert e.until(lambda: e.volts("SR_OE_N") > 3.0 and e.lib.emu_usb_state() != 3, 0.2, 0.0002)
+    e.run(0.02)                                                         # 3V3_S has its capacitors to empty
+    seen = []
+    while e.lib.emu_usb_state() != 3 and len(seen) < 20000:             # while the ROM starts
+        e.run(0.0002)
+        seen.append((e.volts("SR_OE_N") > 3.0, e.volts("SYN_PWR_EN") < 0.4, e.volts("TRIG_OUT") < 0.4))
+    e.boot()
+    assert e.names["product"] == "RP2350 Boot"
+    e.run(1)
+    assert len(seen) > 5 and all(all(s) for s in seen), "something was driven on the way into the ROM"
+    assert not e.lib.emu_oe() and e.volts("3V3_S") < 0.3 and e.volts("SYN_PWR_EN") < 0.4 and e.volts("TRIG_OUT") < 0.4
+    assert {e.trace("B%d" % k).split(" > ")[-1] for k in range(1, 9)} == {"TERM"}
+    assert all(e.volts("P%d_V4" % k) > 3.0 for k in range(1, 9))
+
+
+@needs_rom
+def test_a_restart_asked_for_over_usb():
+    """picotool's other request to the reset interface (`picotool reboot -f`): the board parks, restarts by way of the ROM, and no hang is counted or reported."""
+    e = Emu(boot_rom=True)
+    e.send(":ROUTe 2,B3")
+    assert e.ask(":SYSTem:ERRor?").startswith("0,") and e.trace("I2").endswith("B3")
+    e.lib.emu_usb_control(bytes([0x21, 2, 0, 0, 2, 0, 0, 0]), b"")      # RESET_REQUEST_FLASH to interface 2
+    assert e.until(lambda: e.volts("SR_OE_N") > 3.0 and e.lib.emu_usb_state() != 3, 0.5, 0.0002)
+    e.boot()
+    assert e.names["product"].startswith("BenchRF") and e.ask(":ROUTe?").startswith("NONE") and e.ask(":SYSTem:ERRor?").startswith("0,")
+    assert not new(e)
+
+
 def test_the_watchdog_is_fed_in_time_whatever_the_board_does(b):
     fed = b.variable("chip_fed_gap", ct.c_uint64)
     worst = {}
