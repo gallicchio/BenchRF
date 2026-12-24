@@ -199,14 +199,33 @@ void hal_leds(const uint32_t *grb, unsigned n)
 
 /* ---- the trigger input */
 
-static volatile uint32_t edges;
+/* A trigger is an edge now and then. A signal at the jack (a 10 MHz reference in the wrong socket) is an edge every 100 ns, and its
+ * interrupts would leave the main loop no time at all: after TRIG_BURST edges that nobody has asked about, the input is deaf until
+ * somebody asks. Whoever counts missed triggers gets at least that many. */
+#define TRIG_BURST 64
+static volatile uint32_t edges, unseen;
+static volatile bool deaf;
 static void on_edge(uint gpio, uint32_t events)
 {
     (void)gpio;
     (void)events;
     edges = edges + 1;
+    unseen = unseen + 1;
+    if (unseen >= TRIG_BURST) {
+        deaf = true;
+        gpio_set_irq_enabled(PIN_TRIG_IN, GPIO_IRQ_EDGE_RISE, false);
+    }
 }
-uint32_t hal_trigger_edges(void) { return edges; }
+uint32_t hal_trigger_edges(void)
+{
+    uint32_t n = edges;
+    unseen = 0;
+    if (deaf) {
+        deaf = false;
+        gpio_set_irq_enabled(PIN_TRIG_IN, GPIO_IRQ_EDGE_RISE, true);    /* which forgets the edges that came meanwhile */
+    }
+    return n;
+}
 
 /* ---- the host */
 

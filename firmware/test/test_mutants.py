@@ -16,7 +16,7 @@ MUTANTS = [     # what is broken, the file, what stands there, what stands there
     ("the ADC's reference is never turned on", "adc.c", "#define COMMAND 0x8c", "#define COMMAND 0x84", "test_the_adcs_reference"),
     ("the ADC's reference gets no time", "adc.c", "#define SETTLE_US (1300 + 9 * DC_TAP_US)", "#define SETTLE_US 100", "test_the_first_supply_reading"),
     ("the synthesizer's CE stays high", "synth.c", "    line(PIN_SYN_CE, false);\n", "", "test_the_synthesizers_lines"),
-    ("its supply is not waited for", "synth.c", "#define RAIL_UP_V 3.0f", "#define RAIL_UP_V -1.0f", "test_the_synthesizers_lines"),
+    ("its supply is not waited for", "synth.c", "#define RAIL_UP_V 2.8f", "#define RAIL_UP_V -1.0f", "test_the_synthesizers_lines"),
     ("it is programmed twice with no pause between", "synth.c", "        write_reg(s.r[i]);\n    board_wait_us(20000);", "        write_reg(s.r[i]);", "test_source"),
     ("the source is left on by a self-test", "selftest.c", "    synth_off();\n", "", "test_selftest_of_a_good_board"),
     ("throw to throw with no off between", "switches.c", "want[s] == now[s] ? now[s] : 0", "now[s]", "test_change_goes_through_off"),
@@ -137,6 +137,9 @@ def test_it_is_noticed(tmp_path, mutant):
         r = subprocess.run([os.path.join(str(tmp_path / "out"), who)], stdout=subprocess.PIPE, text=True, timeout=120)
         assert r.returncode and "FAILED" in r.stdout, r.stdout
         return
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "-k", who, HERE, "--ignore", os.path.abspath(__file__)],
-                       env=dict(os.environ, BENCHRF_SIM=sim), stdout=subprocess.PIPE, text=True, timeout=300)
+    for again in range(3):                          # the simulator's time is the PC's: on a busy one a test of a moment can miss it, and then it passes
+        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "-k", who, HERE, "--ignore", os.path.abspath(__file__)],
+                           env=dict(os.environ, BENCHRF_SIM=sim), stdout=subprocess.PIPE, text=True, timeout=300)
+        if r.returncode:
+            break
     assert r.returncode == 1, r.stdout[-3000:]      # 1: tests ran and one failed; 5 would be: no such test

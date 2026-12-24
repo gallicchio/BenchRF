@@ -22,8 +22,8 @@ int main(void)
     } else {
         watchdog_hw->scratch[0] = 0;
     }
+    hal_watch();                                /* first: whatever hangs after this is caught */
     hal_init();
-    hal_watch();
     board_init();
     tusb_init();
     uint64_t start = hal_us();

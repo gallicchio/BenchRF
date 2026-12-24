@@ -43,6 +43,7 @@ typedef struct {
     double temp;
     bool dead[128];                 /* I2C addresses that do not answer */
     bool rail_dead, synth_dead;
+    bool number_dead;               /* planted: the synthesizer's MUX pin says nothing; all else of it works */
     bool rf_rail_dead;              /* 3V3_RF: both ADCs, the thermometer, the shift registers, the switches, the attenuators */
     double adc_late_us[2];          /* planted: the RF side's supply rises: the ADCs answer that much later than the thermometer */
     bool trig_loop;                 /* planted: TRIG OUT comes back at TRIG IN */

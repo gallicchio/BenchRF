@@ -241,6 +241,9 @@ class Board(Emu):
         self.variable("plant_synth_dead").value = int(on)
         self.lib.synth_again()
 
+    def _number_dead(self, on):
+        self.variable("plant_number_dead").value = int(on)
+
     def _unlock(self, on):
         self.variable("plant_unlock").value = int(on)
         self.lib.synth_again()

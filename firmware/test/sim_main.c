@@ -27,7 +27,7 @@ static const char *serial = "SIM00001";
 static const char help[] =
     "state | trace JACK | dc JACK VOLTS|open | rf JACK DBM MHZ|off | temp C\\n"
     "stuck_switch NAME THROW|off (0: terminated) | stuck_shift CHIP BIT LEVEL|off | stuck_output CHIP BIT LEVEL|off\\n"
-    "standard NAME THROW OHMS|off | i2c_dead ADDRESS|off | rail_dead 0|1 | synth_dead 0|1 | source_level DB | flash_dead 0|1\\n"
+    "standard NAME THROW OHMS|off | i2c_dead ADDRESS|off | rail_dead 0|1 | synth_dead 0|1 | number_dead 0|1 (the source's chip does not give its number) | source_level DB | flash_dead 0|1\\n"
     "flash_die N (the power goes in the middle of the Nth program or erase from now) | flash_spoil ADDRESS (flips a bit)\\n"
     "model DELAY LOSS SWITCH_NS (factors on what was computed, a switch's delay) | lengths MM SEED (every line off by up to this)\\n"
     "mismatch CLOSED OFF SEED (what a switch itself reflects, 0 to 1)\\n"
@@ -35,7 +35,7 @@ static const char help[] =
     "rf_rail_dead 0|1 | rf_rail_gap | rf_rail_rise US1 US2 (as a gap, and the ADCs answer that late) | unlock 0|1 (the source's loop) | flicker US (its lock pin changes this often; 0: no)\\n"
     "pair NAME THROW NAME THROW DB|off (two throws that lose this when closed together)\\n"
     "met (which jacks have been connected to what, at any latch since clear)\\n"
-    "advance SECONDS | later MS COMMAND | trigger N | trigger_at_latch N | trigger_loop 0|1 (TRIG OUT at TRIG IN) | button port|state 0|1 | over DBM (times the meter above it) | clear";
+    "advance SECONDS | later MS COMMAND | at_command COMMAND (as the next command's line ends) | trigger N | trigger_at_latch N | trigger_loop 0|1 (TRIG OUT at TRIG IN) | button port|state 0|1 | over DBM (times the meter above it) | clear";
 
 /* ---- hal.h's last few */
 
@@ -140,6 +140,11 @@ static void due(uint64_t us)
     busy = false;
 }
 
+/* A side command for the moment at which the next command's line is complete: before the firmware has it, and with none of its tasks between. On a
+ * busy PC the firmware's look of once a second can come between a side command and the command that follows it, and has then seen what the
+ * command was meant to meet */
+static char at_command[200];
+
 /* False: not understood. What it prints is JSON; nothing printed means "ok". */
 static bool side(char *line)
 {
@@ -147,7 +152,7 @@ static bool side(char *line)
     int n = 0;
     for (char *t = strtok(line, " \t\r\n"); t && n < 6; t = strtok(NULL, " \t\r\n")) {
         v[n++] = t;
-        if (!strcmp(v[0], "later") && n == 2) {
+        if ((!strcmp(v[0], "later") && n == 2) || (!strcmp(v[0], "at_command") && n == 1)) {
             rest = strtok(NULL, "\r\n");
             break;
         }
@@ -227,6 +232,8 @@ static bool side(char *line)
         S.source_level = x;
     } else if (!strcmp(v[0], "synth_dead") && n == 2) {
         S.synth_dead = x != 0;
+    } else if (!strcmp(v[0], "number_dead") && n == 2) {
+        S.number_dead = x != 0;
     } else if (!strcmp(v[0], "flash_dead") && n == 2) {
         flash_chip.absent = x != 0;
     } else if (!strcmp(v[0], "flash_die") && n == 2) {
@@ -246,6 +253,8 @@ static bool side(char *line)
                 return true;
             }
         return false;
+    } else if (!strcmp(v[0], "at_command") && rest) {
+        snprintf(at_command, sizeof at_command, "%s", rest);
     } else if (!strcmp(v[0], "trigger") && n == 2) {
         S.trig_in += atoi(v[1]);
     } else if (!strcmp(v[0], "trigger_loop") && n == 2) {
@@ -340,6 +349,12 @@ int main(int argc, char **argv)
             char b[256];
             ssize_t k = read(tty, b, sizeof b);
             for (ssize_t i = 0; i < k; i++) {
+                if (b[i] == '\n' && *at_command) {
+                    char t[sizeof at_command];
+                    snprintf(t, sizeof t, "%s", at_command);
+                    *at_command = 0;
+                    side(t);
+                }
                 commands_char(b[i]);
                 if (b[i] == '\n')
                     board_task();

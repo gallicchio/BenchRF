@@ -427,7 +427,7 @@ static void att_power(part *p, bool on)
 
 /* ---- MAX2871, 19-7106 Rev. 4 */
 typedef struct { u32 sh, r[6]; int bits, reading; u64 ck, ck_up, da, le, start, first; bool twice, seen_high; event ld; } synth_t;
-int plant_synth_dead, plant_unlock;
+int plant_synth_dead, plant_unlock, plant_number_dead;       /* the last: its MUX pin gives nothing back, and all else works */
 double plant_level, plant_flicker;
 static part *synth;
 static double vco(synth_t *s) { u32 m = s->r[1] >> 3 & 0xfff; return 25e6 * ((s->r[0] >> 15 & 0xffff) + (m ? (double)(s->r[0] >> 3 & 0xfff) / m : 0)); }
@@ -458,7 +458,7 @@ static void syn_mux(part *p)
     synth_t *s = p->s;
     u32 r6 = 0x70000000u | 0x12340u;
     bool on = (s->r[2] >> 26 & 7) == 4 && s->r[5] >> 18 & 1;
-    bool v = on && s->reading > 0 && s->reading < 31 && r6 >> (s->reading + 1) & 1;
+    bool v = on && !plant_number_dead && s->reading > 0 && s->reading < 31 && r6 >> (s->reading + 1) & 1;
     pin_drive(p, 30, v ? vcc_of(p) : 0, p->on && (s->r[2] >> 26 & 7) ? 100 : 0);
 }
 static void syn_latch(part *p)

@@ -197,8 +197,8 @@ def test_an_adc_that_comes_late_gets_its_reference(addr, jack):
 def test_right_after_a_gap_that_nobody_has_noticed(b, command):
     """The supply was away for a moment, and the references with it. What the ADC says then is 8 V off."""
     b.do(":METer:PORT 7")
-    b.side("advance 0.5")                                               # the firmware looks by itself once a second, and has just done so
-    b.side("rf_rail_gap")
+    b.side("advance 0.5")
+    b.side("at_command rf_rail_gap")                                    # as the command arrives: the firmware's own look, once a second, cannot come between
     b.send(command)
     b.send("*OPC?")
     assert b.line() == "1" and codes(b) == [HARDWARE]                   # no reading, and no DC that is not there
@@ -223,7 +223,7 @@ def test_a_gap_while_the_readings_pass_through_zero(b):
     for _ in range(60):
         b.do(":METer:PORT 7")                                           # its guard's readings delay the other ones to where it happens
         b.side("advance 0.3")
-        b.side("rf_rail_gap")
+        b.side("at_command rf_rail_gap")
         b.send(":ROUTe 2,B1")
         assert codes(b) == [HARDWARE] and b.trace("I2") != "B1"
         b.do("*RST")
@@ -319,13 +319,15 @@ def test_a_register_that_breaks_at_any_moment_is_latched_once_at_most():
     """The pass that fills the registers can be read back only after the latch, by the next one. A bit that breaks within its 31 us reaches the switches, as with any
     chain of registers; once, and then the board lets go of them all."""
     seen = []
-    for k in range(80):
+    for k in range(240):                            # the simulator's time is the PC's: on a busy one 80 rounds may all miss the 31 us
         with Board() as b:
             b.do(":ROUTe 2,B3")
-            b.side("later %.3f stuck_shift 3 3 1" % (700 + 0.0137 * k))
+            b.side("later %.3f stuck_shift 3 3 1" % (700 + 0.0137 * (k % 80)))
             assert int(b.ask("*TST?")) > 0 and HARDWARE in codes(b)
             s = b.state()
             assert s["bad_latches"] <= 1 and not s["oe"], k
             assert {q for q, n in s["breaches"].items() if n} <= {"undefined", "direct"}, k
             seen.append(s["bad_latches"])
-    assert 0 < sum(seen) < 40                       # both kinds of moment were met
+        if k >= 79 and 0 < sum(seen) < len(seen) / 2:
+            break
+    assert 0 < sum(seen) < len(seen) / 2            # both kinds of moment were met

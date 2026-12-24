@@ -274,6 +274,49 @@ def test_a_list_by_real_pulses_at_trig_in(b):
     b.do(":LIST:STOP")
 
 
+def signal(b, hz, seconds, done=lambda: False):
+    """A square wave at TRIG IN, 3.3 V behind 50 ohm, for so long or until done(). The board's time it took, in us."""
+    t, half = b.us, 0.5 / hz
+    while b.us - t < seconds * 1e6 and not done():
+        b.lib.emu_jack(TRIG_IN, 3.3, 50.0)
+        b.run(half)
+        b.lib.emu_jack(TRIG_IN, 0.0, 50.0)
+        b.run(half)
+    return b.us - t
+
+
+def test_a_signal_at_trig_in_does_not_stop_the_board(b):
+    """A 10 MHz reference in the wrong socket, say: here 5 MHz, an edge every 200 ns, each of them an interrupt. Before, they left the
+    main loop no time at all, and the watchdog found a board that did nothing. Now the input goes deaf after 64 edges that nobody asked about."""
+    def answered():
+        b.more()
+        return b"\n" in b.rx
+    b.send("*IDN?")
+    took = signal(b, 5e6, 0.02, answered)
+    assert answered() and took < 5000, took
+    assert b.line().split(",")[1] == "BenchRF"
+    b.do(":LIST:CLEar")
+    for j in (1, 2, 3):
+        b.do(":LIST:ADD 1,B%d" % j)
+    b.do(":LIST:SOURce TRIGger")
+    b.do(":LIST:REPeat 0")
+    b.do(":LIST:STARt")                             # now somebody asks, at every turn of the main loop
+    b.run(0.01)
+    b.send(":LIST:STATe?")
+    busy = signal(b, 5e6, 0.02, answered)           # every turn finds new edges and takes a step of the list: slower, and not stopped
+    assert answered(), busy
+    assert b.line().startswith("RUN,3,")
+    b.run(0.005)                                    # the signal is gone: a pulse is a trigger again
+    was = b.trace("I1")
+    b.lib.emu_jack(TRIG_IN, 3.3, 50.0)
+    b.run(1e-6)
+    b.lib.emu_jack(TRIG_IN, 0.0, 50.0)
+    b.run(0.003)
+    assert b.trace("I1") != was and b.ask(":LIST:STATe?").startswith("RUN,3,")
+    b.do(":LIST:STOP")
+    print("answered in the middle of 5 MHz at TRIG IN after %.0f us, and after %.0f us with a list that steps on it" % (took, busy))
+
+
 # ---- the buttons, with their bounces
 def test_a_bouncing_button_counts_once(b):
     led = b.variable("led_frames", ct.c_long)

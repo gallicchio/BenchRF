@@ -205,13 +205,16 @@ static bool source_there(void)
     hal_delay_us(20000);
     if (!switches_set(off) || !level(ADC_DET_SOURCE, hz, &silent) || !synth_on(&hz, ST_POWER))
         return false;
-    if (synth_die() != 7)
-        return err(E_HARDWARE, "the source's chip does not give its number");
+    /* The chip's number is read back through its MUX pin, by a sequence in which the data sheet leaves a clock in doubt and on a pin
+     * that nothing else needs. So it stops nothing: it is said, and it says more about a source that is silent. */
+    bool numbered = synth_die() == 7;
     hal_delay_us(500);
     /* About -4 to -7 dBm are due here, and one AD8317 differs from the next by +6 to -3 dB (its intercept, 12 to 21 dBm): what
      * counts is that the detector hears the source at all. Too little of it, and the readings that follow would be noise. */
     if (!level(ADC_DET_SOURCE, hz, &dbm) || dbm < -20 || dbm < silent + 10)
-        return err(E_HARDWARE, "the source's detector does not hear it");
+        return err(E_HARDWARE, numbered ? "the source's detector does not hear it" : "the source's chip does not give its number, nor does its detector hear it");
+    if (!numbered)
+        err(E_HARDWARE, "the source's chip does not give its number; its detector hears it: the test goes on");
     selftest_part[PART_SOURCE] = R_PASS;
     return true;
 }

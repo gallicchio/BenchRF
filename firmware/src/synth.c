@@ -9,7 +9,8 @@
 
 #define PFD 25e6                    /* the oscillator, undivided */
 #define MODULUS 4000                /* 6.25 kHz at the VCO */
-#define RAIL_UP_V 3.0f
+#define RAIL_UP_V 2.8f               /* a rail or none: off, the regulator discharges it to 0 V. Not 3.0: the tap has no buffer, and its
+                                     * 100 k + 100 k with the ADC's 1 uA (typical, no maximum given) read a good 3.25 V as 3.09 */
 
 /* The charge pump's code: with 820 ohm + 6.8 nF, 330 pF, 2k and 150 pF, and the VCO's 100 MHz/V, code 3 gives a loop of 123 kHz
  * at N = 120 and 69 kHz at N = 240, with 49 to 52 degrees: what gen/circuit.py says the filter was made for */

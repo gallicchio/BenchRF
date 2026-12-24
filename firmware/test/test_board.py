@@ -834,6 +834,22 @@ def test_selftest_finds_a_dead_part(b, fault, part):
     assert b.state()["synth"]["rail"] < 0.01
 
 
+def test_selftest_goes_on_without_the_chips_number(b):
+    """The read-back through the MUX pin is the one sequence in which the data sheet leaves a clock in doubt. If it fails, that is said
+    and nothing else is lost: every path is measured, and the readings can be kept."""
+    b.side("number_dead 1")
+    assert b.ask("*TST?") == "0"
+    said = b.errors()
+    assert len(said) == 1 and said[0][0] == HARDWARE and "number" in said[0][1], said
+    assert b.ask(":SELFtest:SUMMary?").startswith("PASS,180,") and failures(b) == []
+    assert b.fails(":SELFtest:LEARn") == HARDWARE and b.ask(":SELFtest:REFerence?") == "LEARNED"     # said once more, and stored
+    b.side("number_dead 0")
+    b.side("source_level -60")                      # and with a source that is silent as well, both are said in one
+    assert b.ask("*TST?") != "0" and "number" not in b.errors()[0][1]
+    b.side("number_dead 1")
+    assert b.ask("*TST?") != "0" and "number" in b.errors()[0][1]
+
+
 def test_selftest_passes_over_a_jack_in_use(b):
     b.side("dc B4 0")
     b.side("advance 0.1")

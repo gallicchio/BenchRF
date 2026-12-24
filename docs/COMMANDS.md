@@ -284,6 +284,10 @@ the end. A step takes about 0.7 ms, and 0.5 ms more for each port that an instru
 stops the list (101, then 103), and so does the source's where there is RF or nobody can listen (104, then 103): all stays as the step before had
 it.
 
+**TRIG IN is for edges now and then, not for a signal.** After 64 edges that came faster than the board looks (a 10 MHz reference in the wrong
+socket), it counts no more until it has looked again: the board goes on answering, a list that runs by triggers steps as fast as it can, and
+the count of triggers that came too soon is then at least what it says.
+
 ## Temperature, LEDs, buttons
 
 ```

@@ -53,7 +53,8 @@ Everything here needs the first board:
   simulation. Run `*TST?` on a board that has been checked by hand, write down `:SELFtest:FIT?`, then `:SELFtest:LEARn`.
 - **Times** are computed: a route 0.7 ms and 0.5 ms for its DC (on the emulated board), a self-test 3 s, and its arithmetic an estimated 0.5 s more.
 - **The synthesizer:** its registers follow the data sheet and the simulator checks the fields; whether it locks is for the bench. The die number is
-  read back and looked for at three alignments, because the data sheet's figure leaves one clock in doubt.
+  read back and looked for at three alignments, because the data sheet's figure leaves one clock in doubt. So it stops nothing: if it does not
+  read, `*TST?` says so in the error queue (-240) and goes on, as long as the source's detector hears the source.
 
 ## Good to know
 

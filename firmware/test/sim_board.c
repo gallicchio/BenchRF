@@ -299,7 +299,7 @@ static bool mux_pin(void)
     /* register 6: a clock after LE, then bit 31 (its top four are the chip's number, 0111) */
     uint32_t r6 = 0x70000000u | 0x12340u;
     bool on = (syn[2] >> 26 & 7) == 4 && syn[5] >> 18 & 1;
-    return on && syn_reading > 0 && syn_reading < 31 && r6 >> (syn_reading + 1) & 1;
+    return !S.number_dead && on && syn_reading > 0 && syn_reading < 31 && r6 >> (syn_reading + 1) & 1;
 }
 
 /* ---- pins */
