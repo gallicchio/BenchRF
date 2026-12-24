@@ -320,8 +320,8 @@ class Net:
         self.S.append(S)
         self.names += list(ports)
 
-    def solve(self, state, extra=None, att=0.0, x=None, jacks=None):
-        """S between the jacks, [k, n, n], and their names."""
+    def solve(self, state, extra=None, att=0.0, x=None, jacks=None, at=None):
+        """S between the jacks, [k, n, n], and their names. at: only these places of F."""
         if x is None:
             x, _ = SW.load()
         blocks, names = list(self.S), list(self.names)
@@ -351,10 +351,11 @@ class Net:
         pos = {k: q for q, k in enumerate(inner)}
         jn = jacks or list(self.jacks)
         ext = [ix[self.jacks[j]] for j in jn]
-        out = np.zeros((len(F), len(ext), len(ext)), complex)
+        at = range(len(F)) if at is None else at
+        out = np.zeros((len(at), len(ext), len(ext)), complex)
         perm = np.array([pos[P[k]] for k in inner])
         offs = np.cumsum([0] + [b.shape[1] for b in blocks])
-        for k in range(len(F)):
+        for r, k in enumerate(at):
             S = np.zeros((N, N), complex)
             for o, b in zip(offs, blocks):
                 S[o:o + b.shape[1], o:o + b.shape[1]] = b[k]
@@ -362,7 +363,7 @@ class Net:
             M = np.eye(len(inner), dtype=complex)
             M = M[perm] - Sii                                           # a = P b: b_i = S_ii a_i + S_ie a_e and a_i = P b_i, so (P - S_ii) a_i = S_ie a_e
             ai = np.linalg.solve(M, S[np.ix_(inner, ext)])
-            out[k] = S[np.ix_(ext, ext)] + S[np.ix_(ext, inner)] @ ai
+            out[r] = S[np.ix_(ext, ext)] + S[np.ix_(ext, inner)] @ ai
         return out, jn
 
 
@@ -384,6 +385,50 @@ def state_of(pairs):
 
 
 db = lambda v: 20 * np.log10(np.abs(v) + 1e-12)                         # noqa: E731
+
+
+WANT = {1: 60.0, 6: 45.0}                                                # PLAN.md, section 7
+
+
+def isolation(N):
+    """Two routes on together, all 336 pairs: what goes in at one's instrument and comes out at the other's port, the worse of the two ways,
+    the largest within 0.2 GHz of 1 and of 6 GHz. In dB, against what goes in (the routes' own loss is in it), as sim/aslaid/cascade.py."""
+    R = [(i, j) for i in range(1, 5) for j in range(1, 9)]
+    at = {g: [int(np.argmin(abs(F - (g + d) * 1e9))) for d in (-0.2, 0, 0.2)] for g in WANT}
+    out = {g: [] for g in WANT}
+    for q, (i, j) in enumerate(R):
+        for k, l in R[q + 1:]:
+            if i == k or j == l:
+                continue
+            try:
+                st = state_of([(i, j), (k, l)])
+            except KeyError:
+                continue
+            for g, ks in at.items():
+                S, _ = N.solve(st, jacks=["I%d" % i, "B%d" % j, "I%d" % k, "B%d" % l], at=ks)
+                v = max(abs(S[:, 3, 0]).max(), abs(S[:, 1, 2]).max())
+                out[g].append((round(-float(db(v)), 1), "I%d-B%d" % (i, j), "I%d-B%d" % (k, l)))
+    res = {}
+    for g, L in out.items():
+        L.sort()
+        res["%d" % g] = dict(worst=L[:8], middle=L[len(L) // 2][0], under=sum(x[0] < WANT[g] for x in L), pairs=len(L))
+        print("routes on together at %d GHz: worst %.1f dB (%s with %s), middle %.1f; %d of %d under the wanted %.0f dB" % (g, *L[0], L[len(L) // 2][0], res["%d" % g]["under"], len(L), WANT[g]), flush=True)
+        print("   ", "  ".join("%.1f %s/%s" % x for x in L[:8]))
+    return res
+
+
+def link(N, j=3, k=6):
+    """Port j to port k by way of trunk 1, the two attenuators and trunk 4 (M1's and M4's commons are the trunks): loss at 0 dB, and what
+    comes by other ways when they are set to 63 dB."""
+    st = dict(IDLE, M1="LINK", M4="LINK", T1="P%d" % j, T4="P%d" % k)
+    st.update({"P%d" % j: "T1", "P%d" % k: "T4"})
+    r = {}
+    for a in (0, 20, 40, 63):
+        S, _ = N.solve(st, att=a / 2, jacks=["B%d" % j, "B%d" % k])   # two in a row, half each
+        at = [int(np.argmin(abs(F - g * 1e9))) for g in (1, 3, 6)]
+        r["%d" % a] = dict(through=[round(-float(db(S[q, 1, 0])), 2) for q in at], rl=[round(-float(db(S[q, 0, 0])), 1) for q in at])
+        print("link B%d to B%d, %2d dB set: %s dB through at 1, 3, 6 GHz; return loss at the first %s" % (j, k, a, r["%d" % a]["through"], r["%d" % a]["rl"]), flush=True)
+    return r
 
 
 def main():
@@ -408,6 +453,7 @@ def main():
             out["routes"]["I%d-B%d" % (i, j)] = r
             print("I%d-B%d  loss %5.2f %5.2f %5.2f (most %5.2f %5.2f %5.2f)  RL board %4.1f %4.1f %4.1f, worst %4.1f at %.1f | inst %4.1f %4.1f %4.1f, worst %4.1f at %.1f | delay %.3f..%.3f ns" % (
                 (i, j) + tuple(r["loss"]) + tuple(r["loss_max"]) + tuple(r["rl_board"]) + tuple(r["rl_board_worst"]) + tuple(r["rl_inst"]) + tuple(r["rl_inst_worst"]) + (r["delay_ns"][0], r["delay_ns"][2])), flush=True)
+    out["link"], out["isolation"] = link(N), isolation(N)
     json.dump(out, open(os.path.join(HERE, "routes_switches_only.json" if alone else "routes.json"), "w"), indent=1)
 
 

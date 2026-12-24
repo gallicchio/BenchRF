@@ -16,7 +16,8 @@ import rfplan as RP
 from shapely.geometry import LineString, Point, Polygon, box
 
 ROOT = FM.ROOT
-PCB = os.environ.get("EM_BOARD") or os.path.join(ROOT, "build", "field", "board", "BenchRF_0f6db4b.kicad_pcb")
+LG_STRIP = 0.55
+PCB = os.environ.get("EM_BOARD") or os.path.join(ROOT, "build", "field", "board", "BenchRF_1362a99.kicad_pcb")
 CHIPS = ["U1%d" % k for k in range(1, 5)] + ["U2%d" % k for k in range(1, 5)] + ["U31", "U34"] + ["U4%d" % k for k in range(1, 9)] + [
     "U5%d" % k for k in range(1, 9)] + ["U61", "U62"]
 SHORTS_OPENS = ["U2%d" % k for k in range(1, 5)] + ["U4%d" % k for k in range(1, 9)] + ["U5%d" % k for k in range(1, 9)]
@@ -138,8 +139,8 @@ def rects():
     U = "In2.Cu"                                                        # In1 is whole: over it, a floor at In2 changes nothing (proof.py)
     for j in range(1, 9):                                               # a port's two switches: E, P, their standards, the way in and the bus's ends
         X = RP.PORT_X[j]
-        out["col%d" % j] = ((X - 5.6, 11.0, X + 5.6, 26.0), dict(lens={("BP%d" % j, "y0"): 0.5}, floor=U))
-        out["jackB%d" % j] = ((X - 5.0, 0.0, X + 5.0, 12.1), dict(coax="J%d" % j, lens={("BP%d" % j, "y1"): 0.6}))
+        out["col%d" % j] = ((X - 5.6, 11.66, X + 5.6, 26.0), dict(lens={("BP%d" % j, "y0"): 0.44}, floor=U))         # they meet past the 10 k
+        out["jackB%d" % j] = ((X - 5.0, 0.0, X + 5.0, 12.6), dict(coax="J%d" % j, lens={("BP%d" % j, "y1"): 0.5}))
     # the trunks' switches; at the outer two the switch of the link, the meter and the source with them (4 mm away)
     out["T1M1"] = ((-29.7, 47.3, -14.4, 62.3), dict(cut=[(-30.0, 56.6, -25.9, 58.75)], leave=("METER", "METER_PAD")))      # the meter's line is cut here: "meter" has it
     out["T4M4"] = ((14.4, 47.3, 29.7, 62.3), {})
@@ -167,11 +168,14 @@ def rects():
                 continue
             n += 1
             out["via%d_%s" % (ln.vias.index(v) + 1, ln.net)] = ((x - 2.3, max(y - 2.3, 24.8), x + 2.3, min(y + 2.3, 48.5) if y < 48 else y + 2.3), dict(own=ln.net))      # no further than the switches' windows' planes
-    # a board jack all the way to its pin at the E switch, without and with the resistor
-    X = RP.PORT_X[3]
-    r, k = (X - 5.6, 0.0, X + 4.0, 14.65), dict(coax="J3", whole=True)
-    out["boardB3+0402+strip"] = (r, dict(k, add=("J3", "0402"), strip=0.55))
-    out["boardB3"], out["boardB3+0402"], out["boardB3+0201"] = (r, k), (r, dict(k, add=("J3", "0402"))), (r, dict(k, add=("J3", "0201")))
+    # a jack all the way to the switch's pin: an odd and an even board port, instrument 2
+    r = {j: (RP.PORT_X[j] - (5.6 if j % 2 else 4.0), 0.0, RP.PORT_X[j] + (4.0 if j % 2 else 5.6), 14.65) for j in (3, 4)}
+    out["boardB3"], out["boardB4"] = (r[3], dict(coax="J3", whole=True)), (r[4], dict(coax="J4", whole=True))
+    out["boardI2"] = ((-7 - 5.2, 52.2, -7 + 4.4, RP.H), dict(coax="J12", whole=True))
+    if "0f6db4b" in PCB:                                                # what if, on the board before the 10 k and the strip
+        k = out["boardB3"][1]
+        out["boardB3+0402"], out["boardB3+0201"] = (r[3], dict(k, add=("J3", "0402"))), (r[3], dict(k, add=("J3", "0201")))
+        out["boardB3+0402+strip"] = (r[3], dict(k, add=("J3", "0402"), strip=0.55))
     return out
 
 
@@ -225,9 +229,12 @@ def window(name, pcb=PCB, **over):
     # what routes go through first. The standards, shorts, opens and dead throws are alike everywhere: solved at one port and one X switch
     def on_route(n):
         net = w.P[n]["net"]
-        return net in NETS and not net.startswith("THRU")
-    if strip:
-        w.more = ([], [strip - w.res[1] / 6, strip + w.res[1] * 5 / 6])
+        return net in NETS and not net.startswith("THRU") or name == "vco"          # the synthesizer's two outputs
+    j = next((p for p in w.P.values() if p["kind"] == "coax"), None)
+    if j:                                                               # In1's strip under the pad at the edge: mesh lines for it
+        y = lambda d: d if j["side"] == "B" else RP.H - d               # noqa: E731
+        if any(l == "In1.Cu" and net == "GND" and g.distance(Point(j["x"], y(0.42))) < 1e-3 for l, g, net in w.shapes()):
+            w.more = ([], [y(LG_STRIP - w.res[1] / 6), y(LG_STRIP + w.res[1] * 5 / 6)])
     if whole:
         w.drive = w.need = [1]                                          # from the jack only
         return w

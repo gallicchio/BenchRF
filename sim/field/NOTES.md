@@ -1,7 +1,7 @@
 # What the field solves found
 
-All computed (openEMS, PEC copper, dielectrics without loss; loss from the 2D solution). Nothing is measured. Board: commit 0f6db4b, frozen, unless a line says
-otherwise. |S11| is seen from the jack.
+All computed (openEMS, PEC copper, dielectrics without loss; loss from the 2D solution). Nothing is measured. Items 1 to 3 are of commit 0f6db4b; the
+board of commit 1362a99 has their cures in it, and all that follows is of that one. |S11| is seen from the jack.
 
 ## Faults and costs, largest first
 
