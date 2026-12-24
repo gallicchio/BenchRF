@@ -30,7 +30,7 @@ STEPS = [
     ("checks", "the built board: design rules and parity; the RF plan; every path and control line against the firmware's tables; every pin "
      "against its data sheet; loss, match, isolation and ground from the copper",
      [[PY, "tools/pcb_check.py"], [EM, "tools/rfplan_check.py"], [PY, "tools/path_walk.py"], [PY, "tools/pin_audit/pin_audit.py", "tools/pin_audit/BenchRF.py"], [PY, "tools/straps_check.py"],
-      [EM, "tools/ground_check.py"], [EM, "sim/aslaid/cascade.py"]]),
+      [EM, "tools/ground_check.py"], [EM, "tools/etch_check.py"], [EM, "sim/aslaid/cascade.py"]]),
     ("firmware", "firmware/build/benchrf.uf2 and the simulated board, with every test", [[PY, "firmware/build.py", "--test"]]),
     ("case", "mech/base.stl, lid.stl and buttons.stl, checked against every part, jack, screw and text", [[EM, "mech/build.py"]]),
     ("pictures", "the schematic's PDF in docs/, and README.md's pictures: renders, the schematic's first page, the case", [[PY, "tools/readme_figures.py"]]),

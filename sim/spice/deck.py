@@ -79,6 +79,24 @@ def san(n):
     return "0" if n in GND else re.sub(r"[^A-Za-z0-9_]", "_", n)
 
 
+
+def at(pts, x, y, layer):
+    return next((i for i, (px, py, pl) in enumerate(pts) if pl == layer and math.hypot(px - x, py - y) < 0.06), None)
+
+
+def gap(a0, a1, b0, b1):
+    """The distance between two straight pieces' middle lines."""
+    def off(p, q0, q1):
+        dx, dy = q1[0] - q0[0], q1[1] - q0[1]
+        t = min(1.0, max(0.0, ((p[0] - q0[0]) * dx + (p[1] - q0[1]) * dy) / max(dx * dx + dy * dy, 1e-12)))
+        return math.hypot(p[0] - q0[0] - t * dx, p[1] - q0[1] - t * dy)
+
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    if side(a0, a1, b0) * side(a0, a1, b1) < 0 and side(b0, b1, a0) * side(b0, b1, a1) < 0:
+        return 0.0
+    return min(off(a0, b0, b1), off(a1, b0, b1), off(b0, a0, a1), off(b1, a0, a1))
+
 class Copper:
     """The laid nets as graphs: extract.py's tracks cut where another joins them."""
 
@@ -117,7 +135,8 @@ class Copper:
             point(*t["a"], t["layer"]), point(*t["b"], t["layer"])
         edges = []
         for v in n["vias"]:
-            used = sorted({l for (x, y, l) in pts if math.hypot(x - v["at"][0], y - v["at"][1]) < v["d"] / 2}, key=Z.get)
+            used = sorted({l for (x, y, l) in pts if math.hypot(x - v["at"][0], y - v["at"][1]) < v["d"] / 2}
+                          | {t["layer"] for t in n["tracks"] if gap(v["at"], v["at"], t["a"], t["b"]) < (v["d"] + t["w"]) / 2 - 0.005}, key=Z.get)
             for l in used:
                 i = point(*v["at"], l)
                 for j, (x, y, pl) in enumerate(list(pts)):
@@ -154,6 +173,33 @@ class Copper:
                     parent[find(j)] = find(i)
                 elif i != j:
                     edges.append((i, j, "track", t["layer"], t["w"], s1 - s0))
+        # copper that touches without an end of the one on the other's middle: two ends side by side, a track along a via's edge
+        things = [(t["layer"], t["a"], t["b"], t["w"] / 2) for t in n["tracks"]]
+        things += [(l, v["at"], v["at"], v["d"] / 2) for v in n["vias"] for l in sorted({t["layer"] for t in n["tracks"]}) if at(pts, *v["at"], l) is not None]
+        while True:
+            group = list(range(len(pts)))
+
+            def of(i):
+                while group[i] != i:
+                    i = group[i]
+                return i
+            for i in range(len(pts)):
+                group[of(i)] = of(find(i))
+            for e in edges:
+                group[of(e[0])] = of(e[1])
+            best = None
+            for i, (la, a0, a1, ra) in enumerate(things):
+                for lb, b0, b1, rb in things[:i]:
+                    if la != lb or gap(a0, a1, b0, b1) > ra + rb - 0.005:
+                        continue
+                    for q in (a0, a1):
+                        for r in (b0, b1):
+                            j, k = at(pts, *q, la), at(pts, *r, la)
+                            if of(j) != of(k) and (best is None or math.dist(q, r) < best[0]):
+                                best = (math.dist(q, r), j, k, la, 2 * min(ra, rb))
+            if best is None:
+                break
+            edges.append((best[1], best[2], "track", best[3], best[4], max(best[0], 1e-3)))
         edges = [(find(e[0]), find(e[1])) + e[2:] for e in edges]
         edges = [e for e in edges if e[0] != e[1]]
         pads = {k: find(v) for k, v in pads.items()}
