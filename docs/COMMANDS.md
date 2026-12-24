@@ -89,12 +89,27 @@ and let through. That does the switches no harm, because every jack has a 50 V b
 :ROUTe 1,B4,FORCE               # whatever is there
 ```
 
-It reads from -27.5 to +30 V. `OVER`: within 1 % of an end, where the converter says the same for anything beyond; such a port counts as one with DC,
-whatever the limit. The reading follows the jack with 0.5 ms.
+It reads from -27.5 to +30 V. `OVER`: within 1 % of an end, where the converter says the same for anything beyond; such a port counts as one with
+DC, whatever the limit. The reading follows a cable with 0.5 ms. **A jack that is left empty needs longer:** its 1.1 M charges its 10 nF, so it
+comes to its +1.25 V with 11 ms time and again, and reads right after about 50 ms (computed). Until then it reads what it had, and a port that is
+connected in that time may be refused for DC that is not there. A thing with a capacitor at its input makes it as much slower as its capacitor is
+larger. After power-on, and after the board's 3.3 V for the switches has failed, the first DC reading waits up to 80 ms for this by itself.
 
 **Then it is watched,** at both ends of the connection: the port's jack and the instrument's. If it moves by more than the limit from what it was when
 the connection was made, the connection is taken off, within about 15 ms, with error 101; a running list stops (103). Not so what was connected with
-`FORCE`. An empty jack counts as 0 V here, so that a cable may be plugged in and out. An instrument's own DC is never refused, only its change.
+`FORCE`. An instrument's own DC is never refused, only its change.
+
+An empty jack counts as 0 V here, so that a cable may be plugged in and out. On its way to its 1.25 V it looks like a supply that comes up, and the
+board cannot tell the two apart. So **a level between the one at the start and 1.39 V has one second** to become an empty jack's, or to go back:
+
+- A supply that comes up and stops there, at 1.0 V for example, is noticed after a second, not after 15 ms. One that goes past 1.39 V, or below the
+  start by more than the limit, is noticed at once.
+- What goes to and fro in there, faster than once a second, is not noticed.
+- To wait is safe for the switches: up to 5 V that comes to a connected jack does them no harm (computed: `sim/spice/NOTES.md`),
+  and the jacks' capacitors keep it from whoever is at the other end.
+- A thing with more than about 0.3 uF at its input (an estimate) takes longer than a second, and is disconnected. Connect it before the route is
+  made, or use `FORCE`, or a limit above 1.4 V.
+
 The meter is not watched, nor are the AUX and the expansion jacks. It is no fuse: what a step does to the switches is done in a microsecond.
 
 **Zero the DC readings once on every new board.** The resistors' 0.1 % and the offsets behind them move a jack's reading by up to 0.10 V (computed), a
@@ -246,9 +261,10 @@ chip is still connected. While the meter listens, what is in its way is disconne
 :LIST:CLEar
 ```
 
-After each step, when the switches have settled, TRIG OUT gives a pulse of 10 us. A step takes about 0.4 ms, and 0.5 ms more for each port that
-an instrument comes to (computed). A port with DC stops the list (101, then 103), and so does the source's where there is RF or nobody can listen
-(104, then 103): all stays as the step before had it.
+After each step, when the switches have settled, TRIG OUT gives a pulse of 10 us. **A trigger that comes before that pulse is too soon:** it makes
+no step, and `:LIST:STATe?` counts it. So wait for the pulse, or leave more time than the longest step takes, and look at the count at the end. A
+step takes about 0.4 ms, and 0.5 ms more for each port that an instrument comes to (computed). A port with DC stops the list (101, then 103), and so
+does the source's where there is RF or nobody can listen (104, then 103): all stays as the step before had it.
 
 ## Temperature, LEDs, buttons
 
@@ -357,8 +373,9 @@ taken behind the board's own 0.47 ohm and is up to 0.16 V under the connector's.
 
 **When the board's 3.3 V for the switches fails,** the firmware sees that its ADCs and thermometer are silent. It looks before each command that
 switches and once a second. It then holds the lines to that side low, so that no part there is fed through an input, and reports -240; the next
-command that connects something tries again. Once a second it also reads the shift registers back: a gap in that supply leaves anything in them,
-and is found so. A supply that is only low, 2.4 to 3 V, it cannot tell: nothing on the board measures it.
+command that connects something tries again. Once a second, and before it gives a DC level, a supply or the power at a connected meter, it also
+reads the shift registers back: a gap in that supply leaves anything in them, and is found so. Then there is -240 and no reading, because the ADCs
+have lost their reference as well. A supply that is only low, 2.4 to 3 V, it cannot tell: nothing on the board measures it.
 
 | Error | Means |
 |---|---|

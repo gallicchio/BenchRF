@@ -2,8 +2,8 @@
 
     python3 firmware/build.py --test
 
-builds `build/benchrf.uf2` for the board and `build-host/benchrf-sim` for this computer, and runs every test. The commands are in
-[`docs/COMMANDS.md`](../docs/COMMANDS.md). The code is under the MIT licence (`LICENSE`).
+builds `build/benchrf.uf2` for the board and `build-host/benchrf-sim` for this computer, and runs every test (`BENCHRF_JOBS=2`: in two
+processes). The commands are in [`docs/COMMANDS.md`](../docs/COMMANDS.md). The code is under the MIT licence (`LICENSE`).
 
 | Where | What |
 |---|---|
@@ -27,11 +27,13 @@ builds `build/benchrf.uf2` for the board and `build-host/benchrf-sim` for this c
 It models the parts at the controller's pins, edge by edge: every shift register bit, the switches' truth table with its undefined codes, the
 attenuators, the synthesizer's registers and supply, the ADCs with their reference (off at power-up, on by PD1, slow to settle), the flash. The
 wiring comes from the circuit's netlist and not from the firmware's tables. A rough RF path (loss, delay, one reflection at the end) gives the
-detectors something to read. It counts what a data sheet forbids, and a line that is high into a part without its supply: `state` on its standard
-input shows the count, `help` the faults that can be planted, there or by `--fault '...'`. Every test ends by asking for the count. `met` tells
-whom each jack was connected to at any moment, not only at the end.
+detectors something to read. A jack that loses its cable drifts to its 1.25 V through 1.1 M, as on the board. It counts what a data sheet
+forbids, and a line that is high into a part without its supply: `state` on its standard input shows the count, `help` the faults that can be
+planted, there or by `--fault '...'`. Every test ends by asking for the count. `met` tells whom each jack was connected to at any moment, not
+only at the end.
 
-`test/test_safety.py` has a test for each finding of the design reviews (`../design_reviews/`) and of the SPICE runs that firmware can answer.
+`test/test_safety.py` has a test for each finding of the design reviews (`../design_reviews/`) and of the SPICE runs that firmware can answer;
+`test/test_drift.py`, for what the emulator found.
 
 `model` and `lengths` make it a board that is not the computed one: another delay, loss and switch, and every line off by a random amount.
 `test/test_judge.c` puts the self-test's arithmetic through some 4400 of those, with every fault of one switch or one standard, and holds the
@@ -44,8 +46,8 @@ tables' delay and loss of every step against the netlist. It also makes each rea
 Everything here needs the first board:
 
 - **`hal_rp2350.c`, `main.c`, `usb_descriptors.c`:** pin set-up, I2C, SPI, the LEDs' PIO program, the trigger's interrupt, USB, the watchdog and
-  the three-hangs-to-bootloader rule. No test in here runs them. They compile without warnings, and the compiler checks the LEDs' and the shift
-  clock's times.
+  the three-hangs-to-bootloader rule. No test in `test/` runs them; [`emu/`](emu/README.md) does, on an emulated chip. They compile without
+  warnings, and the compiler checks the LEDs' and the shift clock's times.
 - **Every real level:** the detectors' curve (`UNCAL`), the reflections the self-test expects. It fits the delay, the loss and the switch's delay
   to the board it is on, and allows for the switches' typical return loss and 2 dB less. Jacks and launches that reflect are not in the
   simulation. Run `*TST?` on a board that has been checked by hand, write down `:SELFtest:FIT?`, then `:SELFtest:LEARn`.
@@ -61,6 +63,9 @@ Everything here needs the first board:
 - `hal_tick()`, half the shift clock, must not go under 100 ns: the lines have 330 ohm in series.
 - A new way for the source to a jack goes through `setup_apply()` or `setup_source_ok()`, or nobody has listened there.
 - `SR_RD` reads the shift registers and not their outputs or the switches: a dead output is found by the self-test only.
+- **An empty jack takes its time:** 1.1 M and 10 nF, 11 ms time and again (`DC_JACK_US`). `watch.c` gives it a second, and `adc.c` waits for it after
+  the supply has come. Each ADC has its own start: the thermometer answers at a lower supply than they do, and proves nothing about them.
+- **A pin with a pull-down is read by `hal_get()` only,** which turns its input on for that moment: RP2350-E9.
 - A jack with nothing on it reads +1.25 V. If a bleed resistor is added at the jacks, the generator follows, and `DC_OPEN_V` with it.
 - Wait with `board_wait_us()`, not `hal_delay_us()`, for anything over a millisecond: the meter's power limit is looked at in there.
 - No UF2 "absolute block": RP2350-E10 concerns partition tables, and this image has none.
