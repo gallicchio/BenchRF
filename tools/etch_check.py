@@ -4,8 +4,9 @@
     ~/.local/micromamba/envs/em/bin/python tools/etch_check.py [BOARD] [--back 0.04]
 
 KiCad calls two tracks connected that overlap by a micrometre; a fab's etch need not. This takes `--back` mm off every edge on every layer (0.04 of a
-track of 0.15) and asks whether a net that was whole comes apart. Two nets that touch are looked for here too, without KiCad: it can give a via the net
-of a foreign track that touches it, and then reports no short (found on BenchPower). Exit 1 if either is found. The RF jacks' pads are left out: their tapers are polygons, which
+track of 0.15) and asks whether a net that was whole comes apart. Two nets that touch are looked for here too, without KiCad's own idea of
+what is connected. Exit 1 if either is found. What this cannot see: a via that KiCad gave to another net because that net's track touched it. The pours
+then draw back from it and the file is sound, but its first net has lost a via; ground_check.py and cascade.py count the vias that are left. The RF jacks' pads are left out: their tapers are polygons, which
 sim/em_lib/board_geom.py does not read; tools/ground_check.py looks at them."""
 import argparse
 import collections
