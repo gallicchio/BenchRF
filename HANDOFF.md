@@ -166,13 +166,10 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 0. **The push**, if `git status` still says that `main` is ahead: `git push -u origin main`, here and in `~/pcbs/ai-pcb-design`. The SSH key forwarded from his login was gone by the morning.
 1. **How many boards:** 3 assembled of 5 recommended ([`docs/REV_A_RISK.md`](docs/REV_A_RISK.md)). He uploads the order himself.
 2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
-3. **The driver** in `~/mudd/lab-instrument-control/bench/` (`benchrf.py`, its tests and page) is committed there as `7205829` (Prompt 9), not pushed.
-   **Since 2026-12-24 its three files hold changes that are not committed** (that repository's rule: only when he asks): the figures of the present
-   `docs/COMMANDS.md`, `reset()`, `untested()`, a `link()` that respects another project's I1 and I4, and a `w()` that raises what the unit did by itself
-   before it sends anything, but never holds back `off()`, `link_off()`, `clear()` or `reset()`; it works on after Ctrl-C in the middle of a query (before,
-   a `reset()` in a `finally` block could fail then and leave the route up). Its notes say which jacks stand side by side. Its 21 tests pass against the
-   firmware's simulator, and the 326 of the route layer above it (3 skipped). Ask him to commit them, or do it
-   when he says so: `git -C ~/mudd/lab-instrument-control commit -- bench/benchrf.py bench/benchrf.md bench/test_benchrf.py`.
+3. **The push of lab-instrument-control,** when he wants it: the driver (`bench/benchrf.py`, its tests and page) is committed there as `7205829` (Prompt 9) and
+   `6b64d2f` (Prompt 29, 2026-12-24), the second not pushed. It holds the figures of the present `docs/COMMANDS.md`, `reset()`, `untested()`, and a `link()` that
+   respects another project's I1 and I4. `off()`, `link_off()`, `clear()` and `reset()` are always sent, also after Ctrl-C in the middle of a query. 21 tests pass
+   against the firmware's simulator. The other changed files in that folder are other sessions'.
 4. **JLCPCB's written word** that it will fit and solder the 24 edge jacks, and at what price, before the order is paid.
 5. **Reviewers from outside:** GPT-6.3-Astra (53 findings) and Kimi (19) have read the board; each finding has its answer in
    [`design_reviews/README.md`](design_reviews/README.md). Grok waits for January 1 (Prompt 15). A run costs money: only when he says so. No person has reviewed the board.

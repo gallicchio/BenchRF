@@ -850,3 +850,14 @@ Still running: `T1M1` and `T4M4`. The order stays on hold.
 - **Found on the way:** the order asks for impedance control of +-10%, which obliges an impedance table in the zip, and there was none. `IMPEDANCE_TABLE.txt` is there now.
 - `make_release.py` makes the release for 3 assembled boards by default, as recommended, where it was 2.
 - No board file changed, and no order is open.
+
+## Prompt 29 (2026-12-24, 15:28)
+
+> Yes
+
+(To: "Do you want me to commit `bench/benchrf.py`, `bench/benchrf.md` and `bench/test_benchrf.py` in the lab-instrument-control repository, without pushing?")
+
+## Response 29 2026-12-24 15:28 - 15:30 Claude Opus 5.6
+
+The three driver files are committed in lab-instrument-control as `6b64d2f`, not pushed. Before that their tests were run again: 19 passed and 2 skipped on the
+stand-in, 21 of 21 on the firmware's simulator. The changes of other sessions in that repository were left as they were.
