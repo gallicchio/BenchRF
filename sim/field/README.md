@@ -8,7 +8,7 @@ lines and the parts behind a jack, and guessed the phases between them. What it 
     setsid nohup $PY sim/field/run.py serve &  solves what build/field/todo.txt names, in that order (run.py says more)
     $PY sim/field/proof.py                     the method against known answers
     $PY sim/field/switch.py                    the PE42482 as a circuit, fitted to its data sheet
-    $PY sim/field/chain.py                     all windows, switches and lines joined: the 32 routes
+    $PY sim/field/chain.py                     all windows, switches and lines joined: the 32 routes, the links, two routes at once: routes.json
 
 `EM_BOARD=` names the board file: always a frozen copy. A result's file name holds a hash of its window's copper, parts and mesh, so a changed board solves again
 only the windows that changed. Raw results stay in `build/field/` (git ignores it).

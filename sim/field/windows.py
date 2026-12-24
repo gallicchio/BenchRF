@@ -179,7 +179,7 @@ def rects():
     out["X3S"] = ((28.5, 47.2, 45.2, 60.0), dict(lens={("T4_X4", "x1"): 0.5}, leave=("AP4",)))                      # with the source's star and the reflectometer's detector
     out["meter"] = ((-37.5, 54.3, -19.6, 61.4), dict(floor=U, leave=("AP1", "IP1", "TM1", "LINK1", "T1_X1")))
     out["link"] = ((-7.7, 54.8, 7.7, 61.6), {})
-    out["vco"] = ((61.5, 37.0, 71.5, 50.6), dict(floor=U))
+    out["vco"] = ((61.5, 37.0, 71.5, 50.6), dict(floor=None))           # all layers: the pull-ups' supply is joined to its capacitors by In3's area only
     # the south jacks
     for ref, net, x, y0 in (("J11", "IP1", -21, 61.2), ("J12", "IP2", -7, 63.3), ("J13", "IP3", 7, 63.3), ("J14", "IP4", 21, 61.2), ("J31", "AP1", -35, 63.3),
                             ("J32", "AP4", 35, 63.3), ("J21", "XP1A", -77, 63.3), ("J22", "XP1B", -91, 63.3), ("J23", "XP2A", -49, 63.3), ("J24", "XP2B", -63, 63.3),
@@ -290,7 +290,7 @@ def window(name, pcb=PCB, **over):
     if not own and not coax:
         w.need = [n for n in w.drive if on_route(n)]
         rest = [n for n in w.drive if not on_route(n)]
-        w.drive = [n for n in w.drive if on_route(n)] + (rest if name in ("col3", "X1") else [])
+        w.drive = [n for n in w.drive if on_route(n)] + (rest if name == "col3" else [n for n in rest if ports[n][2] in ("15", "19", "24")] if name == "X1" else [])
     return w
 
 

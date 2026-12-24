@@ -1,7 +1,7 @@
 # What the field solves found
 
 All computed (openEMS, PEC copper, dielectrics without loss; loss from the 2D solution). Nothing is measured. Items 1 to 3 are of commit 0f6db4b, items 4
-and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and what follows them is of that one. |S11| is seen from the jack.
+and 5 of 1362a99, items 6 to 10 of abfc10d, the rest of **58cd335, the final board, which has the cures of items 1 to 7 in it.** |S11| is seen from the jack.
 
 ## Faults and costs, largest first
 
@@ -92,10 +92,9 @@ and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and wha
    (`islandI3`): 1.7 % of the power lost at 6 GHz, no resonance below 8 GHz. A search for ground far from a via (by way along the copper) finds such places, but only a solve tells
    which of them matter: this one does not, those of items 6 and 7, on the line's own layer and beside it, do.
 
-10. **The link's copper is clean** (window `link`, of abfc10d; its copper differs on 58cd335 up to 0.3 mm from the line, so it is solved again there; the attenuators' pads driven, their insides not in it). Reflection of a pad with its line at 1 / 3 / 6 GHz: -37 / -27 /
-   -20 dB at A1's input, -35 / -26 / -21 dB between the two, -38 / -28 / -20 dB at A2's output; 0.1 dB lost at most, power that leaves by the ports 0.985 to 1.000 to 6 GHz. Past one
-   attenuator over the board -65 dB, past both -84 dB at 6 GHz: with 31.5 dB set in one the leak is 33 dB below the signal, with 63 dB in both 21 dB below, at most 0.8 dB
-   of error at the last step at 6 GHz (from the copper alone; the chip's own is in its data sheet).
+10. **The link's copper is clean** (window `link`, solved on 58cd335, the attenuators' pads driven, their insides not in it). A pad with its line reflects -29 dB at A1's input, -27
+   between the two and -27 at A2's output at 3 GHz, -22 / -22 / -20 dB at 6 GHz; 0.08 dB lost at most. On abfc10d, whose link copper differs a little: past one attenuator over the
+   board -65 dB, past both -84 dB at 6 GHz.
 
 11. **The final board, commit 58cd335, has the cures of items 6 and 7, solved again:** ground vias along both sides of every RF line (`gen/copper.py`, sides()).
 
@@ -135,6 +134,45 @@ and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and wha
 14. **X3 and the source's splitter are clean** (58cd335, `X3S`): pads -23 to -30 dB at 6 GHz; X3_LOAD beside the common -33 dB; T3_X3 to T4_X4 -35 to -38 dB; the detector's tap takes
    -21 dB from the source's line, flat from 1 to 6 GHz.
 
+15. **X1's standards and its common** (58cd335). LOAD -31 dB at 6 GHz, R100 and SHORT as at the E switch. T1_X1 at the common reflects -24 dB at 3 GHz and -16.7 dB at 6: its via
+   to the bottom is right behind the pad. It is the largest reflection of the copper in any route (I1-B1, and by symmetry I4-B8), and still less than the switches'.
+
+16. **Detector and synthesizer** (58cd335). `meter`: M1's pads reflect -29 dB or less at 6 GHz but METER, -14 dB, whose line ends in the detector's divider; the divider passes -15 dB
+   to the AD8317, flat to 0.6 dB from 1 to 6 GHz. (IP1's figure there is worthless, the window's edge cuts its line lengthwise; the chain does not use it.) `vco`: the pin sees its
+   49.9 ohm pull-up and the line, 25 ohm, and with them about 1.2 nH of thin track: 40 + 44j at 6 GHz. If the pin drives a current, the level on the line rises by 3 dB from 1 to
+   6 GHz. Solved first without In3, where the pull-ups' supply is joined, it looked like a mismatch of -7 dB; that was the window's fault.
+
+## The whole matrix (58cd335; `chain.py`, `routes.json`)
+
+| | 1 GHz | 3 GHz | 6 GHz |
+|---|---|---|---|
+| loss of the 32 routes, typical switches | 3.5 to 5.6 dB | 4.4 to 7.4 dB | 6.2 to 9.9 dB |
+| the same, sim/aslaid's middle | 3.7 to 5.7 | 4.9 to 7.4 | 6.3 to 9.7 |
+| this less sim/aslaid, a route: mean (range) | -0.20 (-0.49 to 0) | -0.36 (-0.64 to -0.02) | -0.15 (-0.49 to +0.21) |
+| loss with the data sheet's largest for every switch | 4.5 to 7.1 | 6.0 to 10.0 | 8.5 to 13.7 |
+| two routes on together, worst of 336 pairs | 59.6 dB | | 47.4 dB |
+| the same, sim/aslaid | 59.2 dB | | 45.9 dB |
+| a link's loss at 0 dB set, 43 pairs of ports | 10.9 to 11.7 | 12.9 to 15.3 | 17.5 to 21.3 dB |
+| a link is good to a setting of (under 1 dB of error by leaks), worst pair B5-B4 | 33 dB | 25 dB | 13 dB |
+| the same, a middling pair | 72 dB | 52 dB | 38 dB |
+
+- Return loss of a route, worst from 0.3 to 6 GHz: 11.3 to 13.5 dB at the board's jack, 10.0 to 13.2 dB at the instrument's, mostly at 1 to 1.5 GHz. That is the switches: without any
+  copper it is 11.5 to 14.6 dB.
+- Group delay 0.71 to 1.16 ns by route; within a route it moves by 78 ps at most from 0.3 to 6 GHz.
+- The worst pairs: I2-B6 with I4-B4 47.4 dB, then 50.6 dB; one of 336 is under the wanted 60 dB at 1 GHz (59.6), none under 45 dB at 6 GHz. Of the links B8-B3 is as bad as B5-B4
+  (13.4 dB at 6 GHz); `docs/COMMANDS.md` says 8 dB for the worst pair and 21 for a middling one at 6 GHz, so it is on the safe side.
+- **What limits the board, in this order:** the five switches in a route (with the lines' loss 5.9 to 9.2 dB of the 6.2 to 9.9 at 6 GHz); then reflections of the copper, 0.3 dB on average and 0.7 at most;
+  then the leak between lines side by side, which sets the worst pairs. No copper is left that is worth a change.
+
+What the chain is made of: solved on 58cd335 are columns 1 and 3, T2, X1, X3S, the link, the meter, the jacks B3, I1, I2, X1A, AUX1 and one via. All else is their mirror image or one
+of its kind, listed under `stand_ins` in `routes.json`. Two lines side by side between windows couple by a first-order rule from sim/aslaid. The switches are a circuit fitted to
+the data sheet's tables. Estimates: 1.3 + 0.5 f / 6 GHz dB for each attenuator. Left out: the capacitors' and jacks' own loss, about 0.24 dB a route at 6 GHz (est.).
+
+## Not solved
+
+The triggers' jacks; two jacks next to each other; the ground cavity of the whole board (only the pieces inside the windows); T1's and T4's own surroundings, columns 2 and 4 to 8, X2 and
+X4 as laid; the source's line after X3; the switches with measured S-parameters: pSemi has a file for the PE42482 behind its terms, which only Jason can accept.
+
 ## The method
 
 - A plain line of the board (0.32 mm, gap 0.25 mm): 49.8 ohm against 50.6 of the 2D solution, whatever the step, once copper edges stand a sixth of a step outside a
@@ -143,6 +181,8 @@ and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and wha
 - The launch, |S11| at 6 GHz: 0.147 with the usual step (0.09 and 0.15 mm), 0.141 with 0.07 and 0.10; with the strip 0.022 and 0.034. So a jack's |S11| is good to about
   0.01. Side walls 8 mm out in place of 5 change nothing in the third decimal, to 8 GHz (two runs: v / i at the jack differs by 0.02 %).
 - The coax comes out at 48.3 ohm on this mesh. S11 "at the edge" is stepped back along that coax to the board's edge and then put against 50 ohm.
+- **The chain against one piece.** T2_P4, 29.6 mm with two vias 1.4 mm apart, from T2's pin to P4's: windows, one via solved elsewhere and plain line give S21 within 0.11 dB and
+  2 degrees of the same line solved whole (`wholeT2_P4`, of abfc10d) to 6 GHz; |S11| peaks at 0.137 against 0.161, at the same frequency, with 0.033 rms between them.
 - A cut must not lie in an opening of In1: with the columns' lower edge at y 11.66, in the opening under the 10 k (to y 11.75), the window's outer end was a line of 70 ohm and
   BP3's pad seemed to reflect -15 dB at 1 GHz. At y 11.84 it is -39 dB.
 - A port's level is good to about 0.07 dB at 6 GHz: X4_P8 gives -0.13 dB one way and +0.01 dB the other, and a passive line has the same both ways. Loss below 0.1 dB is not

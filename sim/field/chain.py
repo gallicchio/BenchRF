@@ -17,6 +17,7 @@ import re
 import sys
 
 import numpy as np
+from shapely.geometry import Point, box
 
 import model as FM                                                      # noqa: E402  (sets the paths)
 import rfplan as RP
@@ -174,7 +175,8 @@ def borrow(w, sources):
     for v in sources:
         f, S, z, _ = FM.solved(v)
         S, I, V = S[[int(round(q / 1e8)) - 1 for q in F]], ideal(w), ideal(v)
-        pairs = [(mine[role(v, n)], n - 1) for n in v.ports if role(v, n) and role(v, n) in mine]
+        pairs = [(mine[role(v, n)], n - 1) for n in v.ports if role(v, n) and role(v, n) in mine
+                 and not (v.name == "meter" and role(v, n)[1] == "IP")]     # the meter window's edge cuts IP1's line along its length
         for a, p in pairs:
             for b, q in pairs:
                 if not np.isnan(S[0, p, q]):
@@ -236,6 +238,46 @@ def loaded(name, only_ideal=False):
     return w, ideal(w), "ideal"
 
 
+VIA_AT = 0.6                                                            # mm from a via's middle to the planes of its block
+
+
+def both():
+    """Via windows that hold both vias of their own net: one solved via is no stand-in for them, so each via gets its own block."""
+    out = []
+    for net, o in RP.by_net().items():
+        c = [a[1][-1] for a, b in zip(o.segs, o.segs[1:]) if a[0] != b[0]]
+        for k, (r, kw) in W.rects().items():
+            if k.startswith("via") and k.endswith("_" + net) and sum(box(*r).contains(Point(q)) for q in c) > 1:
+                out.append(k)
+    return out
+
+
+def lone_vias():
+    """The vias that lie in no window (other vias are too near to cut one out): (name, net, mm along the net)."""
+    names = {k: v for k, v in W.rects().items() if k not in both()}
+    R = {k: box(*r) for k, (r, kw) in names.items() if not k.startswith(("board", "whole", "island", "pair", "via"))}       # a via window drives its own net's via only
+    for net, o in RP.by_net().items():
+        for k, (one, two) in enumerate(zip(o.segs, o.segs[1:]), 1):
+            c = one[1][-1]
+            if one[0] != two[0] and "via%d_%s" % (k, net) not in names and not any(r.contains(Point(c)) for r in R.values()):
+                yield "lone%d_%s" % (k, net), net, sum(math.hypot(b[0] - a[0], b[1] - a[1]) for l, pts in o.segs[:k] for a, b in zip(pts, pts[1:]))
+
+
+def via_block():
+    """The solved via of T1_P7 with the line of its window taken off again, down to VIA_AT on both sides."""
+    v = W.window("via1_T1_P7")
+    if not all(os.path.exists(v.file(n)) for n in v.need):
+        return None
+    f, S, z, _ = FM.solved(v)
+    S = S[[int(round(q / 1e8)) - 1 for q in F]]
+    own = [n for n in v.ports if v.P[n]["net"] == "T1_P7"]
+    o = RP.by_net()["T1_P7"]
+    c = o.segs[0][1][-1]
+    t = np.stack([np.exp(2j * np.pi * F * math.sqrt(EE_MESH) / C0 * (abs(v.P[n]["c"][0] - c[0]) + abs(v.P[n]["c"][1] - c[1]) - VIA_AT)) * correct(VIA_AT) for n in own], 1)
+    i = [n - 1 for n in own]
+    return S[:, i][:, :, i] * t[:, :, None] * t[:, None, :]
+
+
 FAR, NEAR, PITCH = 0.00144, 0.0052, 1.3                                 # two lines 1.3 mm apart: far end a mm at 6 GHz, backward coefficient (sim/aslaid, solved)
 
 
@@ -290,9 +332,9 @@ class Net:
 
     def __init__(self, only_ideal=False):
         self.S, self.names, self.notes, self.conn, ends = [], [], {}, [], {}
-        rects = W.rects()
+        rects, two = W.rects(), [] if only_ideal else both()
         for name in rects:
-            if name == "vco" or name.startswith(("board", "whole", "island", "pair")):
+            if name in two or name == "vco" or name.startswith(("board", "whole", "island", "pair")):
                 continue
             w, S, note = loaded(name, only_ideal)
             if note:
@@ -335,6 +377,12 @@ class Net:
             for n, s in sp.items():                                     # the chips' pins; the meter's window has the meter's, T1M1 all others
                 if s[0] == "pad" and s[1] in NAME and (name != "meter" or s[2] == "24") and not (name == "T1M1" and s[1] == "U31" and s[2] == "24"):
                     self.conn.append(((name, n), (NAME[s[1]], PIN_NAME.get(s[2], s[2]))))
+        block = None if only_ideal else via_block()
+        if block is not None:
+            for name, net, at in lone_vias():
+                self.add(name, [(name, 1), (name, 2)], block)
+                ends.setdefault(net, []).extend([(at - VIA_AT, at, (name, 1)), (at + VIA_AT, at, (name, 2))])
+                self.notes[name] = "via1_T1_P7"
         self.ends = ends
         self.plain, pieces = {}, []
         for net, e in ends.items():
@@ -361,12 +409,12 @@ class Net:
         self.S.append(S)
         self.names += list(ports)
 
-    def solve(self, state, extra=None, att=0.0, x=None, jacks=None, at=None):
-        """S between the jacks, [k, n, n], and their names. at: only these places of F."""
+    def solve(self, state, extra=None, att=0.0, x=None, jacks=None, at=None, ports=None):
+        """S between the jacks, [k, n, n], and their names. at: only these places of F. ports: between these ports of windows, with no switch in the board."""
         if x is None:
             x, _ = SW.load()
         blocks, names = list(self.S), list(self.names)
-        for s in REF:
+        for s in REF if ports is None else ():
             if s[0] == "A":
                 q = np.zeros((len(F), 2, 2), complex)
                 q[:, 0, 1] = q[:, 1, 0] = 10 ** (-(att + 1.3 + 0.5 * F / 6e9) / 20)      # est: PE43711's own loss, matched
@@ -391,7 +439,7 @@ class Net:
         inner = np.where(P >= 0)[0]
         pos = {k: q for q, k in enumerate(inner)}
         jn = jacks or list(self.jacks)
-        ext = [ix[self.jacks[j]] for j in jn]
+        ext = [ix[self.jacks[j]] for j in jn] if ports is None else [ix[p] for p in ports]
         at = range(len(F)) if at is None else at
         out = np.zeros((len(at), len(ext), len(ext)), complex)
         perm = np.array([pos[P[k]] for k in inner])
@@ -472,6 +520,28 @@ def link(N, j=3, k=6):
     return r
 
 
+def links(N, only=None):
+    """Every link the switches allow, port j on trunk 1 and port k on trunk 4: the loss with 0 dB set, what still comes with the attenuators taken out
+    (the largest within 0.2 GHz), and the setting up to which that leak makes less than 1 dB of error (it is 19.3 dB under the signal there)."""
+    at = [int(np.argmin(abs(F - (g + d) * 1e9))) for g in (1, 3, 6) for d in (-0.2, 0, 0.2)]
+    out = {}
+    for j, k in only or [(j, k) for j in range(1, 9) for k in range(1, 9) if j != k]:
+        try:
+            [RP.throw_of(*q) for q in (("T1", "P%d" % j), ("P%d" % j, "T1"), ("T4", "P%d" % k), ("P%d" % k, "T4"))]
+        except Exception:                                               # trunk 1 does not reach port 1, nor trunk 4 port 8
+            continue
+        st = dict(IDLE, M1="LINK", M4="LINK", T1="P%d" % j, T4="P%d" % k)
+        st.update({"P%d" % j: "T1", "P%d" % k: "T4"})
+        a, b = (-db(N.solve(st, att=q, jacks=["B%d" % j, "B%d" % k], at=at)[0][:, 1, 0]) for q in (0, 200))
+        t, l = [float(a[q]) for q in (1, 4, 7)], [float(b[q:q + 3].min()) for q in (0, 3, 6)]
+        out["B%d-B%d" % (j, k)] = dict(through=[round(v, 1) for v in t], leak=[round(v, 1) for v in l], good_to=[round(y - x - 19.3, 1) for x, y in zip(t, l)])
+    for q, g in enumerate((1, 3, 6)):
+        v = sorted((o["good_to"][q], n) for n, o in out.items())
+        print("links at %d GHz: loss %.1f to %.1f dB; under 1 dB of error to a setting of %.1f dB (%s), middle %.1f" % (
+            g, min(o["through"][q] for o in out.values()), max(o["through"][q] for o in out.values()), *v[0], v[len(v) // 2][0]), flush=True)
+    return out
+
+
 def main():
     alone = "ideal" in sys.argv                                         # every window as plain line: what the switches and lines do alone
     N = Net(only_ideal=alone)
@@ -494,7 +564,7 @@ def main():
             out["routes"]["I%d-B%d" % (i, j)] = r
             print("I%d-B%d  loss %5.2f %5.2f %5.2f (most %5.2f %5.2f %5.2f)  RL board %4.1f %4.1f %4.1f, worst %4.1f at %.1f | inst %4.1f %4.1f %4.1f, worst %4.1f at %.1f | delay %.3f..%.3f ns" % (
                 (i, j) + tuple(r["loss"]) + tuple(r["loss_max"]) + tuple(r["rl_board"]) + tuple(r["rl_board_worst"]) + tuple(r["rl_inst"]) + tuple(r["rl_inst_worst"]) + (r["delay_ns"][0], r["delay_ns"][2])), flush=True)
-    out["link"], out["isolation"] = link(N), isolation(N)
+    out["link"], out["links"], out["isolation"] = link(N), links(N), isolation(N)
     json.dump(out, open(os.path.join(HERE, "routes_switches_only.json" if alone else "routes.json"), "w"), indent=1)
 
 
