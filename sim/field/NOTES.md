@@ -52,6 +52,21 @@ board of commit 1362a99 has their cures in it, and all that follows is of that o
    switch's own isolation, common to an off throw, by throw: 47 to 62 dB to 1 GHz, 41 to 56 to 2 GHz, 36 to 48 to 4 GHz, 32 to 41 to 6 GHz (data sheet, `switch.py`). So the
    lines beside each other couple about as much as the switch leaks, at every frequency; what that does to a route's isolation is for the chain.
 
+4. **The DC tap must be joined straight across, 0.4 mm of track, not by a way round.** On the board of commit 1362a99 the router went from the side of the launch's pad to the
+   tap's resistor, 1.5 mm of 0.15 mm track, at all twelve jacks with a tap. With the resistor's pad on its end that resonates a little above 8 GHz and spoils the band below.
+   B3, jack to switch pin, the same window with only that track changed:
+
+   | S11 at the edge | 2 GHz | 3 GHz | 4 GHz | 5 GHz | 6 GHz | 8 GHz | worst to 6 GHz | loss at 6 GHz |
+   |---|---|---|---|---|---|---|---|---|
+   | as laid on 1362a99 | 0.058 | 0.103 | 0.138 | 0.164 | 0.255 | 0.790 | 11.9 dB | 0.39 dB |
+   | straight bridge | 0.033 | 0.061 | 0.075 | 0.068 | 0.056 | 0.442 | 22.5 dB | 0.16 dB |
+
+   Solved at B3 only. The cure is fixed copper in the board after 1362a99.
+
+5. **What is left at a board jack is not worth copper.** A circuit fitted to B3 with the bridge (rms 0.017, so a rough split): the capacitor's and the tap's pads are about
+   0.13 pF too much, the line past the diode, over In1's opening, about 0.10 pF too little; they undo each other for the most part, and to trim one alone would make it worse. The
+   bare launch's share is 0.02 to 0.03. The jack's own maker allows VSWR 1.3, 17.7 dB, and the switch behind it reflects more than the 22.5 dB (its data sheet: 12 to 26 dB at 6 GHz, by throw).
+
 ## The method
 
 - A plain line of the board (0.32 mm, gap 0.25 mm): 49.8 ohm against 50.6 of the 2D solution, whatever the step, once copper edges stand a sixth of a step outside a

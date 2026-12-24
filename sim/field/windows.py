@@ -109,6 +109,21 @@ def with_strip(B, x, y1, y0=0.3, half=1.5):
     return N
 
 
+def with_bridge(B, V, jack):
+    """What if: the DC tap's resistor joined to the capacitor's pad straight across, 0.15 mm wide, and no other track of the jack's net but the line."""
+    ref = "R8%02d1" % int(jack[1:])
+    p = next(q for q in B.items["pads"] if q[0] == ref and q[1] == "1")
+    net, c = p[2], next(q for q in B.items["pads"] if q[2] == p[2] and q[0].startswith("C1"))
+    N = copy.copy(B)
+    N.items = {k: list(v) for k, v in B.items.items()}
+    N.items["tracks"] = [t for t in N.items["tracks"] if not (t[1] == net and t[6] < 0.25)]
+    a, b = p[4].centroid, c[4].centroid
+    s = 1 if a.x > b.x else -1
+    old = next(t for t in B.items["tracks"] if t[1] == net)
+    N.items["tracks"].append(tuple(old[:2]) + (a.x - s * 0.15, 5.1, b.x + s * 0.2, 5.1, 0.15) + tuple(old[7:]))
+    return N, V
+
+
 def ports_in(B, rect, coax=None, floor=None, leave=()):
     """{n: spec} of all the ports in a rectangle, chips' pads first: those are driven."""
     r = box(*rect)
@@ -171,6 +186,7 @@ def rects():
     # a jack all the way to the switch's pin: an odd and an even board port, instrument 2
     r = {j: (RP.PORT_X[j] - (5.6 if j % 2 else 4.0), 0.0, RP.PORT_X[j] + (4.0 if j % 2 else 5.6), 14.65) for j in (3, 4)}
     out["boardB3"], out["boardB4"] = (r[3], dict(coax="J3", whole=True)), (r[4], dict(coax="J4", whole=True))
+    out["boardB3+bridge"] = (r[3], dict(coax="J3", whole=True, bridge="J3"))
     out["boardI2"] = ((-7 - 5.2, 52.2, -7 + 4.4, RP.H), dict(coax="J12", whole=True))
     if "0f6db4b" in PCB:                                                # what if, on the board before the 10 k and the strip
         k = out["boardB3"][1]
@@ -199,6 +215,8 @@ def window(name, pcb=PCB, **over):
     kw = dict(kw, **over)
     if "add" in kw:
         B, V = with_10k(B, V, *kw.pop("add"))
+    if "bridge" in kw:
+        B, V = with_bridge(B, V, kw.pop("bridge"))
     strip = kw.pop("strip", None)
     if strip:
         B = with_strip(B, RP.PORT_X[int(kw["coax"][1:])], strip)
