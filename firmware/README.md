@@ -51,7 +51,7 @@ Everything here needs the first board:
 - **Every real level:** the detectors' curve (`UNCAL`), the reflections the self-test expects. It fits the delay, the loss and the switch's delay
   to the board it is on, and allows for the switches' typical return loss and 2 dB less. Jacks and launches that reflect are not in the
   simulation. Run `*TST?` on a board that has been checked by hand, write down `:SELFtest:FIT?`, then `:SELFtest:LEARn`.
-- **Times** are computed: a route 0.4 ms and 0.5 ms for its DC, a self-test 3 s, and its arithmetic an estimated 0.5 s more.
+- **Times** are computed: a route 0.7 ms and 0.5 ms for its DC (on the emulated board), a self-test 3 s, and its arithmetic an estimated 0.5 s more.
 - **The synthesizer:** its registers follow the data sheet and the simulator checks the fields; whether it locks is for the bench. The die number is
   read back and looked for at three alignments, because the data sheet's figure leaves one clock in doubt.
 

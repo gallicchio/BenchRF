@@ -261,10 +261,11 @@ chip is still connected. While the meter listens, what is in its way is disconne
 :LIST:CLEar
 ```
 
-After each step, when the switches have settled, TRIG OUT gives a pulse of 10 us. **A trigger that comes before that pulse is too soon:** it makes
-no step, and `:LIST:STATe?` counts it. So wait for the pulse, or leave more time than the longest step takes, and look at the count at the end. A
-step takes about 0.4 ms, and 0.5 ms more for each port that an instrument comes to (computed). A port with DC stops the list (101, then 103), and so
-does the source's where there is RF or nobody can listen (104, then 103): all stays as the step before had it.
+After each step, when the switches have settled, TRIG OUT gives a pulse of 10 us. **A trigger that comes before that pulse is over is too soon:** it
+makes no step, and `:LIST:STATe?` counts it. So wait for the pulse's end, or leave more time than the longest step takes, and look at the count at
+the end. A step takes about 0.7 ms, and 0.5 ms more for each port that an instrument comes to (on the emulated board, not measured). A port with DC
+stops the list (101, then 103), and so does the source's where there is RF or nobody can listen (104, then 103): all stays as the step before had
+it.
 
 ## Temperature, LEDs, buttons
 
@@ -373,9 +374,9 @@ taken behind the board's own 0.47 ohm and is up to 0.16 V under the connector's.
 
 **When the board's 3.3 V for the switches fails,** the firmware sees that its ADCs and thermometer are silent. It looks before each command that
 switches and once a second. It then holds the lines to that side low, so that no part there is fed through an input, and reports -240; the next
-command that connects something tries again. Once a second, and before it gives a DC level, a supply or the power at a connected meter, it also
-reads the shift registers back: a gap in that supply leaves anything in them, and is found so. Then there is -240 and no reading, because the ADCs
-have lost their reference as well. A supply that is only low, 2.4 to 3 V, it cannot tell: nothing on the board measures it.
+command that connects something tries again. Once a second, with every change, and before it gives a DC level, a supply or the power at a connected
+meter, it also reads the shift registers back: a gap in that supply leaves anything in them, and is found so. Then there is -240 and no reading,
+because the ADCs have lost their reference as well. A supply that is only low, 2.4 to 3 V, it cannot tell: nothing on the board measures it.
 
 | Error | Means |
 |---|---|
