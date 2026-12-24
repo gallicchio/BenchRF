@@ -21,6 +21,7 @@ sys.path.insert(0, HERE)
 import board_info as BI                                                 # noqa: E402
 import circuit as CI                                                    # noqa: E402
 import firmware_tables as FT                                            # noqa: E402
+import rfplan as RP                                                     # noqa: E402
 
 OUT = os.path.join(BI.ROOT, "bringup", "jacks.json")
 FIELDS = ("direction", "coupling", "impedance_ohm", "dc_v", "max_in_dbm", "max_in_v", "max_out_dbm", "max_out_v", "open_ok")
@@ -231,9 +232,26 @@ def jack_table():
         "board": BI.NAME,
         "made_from": "gen/jacks.py of %s, revision %s of %s: from gen/circuit.py, gen/board_info.py, gen/firmware_tables.py, sim/aslaid/routes.json and the "
                      "documents each source names. Design figures, computed or from data sheets: no board exists yet" % (BI.URL, BI.REV, BI.DATE),
+        "note": beside(),
         "jacks": jacks,
         "matrix": matrix,
     }
+
+
+def beside():
+    """For people: which jacks stand side by side, and what goes from one into the next through the air. The format has no field for it."""
+    north = sorted((n for n in CI.JACK if n[0] == "B"), key=lambda n: RP.PORT_X[int(n[1:])])
+    south = sorted(RP.SOUTH_X, key=RP.SOUTH_X.get)
+    for row, at in ((north, lambda n: RP.PORT_X[int(n[1:])]), (south, RP.SOUTH_X.get)):
+        assert all(abs(at(q) - at(p) - 14.0) < 1e-6 for p, q in zip(row, row[1:])), row     # the two solved pairs stand 14 mm apart: so do all others
+    leak = json.load(open(os.path.join(BI.ROOT, "sim", "field", "routes.json")))["jacks"]   # dB down at 1, 3 and 6 GHz, out of the next jack's coax
+    words = ("between two instruments' jacks -%.0f dB at 1 GHz, -%.0f dB at 3 GHz and -%.0f dB at 6 GHz; between two board ports -%.0f, -%.0f and -%.0f dB"
+             % (*leak["I"]["coax"], *leak["B"]["coax"]))
+    if words not in " ".join(open(os.path.join(BI.ROOT, "docs", "COMMANDS.md"), encoding="utf-8").read().split()):
+        sys.exit("docs/COMMANDS.md, \"What leaks\", no longer says what sim/field/routes.json has: %s" % words)
+    return ("Two jacks side by side, 14 mm apart, leak into each other through the air, whatever is routed (computed: sim/field/NOTES.md, item 17; "
+            "docs/COMMANDS.md, \"What leaks\"): %s. Along one edge the jacks stand in this order: %s. Along the other: %s. An analyzer's two ports, "
+            "and an output and a sensitive input of a board under test, go on jacks that are not side by side." % (words, ", ".join(south), ", ".join(north)))
 
 
 def problems(table):

@@ -73,6 +73,18 @@ source is off, or that no board port is at a short.
 
 A port with the source's chip on it is no place for a transmitter, also while the source is off: `:SOURce:PORT NONE` takes it away.
 
+**What leaks** (computed, not measured). Two things let a signal out of its route:
+
+- **From one route into another, inside the board:** what goes in at one instrument comes out at the other one's board port 59 dB down at 1 GHz and 45 dB
+  down at 6 GHz for the worst pair of routes, 72 and 52 dB down for a middling one.
+- **From one jack into the jack beside it, 14 mm away, whatever is routed:** between two instruments' jacks -70 dB at 1 GHz, -60 dB at 3 GHz and -47 dB at
+  6 GHz; between two board ports -71, -62 and -49 dB. It goes through the air above the board, so the board cannot be laid out of it. Jacks further apart
+  are not computed.
+
+**So an analyzer's two ports belong on I1 and I3, or on I2 and I4,** not side by side: on two neighbouring jacks, what leaks from one of its ports into the
+other is as large as what comes through a device that loses about 60 dB at 1 GHz, and about 30 dB at 6 GHz (the two routes lose the rest). And of a board under
+test, an output and a sensitive input belong on ports that are not neighbours.
+
 The AUX jacks sit on the same switches as instruments 1 (AUX1) and 4 (AUX2) and can take their places:
 
 ```
@@ -188,10 +200,13 @@ The figure is what the attenuators are set to. The path itself adds 11 to 14 dB 
 The second is what goes round the attenuators, from one half of the link to the other. For less than 1 dB of error from that alone (computed, not
 measured):
 
-| | a middling pair of ports | the worst pair, B4 and B5 |
+| | a middling pair of ports | two neighbouring ports; B4 and B5 are the worst |
 |---|---|---|
 | 1 GHz | to a setting of 56 dB | 29 dB |
-| 6 GHz | 21 dB | 8 dB |
+| 6 GHz | 21 dB | 5 dB |
+
+**For a link at 6 GHz take two ports that are not neighbours.** Two jacks side by side have a way of their own from one to the other, through the air:
+-71 dB at 1 GHz and -49 dB at 6 GHz (see "What leaks", under the routes), which passes the attenuators by.
 
 ## Power and the meter
 

@@ -102,7 +102,7 @@ Which throw is what, for all 26 switches, read off the board: [`docs/PATHS.md`](
   switch, the one code that terminates all throws (*data sheet*), and the shift registers' outputs stay off until they are filled.
 - **I2 and I3 enter at a common pin, which has no termination inside.** The firmware parks each on a load when idle. With no firmware an
   instrument there sees an open.
-- **The link** joins two board ports through 0 to 63.5 dB in 0.25 dB steps (two PE43711), on the mode switches: it takes I1's and I4's places. The board's own leakage passes them by: at 6 GHz it is good to about 20 dB ([`docs/COMMANDS.md`](docs/COMMANDS.md), computed).
+- **The link** joins two board ports through 0 to 63.5 dB in 0.25 dB steps (two PE43711), on the mode switches: it takes I1's and I4's places. The board's own leakage passes them by: at 6 GHz it is good to a setting of about 20 dB, and of 5 dB between two neighbouring ports ([`docs/COMMANDS.md`](docs/COMMANDS.md), computed).
 - **Power:** an AD8317 behind a 12 dB pad on I1's mode switch: about -36 to +10 dBm at the jack.
 - **The source:** a MAX2871, 23.4 MHz to 6 GHz, on I4's mode switch, with a second AD8317 that sees what comes back.
 - **DC sense** on the 8 board ports and the 4 instruments, always on, +-25 V, through 1.1 Mohm and a buffer.
@@ -170,7 +170,7 @@ The standards that the instrument sees on the extras switch check the analyzer a
 |---|---|---|
 | Loss of a route, typical switches | 4 dB at 1 GHz, 8 dB at 6 GHz | 3.7 to 5.7 dB at 1 GHz, 4.9 to 7.4 at 3 GHz, 6.3 to 9.7 at 6 GHz |
 | The longest route with the data sheet's largest losses | | 7.0, 11.2 and 15.0 dB at 1, 3 and 6 GHz: 95 of 100 random draws of the switches' phases lose less. Not a bound |
-| Isolation between routes that are on together | 60 dB at 1 GHz, 45 dB at 6 GHz | 59 dB at 1 GHz for the worst of 336 pairs (the only one under 60), 88 for the middle one; 46 dB at 6 GHz for the worst, 60 for the middle one |
+| Isolation between routes that are on together | 60 dB at 1 GHz, 45 dB at 6 GHz | 59 dB at 1 GHz for the worst of 336 pairs (the only one under 60), 88 for the middle one; 46 dB at 6 GHz for the worst, 60 for the middle one. **With what goes through the air from a jack to the one beside it** ([`sim/field/NOTES.md`](sim/field/NOTES.md), item 17), at the most: 58.7 dB at 1 GHz (three pairs under 60) and 45.5 dB at 6 GHz for the worst pair, 72 and 52 dB for the middle one |
 | Return loss at a board jack | 12 dB to 6 GHz | 21, 14 and 15 dB at 1, 3 and 6 GHz in the middle case; 15, 9 and 9 or better in 95 of 100 random draws |
 | Loss on a chained board | add about 3 dB at 6 GHz | add about 3 to 4 dB (*est.*) |
 | Repeatability of a route | 0.05 dB and 0.5 degree at 6 GHz | a guess until measured |
@@ -179,6 +179,8 @@ The standards that the instrument sees on the extras switch check the analyzer a
 - **The line:** 0.32 mm with 0.25 mm gaps over 0.21 mm of 7628 (JLC06161H-7628): 50.6 ohm, 0.0055, 0.0143 and 0.0266 dB/mm at 1, 3 and
   6 GHz (*solved*). Lines run up and down on the top and across on the bottom, each with its own ground plane.
 - **The switches set the match and most of the loss,** the coupling of neighbouring lines and vias the isolation of the worst pairs, and their open throws that of the middling ones.
+  Above about 3 GHz the jacks set it for every pair that has two of them side by side: -47 dB at 6 GHz from one instrument's jack into the next, through the air
+  (*solved*; a fence of vias between them changes nothing).
 - **The end-launch jack:** 28 dB return loss or better to 6 GHz (*solved* on two meshes, `sim/field/NOTES.md`), with a strip of In1's ground 0.25 mm wide under the pad at the
   board's edge; 17 dB without it.
 
@@ -281,4 +283,4 @@ The list with codes, stock and prices is made with the order: `mfg/release/Bench
 | Return loss 12 dB to 6 GHz | 14 dB or better in the middle case, 9 dB or better in 95 of 100 random draws | three or four switches' own reflections add |
 | Parked ports see 50 ohm | about 15 to 18 dB return loss (typical) | the switch's own termination |
 | Shield frames, coupons on break-off rails | dropped; coupons can be a board of their own | solved isolation is carried by ground vias; rails cannot stand where jacks are |
-| The switches' leakage limits isolation | for the worst pairs neighbouring lines and vias do | solved |
+| The switches' leakage limits isolation | for the worst pairs neighbouring lines and vias do; at 6 GHz, for jacks side by side, the air between them | solved |
