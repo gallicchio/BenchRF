@@ -127,10 +127,19 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Running since 2026-12-24: the last field solves (pick this up if no session is watching)
 
-- **A queue on `bell` is solving the rest of [`sim/field/`](sim/field/NOTES.md) at the next level of detail** (Prompt 22). At 11:00 on 2026-12-24 the columns were
-  done and 45 port runs were left in 13 windows: 11 of the vias, then two pairs of neighbouring jacks (`sim/field/two_jacks.py`: B3 with B4, I1 with I2), then
-  `T1M1` (10 of 14 ports left) and `T4M4` (14), 20 to 45 minutes a port with five threads. It will run into the night. **Until it is through and read, the order
-  stays on hold.** So far no solve has asked for a change of copper.
+- **A queue on `bell` is solving the rest of [`sim/field/`](sim/field/NOTES.md) at the next level of detail** (Prompt 22). **At 13:00 on 2026-12-24 all is
+  solved but two windows:** `T1M1` (9 of its 14 ports left) and `T4M4` (14), about 35 minutes a port with two threads while `bell` is busy: it will run
+  through the night. They are T1 and T4 with their mode switches; the chain uses T2 and the meter in their places until then. **Until they are through
+  and read, the order stays on hold.**
+- **What the second level has shown so far** ([`sim/field/NOTES.md`](sim/field/NOTES.md), items 17 and 18):
+  - **The 61 windows solved in place of mirror images and likenesses changed no figure by more than the solver's own error, and none asks for copper.**
+  - **Two jacks side by side leak into each other through the air: -47 dB at 6 GHz** (-60 at 3 GHz, -70 at 1 GHz) between two instruments' jacks, -49 dB
+    between two board ports, whatever is routed. No window had two jacks in it before. A what-if with twelve ground vias between I1 and I2 changed it
+    by 0.3 dB in the mean (the figures are good to about 2 dB), so **no copper cures it and none is proposed.** With it, at its most, the worst pair of routes is at 45.5 dB at 6 GHz against the
+    wanted 45 (nothing to spare) and 58.7 dB at 1 GHz against 60; a link between two neighbouring ports is good to a setting of 5 dB at 6 GHz.
+    `docs/COMMANDS.md` ("What leaks"), `README.md`, `PLAN.md` and `docs/REV_A_RISK.md` say so, and that an analyzer's two ports go on I1 and I3 or
+    on I2 and I4. **This is Jason's to weigh before the order:** it is a property of 22 jacks at 14 mm, which he chose, and a wall between jacks
+    belongs to the case.
 - **Where:** results in `build/field/` (git ignores it; they are not lost by a new session, only by deleting the folder). The log is `build/field/rest.log`, the
   pairs' `build/field/two_jacks.log`. With `PY=~/.local/micromamba/envs/em/bin/python`:
   - alive? `cat build/field/queue.pid`, then `ps -o pid,etime,args -p` those two numbers. Stop it only with `$PY sim/field/run.py stop`.
@@ -139,14 +148,16 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
     when it is not. Its log is `build/field/threads.log`.
 - **If the queue died** (the machine was restarted), start what is left; what is solved is skipped:
 
-      V=$($PY sim/field/left.py | awk '/^via/ {print $1}')
-      setsid nohup $PY sim/field/run.py $V T1M1 T4M4 >> build/field/rest.log 2>&1 &
-      nice -n 19 $PY sim/field/two_jacks.py B3 B4 --threads 5; nice -n 19 $PY sim/field/two_jacks.py I1 I2 --threads 5
+      setsid nohup $PY sim/field/run.py T1M1 T4M4 >> build/field/rest.log 2>&1 &
 
-- **When `build/field/rest.log` ends with "the queue is through":** `left.py` must print nothing (port 1 of `T1M1` was killed once and is solved again by this
-  pass); `$PY sim/field/chain.py` writes `sim/field/routes.json`; compare it with `build/field/routes_before_all.json`, the routes as the first level had them;
-  read `build/field/two_jacks.log`; write what changed into `sim/field/NOTES.md` (its "Not solved" list too), [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) and here;
-  commit. Then, and only if nothing asks for new copper, the hold on the order ends.
+  The pairs of jacks are in `build/field/two_jacks.log` and `two_jacks_vias.log` (the what-if); `$PY sim/field/two_jacks.py I1 I2` prints the table again
+  from the kept result, and with `--vias x,y x,y ...` solves it with ground vias added.
+
+- **When `build/field/rest.log` ends with "the queue is through":** `left.py` must print nothing; `$PY sim/field/chain.py` (a quarter of an hour) writes
+  `sim/field/routes.json`, whose `stand_ins` should then hold only the 19 lone vias; compare its routes I1-B* and I4-B* with those of today (`git diff`, or
+  `build/field/routes_after_all.json`); write what changed into `sim/field/NOTES.md` (item 18, the table of the whole matrix, its "Not solved" list),
+  [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) and here; commit; write Response 22 in the chat log. Then, and only if nothing asks for new copper, the hold
+  on the order ends as far as the solves go.
 
 ### Waiting for Jason
 
@@ -154,10 +165,35 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 1. **How many boards:** 3 assembled of 5 recommended ([`docs/REV_A_RISK.md`](docs/REV_A_RISK.md)). He uploads the order himself.
 2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
 3. **The driver** in `~/mudd/lab-instrument-control/bench/` (`benchrf.py`, its tests and page) is committed there as `7205829` (Prompt 9), not pushed.
+   **Since 2026-12-24 its three files hold changes that are not committed** (that repository's rule: only when he asks): the figures of the present
+   `docs/COMMANDS.md`, `reset()`, `untested()`, a `link()` that respects another project's I1 and I4, and a `w()` that raises what the unit did by itself
+   before it sends anything; its notes say which jacks stand side by side. 15 of its tests pass against the firmware's simulator, and the 210 of the
+   route layer above it (2 skipped). Ask him to commit them, or do it
+   when he says so: `git -C ~/mudd/lab-instrument-control commit -- bench/benchrf.py bench/benchrf.md bench/test_benchrf.py`.
 4. **JLCPCB's written word** that it will fit and solder the 24 edge jacks, and at what price, before the order is paid.
 5. **Reviewers from outside:** GPT-6.3-Astra (53 findings) and Kimi (19) have read the board; each finding has its answer in
    [`design_reviews/README.md`](design_reviews/README.md). Grok waits for January 1 (Prompt 15). A run costs money: only when he says so. No person has reviewed the board.
    **The corrected board was reviewed on 2026-12-24 by Claude Fable 5.2** (Prompt 25): the concept, the parts, and everything again from the data sheets. No blocker.
+
+### Changed on 2026-12-24, from midday (a message of the big-plans session; Claude Fable 5.2)
+
+- **A route layer now stands on the driver** (`bench/routes.md` in lab-instrument-control, written by a sub-agent of the big-plans session; not committed there).
+  Its author found the driver behind this repository's `docs/COMMANDS.md`: the driver dated from 2026-12-23, 08:17, before the reviews' fixes. Mended there, see
+  "Waiting for Jason", 3. **After any change to `docs/COMMANDS.md` or to a limit, read `benchrf.py` and `benchrf.md` against it:** nothing checks that yet.
+- **`bringup/jacks.json`** is new: what each jack is and stands, in the route layer's format, written by `gen/jacks.py` from the circuit and the printed limits
+  (`build.py`'s step `jacks`). It fails if `gen/board_info.py`, `docs/COMMANDS.md` or `firmware/src/source.h` stop saying its figures. To load it with the
+  route layer's own reader: `python3 gen/jacks.py --with ~/mudd/lab-instrument-control/bench/bench_jacks.py`. The route layer still reads its own hand-typed
+  `bench/benchrf.jacks.json`; its session has been told where the two differ.
+- **Firmware:** `:COEFFicient:CREATE` refuses the sets `BOARD` and `SELFTEST`, which hold the DC zeros and what the self-test learned: a user's file could
+  replace them without an error (found on the simulator). `:COEFFicient:DELete SELFTEST,REFERENCE` is how what was learned is forgotten; `docs/COMMANDS.md`
+  now says so. A refusal for a trunk or a port names both parties ("I1 and the link both need trunk 1"): it used to name the one that is not there as the one
+  that is.
+- **The simulator ends when its standard input closes.** Started by hand in the background it is gone at once: give it a pipe that stays open, as
+  `firmware/test/simboard.py` does.
+- **Tested with the firmware of `109f4ca`:** `firmware/build.py --test` 366 of 366 on the simulated board; `firmware/emu/run.py --all` 293 passed and
+  5 skipped on the emulated chip (14 minutes each half while `bell` is busy).
+- **Lessons** of the day are in `~/pcbs/ai-pcb-design` (`dbe4903`, `82af1e5`; not pushed): two jacks in one window, a driver's error queue, a stale
+  driver, the firmware's own files.
 
 ### Changed on 2026-12-24 (Prompt 25, Claude Fable 5.2)
 
