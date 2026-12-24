@@ -112,6 +112,10 @@ and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and wha
 
    The windows' losses carry the ports' error (below): the two pairs lose 0.06 and 0.03 dB at 6 GHz by the mean of both directions. Copper and laminate loss are not in these.
 
+12. **At T2 (58cd335, all nine pins driven) the copper is clean.** A pad with its line reflects -23 dB (T2_P8) to -32 dB (T2_P6) at 6 GHz; loss 0.05 dB at most, on T2_X2, the
+   others 0.02 or less. Neighbours at 1 / 3 / 6 GHz: IP2 to T2_P8 -49 / -40 / -34 dB, the closest pair; T2_P7 to T2_P6 -48 / -39 / -37; other throws side by side -51 / -42 / -39.
+   The switch's own isolation is 32 to 41 dB at 6 GHz, so IP2 to P8 leaks about as much over the board as through the chip.
+
 ## The method
 
 - A plain line of the board (0.32 mm, gap 0.25 mm): 49.8 ohm against 50.6 of the 2D solution, whatever the step, once copper edges stand a sixth of a step outside a

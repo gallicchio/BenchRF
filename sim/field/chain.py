@@ -153,6 +153,42 @@ def ideal(w):
     return S
 
 
+def role(w, n):
+    """What a port of a column or of a T window is, the same for its like at another place: T and P switches have the same pins everywhere, E and M
+    switches (some laid as mirror images) go by the net's purpose. A plane on a line is its pad's."""
+    s, net = w.ports[n], w.P[n]["net"]
+    if s[0] == "pad":
+        sw = NAME.get(s[1])
+        if not sw or net == "GND" or net.startswith("unconnected"):
+            return None
+        kind = "METER" if net in ("METER", "SOURCE") else re.sub(r"\d", "", net) if not re.search(r"_(R\d+|LOAD)$", net) else net.split("_")[1]
+        return (sw[0], s[2]) if sw[0] in "TP" else (sw[0], kind)
+    own = [m for m, t in w.ports.items() if t[0] == "pad" and w.P[m]["net"] == net]
+    return ("line", role(w, own[0])) if len(own) == 1 else None
+
+
+def borrow(w, sources):
+    """w's S out of windows of its kind: ideal() where nothing is known, over it the solved pads, with the difference in length between pad and plane put right."""
+    R = ideal(w)
+    mine = {role(w, n): n - 1 for n in w.ports}
+    for v in sources:
+        f, S, z, _ = FM.solved(v)
+        S, I, V = S[[int(round(q / 1e8)) - 1 for q in F]], ideal(w), ideal(v)
+        pairs = [(mine[role(v, n)], n - 1) for n in v.ports if role(v, n) and role(v, n) in mine]
+        for a, p in pairs:
+            for b, q in pairs:
+                if not np.isnan(S[0, p, q]):
+                    both = a != b and abs(I[0, a, b]) > 0 and abs(V[0, p, q]) > 0
+                    R[:, a, b] = S[:, p, q] * (I[:, a, b] / V[:, p, q] if both else 1)
+    for n, t in w.ports.items():
+        if t[0] == "pad" and t[1] in NAME and use_of(t[1], t[2]) in ("SHORT", "SHORT2", "OPEN", "OPEN2", "R100", "R25", "LOAD"):
+            R[:, n - 1, n - 1] = standard(use_of(t[1], t[2]))
+    return R
+
+
+LIKE = [(r"col\d", [["col3"], ["col1"]]), (r"T1M1|T4M4", [["T2", "meter"]]), (r"T3", [["T2"]])]
+
+
 def loaded(name, only_ideal=False):
     """(specs, planes by port, S, note): a window's result with the lines' own reflections filled in, or its stand-in's."""
     w = W.window(name)
@@ -192,6 +228,11 @@ def loaded(name, only_ideal=False):
                 if q is not None and q2 is not None:
                     R[:, p, p2] = S[:, q, q2]
         return w, R, cand + "'"
+    for pat, sets in LIKE:
+        for names in sets if re.fullmatch(pat, name) else []:
+            vs = [W.window(q) for q in names]
+            if all(os.path.exists(v.file(n)) for v in vs for n in v.need):
+                return w, borrow(w, vs), "+".join(names) + "~"
     return w, ideal(w), "ideal"
 
 
