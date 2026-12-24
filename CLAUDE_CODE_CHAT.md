@@ -642,3 +642,33 @@ a relative path or by its interpreter, which another session could have been run
 **It is not switched on.** That takes three lines in `~/.claude/settings.json`, which holds for every session of yours on this machine at once, the twenty that
 are running included. That is your decision.
 
+## Prompt 27 (2026-12-24, 07:23, in answer to "Do you want me to add the hook to `~/.claude/settings.json`?")
+
+> Yes
+
+## Response 27 2026-12-24 07:23 - 07:41 Claude Fable 5.2
+
+**The hook is on, for every session of yours on this machine, the running ones included.** It is one entry in `~/.claude/settings.json`; `theme` and
+`agentPushNotifEnabled` are as they were. In this session it refused a `pkill` of mine a minute after the edit, with no restart, and it let me stop a
+`sleep` of my own by its PID file.
+
+Three things came up while switching it on, and all three are mended and committed in `~/pcbs/ai-pcb-design` (`416cafe`, `2995561`, not pushed):
+
+- **The plain command would have been a trap.** `python3 FILE` exits with 2 when the file is missing, and exit 2 from such a hook means "refuse": had the
+  lessons repository been moved or not cloned, every shell command of every session would have been refused. I tried it in a throwaway session: `echo hello`
+  was refused. The entry now runs the script only if it is there.
+- **The first version was too strict and too loose.** Before the edit I had tried it only on this session's commands. Then I read two weeks of every
+  session's commands through it (about 78,000, in 21 projects). It would have refused 20 careful commands of other sessions: kills of numbers they held, each
+  looked at first, or of a known process's group, only because a `ps | grep` stood in the same command. And five forms got past it: `pkill -HUP` and
+  `-STOP` (read as `-P`), a `-s 5` inside a quoted pattern, `pkill -P 1`, `ps` with no `grep` after it, and a variable set again after the search.
+- **It now follows a number from the search to the kill,** through variables, `for` and `read`, and reads `pgrep`, `pkill` and `ps` word by word. 141 own
+  cases. Of the 78,000 commands it refuses 138, one in 560, in 11 of the 21 projects; I read each form of those, every command with a search in it whose
+  kill it passes, and every command on which two versions of the hook disagreed.
+
+One thing it refuses on purpose, which a careful agent did once in those two weeks: walking through all your processes and killing those whose working
+directory is its own scratch folder, in one command. The hook cannot judge the test, so the agent must look in one command and stop the numbers in the
+next.
+
+It is a check, not a fence: a kill inside a script file, or in Python, passes. I told bell-panthalassa, bell-wireless-white-rabbit and bell-BenchPower
+that it is on and that it is your decision. `/hooks` in any session shows it; deleting the `hooks` entry from `~/.claude/settings.json` switches it off.
+
