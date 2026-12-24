@@ -37,7 +37,14 @@ def row(chain, x, y, first, last):
             tag(out[0] + G, y, netof(ref, "Q7S"), up=False, size=0.8)
         else:
             W(out, (out[0] + 2 * G, y))
-            port(out[0] + 2 * G, y, netof(ref, "Q7S"), face="right", shape="output" if last else "passive", size=1.0)
+            net = netof(ref, "Q7S")
+            if last:
+                r = next(p for p in on_net(net))
+                tag(out[0] + 0.5 * G, y, net, up=False, size=0.8)
+                e = ser(r, out[0] + 2 * G, y, lead=G, text="inline")
+                port(e[0], y, far_net(r, net), face="right", shape="output", size=1.0)
+            else:
+                port(out[0] + 2 * G, y, net, face="right", shape="passive", size=1.0)
         for r, pin in enumerate(("SHCP", "STCP", "OE")):
             p = xy(u, pin)
             W(p, (p[0], rail_y(y, r)))
@@ -66,14 +73,11 @@ def draw(c):
             W((x0, yr), (pins_x(len(ch) - 1, r), yr))
             if n:
                 port(x0, yr, net, face="left", size=1.0)
-    # where the rails begin: 33 ohm at the controller's end of the clock and the latch, the pull-up on the enable
+    # where the rails begin (their series resistors are at the controller), and the pull-up on the enable
     for r, net in enumerate(nets[:2]):
         yr = rail_y(y1, r)
-        res = next(p for p in on_net(net))
-        e = ser(res, x - 10 * G, yr, dx=-1, lead=0, text="inline")
-        W(e, (e[0] - G, yr))
-        port(e[0] - G, yr, far_net(res, net), face="left", shape="input", size=1.0)
-        tag(x - 8 * G, yr, net, size=0.8)
+        W((x - 10 * G, yr), (x - 14 * G, yr))
+        port(x - 14 * G, yr, net, face="left", shape="input", size=1.0)
     yr = rail_y(y1, 2)
     W((x - 10 * G, yr), (x - 14 * G, yr))
     port(x - 14 * G, yr, nets[2], face="left", shape="input", size=1.0)

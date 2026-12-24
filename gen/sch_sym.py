@@ -85,6 +85,8 @@ A["74HC595BQ"] = dict(w=20.32, left=gap(10) + ["14"], right=["15", "1", "2", "3"
 # ---- sensing
 A["ADS7828"] = dict(w=20.32, left=[str(k) for k in range(1, 9)] + [N, "11"], right=["14", "15", N, "12", "13", N, N, "10"],
                     top=["16"], bottom=["9"])
+A["TLV9004"] = dict(w=20.32, left=["3", N, N, "5", N, N, "10", N, N, "12", N], right=["1", "2", N, "7", "6", N, "8", "9", N, "14", "13"],
+                    top=["4"], bottom=["11"])
 A["TMP117"] = dict(w=15.24, left=["1", "6", N, "4"], right=["3"], top=["5"], bottom=["2", "7"])
 
 # ---- the controller: the core's regulator, the crystal, USB and the debug port on the left, where their parts are; every

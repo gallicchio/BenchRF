@@ -18,21 +18,24 @@ LIB = BI.NAME
 SW_FP = LIB + ":pSemi_QFN-24-1EP_4x4mm_P0.5mm_EP2.75mm"
 
 # ---- two-pin parts: value -> (JLCPCB code, maker's number). Basic parts where one exists. The 49.9 ohm is the one that a +20 dBm signal
-# warms most (about 70 mW, a load behind two switches): TNPW0402 e3 stands 0.105 W at 70 C, the 100 and 24.9 ohm's RT0402 0.0625 W and get about 62 mW at most
+# warms most (about 70 mW, a load behind two switches): TNPW0402 e3 stands 0.105 W at 70 C (its "power" mode). The 100 and 24.9 ohm take 8/9 of what
+# arrives, up to 89 mW less the switches' loss: the same TNPW for the 100, and Panasonic's ERJ2RK (0.1 W, 1 %) for the 24.9
 R_CODES = {
-    ("49R9 0.1%", "0402"): ("C2073524", "TNPW040249R9BEED"), ("100R 0.1%", "0402"): ("C705627", "RT0402BRD07100RL"),
-    ("24R9 0.1%", "0402"): ("C852667", "RT0402BRD0724R9L"),
+    ("49R9 0.1%", "0402"): ("C2073524", "TNPW040249R9BEED"), ("100R 0.1%", "0402"): ("C844260", "TNPW0402100RBEED"),
+    ("24R9", "0402"): ("C2079459", "ERJ2RKF24R9X"), ("100k 0.1%", "0402"): ("C852472", "RT0402BRD07100KL"),
+    ("0R47", "0805"): ("C382278", "FBF05FT-R470-00L"),       # 0.25 W, in the 5 V
     ("16R5", "0402"): (None, ""), ("82R5", "0402"): (None, ""), ("93R1", "0402"): (None, ""), ("52R3", "0402"): (None, ""),
     ("510R", "0402"): (None, ""), ("820R", "0402"): (None, ""), ("2k", "0402"): (None, ""),
     ("27R", "0402"): ("C25100", "0402WGF270JTCE"), ("33R", "0402"): ("C25105", "0402WGF330JTCE"),
     ("100R", "0402"): ("C25076", "0402WGF1000TCE"),
     ("1k", "0402"): ("C11702", "0402WGF1001TCE"), ("4k7", "0402"): ("C25900", "0402WGF4701TCE"),
     ("5k1", "0402"): ("C25905", "0402WGF5101TCE"), ("10k", "0402"): ("C25744", "0402WGF1002TCE"),
-    ("100k", "0402"): ("C25741", "0402WGF1003TCE"), ("49k9", "0402"): ("C25897", "0402WGF4992TCE"), ("1M", "0402"): ("C26083", "0402WGF1004TCE"),
+    ("100k", "0402"): ("C25741", "0402WGF1003TCE"), ("49k9", "0402"): ("C25897", "0402WGF4992TCE"), ("1M1", "0402"): ("C133039", "0402WGF1104TCE"),
+    ("2k2", "0402"): ("C25879", "0402WGF2201TCE"), ("330R", "0402"): ("C25104", "0402WGF3300TCE"),
 }
 C_CODES = {
     ("10n 50V", "0402"): ("C15195", "CL05B103KB5NNNC"), ("100n", "0402"): ("C1525", "CL05B104KO5NNNC"),
-    ("100p", "0402"): ("C1546", "0402CG101J500NT"), ("15p", "0402"): ("C1548", "0402CG150J500NT"),
+    ("100p", "0402"): ("C1546", "0402CG101J500NT"), ("15p", "0402"): ("C1548", "0402CG150J500NT"), ("22p", "0402"): ("C1555", "0402CG220J500NT"),
     ("1u", "0402"): ("C52923", "CL05A105KA5NQNC"), ("4u7", "0402"): ("C23733", "CL05A475MP5NRNC"),
     ("10u", "0603"): ("C19702", "CL10A106KP8NNNC"),
     ("47n", "0402"): (None, ""), ("330p", "0402"): (None, ""), ("6n8", "0402"): (None, ""), ("150p", "0402"): (None, ""),
@@ -128,6 +131,16 @@ def ads7828():
                     current={"VDD": 0.3}, provisional=False, cite="ads7828_C701650.pdf page 2", desc="12-bit, 8-channel I2C ADC")
 
 
+def tlv9004():
+    """Four rail-to-rail CMOS op amps. Its inputs take 5 pA, and 10 mA into their clamps with or without power."""
+    pins = [Pin(4, "V+", PWR), Pin(11, "V-", GND)]
+    for k, (o, m, p) in enumerate(((1, 2, 3), (7, 6, 5), (8, 9, 10), (14, 13, 12))):
+        pins += [Pin(o, "OUT%d" % (k + 1), ANA), Pin(m, "IN%d-" % (k + 1), ANA), Pin(p, "IN%d+" % (k + 1), ANA)]
+    return PartType("TLV9004", pins, mpn="TLV9004IPWR", lcsc="C2058050", footprint="Package_SO:TSSOP-14_4.4x5mm_P0.65mm",
+                    supplies={"V+": dict(vmin=1.8, vmax=5.5, absmax=6.0, cite="tlv9004 section 7.1, 7.3")}, current={"V+": 0.24},
+                    provisional=False, cite="tlv9004_C2058050.pdf, pin functions, TLV9004, TSSOP", desc="quad op amp, rail to rail")
+
+
 def tmp117():
     ci = dict(vih=Level(frac=0.7), vil=Level(frac=0.3), abs_v=6.0, above_rail=1e9)
     return PartType("TMP117", [Pin(1, "SCL", IN, "V+", **ci), Pin(2, "GND", GND), Pin(3, "ALERT", OD, "V+"),
@@ -206,6 +219,12 @@ def led_diode():
     wanted then too. KiCad's D_SMA: pad 1 is the cathode."""
     return PartType("M7", [Pin(1, "K", PAS), Pin(2, "A", PAS)], mpn="M7", lcsc="C95872", footprint="Diode_SMD:D_SMA",
                     prefix="D", provisional=False, cite="JLCPCB's listing: 1 A, 1 kV, 1.1 V at 1 A", desc="rectifier diode")
+
+
+def schottky():
+    """A 1 A, 40 V Schottky between the USB's 5 V and the regulators. KiCad's D_SOD-123: pad 1 is the cathode."""
+    return PartType("B5819W", [Pin(1, "K", PAS), Pin(2, "A", PAS)], mpn="B5819W", lcsc="C64885", footprint="Diode_SMD:D_SOD-123",
+                    prefix="D", provisional=False, cite="JLCPCB's listing: 1 A, 40 V, 0.6 V at 1 A", desc="Schottky diode")
 
 
 def usblc6():

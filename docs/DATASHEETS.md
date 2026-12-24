@@ -35,7 +35,13 @@ read in it.
 | HRO TYPE-C-31-M-12, USB-C jack | `datasheets/usbc_type-c-31-m-12_C165948.pdf` | lcsc.com | 2026-12-23 | By the pin auditor: the drawing, pad order, the board's edge |
 | Nexperia PESD5V0R1BSF, trigger jacks | `datasheets/pesd5v0r1bsf_C461221.pdf` | lcsc.com | 2026-12-23 | By the pin auditor: 5 V working, both ways |
 | JST SH, debug connector | `datasheets/jst_sh_C160389.pdf` | lcsc.com | 2026-12-23 | By the pin auditor: the drawing |
-| M7, the LEDs' diode | `datasheets/m7_C95872.pdf` | lcsc.com | 2026-12-23 | 1.1 V at most at 1 A. **Its drop at microamps (0.3 V) is an estimate, not in the sheet** |
+| TI TLV9004, quad op amp | `datasheets/tlv9004_C2058050.pdf` | lcsc.com | 2026-12-23 | Pins, supply, input bias, offset, clamp current (10 mA), figure 7-24 (overshoot against load) |
+| Vishay TNPW0402100RBEED | `datasheets/tnpw_100r_C844260.pdf` | lcsc.com | 2026-12-23 | The part number, tolerance and power of the 100 ohm standard |
+| Panasonic ERJ2RKF24R9X | `datasheets/erj2rkf_C2079459.pdf` | lcsc.com | 2026-12-23 | 0.1 W at 70 C, 1 %: the 24.9 ohm standard |
+| M7, the LEDs' diode | `datasheets/m7_C95872.pdf` | lcsc.com | 2026-12-23 | 1.1 V at most at 1 A. **Its drop at microamps (0.3 V) is an estimate, not in the sheet**; R1000 now keeps 2 mA in it |
+| B5819W, Schottky diode (D90) | `datasheets/b5819w_C64885.pdf` | lcsc.com | 2026-12-23 | 40 V, 1 A, 0.6 V at most at 1 A; the bar marks the cathode |
+| FBF05FT-R470, 0.47 ohm (R908) | `datasheets/fbf05ft_C382278.pdf` | lcsc.com | 2026-12-23 | 0805, 1 %, 0.25 W |
+| Yageo RT0402BRD07100KL | `datasheets/rt0402_100k_C852472.pdf` | lcsc.com | 2026-12-23 | The part number and its 0.1 %: the DC taps' two 100 k |
 | Abracon AOTA-B201610, core regulator's coil | `datasheets/aota-b201610_C42411119.pdf` | lcsc.com | 2026-12-23 | By the pin auditor. The part and its land are Raspberry Pi's and GPiBridge's |
 | ABM8-272-T3 crystal, TS-1088 buttons | not kept | | | The crystal is the one Raspberry Pi's design guide names; both are as on GPiBridge |
 | Raspberry Pi RP2350 data sheet, hardware design guide, RP2354A brief | `datasheets/rp2350-datasheet.pdf`, `hardware-design-with-rp2350.pdf`, `RP2354A.pdf` | raspberrypi.com, by way of GPiBridge | 2026-12-23 | The QFN-60 pin table, the GPIO function table, the electrical limits, the regulator's layout (as GPiBridge built it) |

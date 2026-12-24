@@ -120,7 +120,8 @@ def prepare(c):
     sch.RF = set(project.RF_NETS)
     sch.flag_sym()
     for rail, g in c.regs.items():                       # a regulator's output pin drives its rail
-        sch.SOURCES.add((c.parts[g["ref"]].type.value, g["pin"]))
+        if g["ref"][0] not in "RD":                      # through a resistor or a diode KiCad sees no source: a mark says so
+            sch.SOURCES.add((c.parts[g["ref"]].type.value, g["pin"]))
     for n in ["GND"] + list(c.rails) + sorted(sch.FLAG_AS_RAIL):
         kisch.make_power(kisch.power_lib_id(n), n, down=(n == "GND"))
     sourced = {inst.net.get(p.num) for inst in c.parts.values() for p in inst.type.pins if (inst.type.value, p.name) in sch.SOURCES}

@@ -20,9 +20,9 @@ def regulator(c, ref, x, y, words):
     n = ref[1:]
     q, p = xy(u, "IN"), xy(u, "EN")
     W(q, (q[0] - 8 * G, q[1]))
-    flag("VBUS", q[0] - 8 * G, q[1], rot=0)
+    flag("5V_REG", q[0] - 8 * G, q[1], rot=0)
     down("C%s1" % n, q[0] - 8 * G, q[1], text="left")
-    if en == "VBUS":
+    if en == "5V_REG":
         W(p, (p[0] - 2 * G, p[1]), (p[0] - 2 * G, q[1]))
         J(q[0] - 2 * G, q[1])
     else:
@@ -46,11 +46,24 @@ def draw(c):
     pins = [xy(j, p) for p in ("A4", "A9", "B4", "B9")]
     xb = pins[0][0] + G
     bar(pins, xb)
-    W((xb, y), (xb + 16 * G, y))
-    flag("VBUS", xb + 16 * G, y, rot=0)
-    down("C906", xb + 13 * G, y)
-    tp(pad_on("VBUS"), xb + 8 * G, y)
-    sch.mark(xb + 4 * G, y, "VBUS")
+    tag(xb + 0.5 * G, y, "USB_5V", size=0.8)
+    sch.mark(xb + 4 * G, y, "USB_5V")
+    J(xb + 4 * G, y)
+    e = ser("R908", xb, y, dx=1, lead=5 * G)
+    W(e, (xb + 20 * G, y))
+    flag("VBUS", xb + 20 * G, y, rot=0)
+    tp(pad_on("VBUS"), xb + 13 * G, y)
+    down("C906", xb + 17 * G, y)
+    sch.mark(xb + 10.5 * G, y, "VBUS")
+    # what the regulators run from
+    xs, ys = 215.9, y - 10 * G
+    flag("VBUS", xs, ys, rot=0)
+    e = ser("D90", xs, ys, lead=3 * G)
+    W(e, (e[0] + 5 * G, ys))
+    flag("5V_REG", e[0] + 5 * G, ys, rot=0)
+    sch.mark(e[0] + 2 * G, ys, "5V_REG")
+    note(e[0] + 9 * G, ys - 2 * G, "R908 damps the ringing of a plug pushed in, which would pass the regulators' 6.5 V. D90 keeps their inputs up when "
+         "the port is switched off or shorted, so that no 3.3 V supply runs backwards through its regulator.", cols=70)
     for pin in ("CC1", "CC2"):
         q, net = xy(j, pin), netof("J51", pin)
         W(q, (q[0] + 4 * G, q[1]))

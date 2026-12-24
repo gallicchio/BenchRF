@@ -16,18 +16,18 @@ below is computed or from a data sheet, and the firmware has run on a simulated 
 
 - **Any of 4 instruments to any of 8 board ports,** four routes at once. Boards chain to 16 or 24 ports.
 - **Short, open, 50, 100 and 25 ohm at the end of every route,** facing the instrument, and a thru between neighbouring ports: a network
-  analyzer's calibration can be refreshed with nobody in the room.
-- **A link** from one board port to another through 0 to 63.5 dB (at 6 GHz good to about 20 dB: past that the board's own leakage shows), a **power meter,** and a **built-in source** for the self-test.
+  analyzer's calibration can be refreshed with nobody in the room. They are near enough to ideal up to about 1 GHz; above that, measure them once and use what was measured.
+- **A link** from one board port to another through 0 to 63.5 dB (at 6 GHz good to 20 to 24 dB: past that the board's own leakage shows), a **power meter,** and a **built-in source** for the self-test.
 - **It looks before it connects:** the DC on every port is measured, and a route to a live one is refused.
 - **Every port that is not routed sees 50 ohm,** the board ports also with no firmware running.
 - **It speaks like an instrument:** text commands over a USB serial port ([`docs/COMMANDS.md`](docs/COMMANDS.md)).
 
 | | computed | measured |
 |---|---|---|
-| Loss of a route at 1, 3 and 6 GHz | 3.8 to 5.8, 4.9 to 7.4 and 6.1 to 9.6 dB | |
+| Loss of a route at 1, 3 and 6 GHz | 3.7 to 5.7, 4.9 to 7.4 and 6.3 to 9.7 dB | |
 | Isolation between two routes, the worst pair | 59 dB at 1 GHz, 46 dB at 6 GHz | |
 | Return loss at a board jack, middle case at 1, 3 and 6 GHz | 21, 14 and 15 dB | |
-| **At most, at any RF jack** | **+20 dBm (+18 dBm below 100 MHz); 25 V DC, connected before it is switched on** ([why](docs/COMMANDS.md#how-much-it-stands)) | |
+| **At most, at any RF jack** | **+20 dBm (+18 dBm below 100 MHz); 25 V DC, connected before it is switched on**, with the board powered and sources of about 50 ohm ([why](docs/COMMANDS.md#how-much-it-stands)) | |
 | Size | 200 x 74 mm, six layers, 22 RF jacks and 2 for the trigger, all SMA | |
 | Cost | about $495 a board for 3 assembled by JLCPCB, landed (estimate) | |
 

@@ -120,7 +120,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 - **Rev A is designed and passes every check here. It is not ordered, and nothing is measured.** `python3 build.py` makes and checks all of it.
 - **A change near the bus or the jacks can cost several routing passes:** `gen/board.py` puts nets that found no way first and routes again, up to five
-  times, 5 minutes each. It keeps the order in `gen/route_first.json`.
+  times, 10 minutes each. It keeps the order in `gen/route_first.json`. Look at the fixed copper first: `gen/board.py --planned`, then `tools/pcb_check.py --planned`.
+- **A label that sits on something needs no new route:** `gen/board.py --silk` makes the silkscreen again on the board as it is routed, in seconds.
 - **Section 1 is history** from "Where things stand" to "Order of work"; what it says of Jason, the shared bench and the other repositories holds.
 - **What the board is:** [`PLAN.md`](PLAN.md). **Why:** [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md). **What may go wrong:** [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 
@@ -130,7 +131,18 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 1. **How many boards:** 3 assembled of 5 recommended ([`docs/REV_A_RISK.md`](docs/REV_A_RISK.md)). He uploads the order himself.
 2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
 3. **The driver** in `~/mudd/lab-instrument-control/bench/` (`benchrf.py`, its tests and page) is committed there as `7205829` (Prompt 9), not pushed.
-4. **Reviewers from outside:** the brief and a starter are in [`design_reviews/`](design_reviews/README.md). A run costs Copilot credits: only when he says so.
+4. **JLCPCB's written word** that it will fit and solder the 24 edge jacks, and at what price, before the order is paid.
+5. **Reviewers from outside:** GPT-6.3-Astra (53 findings) and Kimi (19) have read the board; each finding has its answer in
+   [`design_reviews/README.md`](design_reviews/README.md). Grok waits for January 1 (Prompt 15). A run costs money: only when he says so. No person has reviewed the board.
+
+### Changed on 2026-12-23, in the afternoon (Prompts 11 to 22)
+
+- **Circuit, from the reviews and from SPICE:** every DC tap is buffered (U96 to U98), the USB inlet has a diode and a resistor against ringing and back-current, 330 ohm in
+  the slow lines to the attenuators and switches, 22 pF at the trigger input, and 10 k to ground on the switches' side of each board jack's capacitor, so that no route floats between two capacitors.
+- **The launch:** a strip of In1's ground under each jack's pad, at the board's edge (`STRIP_TO` in `gen/launch_geom.py`). The launch was 17 dB at 6 GHz without it, not the 22.5 this repository had said.
+- **Ground beside every RF line:** `tools/ground_check.py` wants the top pour whole on both sides; the router pays five times for a step next to a line.
+- **The firmware runs on an emulated RP2354A wired from the board's netlist** (`firmware/emu/`): the real `benchrf.elf`, not a build for the PC. It found faults that the simulated board could not.
+- **SPICE of every circuit** is in `sim/spice/`, **3D field solves of the board's own windows** in `sim/field/`; each has a `NOTES.md` with what it found and what it leaves out.
 
 ### Changed on 2026-12-23, later in the morning (Prompt 9)
 
@@ -160,11 +172,11 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Not done, and not known
 
-- **Reviewed twice by agents, by no person and no other model:** [`design_reviews/`](design_reviews/README.md). Both found faults the author had missed.
-- **Not solved:** the link's, the meter's and the source's paths.
+- **Reviewed by agents and by two other models, by no person:** [`design_reviews/`](design_reviews/README.md). Every one of them found faults the author had missed.
 - **The switch's limit for a DC level plugged in live is not published.** 10 nF blocks and the text on the board lower the risk; they do not remove it.
-- **Not simulated with the maker's tool:** the synthesizer's loop filter.
-- **The firmware has run on the simulated board only.** `firmware/README.md` lists what needs the first board.
+- **The synthesizer's loop filter** was simulated here (`sim/spice/loop.py`), not with the maker's tool.
+- **The firmware has run on a simulated board and on an emulated chip only.** `firmware/README.md` lists what needs the first board: RF levels, the synthesizer's lock, noise,
+  supply sag, USB signal quality, the RP2350's erratum E9.
 - **The case is not printed** ([`mech/README.md`](mech/README.md)).
 - **No search for an existing open matrix was repeated** (section 1 asks for one before anything is published as new).
 

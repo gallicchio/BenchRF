@@ -18,6 +18,7 @@ RP, SW, AT, DT = 'rp2350-datasheet.txt', 'pe42482ds.txt', 'pe43711.txt', 'ad8317
 MX, SR, LD, AD = 'max2871.txt', '74hc595bq_C730243.txt', 'tps7a20_C2862740.txt', 'ads7828_C701650.txt'
 TM, LV, FL, OS = 'tmp117.txt', 'sn74lvc2g17_C10429.txt', 'W25Q128JVSIQ_C97521.txt', 'sit1602.txt'
 WS, UE = 'ws2812b-2020-v6_C52917434.txt', 'usblc6.txt'
+OA = 'tlv9004_C2058050.txt'
 
 # ---- rails -----------------------------------------------------------------------------------------------------------
 # TPS7A2033 in SOT-23-5: +-1.5 % from 1 to 300 mA (LD:268-274, DBV row): 3.2505 to 3.3495 V.
@@ -26,7 +27,9 @@ RAILS = {
     'GND': (0.0, 0.0),
     # MEMORY: 4.75 to 5.25 V is USB 2.0's range at a host's connector. USB-C allows a source 5.5 V (MEMORY as well): see
     # docs/PIN_AUDIT.md, the finding on the LEDs' supply.
-    'VBUS': (4.75, 5.25),
+    'USB_5V': (4.75, 5.25),
+    'VBUS': (4.59, 5.25),             # behind R908, 0.47 ohm: 0.16 V at 0.34 A
+    '5V_REG': (4.09, 5.1),            # behind D90, a Schottky: 0.5 V at most at 0.34 A (0.6 V at 1 A)
     # behind D100, a silicon diode (added after the audit): 5.5 V less 0.3 V (est., dark LEDs) to 4.5 V less 1.1 V (1 A)
     'VLED': (3.4, 5.2),
     '3V3_D': _V33,                    # U2
@@ -112,6 +115,10 @@ PARTS = {
         '9': ('GND', 0, 0, AD + ':126 "9 GND Analog Ground"'),
         '11': ('COM', -0.2, 0.2, AD + ':128 "11 COM Common to Analog Input Channel"; negative input -0.2 to +0.2 V, p. 3'),
     },
+    'TLV9004': {
+        '4': ('V+', 1.8, 5.5, OA + ' pin functions, TLV9004, TSSOP: "V+ 4"; recommended supply 1.8 to 5.5 V'),
+        '11': ('V-', 0, 0, OA + ' pin functions, TLV9004, TSSOP: "V- 11"; the negative supply, ground here'),
+    },
     'TMP117': {
         '5': ('V+', 1.8, 5.5, TM + ':194 "V+ 5 B1 I Supply voltage"; :232 "V+ 1.8 3.3 5.5 V"'),
         '2': ('GND', 0, 0, TM + ':191 "GND 2 B2 Ground"'),
@@ -159,17 +166,21 @@ PIN = {
     'TPS7A2033': {'EN': '3'},                                                                                # p. 4, DBV
     'W25Q128JV': {'CS': '1', 'DO': '2', 'DI': '5', 'CLK': '6'},                                              # p. 6
     'SN74LVC2G17': {'1A': '1', '2A': '3'},                                                                   # p. 3-4
-    'ADS7828': {'SCL': '14', 'SDA': '15'},                                                                   # p. 3
+    'ADS7828': {'SCL': '14', 'SDA': '15', **{'CH%d' % k: str(k + 1) for k in range(8)}},
+    'TLV9004': {'OUT1': '1', 'IN1-': '2', 'IN1+': '3', 'IN2+': '5', 'IN2-': '6', 'OUT2': '7', 'OUT3': '8', 'IN3-': '9', 'IN3+': '10',
+                'IN4+': '12', 'IN4-': '13', 'OUT4': '14'},                                                    # pin functions, TSSOP
+                                                                     # p. 3
     'TMP117': {'SCL': '1', 'SDA': '6'},                                                                      # p. 4
     'SMA': {'In': '1'},
 }
 PART_OF = {'U1': 'RP2354A', 'U4': 'TPS7A2033', 'U5': 'SN74LVC2G17', 'U61': 'PE43711', 'U62': 'PE43711', 'U65': 'MAX2871',
            'U91': 'ADS7828', 'U92': 'ADS7828', 'U93': 'TMP117', 'U94': 'W25Q128JV', 'J42': 'SMA'}
 PART_OF.update({'U%d' % n: '74HC595BQ' for n in range(71, 84)})
+PART_OF.update({u: 'TLV9004' for u in ('U96', 'U97', 'U98')})
 
 
 def fn(ref, name):
-    return '^%s_%s$' % (name, PIN[PART_OF.get(ref, 'PE42482')][name])
+    return '^%s_%s$' % (name.replace('+', r'\+'), PIN[PART_OF.get(ref, 'PE42482')][name])
 
 
 def line(label, start, ref, name, not_name=None):
@@ -206,6 +217,13 @@ for _a, _b in zip(_SR, _SR[1:]):
 for _u in _SR:
     PAIRS += [line('shift clock ' + _u, ('U1', '18'), _u, 'SHCP', 'STCP'), line('latch ' + _u, ('U1', '27'), _u, 'STCP', 'SHCP'),
               line('output enable ' + _u, ('U1', '28'), _u, 'OE', 'MR')]
+# each jack's DC tap to its buffer, the buffer's own feedback, and its ADC channel
+for _u, _adc, _ch, _js in (('U96', 'U91', 0, (1, 2, 3, 4)), ('U97', 'U91', 4, (5, 6, 7, 8)), ('U98', 'U92', 0, (11, 12, 13, 14))):
+    for _k, _j in enumerate(_js):
+        _o = PIN['TLV9004']['OUT%d' % (_k + 1)]
+        PAIRS += [line('DC of J%d to its buffer' % _j, ('J%d' % _j, '1'), _u, 'IN%d+' % (_k + 1), 'IN%d-' % (_k + 1)),
+                  line('%s gain of 1' % _u, (_u, _o), _u, 'IN%d-' % (_k + 1), 'IN%d+' % (_k + 1)),
+                  line('%s to its ADC channel' % _u, (_u, _o), _adc, 'CH%d' % (_ch + _k))]
 # The LEDs' chain has no rows: the engine's walk leaves out parts named D. It was read by a script of its own (docs/PIN_AUDIT.md).
 # The two switches on each register, V1 first on Q0 and on Q4: the order the firmware sends (firmware/src/board_tables.c)
 CHAIN = ['U41', 'U51', 'U42', 'U52', 'U43', 'U53', 'U44', 'U54', 'U45', 'U55', 'U46', 'U56', 'U47', 'U57', 'U48', 'U58',

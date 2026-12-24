@@ -14,10 +14,18 @@ and its derivatives, keeping the copyright and licence notices.
 Third-party material:
   * Datasheets and other vendors' documents are not part of this repository
     (datasheets/ and reference/ are ignored).
-  * Nothing else of a third party's is here yet (2026-12-22).  Add a line for
-    each thing as it comes in: KiCad library symbols and footprints, Raspberry
-    Pi's RP2350 reference design, the Pico SDK and TinyUSB, and so on, as
-    GPiBridge's LICENSE does.
+  * gen/rpi_minimal/: footprints from Raspberry Pi's RP2350 minimal design,
+    MIT, (c) 2026 Raspberry Pi Ltd; its notice is LICENSE.txt there.  The
+    placement round the controller (gen/place.py) follows the same design.
+    Copies stand in hardware/lib/ and in the board file.
+  * hardware/: symbols and footprints of the KiCad libraries, CC-BY-SA 4.0
+    with KiCad's exception, which leaves a design that uses them free.
+  * gen/router.py, gen/routing.py, gen/model.py and others say in their first
+    lines from which of the author's own projects they come.
+  * The firmware is linked with the Raspberry Pi Pico SDK (BSD-3-Clause,
+    (c) Raspberry Pi Ltd) and TinyUSB (MIT, (c) Ha Thach).  Neither is in
+    this repository; both notices must go with any firmware file (.uf2, .elf)
+    that is passed on.
 
 ------------------------------------------------------------------------------
 

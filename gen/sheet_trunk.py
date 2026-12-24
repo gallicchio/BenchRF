@@ -93,7 +93,7 @@ def facing(m):
     zero, slope, lo, hi = dc_range("I1")
     return ("Which way the standards face\n- X's common faces T, and T's faces the instrument: X's short, open, 50 and 100 ohm are what the "
             "instrument sees.\n" + ("- M's common faces the trunk: its short and its 50 ohm are what a board port sees through T, at the "
-            "instrument's end of a route.\n" if m else "") + "- The DC tap reads %.0f to %+.0f V, as the board ports' do." % (lo, hi))
+            "instrument's end of a route.\n" if m else "") + "- The DC tap reads %.1f to %+.1f V, as the board ports' do." % (lo, hi))
 
 
 LINES = ("Every line here is 50 ohm, AC coupled at its jack (10 nF, 50 V): the switches' RF pins must stay at 0 V DC (PE42482 data sheet, front "

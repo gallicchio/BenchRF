@@ -38,6 +38,7 @@ The odd and even ports differ by about 0.03 in reflection, which is also what tw
 
 ## What is estimated in it
 
-- The switches' reflections: the data sheet's typical size, any phase. 400 draws a route; the middle and the worst twentieth are given.
+- The switches' reflections: the data sheet's typical size, any phase. 400 draws a route; the middle and the 95th of 100 are given. That is a draw's odds, not a bound.
+- The launch comes from `sim/field` by `launch_keep.py`, in 50 ohm. It was solved without loss, so 5.5 mm of the line's loss is charged for its copper.
 - Isolation: every piece of coupling added in phase, less the loss on the way. The true figure should be better.
 - The attenuator link, the meter's and the source's path are not chained here.

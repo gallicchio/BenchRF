@@ -82,7 +82,7 @@ def standards(u, only=None):
 
 
 def dc_tap(name, x, y, s):
-    """The DC tap of the jack `name`, hanging from its line at (x, y): 1 M down to the middle of two equal resistors
+    """The DC tap of the jack `name`, hanging from its line at (x, y): 1.1 M down to the middle of two equal resistors
     across the ADC's own reference, and the capacitor there; its reading leaves the way s points."""
     node = "DC_" + name
     jack_net = circuit.JACK_NETS[name][0]
@@ -90,7 +90,7 @@ def dc_tap(name, x, y, s):
     n = (b[0], b[1] + G)
     W(b, n)
     down(one(node, "GND", "R"), n[0], n[1], text="right" if s > 0 else "left")
-    xc = n[0] + s * 4 * G
+    xc = n[0] + s * 6 * G
     W(n, (xc, n[1]))
     down(one(node, "GND", "C"), xc, n[1], text="right" if s > 0 else "left")
     W((xc, n[1]), (xc + s * 1.5 * G, n[1]))
@@ -121,6 +121,8 @@ def jack_line(name, start, s, lead, tap=False, says=""):
     W(start, (x, y))
     for d in between(pn, "GND", "D"):
         down(d, x, y, text="right" if s < 0 else "left")
+    for r in between(pn, "GND", "R"):                   # the switches' way to ground at DC
+        down(r, x - s * 5 * G, y, text="right" if s < 0 else "left")
     e = ser(one(jn, pn, "C"), x, y, dx=s, lead=2 * G)
     tag(x - 3 * G if s > 0 else x + 0.5 * G, y, pn, size=0.8)
     xt = e[0] + s * (5 if tap else 0) * G

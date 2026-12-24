@@ -78,18 +78,18 @@ instrument, a P switch's and an X switch's as the table's second column says.
 
 | Jack | Its blocking capacitor; what hangs on the switches' side of it | Tap ends at | Volts at the ADC with 0 / open / 3.3 / 25 V on the jack |
 |---|---|---|---|
-| J1 | C1201 10n; D1 ESD103-B1 to GND | U91 pin 1 through R8011 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J2 | C1202 10n; D2 ESD103-B1 to GND | U91 pin 2 through R8021 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J3 | C1203 10n; D3 ESD103-B1 to GND | U91 pin 3 through R8031 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J4 | C1204 10n; D4 ESD103-B1 to GND | U91 pin 4 through R8041 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J5 | C1205 10n; D5 ESD103-B1 to GND | U91 pin 5 through R8051 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J6 | C1206 10n; D6 ESD103-B1 to GND | U91 pin 6 through R8061 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J7 | C1207 10n; D7 ESD103-B1 to GND | U91 pin 7 through R8071 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J8 | C1208 10n; D8 ESD103-B1 to GND | U91 pin 8 through R8081 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J11 | C1211 10n; nothing | U92 pin 1 through R8111 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J12 | C1212 10n; nothing | U92 pin 2 through R8121 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J13 | C1213 10n; nothing | U92 pin 3 through R8131 1M | 1.19 / 1.25 / 1.35 / 2.38 |
-| J14 | C1214 10n; nothing | U92 pin 4 through R8141 1M | 1.19 / 1.25 / 1.35 / 2.38 |
+| J1 | C1201 10n; D1 ESD103-B1 to GND; R8014 10k to GND | U91 pin 1 through R8011 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J2 | C1202 10n; D2 ESD103-B1 to GND; R8024 10k to GND | U91 pin 2 through R8021 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J3 | C1203 10n; R8034 10k to GND; D3 ESD103-B1 to GND | U91 pin 3 through R8031 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J4 | C1204 10n; R8044 10k to GND; D4 ESD103-B1 to GND | U91 pin 4 through R8041 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J5 | C1205 10n; R8054 10k to GND; D5 ESD103-B1 to GND | U91 pin 5 through R8051 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J6 | C1206 10n; R8064 10k to GND; D6 ESD103-B1 to GND | U91 pin 6 through R8061 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J7 | C1207 10n; R8074 10k to GND; D7 ESD103-B1 to GND | U91 pin 7 through R8071 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J8 | C1208 10n; R8084 10k to GND; D8 ESD103-B1 to GND | U91 pin 8 through R8081 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J11 | C1211 10n; nothing | U92 pin 1 through R8111 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J12 | C1212 10n; nothing | U92 pin 2 through R8121 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J13 | C1213 10n; nothing | U92 pin 3 through R8131 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
+| J14 | C1214 10n; nothing | U92 pin 4 through R8141 1M1 | 1.20 / 1.25 / 1.34 / 2.28 |
 
 The reference is taken as 2.50 V and the ADC's input as no load.
 

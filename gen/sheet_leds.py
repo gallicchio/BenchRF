@@ -41,9 +41,10 @@ def draw(c):
     e = ser("D100", x, y, lead=2 * G)
     W(e, (e[0] + 9 * G, y))
     down("C1000", e[0] + 4 * G, y)
+    down("R1000", e[0] + 7.5 * G, y)
     flag("VLED", e[0] + 9 * G, y, rot=0)
     sch.mark(e[0] + 2 * G, y, "VLED")
     note(20.32, y0 + 4 * dy - 2 * G,
          "WS2812B-2020, RGB LED with its driver inside, on 5 V less a diode.\n- Each takes the first 24 bits it hears and passes the rest on. The order "
          "is circuit.py's LED_ORDER: once round the board, the status LED last.\n- A 3.3 V high is enough: it asks for "
-         "0.55 x VDD (data sheet), 2.86 V at most.\n- D100: a USB-C source may give 5.5 V and the LEDs take 5.3 V. A silicon diode drops 0.3 V even when they are dark, 1 V when they are bright.", cols=72)
+         "0.55 x VDD (data sheet), 2.86 V at most.\n- D100: a USB-C source may give 5.5 V and the LEDs take 5.3 V. A silicon diode takes that off; R1000 keeps 2 mA in it when they are dark.", cols=72)

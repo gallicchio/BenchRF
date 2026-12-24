@@ -41,6 +41,8 @@ TIED = [
     ("U91.12", "GND", "ADS7828 A0: 0x48"), ("U91.13", "GND", "ADS7828 A1"),
     ("U92.12", "3V3_RF", "ADS7828 A0: 0x49"), ("U92.13", "GND", "ADS7828 A1"),
     ("U65.23", "BF", "MAX2871 BIAS_FILT"), ("D100.1", "VLED", "the LEDs behind their diode"), ("D100.2", "VBUS", "the LEDs behind their diode"),
+    ("D90.1", "5V_REG", "the regulators behind their diode"), ("D90.2", "VBUS", "the regulators behind their diode"),
+    ("U2.3", "5V_REG", "TPS7A2033 EN: always on"), ("U3.3", "5V_REG", "TPS7A2033 EN: always on"),
 ]
 
 

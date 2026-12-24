@@ -3,13 +3,15 @@
 
     ~/.local/micromamba/envs/em/bin/python sim/aslaid/cascade.py         prints both, writes routes.json; exits 1 on a finding
 
-1. Every RF line as laid: its width, its length against the plan's, the ground plane under it, the pour's gap beside it, the
-   ground vias along it and round each of its own vias.
+1. Every RF line as laid: its width, its length against the plan's, the ground plane under it, the ground vias along it and round
+   each of its own vias. The pour's gap beside it: tools/ground_check.py.
 2. What leaks between two routes that are on together: the lines side by side and the vias near each other, as laid, with the
    solved figures of windows.py, each piece's part added as if all were in phase, less the loss on the way in and out.
 3. The 32 routes: launch, blocking capacitor and diode, lines, vias and switches chained as S-parameters. A switch's
-   reflections have the data sheet's typical size and an unknown phase, so each route is drawn 400 times: the middle and the
-   worst twentieth are given. "At most" takes the data sheet's largest losses.
+   reflections have the data sheet's typical size and an unknown phase, so each route is drawn 400 times (draws a passive part
+   cannot be are thrown out and drawn again): the middle and the 95th of 100 are given. "With the largest losses" takes the data
+   sheet's largest loss for every switch and 1.2 times the line's, and again the 95th of 100. It is no bound: one draw in twenty
+   is worse, and the reflections are typical ones.
 
 Measured by nothing: the switches' figures are pSemi's (DOC-75785-5, Table 3), the rest is solved or marked est.
 """
@@ -55,7 +57,8 @@ def audit(B):
             [(RP.PORT_X[j], -1, LG.VOID_LEN + 0.01) for j in RP.PORT_X] + [(x, RP.H - LG.VOID_LEN - 0.01, RP.H + 1) for x in RP.SOUTH_X.values()]]
     for name, x, Y in [("B%d" % j, x, lambda d: d) for j, x in RP.PORT_X.items()] + [(n, x, lambda d: RP.H - d) for n, x in RP.SOUTH_X.items()]:
         edge += [box(x + a, min(Y(b), Y(d)), x + c, max(Y(b), Y(d))).buffer(0.01) for a, b, c, d in LG.group(name)]
-    edge = unary_union(edge)                            # where In1 is open on purpose: the launches and the parts behind each jack
+    edge += [box(x + q[0], q[1], x + q[2], q[3]).buffer(0.01) for q, x in ((LG.bleed(j)[1], x) for j, x in RP.PORT_X.items())]
+    edge = unary_union(edge)                            # where In1 is open on purpose: the launches, the parts behind each jack, the 10 k
     board_len = {}
     by_net = {}
     for ln in RP.LINES:
@@ -183,7 +186,8 @@ def const(a, b, c, d):
 def line(mm, f, scale=1.0):
     z = stack.LINE_Z0
     a = np.interp(f, sorted(stack.LINE_LOSS), [stack.LINE_LOSS[k] for k in sorted(stack.LINE_LOSS)]) * scale / 8.686
-    g = a + 2j * math.pi * f * math.sqrt(stack.LINE_EEFF) / 2.998e11
+    E = stack.LINE_EEFF_AT
+    g = a + 2j * math.pi * f * math.sqrt(np.interp(f, sorted(E), [E[k] for k in sorted(E)])) / 2.998e11
     r, e = (z - 50) / (z + 50), np.exp(-g * mm)
     d = 1 - r * r * e * e
     return const(r * (1 - e * e) / d, e * (1 - r * r) / d, e * (1 - r * r) / d, r * (1 - e * e) / d)
@@ -202,9 +206,13 @@ def switch(rf, f, rng, worst, common_first):
     if common_first:
         r1, r2 = r2, r1
     S = np.empty((DRAWS, 2, 2), complex)
-    S[:, 0, 0] = r1 * np.exp(2j * math.pi * rng.random(DRAWS))
-    S[:, 1, 1] = r2 * np.exp(2j * math.pi * rng.random(DRAWS))
-    S[:, 0, 1] = S[:, 1, 0] = 10 ** (-il / 20) * np.exp(2j * math.pi * rng.random(DRAWS))
+    todo = np.arange(DRAWS)
+    while len(todo):                                    # no draw may give more than it takes: its largest singular value is 1 at most
+        n = len(todo)
+        S[todo, 0, 0] = r1 * np.exp(2j * math.pi * rng.random(n))
+        S[todo, 1, 1] = r2 * np.exp(2j * math.pi * rng.random(n))
+        S[todo, 0, 1] = S[todo, 1, 0] = 10 ** (-il / 20) * np.exp(2j * math.pi * rng.random(n))
+        todo = todo[np.linalg.svd(S[todo], compute_uv=False)[:, 0] > 1.0]
     return S
 
 
@@ -213,15 +221,19 @@ def two_port(path):
     return d
 
 
-LAUNCH = np.load(os.path.join(ROOT, "sim", "launch", "el_In1In2In3In4_w3.0_l4.25_t0.25.npz"))
+LAUNCH = json.load(open(os.path.join(HERE, "launch.json")))   # launch_keep.py: sim/field's solve, with In1's strip at the edge
 VIA = os.path.join(HERE, "via.json")
 GROUP = json.load(open(os.path.join(HERE, "jack.json")))   # jack_group.py keep: the capacitor, the diode and the tap, solved
 
 
-def launch(f):
-    k = int(np.argmin(abs(LAUNCH["f"] - f)))
-    a, t = complex(LAUNCH["s11"][k]), complex(LAUNCH["s21"][k])
-    return const(a, t, t, a)                            # reciprocal, and taken as alike from both ends
+LAUNCH_MM = 5.5                                         # est.: the pad and the line up to the capacitor, at the line's loss: the launch is solved without loss
+
+
+def launch(f, scale=1.0):
+    """From the jack to the line."""
+    s = [np.interp(f, LAUNCH["f"], LAUNCH[k + "_re"]) + 1j * np.interp(f, LAUNCH["f"], LAUNCH[k + "_im"]) for k in ("s11", "s21", "s22")]
+    s[1] *= 10 ** (-LAUNCH_MM * scale * np.interp(f, sorted(stack.LINE_LOSS), [stack.LINE_LOSS[k] for k in sorted(stack.LINE_LOSS)]) / 20)
+    return const(s[0], s[1], s[1], s[2])
 
 
 def via(f):
@@ -247,7 +259,7 @@ def route_s(i, j, f, lens, worst, rng):
     nets, sw = RP.route(i, j)
     N = RP.by_net()
     scale = 1.2 if worst else 1.0
-    chain = [launch(f), line(lens[nets[0]], f, scale), group("inst", f)]
+    chain = [launch(f, scale), line(lens[nets[0]], f, scale), group("inst", f)]
     for k, net in enumerate(nets[1:-1]):
         parts = [line(lens[net] / (len(N[net].vias) + 1), f, scale)]
         for _ in N[net].vias:
@@ -258,7 +270,7 @@ def route_s(i, j, f, lens, worst, rng):
             chain.append(switch(RP.throw_of(s, w), f, rng, worst, COMMON_FIRST[s[0]]))
     if worst:                                           # the solve has the typical diode
         chain.append(shunt_c(C_DIODE[1] - C_DIODE[0], f))
-    chain += [group("board", f)[:, ::-1, ::-1], line(lens[nets[-1]], f, scale), launch(f)]
+    chain += [group("board", f)[:, ::-1, ::-1], line(lens[nets[-1]], f, scale), launch(f, scale)[:, ::-1, ::-1]]
     T = to_t(chain[0])
     for c in chain[1:]:
         T = T @ to_t(c)
@@ -283,7 +295,7 @@ def main():
     rng = np.random.default_rng(1)
     out = []
     db = lambda x: 20 * np.log10(np.abs(x))                             # noqa: E731
-    print("route    mm   vias  switches | loss, dB: typical / worst twentieth / with the largest losses at 1, 3, 6 GHz | return loss at the board's jack, worst twentieth")
+    print("route    mm   vias  switches | loss, dB: middle / 95th of 100 / that with the largest losses at 1, 3, 6 GHz | return loss at the board's jack, 95th of 100")
     for i in range(1, 5):
         for j in range(1, 9):
             nets, sw = RP.route(i, j)
@@ -301,7 +313,7 @@ def main():
                   + "  | " + "  ".join("%4.1f" % r["rl" + g][1] for g in ("1", "3", "6")))
     json.dump(dict(routes=out, findings=bad, isolation=iso, via="solved" if os.path.exists(VIA) else "est."), open(os.path.join(HERE, "routes.json"), "w"), indent=1)
     for g in ("1", "3", "6"):
-        print("at %s GHz: loss %.1f to %.1f dB typical, at most %.1f; return loss at the board's jack %.0f dB in the middle, %.0f dB in the worst case shown"
+        print("at %s GHz: loss %.1f to %.1f dB typical, %.1f for the 95th of 100 draws of the longest route with the largest losses; return loss at the board's jack %.0f dB in the middle, %.0f dB for the 95th of 100 on the worst route"
               % (g, min(r["loss" + g][0] for r in out), max(r["loss" + g][0] for r in out), max(r["loss" + g][2] for r in out),
                  np.median([r["rl" + g][0] for r in out]), min(r["rl" + g][1] for r in out)))
     return 1 if bad else 0

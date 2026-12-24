@@ -123,7 +123,8 @@ def uses(B, name, bad):
         for k in range(1, 9):
             net, use, got = B.pads[ref].get(pin_of[k], ""), us[k], throw_shows(B, ref, pin_of[k])
             if got.startswith("line"):
-                far = [(r, p) for r, p in B.on[net] if r != ref and not (r[0] == "D")]
+                far = [(r, p) for r, p in B.on[net] if r != ref and r[0] != "D"
+                       and not (r[0] == "R" and B.value[r].startswith("10k"))]       # the ESD diode, and the way to ground at DC
                 end = far[0][0] if far else ""
                 if end[:1] == "C":                       # through the blocking capacitor to a jack
                     end = next((r for r, _ in B.on[B.other(end, net)] if r[0] == "J"), "")
@@ -162,6 +163,9 @@ def control(B, name, bad):
             break
         order.append(r[0])
         net = B.pads[r[0]]["9"]
+        two = [x for x, p in B.on[net] if x[0] == "R"]                  # through a series resistor, as at the last one
+        if len(two) == 1:
+            net = B.pads[two[0]][{"1": "2", "2": "1"}[next(p for x, p in B.on[net] if x == two[0])]]
     if len(order) != len(pairs) or not any("RP2354" in B.value[x] for x, _ in B.on[net]):
         bad.append("the chain: %d registers, ends at %s" % (len(order), net))
     for reg, two in zip(order, pairs):
@@ -180,6 +184,18 @@ def control(B, name, bad):
         if B.pads[r]["1"] != GND:
             bad.append("%s: LS is not low" % name[r])
     return n
+
+
+AMP = {"3": ("2", "1"), "5": ("6", "7"), "10": ("9", "8"), "12": ("13", "14")}        # TLV9004: IN+ to (IN-, OUT)
+
+
+def buffered(B, net):
+    """The output net of the op amp whose input this net is, if its other input is tied to that output (gain 1)."""
+    for ref, pin in B.on[net]:
+        if "TLV9004" in B.value[ref] and pin in AMP:
+            m, o = (B.pads[ref].get(p) for p in AMP[pin])
+            return o if m == o else None
+    return None
 
 
 def main():
@@ -241,6 +257,8 @@ def main():
             chain.append(r)
             seen.add(r)
             n = B.other(r, n)
+            node = n                                     # where the resistors meet; a buffer may stand between it and the ADC
+            n = buffered(B, n) or n
             at = [(a, p) for a, p in B.on[n] if "ADS7828" in B.value[a]]
             more = [x for x, _ in B.on[n] if x[0] == "R" and B.two(x) and x not in seen and B.other(x, n) not in (GND,) and not B.other(x, n).startswith("REF")]
             if at or not more:
@@ -250,7 +268,7 @@ def main():
             bad.append("%s: its tap ends at %s with no ADC" % (j, n))
             continue
         top = sum(ohms(B.value[x]) for x in chain)
-        legs = [(ohms(B.value[x]), 2.5 if B.other(x, n).startswith("REF") else 0.0) for x, _ in B.on[n]
+        legs = [(ohms(B.value[x]), 2.5 if B.other(x, node).startswith("REF") else 0.0) for x, _ in B.on[node]
                 if x[0] == "R" and B.two(x) and x not in seen]
         far = lambda v: (sum(e / q for q, e in legs) + (0 if v is None else v / top)) / (sum(1 / q for q, _ in legs) + (0 if v is None else 1 / top))      # noqa: E731
         vs = [far(v) for v in (0.0, None, 3.3, 25.0)]

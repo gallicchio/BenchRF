@@ -17,7 +17,9 @@ minimum, 2). Writes mfg/release/ (ignored by git: built again on the day of the 
     FABRICATION_NOTES.txt            what to tick on the order form, and the total
 
 It stops if a part has no code, a code's description disagrees with the schematic's value or package, the board has no filled
-zones, the rule check is not clean, or a part wants a hole that the board lacks. After GPiBridge's mfg/make_release.py.
+zones, the rule check is not clean, a part wants a hole that the board lacks, JLCPCB's drawing of a part cannot be read and
+nobody has compared it by hand (READ_BY_HAND), a rating is below what the circuit asks (ratings()), or the Gerber job file has
+another stack-up than gen/stack.py. After GPiBridge's mfg/make_release.py.
 """
 import collections, csv, datetime, json, math, os, re, shutil, subprocess, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +28,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "gen"))
 import kienv, jlc_api, jlc_rotation  # noqa: E401
+import circuit as CI
 import board_info as BI
 import stack as ST
 import rfplan as RP
@@ -37,6 +40,9 @@ NETLIST = BI.NETLIST
 OUT = BI.RELEASE
 GERBER_LAYERS = ("F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts")
 NOT_PARTS = ("TP", "H")                        # bare pads and holes: nothing to place
+# JLCPCB publishes no land pattern for these: what was compared instead, by a person or in a review
+READ_BY_HAND = {"C42394535": "the jack: gen/launch_geom.py's land is Amphenol's own drawing, 132322",
+                "C49655028": "a 0402 resistor on the same land as every other one"}
 HAND = {}                                      # JLCPCB fits everything, the 24 edge jacks too
 
 
@@ -288,6 +294,93 @@ def code_value_check(smt, refresh):
     return bad, unasked
 
 
+OHM = {"r": 1.0, "k": 1e3, "m": 1e6}
+JACK_DC = 25.0                                  # V: what a jack may carry (gen/board_info.py)
+STANDARDS = ("49R9 0.1%", "100R 0.1%", "24R9", "16R5")     # they end RF: what they must stand at 70 C is in gen/lib.py's note
+
+
+def asked(value):
+    """A value as the schematic writes it, in ohm or farad: 4k7, 24R9, 1M1, 100n, 4u7, 10n 50V, 4x10k."""
+    v = value.split()[0].lower().split("x")[-1]
+    m = re.match(r"^(\d+)([rkmpnu])(\d*)$", v)
+    if not m:
+        return None
+    x = float(m.group(1) + "." + (m.group(3) or "0"))
+    return x * (OHM.get(m.group(2)) or {"p": 1e-12, "n": 1e-9, "u": 1e-6}[m.group(2)])
+
+
+def stated(desc, unit):
+    """The same out of JLCPCB's description: '4.7kΩ', '10nF'."""
+    m = re.search("([\\d.]+)\\s*([kM]?)Ω" if unit == "ohm" else "([\\d.]+)\\s*([pnuµ])F\\b", desc)
+    return m and float(m.group(1)) * {"": 1.0, "k": 1e3, "M": 1e6, "p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6}[m.group(2)]
+
+
+def volts_on(ref, C):
+    """The most DC a two-pin part can have across it."""
+    jacks = {n for n, _ in CI.JACK_NETS.values()}
+    nets = set(C.parts[ref].net.values())
+    return JACK_DC if nets & jacks else 5.5 if nets & {"VBUS", "VLED"} else 3.6
+
+
+def ratings(smt, C=None, ask=None):
+    """Value, tolerance, voltage, dielectric and power of every resistor and capacitor, from JLCPCB's own description of the code
+    ordered. Returns the offenders."""
+    C, ask, bad, done = C or CI.build(), ask or (lambda c: jlc_api.by_code(c)[0]), [], {}
+    for r in smt:
+        kind = {"R_": "ohm", "C_": "farad"}.get(r["fp"][:2])
+        if not kind:
+            continue
+        d = done.setdefault(r["lcsc"], (ask(r["lcsc"]) or {}).get("describe") or "")
+        want, got = asked(r["value"]), stated(d, kind)
+        say = lambda t: bad.append("%s %s (%s): %s; JLCPCB says %s" % (r["ref"], r["value"], r["lcsc"], t, d[:90]))        # noqa: E731,B023
+        if want is None or got is None or abs(got / want - 1) > 1e-6:
+            say("the value reads %s, the schematic asks %s" % (got, want))
+            continue
+        tol = re.search("\u00b1([\\d.]+)%", d)
+        most = 0.1 if "0.1%" in r["value"] else 5.0 if r["fp"].startswith("R_Array") else 1.0 if kind == "ohm" else 20.0
+        if not tol or float(tol.group(1)) > most:
+            say("tolerance over %g %%" % most)
+        if kind == "farad":
+            v = re.search(r"(?<![\d.])([\d.]+)V\b", d)
+            need = volts_on(r["ref"], C) * (2.0 if want > 0.5e-6 else 1.3)     # a large X5R loses half its value near its rating
+            if not v or float(v.group(1)) < min(need, 10.0 if need < 12 else need):
+                say("rated under %.0f V" % need)
+            if want < 0.9e-9 and "C0G" not in d or want >= 0.9e-9 and not re.search("X[57]R|C0G", d):
+                say("dielectric")
+        elif r["value"] in STANDARDS:
+            mw = re.search(r"([\d.]+)mW", d)
+            if not mw or float(mw.group(1)) < (63 if r["value"] == "100R 0.1%" else 100):      # Vishay's sheet: 105 mW in "power" operation
+                say("power")
+    return bad
+
+
+def job_file(gerb):
+    """The Gerber job file's stack-up and revision against gen/stack.py's."""
+    d = json.load(open(os.path.join(gerb, NAME + "-job.gbrjob"), encoding="utf-8"))
+    got = [round(q["Thickness"], 4) for q in d["MaterialStackup"] if q["Type"] in ("Copper", "Dielectric")]
+    want = [t for _, _, t in ST.STACKUP]
+    g = d["GeneralSpecs"]
+    if got != want or g["Finish"] != "ENIG" or g["ProjectId"]["Revision"] != BI.REV:
+        raise SystemExit("FAILED: the Gerber job file says stack-up %s, finish %s, revision %s" % (got, g["Finish"], g["ProjectId"]["Revision"]))
+
+
+def drilled(gerb):
+    """Holes in the two drill files, by tool: {(file, mm): holes}."""
+    out = collections.Counter()
+    for fn in sorted(os.listdir(gerb)):
+        if fn.endswith(".drl"):
+            tools, now = {}, None
+            for l in open(os.path.join(gerb, fn), encoding="utf-8"):
+                m = re.match(r"T(\d+)C([\d.]+)", l)
+                if m:
+                    tools[m.group(1)] = float(m.group(2))
+                elif re.match(r"T\d+\s*$", l):
+                    now = tools.get(l.strip()[1:])
+                elif l.startswith("X") and now:
+                    out[(fn.split("-")[-1][:-4], now)] += 1
+    return out
+
+
 def pad_counts():
     """Solder joints per part, (SMD pads, through-hole pads): JLCPCB charges assembly
     by the joint, and through-hole joints as hand work, with a fee of their own."""
@@ -314,11 +407,16 @@ def footprint_check(refresh):
     except Exception as e:
         return "not run: %s" % e, {}
     open(os.path.join(OUT, "FOOTPRINT_CHECK.txt"), "w").write("\n".join(text) + "\n")
+    lost = [l.split()[1] for l in text if l.startswith("  ?  ")] + [text[i - 1].split()[1] for i, l in enumerate(text) if l.startswith("       NOFP")]
+    unread = sorted(set(lost) - set(READ_BY_HAND))
+    if unread:
+        raise SystemExit("FAILED: no land pattern to compare for " + ", ".join(unread) + ": compare the data sheet's, then list it in READ_BY_HAND")
     hard = [l.strip() for l in text if l.startswith("       HOLE")]       # a problem line, not the legend
     if hard:
         raise SystemExit("FAILED: a part wants a hole the board does not have:\n  " + "\n  ".join(hard))
-    return ("no part wants a hole; %d note(s) to read"
-            % sum(1 for l in text if l.startswith(("       land", "       datum", "       PADS"))), FC.FITS)
+    return ("no part wants a hole; %d note(s) to read; %d not at JLCPCB: %s"
+            % (sum(1 for l in text if l.startswith(("       land", "       datum", "       PADS"))), len(set(lost)),
+               "; ".join("%s, %s" % (c, READ_BY_HAND[c]) for c in sorted(set(lost))) or "none"), FC.FITS)
 
 
 def drc_clean():
@@ -365,8 +463,9 @@ def money(smt, boards, assembled, refresh):
              ("placing %d pads a board" % smd, (smd * F["smt_pad"] + F["smt_board"]) * assembled),
              ("hand work, X-ray, fixture, rails", F["hand_labour"] + tht * F["tht_joint"] * assembled + F["fixture"] + F["xray"] * assembled
               + F["small"] + F["depanel"])]
+    rows = [(n, round(v, 2)) for n, v in rows]          # the total is of the lines as printed
     goods = sum(v for _, v in rows)
-    rows += [("US duty, 35 % (JLCPCB collects it)", goods * DUTY), ("shipping, est.", SHIPPING)]
+    rows += [("US duty, 35 % (JLCPCB collects it)", round(goods * DUTY, 2)), ("shipping, est.", SHIPPING)]
     return rows + [("TOTAL", sum(v for _, v in rows))], lines, thin, ext
 
 
@@ -376,7 +475,8 @@ def notes(smt, by, fits, unchecked, moved, boards, assembled, refresh, drc, nf, 
         w = csv.writer(f)
         w.writerow(["LCSC", "a board", "library", "free stock", "to buy for %d" % assembled, "unit US$", "US$", "asked", "part"])
         w.writerows(lines)
-    vias = open(PCB, encoding="utf-8").read().count("\n\t(via")
+    holes = drilled(os.path.join(OUT, "gerbers"))
+    vias = sum(holes.values())
     per_m2 = vias / (RP.W * RP.H * 1e-6)
     N = ["%s rev %s: FABRICATION NOTES (written %s; design date %s)" % (NAME, BI.REV, datetime.date.today().isoformat(), BI.DATE), "",
          "BOARD: upload %s_gerbers.zip" % NAME,
@@ -385,9 +485,14 @@ def notes(smt, by, fits, unchecked, moved, boards, assembled, refresh, drc, nf, 
          "  top (reference: layer 2) and on the bottom (reference: layer 5).",
          "  Surface finish ENIG, 1 U\". Green mask, white silkscreen. Remove order number: yes.",
          "  Via covering: EPOXY FILLED & CAPPED (vias stand in pads; free on six layers). Smallest via 0.35 mm with a 0.2 mm hole.",
-         "  %d vias, %.0f thousand a square metre: over 150 thousand JLCPCB adds a charge, whose size its page shows only as a" % (vias, per_m2 / 1000),
+         "  %d drilled holes, %.0f thousand a square metre: over 150 thousand JLCPCB adds a charge, whose size its page shows only as a" % (vias, per_m2 / 1000),
          "  picture. Read it off the cart. Confirm production file: yes.",
-         "  Pads that meet the board's edge are meant to: the 24 end-launch jacks'.", "",
+         "  By tool, mm: " + ", ".join("%s %g x %d" % (k[0], k[1], n) for k, n in sorted(holes.items())) + ".",
+         "  Pads that meet the board's edge are meant to: the 24 end-launch jacks'.",
+         "  Remark to paste: 'Finished thickness at the edge, copper, mask and finish included, 1.45 to 1.70 mm: end-launch jacks with a",
+         "  1.73 mm slot clamp it.' JLCPCB's own tolerance on 1.6 mm is 10 %, so 1.76 mm would be within it and not go in.", "",
+         "BEFORE ORDERING, in writing from JLCPCB: that they fit C42394535 to the board's edge and solder it on both sides under",
+         "  Standard PCBA, top side, and what that costs. The estimate below counts it as hand joints; nobody has confirmed it.", "",
          "ASSEMBLY: Standard PCBA, top side, %d of the %d boards" % (assembled, boards),
          "  Upload %s_bom.csv and %s_cpl_jlcpcb_upload.csv: %d placements, %d codes, %d of them Extended." % (NAME, NAME, len(smt), len(by), ext),
          "  Remark to paste: 'J1-J8, J11-J14, J21-J28, J31, J32, J41, J42 are end-launch SMA jacks that clamp the board's edge and",
@@ -427,11 +532,13 @@ def main(argv):
         raise SystemExit("FAILED: parts without an LCSC code: %s" % ", ".join(nocode))
     smt, by = write_bom(rows)
     bad, unasked = code_value_check(smt, refresh)
+    bad += ratings(smt)
     if bad or unasked:
         raise SystemExit("FAILED: LCSC codes that do not match the schematic, or were not answered for:\n  " + "\n  ".join(bad + unasked))
     fp_verdict, fits = footprint_check(refresh)          # before the CPL: it says where JLCPCB's origins are
     unchecked, moved = write_cpl(smt, fits)
     zpath, gfiles = export_gerbers()
+    job_file(os.path.join(OUT, "gerbers"))
     placement_checks(rows, unchecked, fits, moved)
     print("\n".join(notes(smt, by, fits, unchecked, moved, boards, assembled, refresh, drc, nf, fp_verdict, gfiles)))
     print("release in", os.path.relpath(OUT, ROOT))

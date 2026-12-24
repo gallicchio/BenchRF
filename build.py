@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
@@ -25,13 +26,13 @@ STEPS = [
     ("schematic", "hardware/*.kicad_sch: its netlist must equal the circuit's, KiCad's rule check must be clean, no text may overlap",
      [[PY, "gen/draw.py"]]),
     ("board", "hardware/BenchRF.kicad_pcb, placed and routed, with its 3D bodies: every net must be routed",
-     [[PY, "gen/models3d.py"], [PY, "gen/board.py"]]),
+     [[PY, "gen/models3d.py"], [PY, "gen/board.py", "--planned"], [PY, "tools/pcb_check.py", "--planned"], [PY, "gen/board.py"]]),
     ("checks", "the built board: design rules and parity; the RF plan; every path and control line against the firmware's tables; every pin "
      "against its data sheet; loss, match, isolation and ground from the copper",
      [[PY, "tools/pcb_check.py"], [EM, "tools/rfplan_check.py"], [PY, "tools/path_walk.py"], [PY, "tools/pin_audit/pin_audit.py", "tools/pin_audit/BenchRF.py"], [PY, "tools/straps_check.py"],
-      [EM, "sim/aslaid/cascade.py"]]),
+      [EM, "tools/ground_check.py"], [EM, "sim/aslaid/cascade.py"]]),
     ("firmware", "firmware/build/benchrf.uf2 and the simulated board, with every test", [[PY, "firmware/build.py", "--test"]]),
-    ("case", "mech/base.stl and lid.stl, checked against every part, jack, screw and text", [[EM, "mech/build.py"]]),
+    ("case", "mech/base.stl, lid.stl and buttons.stl, checked against every part, jack, screw and text", [[EM, "mech/build.py"]]),
     ("pictures", "the schematic's PDF in docs/, and README.md's pictures: renders, the schematic's first page, the case", [[PY, "tools/readme_figures.py"]]),
     ("release", "mfg/release: what goes to JLCPCB, with live stock and prices", [[PY, "mfg/make_release.py"]]),
 ]
@@ -53,6 +54,16 @@ def main(argv):
         if n not in todo:
             continue
         print("== %s: %s" % (n, what), flush=True)
+        if n == "checks":                               # they only read the board: side by side
+            with ThreadPoolExecutor(len(cmds)) as pool:
+                got = list(pool.map(lambda c: (c, subprocess.run(c, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)), cmds))
+            for c, r in got:
+                print("  $ " + " ".join(["python"] + c[1:]) + "\n" + r.stdout, end="", flush=True)
+            failed = [c[1] for c, r in got if r.returncode]
+            if failed:
+                print("STOPPED at %s: %s" % (n, ", ".join(failed)))
+                return 1
+            continue
         for c in cmds:
             t = time.time()
             print("  $ " + " ".join(["python"] + c[1:]), flush=True)

@@ -18,8 +18,13 @@ def draw(c):
     q = xy(u, "1A")
     nb = netof("U5", "1A")
     r = on_net(nb)[0]
-    e = ser(r, q[0], q[1], dx=-1, lead=4 * G, text="inline")
-    tag(q[0] - 3 * G, q[1], nb, size=0.8)
+    e = ser(r, q[0], q[1], dx=-1, lead=6 * G, text="inline")
+    tag(q[0] - 2 * G, q[1], nb, size=0.8)
+    cap = one(nb, "GND", "C")
+    b = (q[0] - 4 * G, q[1])
+    W(b, (b[0], b[1] - 6 * G), (b[0] - 3 * G, b[1] - 6 * G))      # up and over: the way out's line is under it
+    J(*b)
+    down(cap, b[0] - 3 * G, b[1] - 6 * G, text="left")
     nj = far_net(r, nb)
     xj = e[0] - 15 * G
     p = sch.jack("J41", xj, y, face="right")
@@ -52,6 +57,6 @@ def draw(c):
     word(p[0] + 3 * G, p[1], "OUT", size=3.0, bold=True)
     finish(u)
     about(u, "SN74LVC2G17, two Schmitt-trigger buffers on 3.3 V.\n- In: takes 3.3 V or 5 V logic, its inputs stand 5.5 V whatever "
-             "its supply (data sheet, recommended operating conditions); 1 k limits what a larger pulse can push into it, and 10 k holds "
-             "it low with nothing connected.\n- Out: 3.3 V through %s, which matches a 50 ohm cable; 10 k holds it low while the "
+             "its supply (data sheet, recommended operating conditions); 1 k limits what a larger pulse can push into it, 22 pF takes the "
+             "ringing off fast edges on a long cable, and 10 k holds it low with nothing connected.\n- Out: 3.3 V through %s, which matches a 50 ohm cable: 3.3 V into a high impedance, about 1.4 V into 50 ohm; 10 k holds it low while the "
              "controller is in reset." % val(r), cols=66, dy=2 * G)

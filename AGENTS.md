@@ -12,7 +12,7 @@ board is; [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) why.
 
     python3 build.py                 everything, in order, each step with its check
     python3 build.py --only checks   the built board's checks (seconds). --list names the steps
-    python3 gen/board.py --planned   placement and the fixed copper without the router (50 s)
+    python3 gen/board.py --planned   placement and the fixed copper without the router (50 s); then tools/pcb_check.py --planned, before a route of 10 minutes
     python3 firmware/build.py --test firmware, simulated board, every test
     python3 tools/readme_figures.py  the schematic's PDF and README.md's pictures (a minute): after any change they show
 

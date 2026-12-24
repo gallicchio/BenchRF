@@ -76,8 +76,9 @@ def draw(c, ports):
          "capacitor.\n"
          "- The ESD diode, ESD103-B1, stands behind the capacitor, where a board's DC does not reach it: 15 V working, 21 V "
          "trigger, 0.13 pF typical (its data sheet).\n"
-         "- The DC tap reads the jack's own voltage from %.0f to %+.0f V: %.2f V at the ADC with 0 V on the jack and %.1f mV more for "
-         "each volt. The jack sees 1 M." % (lo, hi, zero, slope), cols=72)
+         "- The DC tap reads the jack's own voltage from %.1f to %+.1f V: %.2f V at the ADC with 0 V on the jack and %.1f mV more for "
+         "each volt. The jack sees 1.1 M; a buffer on the sensing sheet stands before the ADC.\n"
+         "- 10 k to ground behind the capacitor: DC that comes on after a route is made does not leave the switches floating." % (lo, hi, zero, slope), cols=72)
     note(x, 160.02,
          "The switch, PE42482 (data sheet DOC-75785-5)\n"
          "- Loss at 4 to 6 GHz: 1.1 to 1.4 dB typical by throw, 2.3 dB at most (Table 3).\n"

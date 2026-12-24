@@ -115,6 +115,11 @@ def main():
     for n in ("RP2350A_QFN-60_7x7mm_P0.4mm_RPi", "L_Abracon_AOTA-B201610_RPi", "C_0402_RPi", "C_0402_RPi_wide", "R_0402_RPi"):
         src = os.path.join(HERE, "rpi_minimal", "footprints", n + ".kicad_mod")
         shutil.copy(src, OUT)
+        if n.startswith("RP2350A"):                     # it draws smaller paste openings; the pads' own would lie on top (Astra 40)
+            q = os.path.join(OUT, n + ".kicad_mod")
+            t = open(q, encoding="utf-8").read()
+            assert t.count('(layers "F.Cu" "F.Mask" "F.Paste")') == 60 and t.count('(layer "F.Paste")') >= 60
+            open(q, "w", encoding="utf-8").write(t.replace('(layers "F.Cu" "F.Mask" "F.Paste")', '(layers "F.Cu" "F.Mask")'))
         print("  ", n)
 
 

@@ -6,7 +6,7 @@ from and the firmware's route table is written from.
 
 References: U1 the controller; U2 to U4 regulators; U11.. trunk switches, U21.. extras, U31 and U34 mode, U41.. port,
 U51.. end switches; U61, U62 attenuators; U63, U64 detectors; U65 synthesizer; U71..U83 shift registers; U91, U92 ADCs,
-U93 temperature, U94 flash. A part that serves one chip carries its number: C411 and C412 are U41's capacitors.
+U93 temperature, U94 flash, U96 to U98 the DC taps' buffers. A part that serves one chip carries its number: C411 and C412 are U41's capacitors.
 Jacks: J1..J8 board ports B1..B8; J11..J14 instruments I1..I4; J21..J28 expansion; J31, J32 AUX; J41, J42 trigger.
 """
 import os
@@ -44,8 +44,9 @@ LED_ORDER = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "E4B", "E4A", "E3B"
 
 
 def rails(c):
-    c.rail("VBUS", 5.0, lo=4.5, hi=5.5, source="USB-C, at the board's connector")
-    c.filtered("VLED", "VBUS", 1.1, least=0.3)          # D100, silicon: 1.1 V at 1 A; est. 0.3 at microamps, so that 5.5 V stays under the LEDs' 5.3
+    c.rail("USB_5V", 5.0, lo=4.5, hi=5.5, source="USB-C, at the board's connector")
+    c.regulator("R908", "2", "VBUS", 5.0, 0.1, "USB_5V", kind="switch", dropout=0.16)      # 0.47 ohm at 0.34 A
+    c.filtered("VLED", "VBUS", 1.0, least=0.3)          # D100, silicon, with R1000's 2 mA: 0.39 to 0.92 V from dark to 78 mA (sim/spice/power.py), so 5.5 V stays under the LEDs' 5.3
 
 
 def throw_net(sw, what):
@@ -79,7 +80,7 @@ def switches(c):
     """The 26 switches: throws and common from the plan's tables, 100 nF and 100 pF each, and four 10 k that hold the
     control pins at V4 = 1, V3 = V2 = V1 = 0, the one code that terminates every throw, until something drives them."""
     c.block = "switches"
-    v = {"SHORT": "", "LOAD": "49R9 0.1%", "R100": "100R 0.1%", "R25": "24R9 0.1%"}
+    v = {"SHORT": "", "LOAD": "49R9 0.1%", "R100": "100R 0.1%", "R25": "24R9"}
     for sw, thr in RP.THROWS.items():
         ref = REF[sw]
         c.block = {"T": "trunk", "X": "trunk", "M": "trunk", "P": "ports", "E": "ports"}[sw[0]]
@@ -111,23 +112,45 @@ def jacks(c):
             c.two("D%s" % ref[1:], lib.esd_rf(), pn, "GND")
 
 
+# which four jacks each quad buffer serves, its amplifiers 1 to 4: by where they stand (gen/place.py)
+BUFFERS = {"U96": ("B1", "B2", "B3", "B4"), "U97": ("B5", "B6", "B7", "B8"), "U98": ("I1", "I2", "I3", "I4")}
+
+
+# Jacks with 10 k to ground on the switches' side of the blocking capacitor. Without one a route's switches float to half or more of any DC
+# that comes on after the route is made, 12 to 20 V of 25, and stay there; the PE42482 asks for 0 V (sim/spice/hotplug.py). The boards bring
+# the DC, and every connection of a board jack passes its own side, so the instruments' jacks go without. Its first pad is on the line, where
+# it costs nothing (sim/field/NOTES.md); beside the capacitor, with a track, it cost 5 dB of return loss at 6 GHz. For what is faster than its
+# 0.1 ms the firmware watches the DC of what is connected (firmware/src/watch.c).
+BLEED = tuple("B%d" % j for j in range(1, 9))
+
+
 def dc_sense(c):
-    """1 M from the jack into the middle of 100 k and 100 k across the ADC's own 2.5 V reference: the pin sits at 1.25 V
-    with nothing on the jack and moves 47.6 mV a volt, so -25.0 to +27.5 V is the ADC's 0 to 2.5 V, and the ADC sees only
-    the 1 M whatever is on the jack. The 1 M and what follows also bleed a cable's static."""
+    """1.1 M from the jack into the middle of 100 k and 100 k across the ADC's own 2.5 V reference: the node sits at 1.25 V
+    with nothing on the jack and moves 43.5 mV a volt, so -27.5 to +30 V is the ADC's 0 to 2.5 V. A CMOS buffer stands between:
+    the ADC's own inputs leak 1 uA (typical, no limit given), which is 1.1 V at the jack; the buffer's 5 pA. With 25 V on a jack
+    and no power on the board it is the buffer's input clamps that carry the 23 uA, and they are rated for 10 mA
+    (design_reviews, 2026-12-23: Astra 03, 04, 30; Kimi DC-01, DC-02). The 1.1 M also bleeds a cable's static."""
     c.block = "sense"
     chans = [("B%d" % j, "U91", j - 1) for j in range(1, 9)] + [("I%d" % i, "U92", i - 1) for i in range(1, 5)]
     for name, adc, ch in chans:
         n = "8%s" % JACK[name][1:].zfill(2)
         node = "DC_" + name
-        c.two("R%s1" % n, R("1M"), JACK_NETS[name][0], node)
-        c.two("R%s2" % n, R("100k"), "REF_%s" % adc[1:], node)
-        c.two("R%s3" % n, R("100k"), node, "GND")
-        c.two("C%s1" % n, C("100n"), node, "GND")
+        c.two("R%s1" % n, R("1M1"), JACK_NETS[name][0], node)
+        c.two("R%s2" % n, R("100k 0.1%"), "REF_%s" % adc[1:], node)        # 0.1 %: an open jack reads 1.25 V within 0.07; with 1 % within 0.33
+        c.two("R%s3" % n, R("100k 0.1%"), node, "GND")
+        if name in BLEED:
+            c.two("R%s4" % n, R("10k"), JACK_NETS[name][1], "GND")
+        c.two("C%s1" % n, C("10n"), node, "GND")           # 0.5 ms with the 48 k: sim/spice/dctap.py
+    for u, names in BUFFERS.items():
+        amp = {}
+        for k, name in enumerate(names):
+            amp.update({"IN%d+" % (k + 1): "DC_" + name, "IN%d-" % (k + 1): "ADC_" + name, "OUT%d" % (k + 1): "ADC_" + name})
+        c.add(u, lib.tlv9004(), **{"V+": "3V3_RF", "V-": "GND"}, **amp)
+        c.two("C%s1" % u[1:], C("100n"), "3V3_RF", "GND")
     c.add("U91", lib.ads7828(), VDD="3V3_RF", GND="GND", COM="GND", REF="REF_91", A0="GND", A1="GND", SCL="SCL", SDA="SDA",
-          **{"CH%d" % k: "DC_B%d" % (k + 1) for k in range(8)})
+          **{"CH%d" % k: "ADC_B%d" % (k + 1) for k in range(8)})
     c.add("U92", lib.ads7828(), VDD="3V3_RF", GND="GND", COM="GND", REF="REF_92", A0="3V3_RF", A1="GND", SCL="SCL",
-          SDA="SDA", CH0="DC_I1", CH1="DC_I2", CH2="DC_I3", CH3="DC_I4", CH4="DET_METER", CH5="DET_SOURCE", CH6="V_SYN",
+          SDA="SDA", CH0="ADC_I1", CH1="ADC_I2", CH2="ADC_I3", CH3="ADC_I4", CH4="DET_METER", CH5="DET_SOURCE", CH6="V_SYN",
           CH7="V_USB")
     for u in ("91", "92"):
         c.two("C%s1" % u, C("100n"), "3V3_RF", "GND")
@@ -140,8 +163,8 @@ def dc_sense(c):
     c.add("U93", lib.tmp117(), **{"V+": "3V3_RF", "GND": "GND", "EP": "GND", "SCL": "SCL", "SDA": "SDA", "ADD0": "SDA",
                                  "ALERT": None})
     c.two("C931", C("100n"), "3V3_RF", "GND")
-    c.two("R931", R("4k7"), "3V3_RF", "SCL")
-    c.two("R932", R("4k7"), "3V3_RF", "SDA")
+    c.two("R931", R("2k2"), "3V3_RF", "SCL")              # 0.15 us with 198 mm and pins of 10 pF; 4k7 gave 0.36, over the 0.30 allowed
+    c.two("R932", R("2k2"), "3V3_RF", "SDA")
 
 
 def link(c):
@@ -229,6 +252,10 @@ def detectors(c):
     detector(c, "U64", "REFL", "DET_SOURCE")
 
 
+SERIES = {"R702": "SR_CLK", "R703": "SR_LATCH", "R705": "SR_OE_N", "R706": "SR_DAT", "R707": "RF_CLK", "R708": "RF_DAT", "R709": "ATT1_LE",
+          "R710": "ATT2_LE"}
+
+
 def chain(c):
     """Thirteen 74HC595, one after another: a byte is two switches. Their outputs are off until the firmware has filled the
     chain and pulled OE low; the last one's serial output goes back to the controller, which reads the chain back."""
@@ -236,7 +263,7 @@ def chain(c):
     data = "SR_DAT"
     for k, (ref, a, b) in enumerate(PINS.CHAIN):
         last = k == len(PINS.CHAIN) - 1
-        nxt = "SR_RD" if last else "SR_%d" % (k + 1)
+        nxt = "SR_%d" % (k + 1)
         q = {"Q%d" % i: "%s_V%d" % (a, i + 1) for i in range(4)}
         q.update({"Q%d" % (i + 4): "%s_V%d" % (b, i + 1) for i in range(4)})
         c.add(ref, lib.hc595(), VCC="3V3_RF", GND="GND", EP="GND", DS=data, Q7S=nxt, SHCP="SR_CLK", STCP="SR_LATCH",
@@ -244,8 +271,12 @@ def chain(c):
         c.two("C%s1" % ref[1:], C("100n"), "3V3_RF", "GND")
         data = nxt
     c.two("R701", R("4k7"), "3V3_RF", "SR_OE_N")            # against the RP2354A's own pull-down at reset, 36k at least
-    c.two("R702", R("33R"), "SR_CLK_MCU", "SR_CLK")
-    c.two("R703", R("33R"), "SR_LATCH_MCU", "SR_LATCH")
+    # 330 ohm where each line leaves its driver (sim/spice/chain.py): the clock's 300 mm and 13 loads then never step back at the
+    # threshold (33 ohm: 0.21 V, a register clocked twice), the attenuators' lines do not overshoot their 3.6 V, and either 3.3 V
+    # supply can be missing or shorted with 7 mA in a pin at most
+    for ref, net in SERIES.items():
+        c.two(ref, R("330R"), net + "_MCU", net)
+    c.two("R711", R("330R"), nxt, "SR_RD")
 
 
 def leds(c):
@@ -253,7 +284,8 @@ def leds(c):
     data = "LED_IN"
     c.two("R704", R("100R"), "LED_DAT", "LED_IN")
     c.add("D100", lib.led_diode(), K="VLED", A="VBUS")
-    c.two("C1000", C("4u7"), "VLED", "GND")
+    c.two("C1000", C("1u"), "VLED", "GND")
+    c.two("R1000", R("2k2"), "VLED", "GND")             # 2 mA through D100 whatever the LEDs do: a drop that is there in the dark too
     for k, name in enumerate(LED_ORDER):
         n = k + 1
         last = k == len(LED_ORDER) - 1
@@ -264,20 +296,26 @@ def leds(c):
 
 
 def power(c):
-    """Three TPS7A2033 from the USB's 5 V: the controller's, the RF side's, and the synthesizer's, which is switched."""
+    """Three TPS7A2033 from the USB's 5 V: the controller's, the RF side's, and the synthesizer's, which is switched.
+    R908: a plug pushed in rings the ceramic capacitors to 7 V through the cable, and the regulators take 6.5 V: 0.47 ohm holds it
+    to 5.4 V. D90: a port that is switched off or shorted pulls 5 V down faster than the 3.3 V rails, which would then run
+    backwards through the regulators (sim/spice/power.py)."""
     c.block = "power"
-    for ref, rail, en, imax in (("U2", "3V3_D", "VBUS", 300), ("U3", "3V3_RF", "VBUS", 300), ("U4", "3V3_S", "SYN_PWR_EN", 300)):
-        c.add(ref, lib.tps7a20(), IN="VBUS", GND="GND", EN=en, OUT=rail)
-        c.regulator(ref, "OUT", rail, 3.3, 0.015, "VBUS", dropout=0.2, imax=imax)
+    for ref, rail, en, imax in (("U2", "3V3_D", "5V_REG", 300), ("U3", "3V3_RF", "5V_REG", 300), ("U4", "3V3_S", "SYN_PWR_EN", 300)):
+        c.add(ref, lib.tps7a20(), IN="5V_REG", GND="GND", EN=en, OUT=rail)
+        c.regulator(ref, "OUT", rail, 3.3, 0.015, "5V_REG", dropout=0.2, imax=imax)
         n = ref[1:]
-        c.two("C%s1" % n, C("1u"), "VBUS", "GND")
+        c.two("C%s1" % n, C("1u"), "5V_REG", "GND")
         c.two("C%s2" % n, C("10u", "0603"), rail, "GND")
     c.two("R907", R("100k"), "SYN_PWR_EN", "GND")
-    c.add("J51", lib.usb_c(), VBUS="VBUS", GND="GND", CC1="CC1", CC2="CC2", DP="USB_CP", DM="USB_CM", SHIELD="GND")
+    c.two("R908", R("0R47", "0805"), "USB_5V", "VBUS")
+    c.add("D90", lib.schottky(), A="VBUS", K="5V_REG")
+    c.regulator("D90", "K", "5V_REG", 5.0, 0.1, "VBUS", kind="switch", dropout=0.5)
+    c.add("J51", lib.usb_c(), VBUS="USB_5V", GND="GND", CC1="CC1", CC2="CC2", DP="USB_CP", DM="USB_CM", SHIELD="GND")
     c.two("R905", R("5k1"), "CC1", "GND")
     c.two("R906", R("5k1"), "CC2", "GND")
     c.add("D51", lib.usblc6(), IO1="USB_CP", IO1B="USB_CP", IO2="USB_CM", IO2B="USB_CM", VBUS="VBUS", GND="GND")
-    c.two("C906", C("4u7"), "VBUS", "GND")
+    c.two("C906", C("1u"), "VBUS", "GND")                 # with C1000 and the regulators' own, about USB's 10 uF at plug-in
     for k, net in enumerate(("VBUS", "3V3_D", "3V3_RF", "3V3_S", "GND")):
         c.add("TP%d" % (k + 1), lib.test_pad(), **{"1": net})
 
@@ -286,8 +324,8 @@ def controller(c):
     """The RP2354A as GPiBridge built it: Raspberry Pi's core-regulator layout, crystal, debug connector and BOOT."""
     c.block = "controller"
     io = {"GPIO%d" % g: PINS.NET.get(g) for g in range(30)}         # None: a spare, left open
-    io["GPIO%d" % PINS.GPIO_OF["SR_CLK"]] = "SR_CLK_MCU"
-    io["GPIO%d" % PINS.GPIO_OF["SR_LATCH"]] = "SR_LATCH_MCU"
+    for net in SERIES.values():
+        io["GPIO%d" % PINS.GPIO_OF[net]] = net + "_MCU"
     c.add("U1", lib.rp2354a(), IOVDD="3V3_D", ADC_AVDD="3V3_D", USB_OTP_VDD="3V3_D", QSPI_IOVDD="3V3_D", VREG_VIN="3V3_D",
           VREG_AVDD="VREG_AVDD", VREG_PGND="GND", VREG_LX="VREG_LX", VREG_FB="1V1", DVDD="1V1", GND="GND", USB_DM="USB_DM",
           USB_DP="USB_DP", XIN="XIN", XOUT="XOUT", SWCLK="SWCLK", SWDIO="SWDIO", RUN=None, QSPI_SS="QSPI_SS", **io)
@@ -297,7 +335,7 @@ def controller(c):
     c.two("C12", rpi(C("4u7")), "3V3_D", "GND")
     c.two("C13", rpi(C("4u7")), "1V1", "GND")
     for k in range(3):
-        c.two("C%d" % (14 + k), C("100n"), "1V1", "GND")
+        c.two("C%d" % (14 + k), C("4u7" if k == 1 else "100n"), "1V1", "GND")     # C15: the second 4.7 uF, at the far side (pin 23) as the data sheet asks
     for k in range(9):                                  # six IOVDD, QSPI, USB, ADC
         c.two("C%d" % (60 + k), C("100n"), "3V3_D", "GND")
     c.add("Y1", lib.crystal(), **{"1": "XIN", "3": "XO_12", "GND": "GND"})
@@ -324,6 +362,7 @@ def trigger(c):
     c.two("D41", lib.esd_io(), "TRIG_J", "GND")
     c.two("R901", R("1k"), "TRIG_J", "TRIG_B")
     c.two("R902", R("10k"), "TRIG_J", "GND")
+    c.two("C907", C("22p"), "TRIG_B", "GND")            # fast 5 V logic through a metre of cable: 4.9 V at U5 in place of 7.0 (6.5 allowed)
     c.add("U5", lib.lvc2g17(), VCC="3V3_D", GND="GND", **{"1A": "TRIG_B", "1Y": "TRIG_IN", "2A": "TRIG_OUT", "2Y": "TRIG_Y"})
     c.two("C905", C("100n"), "3V3_D", "GND")
     c.two("R903", R("10k"), "TRIG_OUT", "GND")

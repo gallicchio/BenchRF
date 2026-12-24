@@ -52,6 +52,22 @@ def draw(c):
     about(b, "ADS7828, I2C address 0x%02X: the DC on the four instrument jacks, the two detectors, and two supplies.\n"
              "- V_SYN is half the synthesizer's 3V3_S: it says whether the self-test source has power.\n- V_USB is a third of "
              "VBUS: a weak USB port or cable shows here." % PINS.I2C["U92"], cols=52, dy=5 * G)
+    # the taps' buffers
+    for k, (ref, says) in enumerate(((next(iter(circuit.BUFFERS)), "board ports 1 to 4"), ("U97", "board ports 5 to 8"), ("U98", "the instruments"))):
+        u = chip(ref, 71.12 + 40 * G + k * 33 * G, y + 48 * G, pin="IN1+")
+        decouple(u, ["V+"], caps_of(ref), side=+1)
+        for n in range(1, 5):
+            o, m = xy(u, "OUT%d" % n), xy(u, "IN%d-" % n)
+            W(m, (m[0] + 2 * G, m[1]), (m[0] + 2 * G, o[1]))
+            W(o, (o[0] + 5 * G, o[1]))
+            J(m[0] + 2 * G, o[1])
+            port(o[0] + 5 * G, o[1], netof(ref, "OUT%d" % n), face="right", shape="output", size=1.0)
+        finish(u, shapes={"IN%d+" % n: "input" for n in range(1, 5)})
+        word(xy(u, "IN1+")[0], xy(u, "IN1+")[1] - 6 * G, says, side=-1)
+        if not k:
+            about(u, "TLV9004, four CMOS op amps, each a buffer between a jack's DC tap and the ADC.\n- The ADC's own inputs leak 1 uA (typical; its "
+                     "data sheet gives no limit). In the tap's 1.1 M that would read as 1.1 V; the buffer takes 5 pA.\n- With 25 V on a jack and no power "
+                     "here, 23 uA flow into the buffer's input clamps, which are rated for 10 mA.", cols=60, dy=3 * G)
     # temperature
     yt = y + 55 * G
     t = chip("U93", 71.12, yt, pin="SCL")

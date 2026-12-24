@@ -23,7 +23,7 @@ REF_W = 0.7
 EDGE = 0.2
 PAD_GAP = 0.15
 GAP = 0.12
-PASSIVE_FOOTPRINTS = ("R_0402", "C_0402", "R_0603", "C_0603", "R_Array", "Infineon_TSLP", "Nexperia_DSN", "LED_WS2812B-2020")
+PASSIVE_FOOTPRINTS = ("R_0402", "C_0402", "R_0603", "C_0603", "R_0805", "R_Array", "Infineon_TSLP", "Nexperia_DSN", "LED_WS2812B-2020")
 
 
 def ref_sides(ref):
@@ -367,8 +367,8 @@ def reserved():
 
 
 WHAT = {"U1": "RP2354A", "U2": "3.3 V logic", "U3": "3.3 V RF", "U4": "3.3 V synth", "U5": "trigger", "U61": "ATT 1",
-        "U62": "ATT 2", "U63": "meter AD8317", "U64": "refl AD8317", "U65": "MAX2871", "U91": "ADC B",
-        "U92": "ADC I", "U93": "TMP117", "U94": "calibration flash", "Y2": "25 MHz", "Y1": "12 MHz"}
+        "U62": "ATT 2", "U63": "meter AD8317", "U64": "refl", "U65": "MAX2871", "U91": "ADC B",
+        "U92": "ADC I", "U93": "TMP117", "U96": "buffer", "U97": "buffer", "U98": "buffer", "U94": "calibration flash", "Y2": "25 MHz", "Y1": "12 MHz"}
 
 
 def apply(board, fps, P, B):
@@ -416,7 +416,7 @@ def labels(S, fps, B):
     j = {p.GetNumber(): B(p.GetPosition()) for p in fps["J52"].Pads()}
     for num, name in (("1", "SWCLK"), ("2", "GND"), ("3", "SWDIO")):
         x, y = j[num]
-        S.label_any(name, [(x, y + s * d, 90) for d in (2.6, 3.0, 3.4, 4.0, 5.0, 6.0) for s in (1, -1)], h=0.8, w=0.7)
+        S.label_any(name, [(x + e, y + s * d, 90) for d in (2.6, 3.0, 3.4, 4.0, 5.0, 6.0) for s in (1, -1) for e in (0, 0.15, -0.15, 0.3, -0.3)], h=0.8, w=0.7)
     for ref, name in CI.NAME_OF.items():                # the RF chips by their names in the plan
         if ref not in ("U61", "U62"):
             around(S, name, *size(fps, ref, S), h=1.0, w=0.9, stroke=0.18)

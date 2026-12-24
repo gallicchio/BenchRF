@@ -105,7 +105,7 @@ Which throw is what, for all 26 switches, read off the board: [`docs/PATHS.md`](
 - **The link** joins two board ports through 0 to 63.5 dB in 0.25 dB steps (two PE43711), on the mode switches: it takes I1's and I4's places. The board's own leakage passes them by: at 6 GHz it is good to about 20 dB ([`docs/COMMANDS.md`](docs/COMMANDS.md), computed).
 - **Power:** an AD8317 behind a 12 dB pad on I1's mode switch: about -36 to +10 dBm at the jack.
 - **The source:** a MAX2871, 23.4 MHz to 6 GHz, on I4's mode switch, with a second AD8317 that sees what comes back.
-- **DC sense** on the 8 board ports and the 4 instruments, always on, +-25 V, through 1 Mohm.
+- **DC sense** on the 8 board ports and the 4 instruments, always on, +-25 V, through 1.1 Mohm and a buffer.
 - **The DC block cannot be switched out:** the switches' RF pins must sit at 0 V (*data sheet*). 10 nF, 50 V, at every jack.
 - **Chaining:** a route leaves by an expand jack, over a coax jumper, to the same instrument's jack on the next board. A chain of three
   gives 24 ports. Each board has its own USB; a trigger in and a trigger out step them together.
@@ -113,7 +113,7 @@ Which throw is what, for all 26 switches, read off the board: [`docs/PATHS.md`](
 - **From LibreCAL:** Touchstone sets on the unit, a read-only factory set, its command shapes. **From Opera Cake:** the LEDs, stored lists
   stepped by a timer or a trigger, the AUX jacks, stacking.
 
-**Limits at any RF jack:** +20 dBm (+18 dBm below 100 MHz), and 25 V DC connected before it is switched on. Every "all off" puts what arrives into a
+**Limits at any RF jack:** +20 dBm (+18 dBm below 100 MHz) with the board powered, from and into about 50 ohm, and 25 V DC connected before it is switched on. Every "all off" puts what arrives into a
 switch's own 50 ohm, which is rated for that. +30 dBm only along a route that stays (`docs/COMMANDS.md`, "How much it stands").
 
 ---
@@ -168,10 +168,10 @@ The standards that the instrument sees on the extras switch check the analyzer a
 
 | | Wanted (the brief) | Computed |
 |---|---|---|
-| Loss of a route, typical switches | 4 dB at 1 GHz, 8 dB at 6 GHz | 3.8 to 5.8 dB at 1 GHz, 4.9 to 7.4 at 3 GHz, 6.1 to 9.6 at 6 GHz |
-| The same with the data sheet's largest losses | | at most 7.1, 11.1 and 14.8 dB at 1, 3 and 6 GHz |
+| Loss of a route, typical switches | 4 dB at 1 GHz, 8 dB at 6 GHz | 3.7 to 5.7 dB at 1 GHz, 4.9 to 7.4 at 3 GHz, 6.3 to 9.7 at 6 GHz |
+| The longest route with the data sheet's largest losses | | 7.0, 11.2 and 15.0 dB at 1, 3 and 6 GHz: 95 of 100 random draws of the switches' phases lose less. Not a bound |
 | Isolation between routes that are on together | 60 dB at 1 GHz, 45 dB at 6 GHz | 59 dB at 1 GHz for the worst of 336 pairs (the only one under 60), 88 for the middle one; 46 dB at 6 GHz for the worst, 60 for the middle one |
-| Return loss at a board jack | 12 dB to 6 GHz | 21, 14 and 15 dB at 1, 3 and 6 GHz in the middle case; 15, 9 and 8 in the worst twentieth |
+| Return loss at a board jack | 12 dB to 6 GHz | 21, 14 and 15 dB at 1, 3 and 6 GHz in the middle case; 15, 9 and 9 or better in 95 of 100 random draws |
 | Loss on a chained board | add about 3 dB at 6 GHz | add about 3 to 4 dB (*est.*) |
 | Repeatability of a route | 0.05 dB and 0.5 degree at 6 GHz | a guess until measured |
 | Largest level | +30 dBm through; +20 dBm into a parked port | +20 dBm at any jack, +18 dBm below 100 MHz (a switch's own 50 ohm); +30 dBm along a route that stays |
@@ -179,7 +179,8 @@ The standards that the instrument sees on the extras switch check the analyzer a
 - **The line:** 0.32 mm with 0.25 mm gaps over 0.21 mm of 7628 (JLC06161H-7628): 50.6 ohm, 0.0055, 0.0143 and 0.0266 dB/mm at 1, 3 and
   6 GHz (*solved*). Lines run up and down on the top and across on the bottom, each with its own ground plane.
 - **The switches set the match and most of the loss,** the coupling of neighbouring lines and vias the isolation of the worst pairs, and their open throws that of the middling ones.
-- **The end-launch jack:** 22 dB return loss or better to 6 GHz (*solved*).
+- **The end-launch jack:** 28 dB return loss or better to 6 GHz (*solved* on two meshes, `sim/field/NOTES.md`), with a strip of In1's ground 0.25 mm wide under the pad at the
+  board's edge; 17 dB without it.
 
 ---
 
@@ -216,8 +217,8 @@ probably never going to use these once we are quickly forced to do a revB, I'd o
 | # | Test | Passes when |
 |---|---|---|
 | 1 | Resistance from each supply's test point to ground, before power | none under 100 ohm |
-| 2 | 5 V from a current-limited supply: each 3.3 V point | 3.3 V within 2 % |
-| 3 | Load the firmware by USB; `*IDN?`; `:SYSTem:SWITches?` | answers; all OFF |
+| 2 | 5 V from a current-limited supply: TP2 and TP3, then TP4 | 3.3 V within 2 % at TP2 and TP3; **TP4 stays at 0** until `:SOURce:STATe ON` (its regulator is held off) |
+| 3 | Load the firmware by USB; `*IDN?`; `:SYSTem:SWITches?` | answers; every switch OFF but T2 and T3 at X, X2 and X3 at LOAD: the parked I2 and I3 |
 | 4 | Jacks empty: `:MEASure:VOLTage:ZERO`, then `*TST?` | 0 failures |
 | 5 | Every route's two-port, 10 MHz to 6 GHz: I2 and I3 first | loss within 2 dB of section 7 |
 | 6 | One route from 9 kHz | says if the PE42582 is ever needed |
@@ -276,7 +277,7 @@ The list with codes, stock and prices is made with the order: `mfg/release/Bench
 | About 200 x 105 mm | 200 x 74 mm | shorter lines |
 | Parts $220 a board, SMA jacks $26 | $276, jacks $77 | today's prices |
 | A check standard | two: 100 and 25 ohm | a throw was free, and 25 ohm reads on the other side of 50 |
-| Return loss 12 dB to 6 GHz | 14 dB or better in the middle case, 8 dB in the worst twentieth | three or four switches' own reflections add |
+| Return loss 12 dB to 6 GHz | 14 dB or better in the middle case, 9 dB or better in 95 of 100 random draws | three or four switches' own reflections add |
 | Parked ports see 50 ohm | about 15 to 18 dB return loss (typical) | the switch's own termination |
 | Shield frames, coupons on break-off rails | dropped; coupons can be a board of their own | solved isolation is carried by ground vias; rails cannot stand where jacks are |
 | The switches' leakage limits isolation | for the worst pairs neighbouring lines and vias do | solved |

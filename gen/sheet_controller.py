@@ -21,7 +21,7 @@ def draw(c):
     dvdd = [p.num for p in t.pins if p.name == "DVDD"]
     v33 = [p.num for p in t.pins if p.name in ("IOVDD", "QSPI_IOVDD", "USB_OTP_VDD", "ADC_AVDD")]
     core = between("1V1", "GND", "C")
-    small = [r for r in core if val(r) == "100 nF"]
+    small = [r for r in core if r != "C13"]              # C13 stands at the inductor; C14 to C16 at the DVDD pins
     decouple(u, dvdd, small, side=-1, rise=4 * G, first=6 * G)
     io = [r for r in between("3V3_D", "GND", "C") if int(r[1:]) in range(60, 69)]
     decouple(u, v33, io, side=+1, rise=13 * G)
@@ -124,6 +124,16 @@ def draw(c):
             word(q[0] + 9 * G, q[1], what)
             continue
         real = netof("U1", str(PINS.QFN[g]))
+        if real != net:                                 # its series resistor, then the line itself
+            tag(q[0] + 0.3 * G, q[1], real, size=0.8)
+            r, xr = next(r for r in on_net(real)), q[0] + 8.5 * G + 3.81
+            e = ser(r, q[0], q[1], dx=1, lead=8.5 * G, text="none", ref_at=(xr - 3.4 * G, q[1] - 0.45 * G), val_at=(xr + 2.6 * G, q[1] - 0.45 * G),
+                    justify="center", fsize=0.8)
+            W(e, (e[0] + 3 * G, e[1]))
+            e = (e[0] + 3 * G, e[1])
+            port(e[0], e[1], net, face="right", size=1.0, shape="output")
+            word(q[0] + 21 * G, q[1], what)
+            continue
         W(q, (q[0] + 2 * G, q[1]))
         port(q[0] + 2 * G, q[1], real, face="right", size=1.0,
              shape="input" if net in INPUTS else "bidirectional" if net == "SDA" else "output")

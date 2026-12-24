@@ -52,6 +52,9 @@ LAND_CHECK = False    # True: a via's landing cell must itself take the track on
 GUIDE_OUT = 3.0       # a step's cost outside the guide (Grid.guide: the corridor along a pair's other leg)
 
 
+NEAR = 5.0                                     # a step beside an RF line costs this many
+
+
 def width_class(w):
     hw = w / 2.0
     for c in ("hair", "fine", "thin", "mid", "mid2", "wide", "fat", "vin"):
@@ -73,6 +76,7 @@ class Grid:
         self.g = {(L, c): array("H", bytes(2 * self.n)) for L in range(NL) for c in CLS}
         self.keep = {L: bytearray(self.n) for L in range(NL)}    # 1 = no track of any net
         self.novia = bytearray(self.n)
+        self.near = {L: bytearray(self.n) for L in range(NL)}    # 1 = beside an RF line, where its ground strip belongs: dear, not forbidden
         # DroneChirp-ECP5: the pours, as an owner per cell and layer (a net's number, 0 none) rather than obstacle counts
         # in every class grid: the In3 +3V3 pour is some 600,000 cells, and every lift() and drop() of its net (each
         # join, each fan-out pad) added and took them all, seven classes over.  A search may not enter another net's
@@ -252,6 +256,7 @@ class Grid:
         vgs = tuple(vg)                               # a via needs its cell free on every routing layer
         guide = getattr(self, "guide", None)          # cells along the pair's other leg: steps elsewhere cost more
         keep = self.keep
+        near = self.near
         zone = self.zone
         novia = self.novia
         use = list(layers) if layers is not None else list(range(NL))
@@ -326,7 +331,7 @@ class Grid:
             k = st - L * n
             i, j = k % nx, k // nx
             ph, pv, pd = cost[L]
-            gl, kl, zl = grid[L], keep[L], zone[L]
+            gl, kl, zl, al = grid[L], keep[L], zone[L], near[L]
             base = L * n
             for di, dj, c, nd, dk in NB:
                 ii, jj = i + di, j + dj
@@ -344,6 +349,8 @@ class Grid:
                     cc = ph if di else pv
                 if d >= 0 and d != nd:
                     cc += TURN_COST
+                if al[kk]:
+                    cc *= NEAR
                 if guide is not None and not guide[kk]:
                     cc *= GUIDE_OUT
                 if nc:

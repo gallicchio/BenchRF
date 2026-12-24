@@ -5,6 +5,7 @@ copper (gen/copper.py), then the silkscreen (gen/silk.py).
     python3 gen/board.py                 place, lay the RF lines, route, pour, silk, save
     python3 gen/board.py --place         parts only, for floorplanning
     python3 gen/board.py --planned       everything but the router
+    python3 gen/board.py --silk          the silkscreen again on the board as it is routed (seconds)
 
 Runs inside KiCad's own Python (it starts itself there through tools/kienv.py), so pcbnew does every rotation and pad
 transform. After GPiBridge's gen/board.py. Board coordinates are rfplan's: x = 0 the middle, y = 0 the north edge, y down.
@@ -12,6 +13,7 @@ transform. After GPiBridge's gen/board.py. Board coordinates are rfplan's: x = 0
 import json
 import math
 import os
+import re
 import sys
 import zlib
 
@@ -52,7 +54,8 @@ import stack                                                            # noqa: 
 ORIGIN = (150.0, 60.0)                                  # board (0, 0) on KiCad's page (A3 landscape)
 CORNER = 2.0
 STOCK_FP = {("R", "0402"): "Resistor_SMD:R_0402_1005Metric", ("C", "0402"): "Capacitor_SMD:C_0402_1005Metric",
-            ("C", "0603"): "Capacitor_SMD:C_0603_1608Metric", ("R", "0603"): "Resistor_SMD:R_0603_1608Metric"}
+            ("C", "0603"): "Capacitor_SMD:C_0603_1608Metric", ("R", "0603"): "Resistor_SMD:R_0603_1608Metric",
+            ("R", "0805"): "Resistor_SMD:R_0805_2012Metric"}
 
 
 def mm(v):
@@ -209,6 +212,28 @@ def check_rf_pads(fps):
         raise SystemExit("%d RF pads are not where gen/rfplan.py has them" % bad)
 
 
+def stackup_text():
+    """The stack-up as KiCad stores it in (setup ...): without it the Gerber job file tells the factory KiCad's default
+    dielectrics, 0.274 mm each (design_reviews, 2026-12-23, Astra 34)."""
+    rows = ['(layer "F.SilkS" (type "Top Silk Screen"))', '(layer "F.Paste" (type "Top Solder Paste"))',
+            '(layer "F.Mask" (type "Top Solder Mask") (thickness %g))' % stack.MASK]
+    for name, kind, t in stack.STACKUP:
+        rows.append('(layer "%s" (type "copper") (thickness %g))' % (name, t) if kind == "copper" else
+                    '(layer "%s" (type "%s") (thickness %g) (material "FR4") (epsilon_r %g) (loss_tangent 0.02))' % (name, kind, t, stack.ER[kind]))
+    rows += ['(layer "B.Mask" (type "Bottom Solder Mask") (thickness %g))' % stack.MASK, '(layer "B.Paste" (type "Bottom Solder Paste"))',
+             '(layer "B.SilkS" (type "Bottom Silk Screen"))', '(copper_finish "ENIG")', '(dielectric_constraints yes)']
+    return "\t\t(stackup\n" + "".join("\t\t\t%s\n" % r for r in rows) + "\t\t)\n"
+
+
+def write_stackup(path):
+    """Into the saved file: pcbnew's Python has no way to set it."""
+    t = open(path, encoding="utf-8").read()
+    at = "\n\t(setup\n"
+    t = re.sub(r"\n\t\t\(stackup\n.*?\n\t\t\)\n", "\n", t, flags=re.S)      # a board that was loaded brings the one it had
+    assert t.count(at) == 1 and "(stackup" not in t
+    open(path, "w", encoding="utf-8").write(t.replace(at, at + stackup_text()))
+
+
 GAP = 0.15                                              # mm between two parts, their pads and bodies; JLCPCB places 0402 at 0.15
 
 
@@ -233,6 +258,10 @@ def courtyards(fps):
         for b in rs[i + 1:]:
             A, C = box[a], box[b]
             gx, gy = max(A[0], C[0]) - min(A[2], C[2]), max(A[1], C[1]) - min(A[3], C[3])
+            if b[0] == "H":                             # a screw's head is round, and stands on its own courtyard's radius
+                q, r = ((C[0] + C[2]) / 2, (C[1] + C[3]) / 2), (C[2] - C[0]) / 2
+                if math.hypot(max(A[0] - q[0], q[0] - A[2], 0), max(A[1] - q[1], q[1] - A[3], 0)) - r >= GAP:
+                    continue
             if max(gx, gy) < GAP - 1e-3:
                 out.append((a, b, round(gx, 2), round(gy, 2)))
     return out
@@ -270,8 +299,27 @@ def prune(board):
         total += len(loose)
 
 
+def silk_again():
+    """Only the silkscreen: the copper and the parts stay as they are in the file."""
+    import silk
+    t = open(BI.PCB, encoding="utf-8").read()           # taken out of the text: board.Remove() crashes KiCad's Python
+    tmp = os.path.join(ROOT, "build", "no_silk.kicad_pcb")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(re.sub(r"\n\t\(gr_\w+\b.*?\n\t\)(?=\n)", lambda m: "" if re.search(r'\(layer "[FB]\.SilkS"', m.group(0)) else m.group(0), t, flags=re.S))
+    board = pcbnew.LoadBoard(tmp)
+    seed("silk")
+    n = len(silk.apply(board, {f.GetReference(): f for f in board.GetFootprints()}, P, B).problems)
+    board.Save(BI.PCB)
+    write_stackup(BI.PCB)
+    import project
+    project.write(BI.HW)
+    return 1 if n else 0
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "--inside"]
+    if "--silk" in args:
+        return silk_again()
     pcbnew.KIID.SeedGenerator(2026)
     c = CI.build()
     board = pcbnew.CreateEmptyBoard()
@@ -295,11 +343,18 @@ def main():
         fill(board)
         if "--planned" not in args:
             print("pruned: %d loose vias and track ends" % prune(board))
+            copper.second_vias(board, fill)
             failed += copper.heal(board, fill)
+            copper.drop_orphans(board)
     import silk
     seed("silk")
     silk.apply(board, fps, P, B)
+    tb = board.GetTitleBlock()
+    tb.SetTitle(BI.TITLE)
+    tb.SetRevision(BI.REV)
+    tb.SetDate(BI.DATE)
     board.Save(BI.PCB)
+    write_stackup(BI.PCB)
     import project
     project.write(BI.HW)                                # pcbnew's Save writes its own defaults over the project's rules
     print("board: %s" % os.path.relpath(BI.PCB, ROOT))

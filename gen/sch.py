@@ -42,9 +42,10 @@ STOCK_FROM = {"R": "Device:R", "C": "Device:C", "L": "Device:L", "D": "Device:D_
 STOCK = {k: "%s:%s" % (NAME, v.split(":")[1]) for k, v in STOCK_FROM.items()}
 STOCK["SW"] = NAME + ":Button"                              # drawn by define_button()
 FOOT = {("R", "0402"): "Resistor_SMD:R_0402_1005Metric", ("R", "0603"): "Resistor_SMD:R_0603_1608Metric",
+        ("R", "0805"): "Resistor_SMD:R_0805_2012Metric",
         ("C", "0402"): "Capacitor_SMD:C_0402_1005Metric", ("C", "0603"): "Capacitor_SMD:C_0603_1608Metric",
         ("C", "0805"): "Capacitor_SMD:C_0805_2012Metric", ("C", "1206"): "Capacitor_SMD:C_1206_3216Metric"}
-ONE_WAY = ("M7",)
+ONE_WAY = ("M7", "B5819W")
 POLAR = ("D",)                  # two-pin parts drawn with pin 1 on the model's pin-1 net (KiCad's symbol lies down)
 
 S = None                        # the kisch.Sch being drawn

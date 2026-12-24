@@ -528,13 +528,11 @@ def pieces(board, net):
     while left:
         k, first = next(iter(left.items()))
         del left[k]
-        group, todo = [first], [first]
-        while todo:
-            for j in cn.GetConnectedItems(todo.pop()):
-                u = j.m_Uuid.AsString()
-                if u in left:
-                    group.append(left.pop(u))
-                    todo.append(group[-1])
+        group = [first]                                     # KiCad gives all that hangs together, not only what touches: one question a piece
+        for j in cn.GetConnectedItems(first):
+            it = left.pop(j.m_Uuid.AsString(), None)
+            if it is not None:
+                group.append(it)
         out.append(group)
     return sorted(out, key=len, reverse=True)
 

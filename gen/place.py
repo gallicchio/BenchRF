@@ -15,7 +15,7 @@ import rfplan as RP                                                     # noqa: 
 
 P = collections.OrderedDict()
 W, H = RP.W, RP.H
-HOLES = [(-95.5, 5.0), (95.5, 5.0), (-95.7, 58.5), (95.7, 58.5), (0.0, 11.0), (-29.0, 64.0), (29.0, 64.0)]     # M3
+HOLES = [(-95.5, 5.0), (95.5, 5.0), (-95.7, 58.5), (95.7, 58.5), (14.0, 11.0), (-29.0, 64.0), (29.0, 64.0)]     # M3
 HOLE_D, HOLE_KEEP = 3.2, 3.5                            # drill; a 7 mm circle for the head and the standoff
 
 
@@ -68,6 +68,9 @@ def jacks():
             put("R%s2" % n, x + 2.75, cy + s * 0.25, 90)
             put("R%s3" % n, x + 3.70, cy + s * 0.25, 270)
             put("C%s1" % n, x + 4.65, cy + s * 0.25, 270)
+            if name in CI.BLEED:
+                e = -1 if int(name[1:]) % 2 else 1      # the 10 k to ground, its first pad on the line after the slant: as solved, sim/field
+                put("R%s4" % n, x + e * 3.41, 11.30, 0 if e > 0 else 180)
 
 
 def leds():
@@ -205,7 +208,7 @@ def controller():
             ("C68", -5.1, 2.4, 180), ("Y1", -0.05, -7.8, 90), ("C17", 2.3, -6.7, 90), ("C18", -3.45, -7.8, 270),
             ("R12", -2.4, -7.8, 90), ("R14", 0.1, 7.4, 270), ("R13", 1.15, 7.4, 270), ("R15", 3.7, 10.1, 270),
             ("SW3", 6.0, 13.0, 0), ("R905", -5.9, 7.95, 0), ("R906", -5.6, 11.05, 0), ("J51", -12.55, 10.0, 270),
-            ("C906", -5.6, 13.4, 270), ("D51", -2.4, 10.6, 90)):
+            ("R908", -5.0, 13.7, 0), ("C906", -2.0, 14.3, 270), ("D51", -2.4, 10.6, 90)):
         put(r, x + dx, y + dy, a)
     put("J52", x + 11.0, y - 9.5, 0)
     put("U94", x - 2.5, y - 15.6, 0)
@@ -225,6 +228,8 @@ def power():
     put("C32", -67.1, 53.0, 90)
     put("D100", -70.0, 46.5, 180)                       # the LEDs' supply: the anode towards the USB's end
     put("C1000", -65.4, 46.5, 0)
+    put("R1000", -65.4, 47.6, 0)
+    put("D90", -79.0, 50.2, 0)                         # its cathode at the regulators' end
     put("TP1", -86.5, 54.5, 0)
     put("TP2", -74.4, 50.0, 0)
     put("TP3", -65.0, 49.5, 0)
@@ -241,6 +246,7 @@ def trigger():
     put("R901", -94.0, 12.4, 0)
     put("U5", -94.2, 22.2, 0)
     put("C905", -91.2, 23.6, 90)
+    put("C907", -91.6, 13.6, 0)
     put("R903", -94.2, 24.6, 0)
     put("R904", -94.3, 29.0, 0)
     put("D42", -94.8, 32.2, 90)
@@ -249,16 +255,25 @@ def trigger():
 def sensing():
     put("U91", -28.0, 10.8, 90)
     put("C911", -29.1, 5.72, 0)                       # at pin 16, the supply
-    put("C912", -26.9, 15.7, 0)
+    put("C912", -26.85, 5.72, 180)                    # its reference, at pin 10
     put("U92", -13.8, 64.2, 0)
     put("C921", -10.4, 60.9, 0)
     put("C922", -11.5, 67.9, 0)
     put("C941", -17.6, 60.6, 0)
     put("C951", -15.6, 60.6, 0)
+    put("U96", -42.0, 10.8, 90)                         # the DC taps' buffers: B1 to B4, B5 to B8, I1 to I4
+    put("C961", -42.0, 15.95, 0)                        # at pin 4, the supply
+    put("U97", -14.0, 10.8, 90)
+    put("C971", -14.0, 15.95, 0)
+    put("U98", 14.0, 63.6, 0)
+    put("C981", 9.6, 63.6, 90)
     put("U93", 28.0, 9.0, 0)
     put("C931", 28.0, 11.3, 0)
-    for k, r in enumerate(("R931", "R932", "R701", "R702", "R703", "R704")):
+    for k, r in enumerate(("R931", "R932", "R701", "R704")):
         put(r, -68.0, 22.0 + 1.03 * k, 0)
+    for k, r in enumerate(("R703", "R705", "R706", "R702", "R707", "R708", "R709", "R710")):       # at the controller, in the order of its pins
+        put(r, -74.5, 31.0 + 1.03 * k, 0)
+    put("R711", -63.26, 56.6, 180)
 
 
 for _f in (rf_chips, switch_parts, jacks, leds, chain, link, meter, reflectometer, synthesizer, controller, power, trigger, sensing):

@@ -707,7 +707,7 @@ class Circuit:
 
 def ohms(value):
     """'10k' -> 10000.0, '100R' -> 100.0, '4k7' -> 4700.0, '0R' -> 0.0; None if it is not a resistance."""
-    m = re.match(r"^(\d+(?:\.\d+)?)([RkM])(\d*)$", str(value).strip())
+    m = re.match(r"^(\d+(?:\.\d+)?)([RkM])(\d*)$", str(value).split()[0] if str(value).strip() else "")     # "100k 0.1%": its tolerance after it
     if not m:
         return None
     mult = {"R": 1.0, "k": 1e3, "M": 1e6}[m.group(2)]

@@ -16,7 +16,7 @@ A second round is a later date and a second brief beside the first.
     design_reviews/start_reviewer.sh gpt-6.3-astra GPT-6.3-Astra max 5000        # Copilot's model id, the name, effort, most AI credits
 
 - **Which:** GPT-6.3 Astra first, then Grok 4.7, both on the Copilot plan; Kimi K3.1 Pro through OpenRouter (`moonshotai/kimi-k3.1-pro:floor`, no cap argument). On
-  CostasLink-FMC one Astra run took 4,554 credits (about $46), Grok 2,275, and Kimi 8,544; the same Kimi run is $30 to $45 at OpenRouter's cheaper hosts. Two at a time at
+  CostasLink-FMC one Astra run took 4,554 credits (about $46), Grok 2,275, and Kimi 8,544. Through OpenRouter this board's Kimi run cost about $9 and took 70 minutes. Two at a time at
   most, counting other boards' runs on the same accounts. Look at what is left first: GitHub's billing page, and OpenRouter's credits page.
 - **With any other agent:** start it in `~/pcbs/BenchRF` with a shell, tell it its model's name and version, and give it the brief.
 - **When it stops:** does `REPORT.md` exist, with a verdict? Before committing its directory take out data sheet text and page images, files over 300 kB, and full paths.
@@ -33,10 +33,99 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-23 | an agent of the author's model that had not seen the reasons | pins against the data sheets: [`docs/PIN_AUDIT.md`](../docs/PIN_AUDIT.md) | nothing high |
 | 2026-12-23 | another, the same way: [report](2026-12-23_Claude-Opus-5.6_values/REPORT.md) | values, ratings, supplies, RF layout | 4 high, no blocker; answered below |
 | 2026-12-23 | the author itself, by the brief, as if for the first time: [report](2026-12-23_Claude-Opus-5.6/REPORT.md) | the whole board, commit 27efc6b | no blocker; one claim was wrong (the link's range); all five findings answered |
+| 2026-12-23 | GPT-6.3 Astra, by the brief: [report](2026-12-23_GPT-6.3-Astra/REPORT.md) | the whole board, commit be219a8 | do not order yet: 2 blockers, 26 major, all answered below |
+| 2026-12-23 | Kimi K3.1 Pro, by the brief: [report](2026-12-23_Kimi-K3.1-Pro/REPORT.md) | the same board, commit 0ae5c01 | order after its fixes: 6 major, no blocker, all answered below |
 
-No person and no other model has reviewed it yet.
+No person has reviewed it, and nobody has reviewed the corrected board.
 
 ## What was found, and what was done
+
+### GPT-6.3 Astra (2026-12-23)
+
+[The report](2026-12-23_GPT-6.3-Astra/REPORT.md). "Simulated" is [`sim/spice/NOTES.md`](../sim/spice/NOTES.md); every firmware answer has a test that failed before
+(`firmware/test/test_safety.py`) unless it is a sentence in [COMMANDS.md](../docs/COMMANDS.md) or a matter of the build. Nothing is measured.
+
+| # | Severity | Finding | Done |
+|---|---|---|---|
+| 10 | blocker | An unpowered synthesizer can meet a transmitter even without FORCE | The source is checked at every switch-on and refused (104) wherever nobody can listen; without its supply its lines stay low. **Left:** the chip stays joined to its port while it is off. Only a limiter in rev B would change that |
+| 07 | blocker | The self-test drives the very jacks flagged busy | Jacks in use are left out before anything switches |
+| 02 | major | No RF power rating for every state | The limits on board, lid, PLAN and COMMANDS.md now say: with the board powered, from and into about 50 ohm; power it first, switch it off last |
+| 03 | major | The DC inputs leave their range through a power loss | Each tap is now 1.1 M into an op amp's input: 16 uA at 25 V with the supply on, off or collapsing, where 10 mA is allowed (simulated) |
+| 12 | major | A failed reset can leave the old RF path | Every way out of a fault lets go of OE, whose resistor turns all switches off with no help from the chain |
+| 50 | major | A rejected list step makes other new connections | A step is listened to with nobody new connected, and a refused one latches nothing |
+| 11 | major | The self-test restores a port that has become live | What was connected comes back only through the same checks as a new route, else error 105. A link turned round counts as new |
+| 04 | major | The DC trip leaves out 1 V per uA of leakage and milliseconds of lag | A buffer (TLV9004) stands between each tap and its ADC channel, with 0.1 % resistors: an empty jack reads right within 0.07 V in place of 1.3 V (simulated). The trip reads fresh values |
+| 49 | major | A reading at B3 can be I2's | Power is read only at a jack that is connected as JACK, and only from 10 MHz to 6 GHz |
+| 45 | major | Losing lock in the self-test can pass and save a bad reference | A sweep that breaks off is a failure, and nothing is learned from it, even with FORCE |
+| 47 | major | A failed thru can vanish from a PASS | An unexplained step is a failure, named in the answer |
+| 05 | major | The registers' read-back is no proof that the ports moved | COMMANDS.md says what the read-back proves: the registers, not the switches. Only the self-test sees a dead output |
+| 20 | major | The controller can drive a dead shift-register rail | 330 ohm in all nine lines: 7 mA into a pin where 20 is allowed (simulated). Nothing is driven to that side until a part on it answers, and no line rests high |
+| 21 | major | The USB boot loader can drive a control line as its activity LED | Built with no pin named; the program file is checked for it |
+| 17 | major | The cut-out under the RP2354A's switch node is missing | In1 is cut away there as the maker's figure 27 shows (gen/copper.py) |
+| 18 | major | USB start, suspend and peak current are not bounded | Plug-in simulated: 9.8 uF where 10 is allowed. **Left:** the board draws its 250 mA also before the computer agrees and while it sleeps: use a port that gives 500 mA. COMMANDS.md says so |
+| 08 | major | "Trigger jacks: 0 to 5 V" invites driving the output | The board and the lid name them apart: IN 0 to 5 V, OUT a 3.3 V output |
+| 44 | major | The lid hides the condition on 25 V DC | The lid says it: connect it, then switch it on |
+| 09 | major | The LEDs' series diode has no guaranteed least drop | A 2.2 k bleed keeps current in it: 5.11 V at most with the LEDs dark, 5.3 allowed (simulated) |
+| 14 | major | A collapsing VBUS can reverse-bias the regulators | One Schottky diode, D90, before all three: 0.01 V in place of 2.2 V (simulated) |
+| 15 | major | 1.6 mm nominal does not promise a fit in the jacks' fork | The order's remarks ask for a finished edge of 1.45 to 1.70 mm. A jack is to be tried on a bare board |
+| 33 | major | The edge jacks' second side needs an operation nobody has confirmed | **Open: Jason asks JLCPCB for written word and a price before he pays.** The remark is written |
+| 34 | major | The gerber job file states another stack-up | The real one is in the board file, and the release stops if the job file differs |
+| 30 | major | -25 V is exactly code zero | The range is now -27.5 to +30 V. Within 1 % of an end it answers OVER, which counts as DC |
+| 19 | major | The check standards have no power margin | The 100 and 25 ohm parts are now 0.1 W. COMMANDS.md gives what each takes at +20 dBm: 100 mW at most in 0.105 W, 89 mW in 0.1 W |
+| 06 | major | The source can sweep through other frequencies and stay on after losing lock | No output before the loop has locked, and none after it loses it |
+| 13 | major | The link's "less than 1 dB" is not a delivered accuracy | COMMANDS.md gives the attenuators' step and error by frequency, and the path's own loss. A link is to be measured before its loss is relied on |
+| 46 | major | A legal calibration file can outlast the watchdog | The watchdog and the meter's limit are served while a file is read |
+| 52 | minor | Clearing all routes leaves the source on | COMMANDS.md has a table of what each command leaves; `*RST` parks the board |
+| 48 | minor | A stalled USB reply can lose bytes or hold the bench | A reply that the computer does not take is cut off after one wait, with error -365 |
+| 51 | minor | UNKNOWN misses the top of the band | The guard covers the band's end |
+| 27 | minor | "At most" is a percentile | Reworded everywhere; draws in which a switch would amplify are thrown out (sim/aslaid/cascade.py) |
+| 28 | minor | Two switch losses at 1 GHz | One table, from the data sheet: 0.9 dB at 1 GHz for throws 2, 3, 6 and 7 |
+| 29 | minor | The divider's read-out is not the true frequency | COMMANDS.md gives the oscillator's 25 ppm: 61 kHz at 2.45 GHz |
+| 31 | minor | Some links cost more than 22 dB before any attenuation | COMMANDS.md: 20 to 24 dB at 6 GHz, the most from port 1 to port 8 |
+| 40 | minor | U1's stencil openings are doubled | The second opening is gone (gen/footprints.py) |
+| 43 | minor | The USB shell's front slot is shorter than the maker's | Left: the legs are 0.80 mm long at most and our slot is 1.20 mm |
+| 41 | minor | U91's reference capacitor is at the end of a long trace | C912 now stands at pin 10. U92's stays: it was near already |
+| 37 | minor | Seven synthesizer grounds join the paddle directly | Six now reach the plane through a via of their own; pin 18 has no room for one |
+| 23 | minor | The release accepts a wrong resistor | It now compares value, tolerance, voltage, dielectric and power with JLCPCB's data, and stops on what it cannot read; tried on five planted bad parts |
+| 24 | minor | A lost via at an RF load passes every check | tools/ground_check.py: each of 69 parts from RF to ground needs one near its pad |
+| 26 | minor | The cascade says it checks the gaps beside the lines, and does not | The same script measures them |
+| 35 | minor | RF shunts do not all have their via in the pad | The detectors' and the source's now have |
+| 36 | minor | Long single-ended ground pours | Second vias were added where one fits (gen/copper.py); the check lists what is left |
+| 32 | minor | The chip's own pulls fight the I2C bus | The pull-ups are now 2.2 k: 153 ns at worst, 300 allowed (simulated). The chip's own are off |
+| 25 | minor | The LEDs' bit is just under its minimum on alternate cycles | The LEDs' bit is longer; the compiler checks its times |
+| 16 | minor | The far DVDD pin lacks its bulk capacitor | C15 is now 4.7 uF |
+| 22 | minor | The drill count leaves out the footprints' holes | The release counts the drill files |
+| 01 | minor | The first tests reject a good board; THRU reads like a cable | PLAN's tests 2 and 3 are corrected. COMMANDS.md says which ports a THRU joins |
+| 39 | note | The delay uses another dielectric constant than the line | The solved velocity, by frequency |
+| 38 | note | A second land-pattern lookup was not possible offline | The release names every part it could not look up, and stops unless a person has read its drawing |
+| 53 | note | The list of third parties is older than the design | LICENSE is complete now |
+| 42 | note | STATUS is not at the USB jack | The lid labels it |
+
+### Kimi K3.1 Pro (2026-12-23)
+
+[The report](2026-12-23_Kimi-K3.1-Pro/REPORT.md), of the same board (only the brief had changed), without knowledge of Astra's.
+
+| # | Severity | Finding | Done |
+|---|---|---|---|
+| F-01 | major | The self-test drives busy jacks before it skips them | As Astra 07 |
+| F-02 | major | Switching the source on does not look at its route again | As Astra 10: checked at every switch-on |
+| DC-01 | major | The ADC's leakage moves a DC reading by 1 V | As Astra 04 |
+| LINK-01 | major | 0.25 dB steps are not specified to 6 GHz | Whole dB above 5 GHz, 0.5 dB from 4 to 5, 0.25 dB below, as the data sheet has it. Settings to 62 dB are whole in both chips |
+| MFG-04 | major | The jacks' soldering and its price are not confirmed | As Astra 33: open |
+| RF-01 | major | "+20 dBm whatever the board does" is more than the switch's sheet says | As Astra 02 |
+| LAY-01 | minor | Two orphans of ground copper | Removed by the build, and checked |
+| LAY-02 | minor | 43 pieces of ground on one via | As Astra 36 |
+| LAY-03 | minor | The charge pump's net is 15 mm long, half of it inside | Left: R655 stands at TUNE, where it keeps noise off the oscillator. The loop holds 41 degrees at worst with the copper as it is (simulated) |
+| PWR-01 | minor | The LEDs' limit rests on a diode drop at microamperes | As Astra 09 |
+| MFG-01 | minor | The release passes with two failed lookups | As Astra 38 |
+| MECH-01 | minor | The case's buttons cannot be reached | Three printed plungers (mech/buttons.stl) |
+| FW-03 | minor | The self-test's reference ignores the delays | Left: learned readings are the board's own, and stay true when a computed value changes |
+| DC-02 | minor | 25 V with no supply rests on an unstated clamp current | As Astra 03 |
+| LAY-04 | note | 0.100 mm of mask between D41's and D42's pads | Left: 0.10 mm is JLCPCB's least for a green board. If the mask fails there, solder can short a trigger jack, which the first test shows |
+| MFG-03 | note | Room for the wrench is not in the case's model | mech/README.md gives the widest head, 18 mm |
+| MFG-05 | note | Ratings are not compared | As Astra 23 |
+| MFG-06 | note | The cost lines and their sum differ by a cent | The sum is of the printed lines |
+| B-01 | note | The standards' own errors are not stated | REV_A_RISK.md: taken as ideal they are good to about 1 GHz (simulated); measure them once |
 
 ### By the brief, by the author (2026-12-23)
 

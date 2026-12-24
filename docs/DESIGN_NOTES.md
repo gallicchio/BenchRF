@@ -11,7 +11,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 - **The line is 0.32 mm with 0.25 mm gaps,** 50.6 ohm. A wider line over a deeper plane was solved first, because the brief thought loss
   the first problem (`sim/lines/line_study.py`). It saves little on this laminate, where the dielectric loses most, and its vias and
   neighbours cost more.
-- **FR-4** is Jason's choice for rev A. At 6 GHz the line is 1 to 3.5 dB of a route's 6 to 9.6; the switches are most of the rest.
+- **FR-4** is Jason's choice for rev A. At 6 GHz the line is 1 to 3.5 dB of a route's 6.3 to 9.7; the switches are most of the rest.
 - **Vias stand in pads,** filled and capped, which JLCPCB does free on six layers.
 
 ## Where the RF parts stand
@@ -25,8 +25,9 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
   leaks between them passes no switch. The first order had two such lines side by side for 35 mm; now it is 7.8 mm at most, with their
   vias counted. No length changed.
 - **A ground via stands in every cell of the bus.** Solved with 3 vias between two lines and with 24: 7 dB less far-end coupling.
-- **The jack:** end-launch, its pad over holes in all four inner planes, a 0.25 mm taper: 22.5 dB return loss at 6 GHz or better
-  (`sim/launch/README.md`).
+- **The jack:** end-launch, its pad over holes in all four inner planes, a 0.25 mm taper, and a strip of In1's ground 0.25 mm wide left across the hole at
+  the board's edge: 28 dB return loss or better to 6 GHz (*solved*, `sim/field/NOTES.md`). The planes reach the jack's flange only through its legs, about
+  0.35 nH; the strip's 0.1 pF answers it. Without it 17 dB. An earlier solve said 22.5 because its own line was 53 to 55 ohm (`sim/launch/README.md`).
 
 ## The blocks
 
@@ -35,6 +36,10 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
   reset would leave too little margin against 10 k.
 - **Shift registers, not I2C expanders:** all 26 switches move on one edge, and what is in the chain can be read back.
 - **Off between two settings.** Every change goes by "all off" for about 0.1 ms, so that no two instruments ever meet through a port.
+- **10 k to ground from each board jack's line, behind the blocking capacitor.** Without it a route's switches float to half or more of any DC that is
+  switched on after the route was made, and stay there (simulated, [`sim/spice/NOTES.md`](../sim/spice/NOTES.md)). Its first pad stands on the line, with
+  In1 open under it, and costs nothing (solved, [`sim/field/NOTES.md`](../sim/field/NOTES.md)); beside the capacitor it cost 5 dB of return loss at 6 GHz.
+  The instruments' jacks have none: every connection of a board jack passes its own side. The firmware also watches the DC of what is connected.
 - **The ESD diode is behind the blocking capacitor,** at 0 V. In front of it a jack with DC on it would sit nearer the diode's limit, and
   could not take 25 V. ESD103-B1-02EL works to +-15 V: +30 dBm is 10 V peak, so it costs no level. 0.13 pF.
 - **10 nF blocks, not 100:** a DC level plugged in live charges the capacitor through the switch, whose ESD rating is about 0.1 uC. 10 nF at 5 V is half
@@ -44,14 +49,30 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
   independent review found it; the first text said +30.
 - **The 50 ohm loads are 0.105 W** (Vishay TNPW0402 e3, 0.1 %, "power" mode at 70 C). At +20 dBm the hottest load is one behind two switches (P's, seen
   from its own jack; X2's and X3's, seen from I2 and I3): 1.6 dB of typical loss leaves about 70 mW, over the 1/16 W of the first choice, which held the
-  board to +18 dBm. The 100 and 25 ohm resistors stay 1/16 W, since no 0.1 % part of more was in stock: they reflect a ninth, and the hottest,
-  X2's and X3's 100 ohm, gets about 62 mW, right at its rating at 70 C.
+  board to +18 dBm. The 100 ohm is the same Vishay part and the 25 ohm a 0.1 W, 1 % Panasonic one: they reflect a ninth, and the hottest,
+  X2's and X3's 100 ohm, gets about 62 mW.
   **Stronger loads still would gain nothing:** the switches are next, at the same +20 dBm. More needs a pad at the jack: 10 dB outside for +30 dBm.
-- **The DC tap is 1 Mohm on the jack itself** and a divider to half the ADC's reference: -25 to +25 V fits the ADC, and an empty jack floats to
-  +1.25 V, which is how the board knows it is empty. The price: a true bias between 0.95 and 1.55 V looks like nothing.
+- **The DC tap is 1.1 Mohm on the jack itself** and a divider to half the ADC's reference: -27.5 to +30 V fits the ADC, and an empty jack floats to
+  +1.25 V, which is how the board knows it is empty. The price: a true bias between 1.11 and 1.39 V looks like nothing.
+- **A buffer stands between tap and ADC** (TLV9004). The first design had none: the ADC's inputs leak 1 uA (typical, no limit given), a volt at the
+  jack, and its sampling charge moved an empty jack's reading by 0.2 V. With 25 V on a jack and the board unplugged, the buffer's clamps take the 20 uA
+  and are rated for 10 mA; the ADC's have no rating. The divider's two 100 k are 0.1 %: with 1 % ones an empty jack could read 0.33 V off. Found by both
+  outside reviewers; the values are from `sim/spice/dctap.py`.
+- **330 ohm in every control line from the controller to the RF side's 3.3 V,** and in the one that comes back. The two supplies are separate
+  regulators: either can be missing or shorted, and without the resistors a pin then carries 50 to 94 mA. They also stop the attenuators' lines from
+  overshooting to 4.4 V (3.6 allowed) and the clock from stepping back at the registers' threshold (`sim/spice/chain.py`). The firmware's half clock
+  must stay over 100 ns.
 - **Three 3.3 V supplies:** logic, RF, and the source's own, which is off except when it is used.
 - **The LEDs run from 5 V through a silicon diode** (M7). USB-C allows 5.5 V and they are rated to 5.3 V. A Schottky drops almost nothing at
-  the microamps of dark LEDs, so it does not protect them.
+  the microamps of dark LEDs, so it does not protect them. 2.2 k across the supply keeps 2 mA in the diode when they are dark: 5.11 V at most (`sim/spice/power.py`).
+- **0.47 ohm in the 5 V behind the USB jack.** A plug pushed in rings the ceramic capacitors through the cable: 7.0 V computed at the regulators, which
+  take 6.5. With the resistor 5.3 V. It costs 0.14 V at 0.3 A. The capacitors on 5 V add up to 9.8 uF at plug-in; USB allows 10.
+- **A Schottky before the three regulators.** A port that is switched off or shorted pulls 5 V down faster than 3.3 V falls, which would then run
+  backwards through the regulators: up to 12 A for microseconds, computed. With the diode nothing does.
+- **The ground under the controller's switching node is cut out of the second layer** as Raspberry Pi's figure 27 has it, and the synthesizer's ground pins
+  reach the plane by their own vias, not across to its paddle (its data sheet's pin table). Pin 18 is the exception: there is no room for its via.
+- **R655 stays at the synthesizer's TUNE pin,** though that makes the charge pump's line 15 mm long and takes it through the third layer (Kimi, LAY-03). The filter's
+  last resistor keeps the sensitive node short; the pump's line has the filter's big capacitors on it.
 - **The detector sits behind a 12 to 13.5 dB pad** and has its data sheet's 52.3 ohm, half of it made by the pad.
 - **100 and 25 ohm** as check standards: both 9.5 dB return loss, on opposite sides of 50. If both read right after a correction, the correction is right.
 

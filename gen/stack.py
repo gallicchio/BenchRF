@@ -21,7 +21,13 @@ The line: sim/lines/line_study.py (2D field solve with the copper's thickness an
 """
 N = 6
 NAME = "JLC06161H-7628"
-THICKNESS = 1.5544                                    # mm, sum of the layers above
+# name, what it is, mm: JLCPCB's table for this stack-up, top down (the drawing above)
+STACKUP = [("F.Cu", "copper", 0.035), ("dielectric 1", "prepreg", 0.2104), ("In1.Cu", "copper", 0.0152), ("dielectric 2", "core", 0.4),
+           ("In2.Cu", "copper", 0.0152), ("dielectric 3", "prepreg", 0.2028), ("In3.Cu", "copper", 0.0152), ("dielectric 4", "core", 0.4),
+           ("In4.Cu", "copper", 0.0152), ("dielectric 5", "prepreg", 0.2104), ("B.Cu", "copper", 0.035)]
+ER = {"prepreg": 4.4, "core": 4.6}                    # JLCPCB's impedance calculator, 7628 and core; measured by nobody here
+MASK = 0.01
+THICKNESS = round(sum(t for _, _, t in STACKUP), 4)   # mm: 1.5544
 GROUND = ["In1.Cu", "In4.Cu"]                         # solid planes
 CONTROL = ["In2.Cu", "In3.Cu"]
 FILLS = ["F.Cu", "In2.Cu", "In3.Cu", "B.Cu"]          # ground wherever nothing else is
@@ -31,7 +37,8 @@ COPPER = ["F.Cu"] + INNER + ["B.Cu"]
 LINE_W, LINE_GAP = 0.32, 0.25                         # mm: 50.6 ohm on F.Cu over In1, and on B.Cu over In4
 LINE_Z0 = 50.6
 LINE_LOSS = {1e9: 0.0055, 3e9: 0.0143, 6e9: 0.0266}   # dB/mm, from the same solve
-LINE_EEFF = 3.15                                      # sim/em_lib/stacks.py, eeff_outer
+LINE_EEFF = 3.15                                      # sim/em_lib/stacks.py, eeff_outer: a round figure, for lengths in waves
+LINE_EEFF_AT = {1e9: 3.2925, 3e9: 3.2372, 6e9: 3.2045}    # the same solve as LINE_Z0 (sim/lines/line_study.json, 0.32 mm, 0.25 gap, mask)
 
 VIA_D, VIA_DRILL = 0.45, 0.25                         # the RF through via and the ground stitching
 
