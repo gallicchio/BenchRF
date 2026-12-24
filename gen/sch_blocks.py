@@ -120,7 +120,7 @@ def jack_line(name, start, s, lead, tap=False, says=""):
     x = start[0] + s * lead
     W(start, (x, y))
     for d in between(pn, "GND", "D"):
-        down(d, x, y, text="right" if s < 0 else "left")
+        down(d, x, y, text="right" if s > 0 else "left")   # away from the resistor beside it
     for r in between(pn, "GND", "R"):                   # the switches' way to ground at DC
         down(r, x - s * 5 * G, y, text="right" if s < 0 else "left")
     e = ser(one(jn, pn, "C"), x, y, dx=s, lead=2 * G)
