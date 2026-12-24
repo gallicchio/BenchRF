@@ -672,3 +672,28 @@ next.
 It is a check, not a fence: a kill inside a script file, or in Python, passes. I told bell-panthalassa, bell-wireless-white-rabbit and bell-BenchPower
 that it is on and that it is your decision. `/hooks` in any session shows it; deleting the `hooks` entry from `~/.claude/settings.json` switches it off.
 
+## Relayed by the big-plans session (2026-12-24, 10:51): Jason's words to that session at 10:50, not typed here
+
+> Tell all of the active claude agents that they should write gateware and firmware today before 11:30pm before tokens expire. Simulate and debug it.
+
+> They should each simulate and debug.
+
+## Response to the relayed message 2026-12-24 10:51 - 11:00 Claude Fable 5.2
+
+**For this board that work is done, and nothing new had to be written today.** BenchRF has no FPGA, so there is no gateware. Its firmware (C, for the RP2350)
+is written and has been simulated and debugged under Prompt 22: 365 tests against the simulated board and 292 on the emulated chip, both last run this morning
+on the firmware as it stands (`6eaa2f2`; nothing under `firmware/` has changed since). I did not run them again: `bell` stood at a load of 40 to 60 on 32
+threads, and a run would have told nothing new. What the firmware has not met is a real board: `firmware/README.md` lists what needs one.
+
+What is left of Prompt 22 is the second level of field solves, and it will not be through by 23:30. So I made it safe to leave:
+
+- **The queue goes on by itself.** At 11:00, 45 port runs were left in 13 windows (11 of the vias, the two pairs of jacks, T1M1 and T4M4). Results are in
+  `build/field/` and survive the session.
+- **It takes fewer cores while the others need them.** `sim/field/threads.py` now sets the queue's threads from the machine's load every ten minutes: 2 now,
+  up to 12 when `bell` is idle, one core always free. Before, it held 5.
+- **The hand-off says how to pick it up:** `HANDOFF.md`, "Running since 2026-12-24": how to see whether it is alive, what is left (`sim/field/left.py`), how to
+  start it again, and what to do when it is through. Until then the order stays on hold.
+- **I wake at 22:15** to write the state as it is then, before the tokens end.
+
+Committed: `sim/field/two_jacks.py`, `left.py`, `threads.py`, `HANDOFF.md`. Nothing pushed.
+
