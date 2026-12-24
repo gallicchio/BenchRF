@@ -26,7 +26,7 @@ board_fit selftest_fit;
 /* USB 2.0 leaves a device 4.40 V at the least, and the board's own 0.47 ohm takes up to 0.16 V of it before the tap (gen/circuit.py, R908) */
 #define USB_LEAST_V 4.2f
 #define USB_MOST_V 5.6f
-#define REF_SET "SELFTEST"
+#define REF_SET SET_SELFTEST
 #define REF_NAME "REFERENCE"
 
 typedef struct {

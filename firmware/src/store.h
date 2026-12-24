@@ -14,6 +14,8 @@
 #define COMMENTS_MAX 100
 #define FILES_MAX 512
 #define FACTORY "FACTORY"           /* the set that is read-only until store_factory_unlock() */
+#define SET_BOARD "BOARD"           /* the board's own sets: the DC zeros, and what the self-test has learned. The file commands */
+#define SET_SELFTEST "SELFTEST"     /* .. list them and delete from them, and write nothing there: commands.c, coeff_create() */
 
 enum { K_S1P = 1, K_S2P = 2, K_BLOB = 3 };
 

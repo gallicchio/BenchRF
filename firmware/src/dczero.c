@@ -7,7 +7,7 @@
 #include "store.h"
 #include "util.h"
 
-#define SET "BOARD"
+#define SET SET_BOARD
 #define NAME "DCZERO"
 #define TAPS (N_PORT + N_INST)
 

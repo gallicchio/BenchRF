@@ -738,8 +738,14 @@ static void coeff_list_q(args *a)
         put("NONE");
 }
 
+/* A file of the user's in one of the board's own sets could take the name of the DC zeros or of the self-test's readings, and
+ * replace them without a word: so none is written there. Deleting stays: it is how what was learned is forgotten. */
 static void coeff_create(args *a)
 {
+    if (same_word(a->v[0], SET_BOARD) || same_word(a->v[0], SET_SELFTEST)) {
+        err(E_PROTECTED, "%s is the board's own set", a->v[0]);
+        return;
+    }
     if (store_begin(a->v[0], a->v[1]))
         last_ghz = -1;
 }
@@ -796,7 +802,7 @@ static void coeff_abort(args *a) { (void)a; store_abort(); }
 static void coeff_delete(args *a)
 {
     if (store_delete(a->v[0], a->v[1]))
-        dczero_load();                              /* it may have been that file */
+        dczero_load();                              /* it may have been that file: BOARD,DCZERO */
 }
 static void coeff_free_q(args *a) { (void)a; put_int((long)store_free()); }
 

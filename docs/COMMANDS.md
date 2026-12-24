@@ -325,7 +325,13 @@ if the power goes, the old one stays. LibreCAL's commands, where they fit.
 :COEFFicient:FREE?                              → 16776960      # bytes; the longest file that fits
 :COEFFicient:CREATE FACTORY,B1_OPEN             ✗ -258          # read-only
 :FACTory:ENABLEWRITE I_AM_SURE                  # until the next start
+:COEFFicient:CREATE BOARD,B1_OPEN               ✗ -258          # BOARD and SELFTEST are the board's own sets
 ```
+
+**Two sets are the board's own,** in the same flash: `BOARD` with `DCZERO` (what `:MEASure:VOLTage:ZERO` keeps) and `SELFTEST` with
+`REFERENCE` (what `:SELFtest:LEARn` keeps). They are listed once they exist, they are no coefficients (-256 from `NUMber?`, `GET?` and
+`TOUCHstone?`), and no file is written into these two sets by the commands here (-258), in capitals or not. `DELete` works on them:
+it is the same as `:MEASure:VOLTage:ZERO:CLEar`, and it is how what the self-test has learned is forgotten. 512 files fit at the most.
 
 ## The self-test
 
@@ -339,6 +345,8 @@ if the power goes, the old one stays. LibreCAL's commands, where they fit.
 :SELFtest:FIT?                  → 1.0...,1.0...,0.04...,99,99   # this board against the layout: see below
 :SELFtest:LEARn                 # run it, and keep these readings to compare later ones with: on a board known to be good
 :SELFtest:REFerence?            → LEARNED       # COMPUTED: compared with what the layout ought to give, which is coarser
+:COEFFicient:DELete SELFTEST,REFERENCE          # forgets what was learned
+:SELFtest:REFerence?            → COMPUTED
 ```
 
 **Unplug every RF cable first,** at the board ports, the instruments, AUX and the expansion jacks. The source goes out of the jacks one after

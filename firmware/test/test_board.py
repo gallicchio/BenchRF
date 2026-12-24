@@ -301,8 +301,32 @@ def test_dc_zero_that_cannot_be_taken(b):
         b.side("advance 0.1")
         assert b.ask(":MEASure:VOLTage:ZERO?") == zero, plant
     b.do(":MEASure:VOLTage:ZERO")
-    b.do(":COEFFicient:DELete BOARD,DCZERO")        # it is a file like any other
+    b.do(":COEFFicient:DELete BOARD,DCZERO")        # it is deleted like any other file
     assert b.ask(":MEASure:VOLTage:ZERO?") == ",".join(["0.000"] * 12)
+
+
+def test_the_boards_own_files_are_listed_and_deleted_and_never_written_by_the_file_commands(b):
+    """The DC zeros and what the self-test learned are files in the same flash as the user's. One of the user's with their names
+    replaced them without a word (found on 2026-12-24, on this simulator): the zeros were gone at the next start."""
+    b.do(":MEASure:VOLTage:ZERO")
+    zero = b.ask(":MEASure:VOLTage:ZERO?")
+    b.do(":SELFtest:LEARn")
+    assert b.ask(":COEFFicient:LIST?") == "BOARD,SELFTEST"
+    assert b.ask(":COEFFicient:LIST? BOARD") == "DCZERO" and b.ask(":COEFFicient:LIST? SELFTEST") == "REFERENCE"
+    for name in ("BOARD,DCZERO", "board,DCZERO", "BOARD,MINE", "SELFTEST,REFERENCE", "Selftest,X"):
+        assert b.fails(":COEFFicient:CREATE " + name) == -258, name
+        assert b.fails(":COEFFicient:ADD 1,0.5,0.5") == -221, name          # and no file was begun
+    for query in (":COEFFicient:NUMber? BOARD,DCZERO", ":COEFFicient:GET? SELFTEST,REFERENCE,0", ":COEFFicient:TOUCHstone? BOARD,DCZERO"):
+        assert b.fails(query) == -256, query                                # they are no coefficients
+    assert b.ask(":MEASure:VOLTage:ZERO?") == zero and b.ask(":SELFtest:REFerence?") == "LEARNED"
+    b.do(":COEFFicient:CREATE BENCH,DCZERO")                                # the names are free in every other set
+    b.do(":COEFFicient:ADD 1,0.5,0.5")
+    b.do(":COEFFicient:FINish")
+    b.do(":COEFFicient:DELete BENCH,DCZERO")
+    assert b.ask(":MEASure:VOLTage:ZERO?") == zero
+    b.do(":COEFFicient:DELete SELFTEST,REFERENCE")                          # the way to forget what was learned
+    assert b.ask(":SELFtest:REFerence?") == "COMPUTED" and b.ask(":COEFFicient:LIST?") == "BOARD"
+    assert b.ask("*TST?") == "0"
 
 
 def test_meter_is_left_at_once(b):
