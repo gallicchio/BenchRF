@@ -1,15 +1,15 @@
-"""What the emulator found in the firmware and nobody has changed yet: each fails as long as it is so (strict), and passes when it is put right.
-Then its xfail goes, and it stays as a test."""
+"""What the emulator found in the firmware on 2026-12-23. Each failed then, and has been put right since: firmware/test/test_drift.py has the same on
+the simulated board. What is found next goes here first, as an expected failure (strict), until it is put right."""
 import pytest
 from emuboard import Board
 
 TRIG_IN = 22
 
 
-@pytest.mark.xfail(strict=True, reason="adc.c, rf_rail(): the TMP117 answers from 1.7 V, the ADCs from 2.7 V. In between, the rail counts as there and the ADCs' "
-                                       "references are never started: the next readings are 20 V off, without an error")
 @pytest.mark.parametrize("us", [0, 300, 600])                          # after the regulator starts; 3.3 V are there after 950
 def test_a_command_while_the_rf_rail_rises(us):
+    """The TMP117 answers from 1.7 V, the ADCs from 2.7 V. In between, the rail counted as there and the ADCs' references were never started: 20 V off, without
+    an error. The answer takes 80 ms: the jack comes to its 1.25 V no sooner."""
     b = Board("--fault", "rf_rail_dead 1")
     b.errors()
     b.side("advance 3")
@@ -18,16 +18,16 @@ def test_a_command_while_the_rf_rail_rises(us):
     b.lib.ldo_again(1)
     b.run(us * 1e-6)
     b.send(":MEASure:VOLTage? B1")
-    b.run(0.05)
+    b.run(0.15)
     b.more()
     got, b.rx = b.rx.decode(), b""
     assert b.errors() or got and abs(float(got.split(",")[0]) - 1.25) < 2, got
 
 
-@pytest.mark.xfail(strict=True, reason="watch.c, moved(): a jack whose cable is taken off goes from 0 to 1.25 V in some 40 ms (1.1 M and the 10 nF of its coupling "
-                                       "capacitor). On its way it is neither 0 V nor an empty jack: every time the connection is taken off, with error 101")
 @pytest.mark.parametrize("jack", ["B3", "I2"])
 def test_a_cable_is_taken_off(jack):
+    """From 0 to 1.25 V in some 40 ms, by 1.1 M and the 10 nF of the jack's coupling capacitor. On its way it is neither 0 V nor an empty jack: every time
+    the connection was taken off, with error 101."""
     with Board() as b:
         b.lib.emu_jack(b.jack(jack), 0.0, 50.0)
         b.run(0.1)
@@ -38,9 +38,8 @@ def test_a_cable_is_taken_off(jack):
         assert b.errors() == [] and b.trace("I2") == "B3"
 
 
-@pytest.mark.xfail(strict=True, reason="adc.c, SETTLE_US: 5.8 ms are for the taps. A jack with nothing on it has 1.1 M and the 10 nF of its coupling capacitor: 11 ms time "
-                                       "and again, 0.8 V low at the first reading after the RF side's supply was away")
 def test_the_first_reading_after_the_rail_was_away():
+    """It waited for the taps, 5.8 ms, and not for the jack with its 11 ms time and again: 0.8 V low."""
     b = Board("--fault", "rf_rail_dead 1")
     b.errors()
     b.side("advance 3")
@@ -49,8 +48,8 @@ def test_the_first_reading_after_the_rail_was_away():
     assert abs(float(b.ask(":MEASure:VOLTage? B1").split(",")[0]) - 1.25) < 0.2
 
 
-@pytest.mark.xfail(strict=True, reason="lists.c, list_task(): an edge while a step is being set is carried out as a step of its own right after it, and is not counted as too soon")
 def test_a_trigger_during_a_step_is_counted_as_too_soon():
+    """It was carried out as a step of its own right after the other, and not counted."""
     with Board() as b:
         for j in (1, 2, 3):
             b.do(":LIST:ADD 1,B%d" % j)
@@ -65,3 +64,56 @@ def test_a_trigger_during_a_step_is_counted_as_too_soon():
             b.run(55e-6)
         b.run(0.01)
         assert b.ask(":LIST:STATe?") == "RUN,2,1,1"
+
+
+def spans(wave, net, level):
+    """How long a net was at this level, each time, in us."""
+    t = [(at, v > 1.6) for at, n, v in wave if n == net]
+    return [b[0] - a[0] for a, b in zip(t, t[1:]) if a[1] == level and b[1] != level]
+
+
+def test_nobody_answers_and_the_bus_is_left_in_peace():
+    """The SDK can return before the I2C block has made its STOP. The pins were taken from it then: an SCL pulse of 0.3 us, where 0.6 is the least."""
+    with Board("--fault", "i2c_dead 0x48") as b:
+        b.errors()
+        b.watch("SCL", "SDA")
+        b.wave()
+        for _ in range(4):
+            b.fails(":MEASure:VOLTage? B1")
+        b.run(1.2)
+        w = b.wave()
+        high, low = spans(w, "SCL", True), spans(w, "SCL", False)
+        assert len(high) > 20 and min(high) > 0.6 and min(low) > 1.3
+
+
+def test_a_restart_in_the_middle_of_a_transfer():
+    """Clocks only while a part holds SDA, and nine at the most: whoever was taking a byte would take them for ones. Then a START and a STOP."""
+    held = free = 0
+    with Board() as b:
+        b.watch("SCL", "SDA")
+        for k in range(12):
+            b.send(":MEASure:VOLTage? B1")
+            assert b.until(lambda: b.volts("SCL") < 1, 0.1, 2e-6)
+            b.run((20 + 9.3 * k) * 1e-6)
+            b.lib.chip_reset(1)
+            b.run(5e-6)
+            holds = b.volts("SDA") < 1
+            b.wave()
+            clocks, scl, sda, freed = 0, True, not holds, False
+            b.run(0.1)                                                  # the program is there after 75 ms
+            for _, net, v in b.wave():
+                up = v > 1.6                                            # a net may be told twice at one level
+                if net == "SCL":
+                    clocks += scl and not up
+                    scl = up
+                else:
+                    freed = scl and sda and not up                      # a START
+                    sda = up
+                if freed:
+                    break
+            assert freed and (1 <= clocks <= 9 if holds else clocks == 0), (k, holds, clocks)
+            held, free = held + holds, free + (not holds)
+            b.rx, b.asked = b"", False
+            b.boot()
+            assert b.errors() == [] and abs(float(b.ask(":MEASure:VOLTage? B1").split(",")[0]) - 1.25) < 0.1
+    assert held and free, "every restart was at the same kind of moment"
