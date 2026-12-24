@@ -153,12 +153,17 @@ and 5 of 1362a99, items 6 to 10 of abfc10d, the rest of **58cd335, the final boa
    | B3 driven: out of B4's coax | -71 | -62 | -49 |
    | B3 driven: along B4's line | -69 | -61 | -62 |
    | I1 and I2 with twelve ground vias between them, what if: coax, line | -71, -70 | -61, -63 | -47, -45 |
+   | **two apart, 28 mm,** the jack between them in the window: I1 driven, out of I3's coax; along its line | -81; -83 | -72; -70 | -55; -58 |
+   | B3 driven, out of B5's coax; along its line | -86; -87 | -74; -76 | -67; -62 |
 
    **A fence of vias between the two changes nothing:** 0.3 dB less in the mean from 1 to 6 GHz, 0.3 to 0.5 dB less at 5 to 6 GHz, where it counts. At single
    frequencies the two solves differ by up to 1.5 dB (coax) and 2.6 dB (line) either way, which is their own error 60 dB down: **read these figures as good to
    about 2 dB.** (All of these solves stopped at their limit of 14 000 steps, with 35 dB of the energy gone and the what-if with 25; power in and out of the
    ports agrees to 1 % below 5 GHz. At 0.5 GHz, 80 dB down, they differ by 3 to 5 dB.) So the way is not between the planes: it is the open centre pins and
-   pads above the board, and a wall between two jacks would be the cure, not copper. Only these two pairs are solved; jacks 28 mm apart are not.
+   pads above the board, and a wall between two jacks would be the cure, not copper.
+
+   **Two apart it is 8 to 12 dB less between instruments, 12 to 18 dB less between board ports.** Between B3 and B5 the figures below 5 GHz, 74 to 87 dB
+   down, do not fall steadily with frequency: that is the solve's floor. Three apart (42 mm) is not solved and is taken for nothing in the chain's bound.
    - **Two instruments on neighbouring jacks see each other at -47 dB at 6 GHz whatever is routed,** and two board ports at -49 dB. For a middling pair of
      routes that is 20 dB more than the switches and lines let through (below).
    - **A link between two neighbouring ports** has its attenuators passed by at the jacks: see the table below.
@@ -180,25 +185,26 @@ and 5 of 1362a99, items 6 to 10 of abfc10d, the rest of **58cd335, the final boa
 | this less sim/aslaid, a route: mean (range) | -0.18 (-0.48 to 0) | -0.36 (-0.64 to -0.05) | -0.10 (-0.40 to +0.41) |
 | loss with the data sheet's largest for every switch | 4.5 to 7.2 | 6.0 to 10.0 | 8.5 to 13.7 |
 | two routes on together, worst of 336 pairs | 59.7 dB | | 47.9 dB |
-| the same with the jacks' own coupling (item 17), an upper bound | 58.7 dB | | 45.5 dB |
+| the same with the jacks' own coupling (item 17), an upper bound | 58.7 dB | | 45.0 dB |
 | the same, sim/aslaid, which has no jack beside another | 59.2 dB | | 45.9 dB |
 | two routes on together, the middle pair; with the jacks | 100; 72 dB | | 75; 52 dB |
 | a link's loss at 0 dB set, 43 pairs of ports | 10.9 to 11.8 | 12.9 to 15.3 | 17.6 to 21.3 dB |
 | a link is good to a setting of (under 1 dB of error by leaks), worst pair: B5-B4, at 3 GHz B8-B3 | 33 dB | 23 dB | 13 dB |
 | the same between two neighbouring ports, with the jacks (upper bound of the leak), B5-B4; the best of them | 29; 38 dB | 21; 27 dB | 6; 11 dB |
+| the same between two ports two apart, with the jacks, B5-B3; the best of them | 40; 51 dB | 30; 39 dB | 20; 23 dB |
 | the same, a middling pair | 70 dB | 52 dB | 39 dB |
 
 The figures are of the second level (item 18). **With the jacks:** what goes from a jack to the one beside it is added to the chain's own leak, amplitude to
-amplitude, as if both were always in phase. That is the most it can be; the truth for a pair lies between the two rows.
+amplitude, as if both were always in phase, for jacks side by side and two apart. That is the most it can be; the truth for a pair lies between the two rows.
 
 - Return loss of a route, worst from 0.3 to 6 GHz: 11.1 to 12.9 dB at the board's jack, 9.9 to 13.1 dB at the instrument's, at 1 to 2 GHz for all but five routes, which have it
   at 5 to 6 GHz. That is the switches: without any copper it is 11.5 to 14.6 dB (first level).
 - Group delay 0.71 to 1.15 ns by route; within a route it moves by 80 ps at most from 0.3 to 6 GHz.
 - The worst pairs: I2-B6 with I4-B4 47.9 dB, then 50.6 dB; one of 336 is under the wanted 60 dB at 1 GHz (59.7), none under 45 dB at 6 GHz. **With the jacks' own coupling as
-  its upper bound** three are under 60 dB at 1 GHz (58.7, 59.7, 59.8) and none under 45 dB at 6 GHz, the worst 45.5 (I2-B8 with I3-B3): the wanted figure is met with
-  nothing to spare. The middle pair falls from 75 to 52 dB at 6 GHz, because half of all pairs have two jacks side by side.
-- Of the links B8-B3 is as bad as B5-B4 at 3 GHz. **Between two neighbouring ports at 6 GHz a link is good to 6 to 11 dB, not 13:** `docs/COMMANDS.md` said 8 dB for the
-  worst pair and now says 5 for neighbours.
+  its upper bound** three are under 60 dB at 1 GHz (58.7, 59.0, 59.8) and none under 45 dB at 6 GHz, the worst 45.0 (I1-B8 with I2-B6), then 45.5: the wanted figure is
+  met with nothing at all to spare. The middle pair falls from 75 to 52 dB at 6 GHz, because most pairs have two jacks side by side or two apart.
+- Of the links B8-B3 is as bad as B5-B4 at 3 GHz. **Between two neighbouring ports at 6 GHz a link is good to 6 to 11 dB, not 13,** between ports two apart to 20 to 23 dB:
+  `docs/COMMANDS.md` said 8 dB for the worst pair and now says 5 for neighbours.
 - **What limits the board, in this order:** the five switches in a route (with the lines' loss 5.9 to 9.2 dB of the 6.2 to 9.9 at 6 GHz); then reflections of the copper, 0.3 dB on average and 0.7 at most;
   then the leak between lines side by side, which sets the worst pairs. No copper is left that is worth a change.
 
@@ -208,7 +214,8 @@ the data sheet's tables. Estimates: 1.3 + 0.5 f / 6 GHz dB for each attenuator. 
 
 ## Not solved
 
-The triggers' jacks; two jacks further apart than 14 mm, and any pair but I1 with I2 and B3 with B4; the ground cavity of the whole board (only the pieces inside the windows); T1's
+The triggers' jacks; two jacks three or more apart; any pairs but I1 with I2 and I3 and B3 with B4 and B5 (the others are taken to be like them); the AUX and
+expansion jacks beside each other and beside I1 and I4; the ground cavity of the whole board (only the pieces inside the windows); T1's
 and T4's own surroundings (in the queue on 2026-12-24: `left.py` says what is left); 19 vias that stand alone; the source's line after X3; the switches with measured
 S-parameters: pSemi has a file for the PE42482 behind its terms, which only Jason can accept.
 

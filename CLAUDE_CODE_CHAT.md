@@ -766,3 +766,20 @@ the error queue before it sends; a driver in another repository goes stale with 
 
 The big-plans session was told what changed under its layer (two messages). Nothing pushed. The order stays on hold: `T1M1` and `T4M4` are not through,
 JLCPCB has not answered about the jacks, and the leak between jacks is Jason's to weigh.
+
+## Continued, on Prompt 22: jacks two apart 2026-12-24 13:11 - 14:17 Claude Fable 5.2
+
+The advice written an hour before ("an analyzer's two ports go on I1 and I3 or on I2 and I4") rested on a guess that jacks 28 mm apart leak less. Solved,
+because `bell`'s load had fallen to 11: `sim/field/two_jacks.py` now takes a pair with a jack between them, which is drawn too, with two ports of its own.
+
+- I1 into I3, I2 between: -81, -72, -55 dB out of its coax at 1, 3, 6 GHz: 8 to 12 dB less than side by side.
+- B3 into B5, B4 between: -86, -74, -67 dB: 12 to 18 dB less. Below 5 GHz these are at the solve's floor.
+- `chain.py` takes both into its bound. With all of it at its most, the worst pair of routes at 6 GHz stands at **45.0 dB, the wanted figure exactly**
+  (I1-B8 with I2-B6; it was 47.9 without the jacks), at 1 GHz 58.7 dB as before. A link between ports two apart is good to a setting of 20 to 23 dB at 6 GHz.
+- Corrected on the way: the what-if fence of vias changes the coupling by 0.3 dB in the mean; single frequencies differ by up to 2.6 dB between the two
+  solves, which is their own error (the first write-up said "under 1.5 dB").
+- Written into `sim/field/NOTES.md` (item 17, the table of the whole matrix), `docs/COMMANDS.md`, `README.md`, `PLAN.md`, `docs/REV_A_RISK.md`,
+  `bringup/jacks.json`'s note, the driver's notes (uncommitted there) and `HANDOFF.md`.
+- Checked: `firmware/build.py --test` 366 of 366 (the command reference is one of its tests), `build.py --only checks` and `jacks`.
+
+Still running: `T1M1` and `T4M4`. The order stays on hold.

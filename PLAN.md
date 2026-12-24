@@ -170,7 +170,7 @@ The standards that the instrument sees on the extras switch check the analyzer a
 |---|---|---|
 | Loss of a route, typical switches | 4 dB at 1 GHz, 8 dB at 6 GHz | 3.7 to 5.7 dB at 1 GHz, 4.9 to 7.4 at 3 GHz, 6.3 to 9.7 at 6 GHz |
 | The longest route with the data sheet's largest losses | | 7.0, 11.2 and 15.0 dB at 1, 3 and 6 GHz: 95 of 100 random draws of the switches' phases lose less. Not a bound |
-| Isolation between routes that are on together | 60 dB at 1 GHz, 45 dB at 6 GHz | 59 dB at 1 GHz for the worst of 336 pairs (the only one under 60), 88 for the middle one; 46 dB at 6 GHz for the worst, 60 for the middle one. **With what goes through the air from a jack to the one beside it** ([`sim/field/NOTES.md`](sim/field/NOTES.md), item 17), at the most: 58.7 dB at 1 GHz (three pairs under 60) and 45.5 dB at 6 GHz for the worst pair, 72 and 52 dB for the middle one |
+| Isolation between routes that are on together | 60 dB at 1 GHz, 45 dB at 6 GHz | 59 dB at 1 GHz for the worst of 336 pairs (the only one under 60), 88 for the middle one; 46 dB at 6 GHz for the worst, 60 for the middle one. **With what goes through the air from a jack to the one beside it** ([`sim/field/NOTES.md`](sim/field/NOTES.md), item 17), at the most: 58.7 dB at 1 GHz (three pairs under 60) and 45.0 dB at 6 GHz for the worst pair, 72 and 52 dB for the middle one |
 | Return loss at a board jack | 12 dB to 6 GHz | 21, 14 and 15 dB at 1, 3 and 6 GHz in the middle case; 15, 9 and 9 or better in 95 of 100 random draws |
 | Loss on a chained board | add about 3 dB at 6 GHz | add about 3 to 4 dB (*est.*) |
 | Repeatability of a route | 0.05 dB and 0.5 degree at 6 GHz | a guess until measured |
@@ -179,8 +179,8 @@ The standards that the instrument sees on the extras switch check the analyzer a
 - **The line:** 0.32 mm with 0.25 mm gaps over 0.21 mm of 7628 (JLC06161H-7628): 50.6 ohm, 0.0055, 0.0143 and 0.0266 dB/mm at 1, 3 and
   6 GHz (*solved*). Lines run up and down on the top and across on the bottom, each with its own ground plane.
 - **The switches set the match and most of the loss,** the coupling of neighbouring lines and vias the isolation of the worst pairs, and their open throws that of the middling ones.
-  Above about 3 GHz the jacks set it for every pair that has two of them side by side: -47 dB at 6 GHz from one instrument's jack into the next, through the air
-  (*solved*; a fence of vias between them changes nothing).
+  Above about 3 GHz the jacks set it for every pair that has two of them side by side: -47 dB at 6 GHz from one instrument's jack into the next, through the air,
+  and -55 dB into the next but one (*solved*; a fence of vias between them changes nothing).
 - **The end-launch jack:** 28 dB return loss or better to 6 GHz (*solved* on two meshes, `sim/field/NOTES.md`), with a strip of In1's ground 0.25 mm wide under the pad at the
   board's edge; 17 dB without it.
 

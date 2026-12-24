@@ -135,10 +135,11 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   - **The 61 windows solved in place of mirror images and likenesses changed no figure by more than the solver's own error, and none asks for copper.**
   - **Two jacks side by side leak into each other through the air: -47 dB at 6 GHz** (-60 at 3 GHz, -70 at 1 GHz) between two instruments' jacks, -49 dB
     between two board ports, whatever is routed. No window had two jacks in it before. A what-if with twelve ground vias between I1 and I2 changed it
-    by 0.3 dB in the mean (the figures are good to about 2 dB), so **no copper cures it and none is proposed.** With it, at its most, the worst pair of routes is at 45.5 dB at 6 GHz against the
-    wanted 45 (nothing to spare) and 58.7 dB at 1 GHz against 60; a link between two neighbouring ports is good to a setting of 5 dB at 6 GHz.
-    `docs/COMMANDS.md` ("What leaks"), `README.md`, `PLAN.md` and `docs/REV_A_RISK.md` say so, and that an analyzer's two ports go on I1 and I3 or
-    on I2 and I4. **This is Jason's to weigh before the order:** it is a property of 22 jacks at 14 mm, which he chose, and a wall between jacks
+    by 0.3 dB in the mean (the figures are good to about 2 dB), so **no copper cures it and none is proposed.** **Two apart (28 mm, solved with the jack between them) it is 8 to 12 dB less between instruments, 12 to 18 dB less between
+    board ports.** With both, at their most, the worst pair of routes is at 45.0 dB at 6 GHz against the wanted 45 (nothing at all to spare) and 58.7 dB at
+    1 GHz against 60; a link between two neighbouring ports is good to a setting of 5 dB at 6 GHz, between ports two apart to 20 dB.
+    `docs/COMMANDS.md` ("What leaks"), `README.md`, `PLAN.md` and `docs/REV_A_RISK.md` say so, and that an analyzer's two ports go on I1 and I3, on
+    I2 and I4 or on I1 and I4. **This is Jason's to weigh before the order:** it is a property of 22 jacks at 14 mm, which he chose, and a wall between jacks
     belongs to the case.
 - **Where:** results in `build/field/` (git ignores it; they are not lost by a new session, only by deleting the folder). The log is `build/field/rest.log`, the
   pairs' `build/field/two_jacks.log`. With `PY=~/.local/micromamba/envs/em/bin/python`:
@@ -150,7 +151,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
       setsid nohup $PY sim/field/run.py T1M1 T4M4 >> build/field/rest.log 2>&1 &
 
-  The pairs of jacks are in `build/field/two_jacks.log` and `two_jacks_vias.log` (the what-if); `$PY sim/field/two_jacks.py I1 I2` prints the table again
+  The pairs of jacks are in `build/field/two_jacks.log`, `two_jacks_vias.log` (the what-if) and `two_jacks_28mm.log`, `two_jacks_28mm_B.log` (two apart); `$PY sim/field/two_jacks.py I1 I2` prints the table again
   from the kept result, and with `--vias x,y x,y ...` solves it with ground vias added.
 
 - **When `build/field/rest.log` ends with "the queue is through":** `left.py` must print nothing; `$PY sim/field/chain.py` (a quarter of an hour) writes

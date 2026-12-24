@@ -2,7 +2,7 @@
  "format": "bench-jacks 1",
  "board": "BenchRF",
  "made_from": "gen/jacks.py of github.com/gallicchio/BenchRF, revision A of 2026-12-23: from gen/circuit.py, gen/board_info.py, gen/firmware_tables.py, sim/aslaid/routes.json and the documents each source names. Design figures, computed or from data sheets: no board exists yet",
- "note": "Two jacks side by side, 14 mm apart, leak into each other through the air, whatever is routed (computed: sim/field/NOTES.md, item 17; docs/COMMANDS.md, \"What leaks\"): between two instruments' jacks -70 dB at 1 GHz, -60 dB at 3 GHz and -47 dB at 6 GHz; between two board ports -71, -62 and -49 dB. Along one edge the jacks stand in this order: E1B, E1A, E2B, E2A, AUX1, I1, I2, I3, I4, AUX2, E3A, E3B, E4A, E4B. Along the other: B1, B2, B3, B4, B5, B6, B7, B8. An analyzer's two ports, and an output and a sensitive input of a board under test, go on jacks that are not side by side.",
+ "note": "Two jacks side by side, 14 mm apart, leak into each other through the air, whatever is routed (computed: sim/field/NOTES.md, item 17; docs/COMMANDS.md, \"What leaks\"): between two instruments' jacks -70 dB at 1 GHz, -60 dB at 3 GHz and -47 dB at 6 GHz; between two board ports -71, -62 and -49 dB. With one jack between them, 28 mm, it is 8 to 12 dB less between two instruments' jacks (-81, -72 and -55 dB) and 12 to 18 dB less between two board ports (-86, -74 and -67 dB). Along one edge the jacks stand in this order: E1B, E1A, E2B, E2A, AUX1, I1, I2, I3, I4, AUX2, E3A, E3B, E4A, E4B. Along the other: B1, B2, B3, B4, B5, B6, B7, B8. An analyzer's two ports, and an output and a sensitive input of a board under test, go on jacks that are not side by side.",
  "jacks": {
   "B1": {
    "direction": "both",

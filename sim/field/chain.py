@@ -486,14 +486,16 @@ def isolation(N):
     "with_jacks": the same with what goes from a jack to the one beside it, which no window here has (each holds one jack). From
     two_jacks.py, to first order and in the worst phase: where the two instruments' jacks are neighbours, what the first puts into the
     second's line goes on along the second route; where the two ports' jacks are, what comes along the first route goes out of the second
-    jack. The amplitudes are added to the chain's, so it is an upper bound."""
+    jack. The same for jacks two apart (28 mm), where that is solved; three apart is taken for nothing. The amplitudes are added to the
+    chain's, so it is an upper bound."""
     import two_jacks as TJ
     R = [(i, j) for i in range(1, 5) for j in range(1, 9)]
     at = {g: [int(np.argmin(abs(F - (g + d) * 1e9))) for d in (-0.2, 0, 0.2)] for g in WANT}
     out = {g: [] for g in WANT}
     both = {g: [] for g in WANT}
-    jack = {kind: TJ.leak(kind, F) for kind in "IB"}
-    solved = all(v is not None for v in jack.values())
+    jack = {(kind, d): TJ.leak(kind, F, apart=d) for kind in "IB" for d in (1, 2)}
+    solved = all(jack[kind, 1] is not None for kind in "IB")
+    near = lambda kind, d, ks: jack[kind, d][ks] if (kind, d) in jack and jack[kind, d] is not None else 0.0   # noqa: E731
     for q, (i, j) in enumerate(R):
         for k, l in R[q + 1:]:
             if i == k or j == l:
@@ -507,8 +509,7 @@ def isolation(N):
                 v = max(abs(S[:, 3, 0]).max(), abs(S[:, 1, 2]).max())
                 out[g].append((round(-float(db(v)), 1), "I%d-B%d" % (i, j), "I%d-B%d" % (k, l)))
                 if solved:
-                    ci = jack["I"][ks] if abs(i - k) == 1 else 0.0
-                    cb = jack["B"][ks] if abs(j - l) == 1 else 0.0
+                    ci, cb = near("I", abs(i - k), ks), near("B", abs(j - l), ks)
                     v = max((abs(S[:, 3, 0]) + ci * abs(S[:, 3, 2]) + cb * abs(S[:, 1, 0])).max(),
                             (abs(S[:, 1, 2]) + ci * abs(S[:, 1, 0]) + cb * abs(S[:, 3, 2])).max())
                     both[g].append((round(-float(db(v)), 1), "I%d-B%d" % (i, j), "I%d-B%d" % (k, l)))
@@ -523,7 +524,7 @@ def isolation(N):
             moved = sorted((a[0] - b[0], b[1], b[2]) for a, b in zip(sorted(out[g], key=lambda x: x[1:]), sorted(both[g], key=lambda x: x[1:])))
             res["%d" % g]["with_jacks"] = dict(worst=J[:8], middle=J[len(J) // 2][0], under=sum(x[0] < WANT[g] for x in J),
                                                most_moved=[[round(m[0], 1), m[1], m[2]] for m in moved[-3:]],
-                                               jack_db=dict(I=round(-float(db(jack["I"][at[g][1]])), 1), B=round(-float(db(jack["B"][at[g][1]])), 1)))
+                                               jack_db={"%s%d" % k: round(-float(db(v[at[g][1]])), 1) for k, v in jack.items() if v is not None})
             print("    with the jacks' own coupling, an upper bound: worst %.1f dB (%s with %s), middle %.1f; %d under the wanted %.0f dB; "
                   "a pair loses at most %.1f dB (%s with %s)" % (*J[0], J[len(J) // 2][0], res["%d" % g]["with_jacks"]["under"], WANT[g], *moved[-1]), flush=True)
             print("   ", "  ".join("%.1f %s/%s" % x for x in J[:8]))
@@ -547,11 +548,11 @@ def link(N, j=3, k=6):
 def links(N, only=None):
     """Every link the switches allow, port j on trunk 1 and port k on trunk 4: the loss with 0 dB set, what still comes with the attenuators taken out
     (the largest within 0.2 GHz), and the setting up to which that leak makes less than 1 dB of error (it is 19.3 dB under the signal there).
-    "good_to_with_jacks", for two ports whose jacks are neighbours: the same with what goes from one jack's coax straight out of the next
-    one's (two_jacks.py, B3 with B4), added in the worst phase: an upper bound of the leak."""
+    "good_to_with_jacks", for two ports whose jacks are neighbours or two apart: the same with what goes from one jack's coax straight out
+    of the other's (two_jacks.py, B3 with B4 and with B5), added in the worst phase: an upper bound of the leak."""
     import two_jacks as TJ
     at = [int(np.argmin(abs(F - (g + d) * 1e9))) for g in (1, 3, 6) for d in (-0.2, 0, 0.2)]
-    cc = TJ.leak("B", F[at], to="coax")
+    cc = {d: TJ.leak("B", F[at], to="coax", apart=d) for d in (1, 2)}
     out = {}
     for j, k in only or [(j, k) for j in range(1, 9) for k in range(1, 9) if j != k]:
         try:
@@ -563,17 +564,18 @@ def links(N, only=None):
         a, b = (-db(N.solve(st, att=q, jacks=["B%d" % j, "B%d" % k], at=at)[0][:, 1, 0]) for q in (0, 200))
         t, l = [float(a[q]) for q in (1, 4, 7)], [float(b[q:q + 3].min()) for q in (0, 3, 6)]
         out["B%d-B%d" % (j, k)] = dict(through=[round(v, 1) for v in t], leak=[round(v, 1) for v in l], good_to=[round(y - x - 19.3, 1) for x, y in zip(t, l)])
-        if cc is not None and abs(j - k) == 1:
-            lj = [float((-db(10 ** (-b[q:q + 3] / 20) + cc[q:q + 3])).min()) for q in (0, 3, 6)]
-            out["B%d-B%d" % (j, k)]["good_to_with_jacks"] = [round(y - x - 19.3, 1) for x, y in zip(t, lj)]
+        if cc.get(abs(j - k)) is not None:
+            lj = [float((-db(10 ** (-b[q:q + 3] / 20) + cc[abs(j - k)][q:q + 3])).min()) for q in (0, 3, 6)]
+            out["B%d-B%d" % (j, k)].update(good_to_with_jacks=[round(y - x - 19.3, 1) for x, y in zip(t, lj)], jacks_apart=abs(j - k))
     for q, g in enumerate((1, 3, 6)):
         v = sorted((o["good_to"][q], n) for n, o in out.items())
         print("links at %d GHz: loss %.1f to %.1f dB; under 1 dB of error to a setting of %.1f dB (%s), middle %.1f" % (
             g, min(o["through"][q] for o in out.values()), max(o["through"][q] for o in out.values()), *v[0], v[len(v) // 2][0]), flush=True)
-        v = sorted((o["good_to_with_jacks"][q], n) for n, o in out.items() if "good_to_with_jacks" in o)
-        if v:
-            print("    two ports whose jacks are neighbours, with the jacks' own coupling (an upper bound of the leak): to a setting of %.1f dB (%s) at the "
-                  "least, %.1f at the most (%s)" % (*v[0], *v[-1]), flush=True)
+        for d, words in ((1, "neighbours"), (2, "two apart")):
+            v = sorted((o["good_to_with_jacks"][q], n) for n, o in out.items() if o.get("jacks_apart") == d)
+            if v:
+                print("    two ports whose jacks are %s, with the jacks' own coupling (an upper bound of the leak): to a setting of %.1f dB (%s) at the "
+                      "least, %.1f at the most (%s)" % (words, *v[0], *v[-1]), flush=True)
     return out
 
 
@@ -602,10 +604,11 @@ def main():
     out["link"], out["links"], out["isolation"] = link(N), links(N), isolation(N)
     import two_jacks as TJ                                              # what no window here has: a jack and the one beside it, 14 mm away
     hz = [g * 1e9 for g in G]
-    if all(TJ.leak(kind, hz) is not None for kind in "IB"):
-        out["jacks"] = {kind: {to: [round(-float(db(v)), 1) for v in TJ.leak(kind, hz, to)] for to in ("coax", "line")} for kind in "IB"}
-        print("from a jack's coax, dB at 1, 3, 6 GHz: out of the next instrument jack's coax %s, into its line %s; board ports %s, %s" % (
-            out["jacks"]["I"]["coax"], out["jacks"]["I"]["line"], out["jacks"]["B"]["coax"], out["jacks"]["B"]["line"]), flush=True)
+    for d, key, words in ((1, "jacks", "next"), (2, "jacks_two_apart", "next but one")):
+        if all(TJ.leak(kind, hz, apart=d) is not None for kind in "IB"):
+            out[key] = {kind: {to: [round(-float(db(v)), 1) for v in TJ.leak(kind, hz, to, apart=d)] for to in ("coax", "line")} for kind in "IB"}
+            print("from a jack's coax, dB at 1, 3, 6 GHz: out of the %s instrument jack's coax %s, into its line %s; board ports %s, %s" % (
+                words, out[key]["I"]["coax"], out[key]["I"]["line"], out[key]["B"]["coax"], out[key]["B"]["line"]), flush=True)
     json.dump(out, open(os.path.join(HERE, "routes_switches_only.json" if alone else "routes.json"), "w"), indent=1)
 
 

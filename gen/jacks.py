@@ -244,14 +244,21 @@ def beside():
     south = sorted(RP.SOUTH_X, key=RP.SOUTH_X.get)
     for row, at in ((north, lambda n: RP.PORT_X[int(n[1:])]), (south, RP.SOUTH_X.get)):
         assert all(abs(at(q) - at(p) - 14.0) < 1e-6 for p, q in zip(row, row[1:])), row     # the two solved pairs stand 14 mm apart: so do all others
-    leak = json.load(open(os.path.join(BI.ROOT, "sim", "field", "routes.json")))["jacks"]   # dB down at 1, 3 and 6 GHz, out of the next jack's coax
+    solved = json.load(open(os.path.join(BI.ROOT, "sim", "field", "routes.json")))
+    leak, far = ({k: solved[key][k]["coax"] for k in "IB"} for key in ("jacks", "jacks_two_apart"))   # dB down at 1, 3 and 6 GHz, out of the other jack's coax
+    less = {k: [f - n for f, n in zip(far[k], leak[k])] for k in "IB"}
     words = ("between two instruments' jacks -%.0f dB at 1 GHz, -%.0f dB at 3 GHz and -%.0f dB at 6 GHz; between two board ports -%.0f, -%.0f and -%.0f dB"
-             % (*leak["I"]["coax"], *leak["B"]["coax"]))
-    if words not in " ".join(open(os.path.join(BI.ROOT, "docs", "COMMANDS.md"), encoding="utf-8").read().split()):
-        sys.exit("docs/COMMANDS.md, \"What leaks\", no longer says what sim/field/routes.json has: %s" % words)
+             % (*leak["I"], *leak["B"]))
+    more = ("With one jack between them, 28 mm, it is %.0f to %.0f dB less between two instruments' jacks (-%.0f, -%.0f and -%.0f dB) and %.0f to %.0f dB less "
+            "between two board ports (-%.0f, -%.0f and -%.0f dB)" % (min(less["I"]), max(less["I"]), *far["I"], min(less["B"]), max(less["B"]), *far["B"]))
+    said = " ".join(open(os.path.join(BI.ROOT, "docs", "COMMANDS.md"), encoding="utf-8").read().split())
+    for w in (words, more):
+        if w not in said:
+            sys.exit("docs/COMMANDS.md, \"What leaks\", no longer says what sim/field/routes.json has: %s" % w)
     return ("Two jacks side by side, 14 mm apart, leak into each other through the air, whatever is routed (computed: sim/field/NOTES.md, item 17; "
-            "docs/COMMANDS.md, \"What leaks\"): %s. Along one edge the jacks stand in this order: %s. Along the other: %s. An analyzer's two ports, "
-            "and an output and a sensitive input of a board under test, go on jacks that are not side by side." % (words, ", ".join(south), ", ".join(north)))
+            "docs/COMMANDS.md, \"What leaks\"): %s. %s. Along one edge the jacks stand in this order: %s. Along the other: %s. An analyzer's two "
+            "ports, and an output and a sensitive input of a board under test, go on jacks that are not side by side."
+            % (words, more, ", ".join(south), ", ".join(north)))
 
 
 def problems(table):
