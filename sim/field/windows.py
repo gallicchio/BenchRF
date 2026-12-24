@@ -17,7 +17,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 
 ROOT = FM.ROOT
 LG_STRIP = 0.55
-PCB = os.environ.get("EM_BOARD") or os.path.join(ROOT, "build", "field", "board", "BenchRF_1362a99.kicad_pcb")
+PCB = os.environ.get("EM_BOARD") or os.path.join(ROOT, "build", "field", "board", "BenchRF_abfc10d.kicad_pcb")
 CHIPS = ["U1%d" % k for k in range(1, 5)] + ["U2%d" % k for k in range(1, 5)] + ["U31", "U34"] + ["U4%d" % k for k in range(1, 9)] + [
     "U5%d" % k for k in range(1, 9)] + ["U61", "U62"]
 SHORTS_OPENS = ["U2%d" % k for k in range(1, 5)] + ["U4%d" % k for k in range(1, 9)] + ["U5%d" % k for k in range(1, 9)]
@@ -188,6 +188,8 @@ def rects():
     out["boardB3"], out["boardB4"] = (r[3], dict(coax="J3", whole=True)), (r[4], dict(coax="J4", whole=True))
     out["boardB3+bridge"] = (r[3], dict(coax="J3", whole=True, bridge="J3"))
     out["boardI2"] = ((-7 - 5.2, 52.2, -7 + 4.4, RP.H), dict(coax="J12", whole=True))
+    # one line from switch to switch in a single piece, to prove that windows joined by plain line come to the same
+    out["wholeT2_P4"] = ((-13.4, 22.2, -7.6, 51.2), dict(own="T2_P4", floor=None))
     if "0f6db4b" in PCB:                                                # what if, on the board before the 10 k and the strip
         k = out["boardB3"][1]
         out["boardB3+0402"], out["boardB3+0201"] = (r[3], dict(k, add=("J3", "0402"))), (r[3], dict(k, add=("J3", "0201")))

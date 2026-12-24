@@ -1,7 +1,7 @@
 # What the field solves found
 
-All computed (openEMS, PEC copper, dielectrics without loss; loss from the 2D solution). Nothing is measured. Items 1 to 3 are of commit 0f6db4b; the
-board of commit 1362a99 has their cures in it, and all that follows is of that one. |S11| is seen from the jack.
+All computed (openEMS, PEC copper, dielectrics without loss; loss from the 2D solution). Nothing is measured. Items 1 to 3 are of commit 0f6db4b, items 4
+and 5 of 1362a99; the board of commit abfc10d has all their cures in it, and what follows them is of that one. |S11| is seen from the jack.
 
 ## Faults and costs, largest first
 
@@ -61,7 +61,7 @@ board of commit 1362a99 has their cures in it, and all that follows is of that o
    | as laid on 1362a99 | 0.058 | 0.103 | 0.138 | 0.164 | 0.255 | 0.790 | 11.9 dB | 0.39 dB |
    | straight bridge | 0.033 | 0.061 | 0.075 | 0.068 | 0.056 | 0.442 | 22.5 dB | 0.16 dB |
 
-   Solved at B3 only. The cure is fixed copper in the board after 1362a99.
+   Solved at B3 only. The cure is fixed copper in the board of abfc10d.
 
 5. **What is left at a board jack is not worth copper.** A circuit fitted to B3 with the bridge (rms 0.017, so a rough split): the capacitor's and the tap's pads are about
    0.13 pF too much, the line past the diode, over In1's opening, about 0.10 pF too little; they undo each other for the most part, and to trim one alone would make it worse. The
@@ -72,4 +72,7 @@ board of commit 1362a99 has their cures in it, and all that follows is of that o
 - A plain line of the board (0.32 mm, gap 0.25 mm): 49.8 ohm against 50.6 of the 2D solution, whatever the step, once copper edges stand a sixth of a step outside a
   mesh line. On a mesh line it was 47.1 (0.09 mm step) and 48.4 (0.045 mm).
 - Relative permittivity of that line: 3.12 at 0.09 mm, 3.18 at 0.045 mm, 3.23 extrapolated; the 2D solution has 3.24 at 3 GHz. chain.py puts the difference back.
+- The launch, |S11| at 6 GHz: 0.147 with the usual step (0.09 and 0.15 mm), 0.141 with 0.07 and 0.10; with the strip 0.022 and 0.034. So a jack's |S11| is good to about
+  0.01. Side walls 8 mm out in place of 5 change nothing in the third decimal, to 8 GHz (two runs: v / i at the jack differs by 0.02 %).
+- The coax comes out at 48.3 ohm on this mesh. S11 "at the edge" is stepped back along that coax to the board's edge and then put against 50 ohm.
 - Power that leaves a window by its ports: 0.998 to 1.002 of what goes in on a line, 0.97 to 1.00 at a jack (the rest is radiated).
