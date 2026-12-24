@@ -10,7 +10,7 @@ Four instruments to eight board ports, 10 MHz to 6 GHz, with calibration standar
 | <a href="docs/images/board_top.png"><img src="docs/images/board_top.png" alt="Render of the top"></a> | <a href="docs/images/board_bottom.png"><img src="docs/images/board_bottom.png" alt="Render of the bottom"></a> |
 
 **Rev A is designed and checked, and has not been ordered (2026-12-23).** The pictures are KiCad's; no board exists. Every figure
-below is computed or from a data sheet, and the firmware has run on a simulated board only. Click a picture for its full size.
+below is computed or from a data sheet, and the firmware has run on a simulated board and on an emulated chip only. Click a picture for its full size.
 
 ## What it does
 

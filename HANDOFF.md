@@ -140,6 +140,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **Circuit, from the reviews and from SPICE:** every DC tap is buffered (U96 to U98), the USB inlet has a diode and a resistor against ringing and back-current, 330 ohm in
   the slow lines to the attenuators and switches, 22 pF at the trigger input, and 10 k to ground on the switches' side of each board jack's capacitor, so that no route floats between two capacitors.
 - **The launch:** a strip of In1's ground under each jack's pad, at the board's edge (`STRIP_TO` in `gen/launch_geom.py`). The launch was 17 dB at 6 GHz without it, not the 22.5 this repository had said.
+- **The DC taps' joints to their lines are fixed copper** (`tap_copper` in `gen/copper.py`): the router had gone 1.5 mm round and cost 10 dB of match at 6 GHz. `sim/aslaid/cascade.py` fails on
+  thin track on an RF net.
 - **Ground beside every RF line:** `tools/ground_check.py` wants the top pour whole on both sides; the router pays five times for a step next to a line.
 - **The firmware runs on an emulated RP2354A wired from the board's netlist** (`firmware/emu/`): the real `benchrf.elf`, not a build for the PC. It found faults that the simulated board could not.
 - **SPICE of every circuit** is in `sim/spice/`, **3D field solves of the board's own windows** in `sim/field/`; each has a `NOTES.md` with what it found and what it leaves out.

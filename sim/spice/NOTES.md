@@ -158,7 +158,7 @@ Limits of the PE42482 (figure 2 at 10 MHz, as peak volts in 50 ohm): 12.6 V abso
 
 - USB D+/D-: 15 mm are 0.1 ns beside edges of 4 ns; the 27 ohm are the maker's. The MAX2871's outputs, the attenuators' and the meter's path. The controller's core supply (its inductor).
 - What the switches do above their ratings, and their DC leakage. ESD strikes. Heat. The op amp and regulator are models of their data sheets, not the makers'.
-- **The final board's copper (1362a99, 2026-12-23) was run:** `chain.py edges` and `i2c.py`, with the 330 ohm and 2k2 that are fitted.
+- **The final board's copper (1362a99, 2026-12-23) was run,** and the clock, the latch and the I2C bus again on abfc10d, the same to the last digit: `chain.py edges` and `i2c.py`, with the 330 ohm and 2k2 that are fitted.
   - SR_CLK steps back 0.05 V near the usual threshold with the fast driver (0.1 is the mark), 0.00 with the usual one; SR_LATCH 0.00. Both pass the undefined band in 33 ns at most, 139 ns a volt allowed.
   - SR_OE_N steps back 0.10 V for 1.6 ns on one of 26 edges with the fast driver. It is a level and no clock: nothing is clocked by it.
   - RF_CLK, RF_DAT and the two LE lines: nothing beyond the rail (1.1 V before the 330 ohm).
