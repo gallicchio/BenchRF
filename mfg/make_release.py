@@ -479,6 +479,9 @@ def notes(smt, by, fits, unchecked, moved, boards, assembled, refresh, drc, nf, 
     holes = drilled(os.path.join(OUT, "gerbers"))
     vias = sum(holes.values())
     per_m2 = vias / (RP.W * RP.H * 1e-6)
+    fill = sum(n for (kind, d), n in holes.items() if kind == "PTH" and d <= 0.3)       # vias, and the holes in the QFN-24s' centre pads
+    stay = sum(n for (kind, d), n in holes.items() if kind == "PTH" and d > 0.3)
+    paddle = 9 * sum(1 for r in smt if "QFN-24" in r["fp"])
     N = ["%s rev %s: FABRICATION NOTES (written %s; design date %s)" % (NAME, BI.REV, datetime.date.today().isoformat(), BI.DATE), "",
          "BOARD: upload %s_gerbers.zip" % NAME,
          "  Layers 6. %g x %g mm. Quantity %d. Thickness 1.6 mm: the edge jacks' slot is 1.73 mm, so no thicker." % (RP.W, RP.H, boards),
@@ -489,21 +492,27 @@ def notes(smt, by, fits, unchecked, moved, boards, assembled, refresh, drc, nf, 
          "  %d drilled holes, %.0f thousand a square metre: over 150 thousand JLCPCB adds a charge, whose size its page shows only as a" % (vias, per_m2 / 1000),
          "  picture. Read it off the cart. Confirm production file: yes.",
          "  By tool, mm: " + ", ".join("%s %g x %d" % (k[0], k[1], n) for k, n in sorted(holes.items())) + ".",
-         "  Pads that meet the board's edge are meant to: the 24 end-launch jacks'.",
-         "  Remark to paste: 'Finished thickness at the edge, copper, mask and finish included, 1.45 to 1.70 mm: end-launch jacks with a",
-         "  1.73 mm slot clamp it.' JLCPCB's own tolerance on 1.6 mm is 10 %, so 1.76 mm would be within it and not go in.", "",
+         "  Remark to paste: '1. Every plated hole of 0.20 and 0.25 mm is a via, the nine in the centre pad of each QFN-24 included:",
+         "  please fill with epoxy and cap all %d of them. Only the %d plated slots of 0.6 mm at J51 stay open. 2. The centre lands of the" % (fill, stay),
+         "  24 end-launch SMA jacks reach the board's edge on purpose; if your rule asks for it, cut them back by 0.2 mm. 3. Finished",
+         "  thickness at the edge, copper, mask and finish included, 1.45 to 1.70 mm: end-launch jacks with a 1.73 mm slot clamp it.'",
+         "  Why 1: the drill file calls the switches' centre-pad holes component holes, and their solder paste is printed onto them. Why 3:",
+         "  JLCPCB's own tolerance on 1.6 mm is 10 %, so 1.76 mm would be within it and not go in.",
+         "  In the production file, look that the %d centre-pad holes of the QFN-24s are among the filled ones." % paddle, "",
          "BEFORE ORDERING, in writing from JLCPCB: that they fit C42394535 to the board's edge and solder it on both sides under",
          "  Standard PCBA, top side, and what that costs. The estimate below counts it as hand joints; nobody has confirmed it.", "",
          "ASSEMBLY: Standard PCBA, top side, %d of the %d boards" % (assembled, boards),
          "  Upload %s_bom.csv and %s_cpl_jlcpcb_upload.csv: %d placements, %d codes, %d of them Extended." % (NAME, NAME, len(smt), len(by), ext),
          "  Remark to paste: 'J1-J8, J11-J14, J21-J28, J31, J32, J41, J42 are end-launch SMA jacks that clamp the board's edge and",
          "  stand 9.5 mm out from both long edges and from the short edge with the USB socket J51. Please solder the centre pin and",
-         "  both ground legs on the top and both legs on the bottom. The board has no fiducials of its own: please put them on the",
+         "  both ground legs on the top and both legs on the bottom; their lands carry no paste. Beside one leg of each jack on the long",
+         "  edges stands an LED, 0.4 mm from the leg's land: please keep solder off it. The board has no fiducials of its own: please put them on the",
          "  rails. Rails on the two short edges only, with a routed gap of 10.5 mm along the edge with J41, J42 and J51 and of 2 mm",
          "  along the other. No tab within 1 mm of J41, J42 or J51, and no rail or tab on the long edges.'",
          "  Tick: Edge Rails/Fiducials 'Added by JLCPCB'; 'Depanel boards & edge rail before delivery'. Before confirming the production",
          "  file, look that the rails and tabs in it stand clear of the jacks.",
-         "  Look at every part in PLACEMENT_CHECKS.txt in the placement preview before paying.", ""]
+         "  Look at every part in PLACEMENT_CHECKS.txt in the placement preview before paying. L1 is placed by its dot, not by its pad",
+         "  numbers: the dot belongs at its 1.1 V end, by the silkscreen's dot.", ""]
     N += ["COST, US$, estimated for %d boards of which %d assembled" % (boards, assembled)]
     N += ["  %-46s %9.2f" % r for r in rows]
     N += ["  a working board: %.0f" % (rows[-1][1] / assembled), "  Fees: a real cart for the same stack-up, 2026-10-09, scaled to this board's area. Not in it: the drilling charge.", ""]
