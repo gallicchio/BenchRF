@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Joints that hold by a touch: every net must stay in one piece when all copper is etched back a little.
+"""Joints that hold by a touch: every net must stay in one piece when all copper is etched back a little. And no two nets may touch.
 
     ~/.local/micromamba/envs/em/bin/python tools/etch_check.py [BOARD] [--back 0.04]
 
 KiCad calls two tracks connected that overlap by a micrometre; a fab's etch need not. This takes `--back` mm off every edge on every layer (0.04 of a
-track of 0.15) and asks whether a net that was whole comes apart. Exit 1 if one does. The RF jacks' pads are left out: their tapers are polygons, which
+track of 0.15) and asks whether a net that was whole comes apart. Two nets that touch are looked for here too, without KiCad: it can give a via the net
+of a foreign track that touches it, and then reports no short (found on BenchPower). Exit 1 if either is found. The RF jacks' pads are left out: their tapers are polygons, which
 sim/em_lib/board_geom.py does not read; tools/ground_check.py looks at them."""
 import argparse
 import collections
@@ -60,13 +61,28 @@ def pieces(items, back):
     return list(out.values())
 
 
+def touching(nets):
+    """["A and B touch on L at ..."]: copper of two nets nearer than 0.01 mm, a via's ring counted on every layer."""
+    out = []
+    for L in ALL:
+        it = [(net or "no net", g) for net, items in nets.items() for layers, g, _ in items if L in layers]
+        t = STRtree([g for _, g in it])
+        for i, (net, g) in enumerate(it):
+            for j in t.query(g):
+                if j > i and it[j][0] != net and g.distance(it[j][1]) < 0.01:
+                    c = g.buffer(0.01).intersection(it[j][1].buffer(0.01)).centroid
+                    out.append("%s and %s touch on %s at (%.2f, %.2f)" % (net, it[j][0], L, c.x, c.y))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("board", nargs="?", default=os.path.join(HERE, "..", "hardware", "BenchRF.kicad_pcb"))
     ap.add_argument("--back", type=float, default=0.04)
     a = ap.parse_args()
-    B, bad, jacks, n = board_geom.Board(a.board), [], [], 0
-    for net, items in sorted((k, v) for k, v in shapes(B).items() if k):
+    nets = shapes(board_geom.Board(a.board))
+    bad, jacks, n = touching(nets), [], 0
+    for net, items in sorted((k, v) for k, v in nets.items() if k):
         n += 1
         if len(pieces(items, 0.001)) > 1:
             (jacks if any(i[2].startswith("J") for i in items) else bad).append("%s is not in one piece as drawn" % net)
