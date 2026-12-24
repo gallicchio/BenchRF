@@ -94,7 +94,7 @@ How to read the numbers:
 
 Which throw is what, for all 26 switches, read off the board: [`docs/PATHS.md`](docs/PATHS.md).
 
-- **200 x 74 mm, six layers,** every part on top. 26 switches of one type; 22 RF jacks and 2 trigger jacks; 467 parts of 56 types.
+- **200 x 74 mm, six layers,** every part on top. 26 switches of one type; 22 RF jacks and 2 trigger jacks; 492 parts of 62 types.
 - **Instruments 2 and 3 have the short routes** (three switches): put the network analyzer there. I1 and I4 pass a mode switch as well.
 - **A standard on a switch throw is seen only from that switch's common pin.** The end switches' common pins face the instrument; the port
   switches' face the board.
@@ -227,6 +227,7 @@ probably never going to use these once we are quickly forced to do a revB, I'd o
 | 9 | Each standard through each route, against a LibreCAL at the cable's end; again after a day and 10 degrees | the error left after a stored correction, and after a refresh |
 | 10 | The common pin's match with all throws off | settles what an idle I2 or I3 sees with no firmware |
 | 11 | The meter at each port against a power meter, 5 levels, 5 frequencies | one correction a port brings it within 1 dB |
+| 12 | The board's own signals: a spectrum analyzer on I2, routed to a board port with a 50 ohm load on its jack; 9 kHz to 6 GHz, with the LEDs on and off, the source off | every line it finds is listed with its level (the switches' pumps near 5 MHz, the controller's 12 MHz and its regulator, USB): what the board adds to an analyzer's floor |
 
 ---
 
@@ -244,7 +245,7 @@ The list with codes, stock and prices is made with the order: `mfg/release/Bench
 | MAX2871, synthesizer | 1 | 8.66 | 9 | deep |
 | PE43711, attenuator | 2 | 4.09 | 8 | deep |
 | ESD103-B1-02EL, diode | 8 | 0.29 | 2 | 128 |
-| all 56 types | 467 | | about 276 | |
+| all 62 types | 492 | | about 279 | |
 
 ---
 
@@ -275,7 +276,7 @@ The list with codes, stock and prices is made with the order: `mfg/release/Bench
 | A self-test with nothing connected | a synthesizer and a second detector were added | there was a detector and nothing for it to detect |
 | Line loss 0.034 dB/mm near 6 GHz | 0.0266 | solved for this stack-up |
 | About 200 x 105 mm | 200 x 74 mm | shorter lines |
-| Parts $220 a board, SMA jacks $26 | $276, jacks $77 | today's prices |
+| Parts $220 a board, SMA jacks $26 | $279, jacks $77 | today's prices |
 | A check standard | two: 100 and 25 ohm | a throw was free, and 25 ohm reads on the other side of 50 |
 | Return loss 12 dB to 6 GHz | 14 dB or better in the middle case, 9 dB or better in 95 of 100 random draws | three or four switches' own reflections add |
 | Parked ports see 50 ohm | about 15 to 18 dB return loss (typical) | the switch's own termination |
