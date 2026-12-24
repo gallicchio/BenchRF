@@ -565,3 +565,11 @@ reports as skipped, and with instrument 1 in use a transmitting board is connect
 Written, and committed there locally as `4ff4c9e` (not pushed). The first section of `~/pcbs/CostasLink-FMC/HANDOFF.md` now says what is known, what is not, and the five steps to mend it before the order. Its "Before the order", `docs/ORDER_NOTES.md` and the constant in `gen/launch_geom.py` point to it.
 
 I checked that board's filled planes: both antenna jacks have the same geometry as BenchRF's had. Its launch was not solved again, so "very probably" stands. It would not stop that board from working: about 2 % of the power reflected, still inside its own 15 dB mark. The design itself is unchanged.
+
+## Prompt 24 (2026-12-23, 19:22, in answer to "May the BenchPower and radar board sessions each run one Kimi review, one at a time?")
+
+> Yes. Others should do the Kimi reviews.
+
+## Response 24 2026-12-23 19:22 - 19:25 Claude Opus 5.6
+
+Both sessions have your answer, word for word. BenchPower goes first and tells the radar boards' session when its run has ended, so two never run at once. $40.73 of the $50 are left; at about $9 a review the two leave about $22. Each session was told to run one, and BenchPower to stop and tell you if its run passes $15. Grok still waits for January 1.
