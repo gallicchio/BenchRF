@@ -11,10 +11,12 @@ this one if it has it, otherwise fetched from GitHub. No picotool: the .uf2 is p
 """
 import argparse
 import os
+import re
 import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -121,8 +123,31 @@ def target():
 def test():
     for t in ("test_util", "test_store", "test_judge"):
         print(run([os.path.join(HOST, t)]).strip(), flush=True)
-    r = subprocess.run([sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", os.path.join(HERE, "test")])
-    return r.returncode
+    # Each test has a simulator and a directory of its own, so they run side by side: in as many processes as BENCHRF_JOBS says, or else in a quarter
+    # of the processor's threads, and at most 8.
+    # Every test that pytest finds is dealt to one process, and the number that ran is held against the number found.
+    pt = [sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    found = [x for x in run(pt + ["--collect-only", os.path.join(HERE, "test")], cwd=HERE).splitlines() if "::" in x]
+    n = max(1, int(os.environ.get("BENCHRF_JOBS") or min(8, (os.cpu_count() or 4) // 4)))
+    with tempfile.TemporaryDirectory(prefix="benchrf-test-") as tmp:
+        ps = []
+        for k in range(n):
+            names, log = os.path.join(tmp, "names%d" % k), open(os.path.join(tmp, "log%d" % k), "w+")
+            with open(names, "w") as f:
+                f.write("\n".join(found[k::n]))
+            ps.append((subprocess.Popen(pt + ["--basetemp", os.path.join(tmp, "t%d" % k), "@" + names], cwd=HERE, stdout=log, stderr=subprocess.STDOUT), log))
+        bad = passed = 0
+        for p, log in ps:
+            rc = p.wait()
+            log.seek(0)
+            text = log.read()
+            m = re.findall(r"(\d+) passed", text)
+            passed += int(m[-1]) if m else 0             # the last one: a failure quotes others
+            if rc:
+                bad += 1
+                print(text)
+    print("%d tests found, %d passed, in %d processes" % (len(found), passed, n), flush=True)
+    return 1 if bad or not found or passed != len(found) else 0
 
 
 def main():

@@ -12,7 +12,9 @@ bool rf_rail(void);
 bool adc_read(int kind, int jack, int n, float *x);
 enum { DC_THERE, DC_OPEN, DC_OVER };
 /* less its zero. what: DC_OPEN reads as a jack with nothing on it; DC_OVER is within 1 % of an end of the range and may be anything beyond */
-bool dc_read(int jack, int n, float *volts, int *what);     /* the mean of n conversions, 0.12 ms each */
+bool dc_read(int jack, int n, float *volts, int *what);     /* the mean of n conversions, 0.12 ms each. The first one after the supply has come waits up to
+                                                             * 75 ms, until a jack with nothing on it has come to what it reads */
+bool dc_settled(int jack);          /* it would not wait */
 extern float dc_zero[];                         /* by jack: dczero.h */
 bool temp_read(float *celsius);                 /* false: no answer, or no conversion since power-up */
 

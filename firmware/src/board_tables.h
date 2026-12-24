@@ -49,6 +49,8 @@ extern const adc_channel adc_channels[];
 #define DC_LEAST_V -27.50f                       /* the ends of the range: 0 V and the reference at the ADC */
 #define DC_MOST_V 30.00f
 #define DC_TAP_US 500                            /* the taps' time constant */
+#define DC_JACK_US 11500                         /* and that of a jack with nothing on it: 1.1 M and its blocking capacitor */
+#define DC_STEP_V 0.0140f                         /* one step of the ADC, at the jack */
 
 /* the detectors behind their pads: AD8317 data sheet Rev. D, table 1, typical; pad_db is CALCULATED,
  * not measured, from the circuit's resistors and the chip's own input impedance. None of it is calibrated */

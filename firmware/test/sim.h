@@ -23,6 +23,7 @@ typedef struct {
     int reference;                  /* an ADC conversion while its reference was off or had not settled */
     int backfed;                    /* a line of the shift registers or the attenuators was high while their supply, 3V3_RF, was not there */
     int unlocked;                   /* the source's output was on while its loop was not locked */
+    int floating;                   /* an input was listened to while nothing drove it. The chip's pull-down does not count: RP2350-E9 */
 } sim_breaches;
 
 typedef struct {
@@ -43,6 +44,8 @@ typedef struct {
     bool dead[128];                 /* I2C addresses that do not answer */
     bool rail_dead, synth_dead;
     bool rf_rail_dead;              /* 3V3_RF: both ADCs, the thermometer, the shift registers, the switches, the attenuators */
+    double adc_late_us[2];          /* planted: the RF side's supply rises: the ADCs answer that much later than the thermometer */
+    int trig_at_latch;              /* planted: so many triggers come with the next latch edge that changes a switch */
     bool unlock;                    /* planted: the loop has lost its lock, and the VCO runs on somewhere */
     double flicker_us;              /* planted: LD changes its level this often */
     int pair[4];                    /* planted: two throws (switch, throw, switch, throw) that lose pair_db when closed together: */
@@ -65,6 +68,8 @@ typedef struct {
 extern sim_state S;
 void sim_board_start(void);
 uint64_t sim_ns(void);
+void sim_dc(int jack, double v);    /* volts at a jack from now on; NAN: the cable is off */
+void sim_rf_rise(double us1, double us2);
 void sim_skip_us(uint64_t us);      /* let time pass; whatever is due happens */
 sim_synth sim_synth_now(void);
 extern void (*sim_due)(uint64_t us);    /* called as time passes: the side channel's "later" */

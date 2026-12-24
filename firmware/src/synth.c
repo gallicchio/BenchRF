@@ -130,7 +130,7 @@ bool synth_on(double *hz, int power)
         return failed("its supply does not come up");
     rail_up = true;
     hal_pin_in(PIN_SYN_LD, PULL_NONE);
-    hal_pin_in(PIN_SYN_MUX, PULL_NONE);
+    hal_pin_in(PIN_SYN_MUX, PULL_DOWN);         /* in its third state until register 2 is written */
     line(PIN_SYN_CE, true);
     board_wait_us(1000);
     setting s = plan(*hz, power, false);            /* twice, 20 ms apart, with the output off: the data sheet's start-up */

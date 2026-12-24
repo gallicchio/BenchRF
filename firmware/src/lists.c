@@ -53,11 +53,16 @@ bool list_add(const setup *s)
 
 static bool set_step(int n)
 {
+    uint32_t before = hal_trigger_edges();
     if (!setup_apply(&steps[n - 1], forced)) {
         state = LIST_IDLE;
         return err(E_LIST_STOPPED, "at step %d", n);
     }
     at = n;
+    uint32_t came = hal_trigger_edges() - before;   /* before TRIG OUT has said that it is time: too soon, and no step of its own */
+    edges += came;
+    if (list_source == LIST_TRIGGER)
+        missed += came;
     hal_put(PIN_TRIG_OUT, true);                    /* the switches have settled: whoever measures may start */
     hal_delay_us(10);
     hal_put(PIN_TRIG_OUT, false);
@@ -73,11 +78,11 @@ bool list_start(bool force)
     forced = force;
     pass = 1;
     missed = 0;
+    edges = hal_trigger_edges();
     if (!set_step(1))
         return false;
     state = LIST_RUN;
     next_us = hal_us() + (uint64_t)(list_interval_s * 1e6);
-    edges = hal_trigger_edges();
     return true;
 }
 

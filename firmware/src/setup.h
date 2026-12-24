@@ -45,6 +45,8 @@ void setup_park(int jack);                      /* takes off whoever that is, an
 void setup_off(void);                           /* nothing connected, by switches_off(): cannot fail */
 
 bool setup_verify(void);                        /* do the switches still have it? If not, an error, and nothing is connected */
+bool setup_no_gap(void);                        /* before a reading is believed: the RF side's supply was not away since the switches were set. The registers
+                                                 * tell, and it takes the ADCs' references as well: they read 8 V beside it. (After a fault it is not known) */
 
 bool setup_connected(const setup *s);           /* is anything connected to anything? */
 int setup_user(const setup *s, int port);       /* the end connected to a port, or 0 (the link: 7, the meter: 8, the source: 9) */

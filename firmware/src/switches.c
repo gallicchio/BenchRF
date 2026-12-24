@@ -98,7 +98,7 @@ bool switches_init(void)
     if (!rf_rail())
         return no_rail();
     hal_pin_out(PIN_SR_OE_N, true);
-    hal_pin_in(PIN_SR_RD, PULL_NONE);
+    hal_pin_in(PIN_SR_RD, PULL_DOWN);            /* nothing drives it while 3V3_RF is missing */
     if (!send(off, &latched))
         return lost();
     memset(now, 0, sizeof now);

@@ -116,6 +116,10 @@ static void switches(void)
         S.at[s] = at;
     }
     S.latches += any;
+    if (any) {
+        S.trig_in += S.trig_at_latch;
+        S.trig_at_latch = 0;
+    }
     for (int j = 0; j < N_JK && any; j++) {
         int to = sim_meets(j);
         S.met[j] |= to < 0 ? 0 : 1u << to;
@@ -187,8 +191,12 @@ static double rail(void)
     return power_ns ? 3.3 * exp(-us / 1700) : 0;    /* its 150 ohm across about 11 uF */
 }
 
+static bool listens[30];            /* its input buffer is on */
+static bool while_read[30];         /* and that only while it is read: hal_rp2350.c, for RP2350-E9 */
+
 static void held(void)
 {
+    S.breach.floating += (listens[PIN_SR_RD] && S.rf_rail_dead) || (listens[PIN_SYN_MUX] && !((syn[2] >> 26 & 7) | (syn[5] >> 18 & 1) << 3));
     static const unsigned in[] = {PIN_SYN_CLK, PIN_SYN_DAT, PIN_SYN_LE, PIN_SYN_CE, PIN_SYN_RFEN};
     static const unsigned rf[] = {PIN_SR_CLK, PIN_SR_DAT, PIN_SR_LATCH, PIN_SR_OE_N, PIN_RF_CLK, PIN_RF_DAT, PIN_ATT1_LE, PIN_ATT2_LE};
     for (unsigned i = 0; i < 8; i++)
@@ -404,12 +412,23 @@ static void let_go(unsigned pin, int p)
     held();
 }
 
-void hal_pin_in(unsigned pin, int p) { let_go(pin, p); }
+void hal_pin_in(unsigned pin, int p)
+{
+    while_read[pin] = p == PULL_DOWN;
+    listens[pin] = !while_read[pin];
+    let_go(pin, p);
+}
 
-void hal_pin_off(unsigned pin) { let_go(pin, PULL_DOWN); }
+void hal_pin_off(unsigned pin)
+{
+    listens[pin] = while_read[pin] = false;
+    let_go(pin, PULL_DOWN);
+}
 
 bool hal_get(unsigned pin)
 {
+    if (!listens[pin] && !while_read[pin])
+        return false;
     switch (pin) {
     case PIN_SR_RD:
         quick(PIN_SR_CLK, 100);
@@ -432,6 +451,7 @@ bool hal_get(unsigned pin)
 #define REF_TAU_US 177.0            /* ADS7828: 1240 us to settle to 12 bits with 1 uF: seven of these */
 
 static double tap[N_ADC];           /* the voltage on each input's capacitor */
+static double at_jack[N_ADC];       /* and on each jack's, which only the tap's 1.1 M moves when nothing is plugged in */
 static uint64_t tap_ns, ref_ns[2];
 
 static double ref_volts(int chip, uint64_t now)
@@ -454,8 +474,8 @@ static void taps(void)              /* bring every input's capacitor up to now *
             if (a->kind == 0) {
                 if (!isnan(S.tap_off[a->jack]))
                     err = 1 + S.tap_off[a->jack];
-                x = S.dc[a->jack];
-                open = isnan(x);
+                open = isnan(S.dc[a->jack]);
+                x = at_jack[i] = open ? at_jack[i] : S.dc[a->jack];
             } else if (a->kind == 1 || a->kind == 2) {
                 sim_synth y = sim_synth_now();
                 tap[i] = sim_detector_volts(a->kind == 1 ? sim_meter_dbm() : sim_reflectometer_dbm(), y.hz > 0 ? y.hz : S.rf_hz);
@@ -463,14 +483,33 @@ static void taps(void)              /* bring every input's capacitor up to now *
             } else {
                 x = a->kind == 3 ? rail() : 5.02;
             }
-            double i_in = open ? 0 : x * g;
-            if (open)
-                g = a->r_bleed > 0 ? 1 / (r_in + a->r_bleed) : 0;
+            double i_in = x * g;
             double gs = g + (a->r_ref > 0 ? 1 / (a->r_ref * err) : 0) + (a->r_gnd > 0 ? 1 / (double)a->r_gnd : 0);
             double to = (i_in + (a->r_ref > 0 ? ref_volts(a->addr - I2C_ADC1, tap_ns) / (a->r_ref * err) : 0)) / gs;
             tap[i] += (to - tap[i]) * (1 - exp(-(double)dt * 1e-9 * gs / (a->c_nf * 1e-9)));
+            if (open) {
+                double gj = 1 / r_in + (a->r_bleed > 0 ? 1 / (double)a->r_bleed : 0);
+                at_jack[i] += (tap[i] / r_in / gj - at_jack[i]) * (1 - exp(-(double)dt * 1e-9 * gj / (a->c_jack_nf * 1e-9)));
+            }
         }
     }
+}
+
+void sim_dc(int jack, double v)
+{
+    taps();
+    S.dc[jack] = v;
+}
+
+static uint64_t rose_ns;
+
+void sim_rf_rise(double us1, double us2)
+{
+    sim_rf_rail(true);
+    sim_rf_rail(false);
+    rose_ns = sim_ns();
+    S.adc_late_us[0] = us1;
+    S.adc_late_us[1] = us2;
 }
 
 static int convert(int chip, uint8_t cmd)
@@ -497,10 +536,15 @@ bool hal_i2c(uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
 {
     static uint8_t cmd[2];
     skip_ns((nw + nr + (nw && nr ? 2 : 1)) * 22500);    /* nine bits a byte at 400 kHz */
-    if (S.dead[addr & 127] || S.rf_rail_dead)
+    if (S.dead[addr & 127] || S.rf_rail_dead) {
+        if (addr == I2C_ADC1 || addr == I2C_ADC2)
+            ref_on[addr - I2C_ADC1] = false;        /* dead: a chip whose own supply pin has let go */
         return false;
+    }
     if (addr == I2C_ADC1 || addr == I2C_ADC2) {
         int chip = addr - I2C_ADC1;
+        if ((double)(sim_ns() - rose_ns) / 1000 < S.adc_late_us[chip])
+            return false;
         if (nw) {
             taps();
             cmd[chip] = w[nw - 1];

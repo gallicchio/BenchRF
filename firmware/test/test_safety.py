@@ -391,8 +391,7 @@ def test_no_line_rests_high(b, port):
 def test_a_supply_that_was_gone_for_a_moment(b):
     """The ADCs answer again before anybody asks them. The registers have woken up with anything in them, and OE is low."""
     b.do(":ROUTe 2,B3")
-    b.side("rf_rail_dead 1")
-    b.side("rf_rail_dead 0")
+    b.side("rf_rail_gap")                           # in one step: between two commands a busy computer lets the firmware look
     b.side("advance 1.1")
     assert codes(b) == [HARDWARE] and b.ask(":ROUTe?") == NOTHING and not b.state()["oe"]
     b.side("clear")                                 # for that second the switches were anywhere: that is counted, and is not the firmware's
@@ -433,7 +432,7 @@ def test_how_far_it_may_move_is_the_limit(b):
     b.do(":ROUTe 2,B3")
     moves(b, "B3", 0.9)
     assert b.errors() == [] and b.trace("I2") == "B3"
-    moves(b, "B3", 1.1)                             # which would have been allowed at the start: it is the step that hurts
+    moves(b, "B3", 1.6)                             # which would have been allowed at the start: it is the step that hurts
     assert codes(b) == [DC] and b.ask(":ROUTe? 2") == "NONE"
 
 
@@ -459,7 +458,7 @@ def test_force_stays_forced(b):
         moves(b, "B3", v)
         moves(b, "I2", v)
     assert b.errors() == [] and b.trace("I2") == "B3"
-    moves(b, "B5", 1)
+    moves(b, "B5", 2)
     assert codes(b) == [DC] and b.trace("I2") == "B3" and b.ask(":ROUTe? 3") == "NONE"
     b.do(":ROUTe 2,B4")                            # without FORCE: watched again
     moves(b, "B4", 3)

@@ -191,6 +191,8 @@ bool port_dc_ok(int port, bool say, float *level)
     *level = dc_level(v, what);
     if (what == DC_OPEN || (what == DC_THERE && fabsf(v) <= limit_dc_v))
         return true;
+    if (say && !setup_no_gap())
+        return false;
     return say ? err(E_DC, "port %d is at %s V; FORCE connects anyway", port, fmt_fixed(t, v, 2)) : false;
 }
 
@@ -306,6 +308,8 @@ bool setup_verify(void)
     all_off();
     return false;
 }
+
+bool setup_no_gap(void) { return switches_fault() || setup_verify(); }
 
 static bool commit(const setup *s, const uint8_t sw[N_SWITCH])
 {

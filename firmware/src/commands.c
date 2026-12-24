@@ -469,6 +469,8 @@ static void voltage_q(args *a)
         int jack = k <= N_PORT ? jack_of_port[k] : jack_of_end[k - N_PORT];
         if (!same_word(a->v[0], jack_name[jack]))
             continue;
+        if (!setup_no_gap())
+            return;
         if (!dc_read(jack, 4, &v, &what)) {
             err(E_HARDWARE, "the ADC does not answer");
             return;
@@ -1052,6 +1054,8 @@ static void rails_q(args *a)
 {
     float usb, syn;
     (void)a;
+    if (!setup_no_gap())
+        return;
     if (!adc_read(ADC_RAIL_USB, 0, 8, &usb) || !adc_read(ADC_RAIL_SYN, 0, 8, &syn)) {
         err(E_HARDWARE, "the ADC does not answer");
         return;

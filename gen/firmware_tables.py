@@ -172,6 +172,17 @@ def tap_ms(chans):
     return worst
 
 
+def jack_ms(chans):
+    """The slowest time constant of a jack with nothing on it: its blocking capacitor, moved by the tap's resistors alone."""
+    worst = 0.0
+    for ref, _, ch, kind, _, _, _ in chans:
+        if kind == "ADC_DC":
+            rs = resistors(adc_input(ref, ch))
+            r_in, jack = [(o, n) for o, n in rs if not n.startswith("REF") and n != "GND"][0]
+            worst = max(worst, cap_nf(jack) * 1e-9 * (r_in + par(*[o for o, n in rs if n != jack])) * 1e3)
+    return worst
+
+
 def cap_nf(net):
     cap = [C.parts[r].value.split()[0] for r, _ in C.nets[net] if C.parts[r].type.prefix == "C"]
     return sum(float(x[:-1]) * {"p": 1e-3, "n": 1, "u": 1e3}[x[-1]] for x in cap)
@@ -426,7 +437,9 @@ def tables_h(st, chans, open_v, meter_max):
           % (math.ceil(100 * OPEN_MARGIN * open_spread(chans)) / 100, open_spread(chans)),
           "#define DC_LEAST_V %.2ff                       /* the ends of the range: 0 V and the reference at the ADC */" % (-2.5 * dc[0] / dc[1]),
           "#define DC_MOST_V %.2ff" % (2.5 * (1 - dc[0]) / dc[1]),
-          "#define DC_TAP_US %.0f                            /* the taps' time constant */" % (1000 * tap_ms(chans)), ""]
+          "#define DC_TAP_US %.0f                            /* the taps' time constant */" % (1000 * tap_ms(chans)),
+          "#define DC_JACK_US %.0f                         /* and that of a jack with nothing on it: 1.1 M and its blocking capacitor */" % (1000 * jack_ms(chans)),
+          "#define DC_STEP_V %.4ff                         /* one step of the ADC, at the jack */" % (2.5 / 4096 / dc[1]), ""]
     s += ["/* the detectors behind their pads: AD8317 data sheet Rev. D, table 1, typical; pad_db is CALCULATED,",
           " * not measured, from the circuit's resistors and the chip's own input impedance. None of it is calibrated */",
           "typedef struct { float ghz, slope_mv, intercept_dbm, pad_db, max_dbm, min_dbm; } detector_point;  /* max, min: at the pad */",
@@ -623,7 +636,7 @@ def sim_h(chans):
     leds = sorted((r for r, p in C.parts.items() if p.value == "WS2812B-2020"), key=lambda r: int(r[1:]))
     s += ["#define SIM_LEDS %d" % len(leds), ""]
     s += ["/* the ADCs' channels: 0 a jack's DC tap (index), 1 the meter's detector, 2 the source's, 3 the synthesizer's rail, 4 USB */",
-          "typedef struct { uint8_t addr, channel, kind, jack; float r_ref, r_gnd, r_in, r_bleed, c_nf; } sim_adc;",
+          "typedef struct { uint8_t addr, channel, kind, jack; float r_ref, r_gnd, r_in, r_bleed, c_nf, c_jack_nf; } sim_adc;",
           "static const sim_adc sim_adcs[] = {"]
     code = {"ADC_DC": 0, "ADC_DET_METER": 1, "ADC_DET_SOURCE": 2, "ADC_RAIL_SYN": 3, "ADC_RAIL_USB": 4}
     for ref, a, ch, kind, idx, _, _ in chans:
@@ -634,8 +647,9 @@ def sim_h(chans):
         r_gnd = [o for o, n in rs if n == "GND"]
         r_in = [(o, n) for o, n in rs if n not in (ref_net, "GND")]
         bleed = [o for o, n in resistors(r_in[0][1]) if n == "GND"] if kind == "ADC_DC" else []
-        s.append("    {0x%02x, %d, %d, %d, %g, %g, %g, %g, %g}," % (a, ch, code[kind], JACKS.index(idx[2:]) if kind == "ADC_DC" else 0,
-                 r_ref[0] if r_ref else 0, r_gnd[0] if r_gnd else 0, r_in[0][0], par(*bleed) if bleed else 0, cap_nf(net)))
+        s.append("    {0x%02x, %d, %d, %d, %g, %g, %g, %g, %g, %g}," % (a, ch, code[kind], JACKS.index(idx[2:]) if kind == "ADC_DC" else 0,
+                 r_ref[0] if r_ref else 0, r_gnd[0] if r_gnd else 0, r_in[0][0], par(*bleed) if bleed else 0, cap_nf(net),
+                 cap_nf(r_in[0][1]) if kind == "ADC_DC" else 0))
     s.append("};")
     det = [r for r, p in C.parts.items() if p.value == "AD8317" and pad_input(r) == "METER"][0]
     s += ["", "/* what the meter's pad takes off, GHz and dB, calculated and not measured: its resistors loaded by the AD8317's own input */",

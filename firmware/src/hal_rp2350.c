@@ -36,6 +36,7 @@ _Static_assert(PIN_SDA % 2 == 0 && PIN_SCL % 2 == 1 && PIN_SDA / 2 % 2 == PIN_SC
 #define SPI_HZ 20000000             /* W25Q128JV: plain reads up to 50 MHz */
 #define I2C_HZ 400000
 #define I2C_PATIENCE_US 2000
+#define I2C_STOP_US 50              /* est: what is left of a byte, 23 us at the most, and the STOP, twice over */
 
 /* ---- pins */
 
@@ -46,21 +47,40 @@ void hal_pin_out(unsigned pin, bool level)
     gpio_set_dir(pin, GPIO_OUT);
 }
 
+/* RP2350-E9 (data sheet, appendix D.5.1; mended in stepping A3): with its input on, a pad that comes between low and high feeds itself some 120 uA and stays at
+ * 2.2 V against its pull-down. The remedy given there: a pin with a pull-down has its input on only while it is read */
+static uint32_t while_read;
+
 void hal_pin_in(unsigned pin, int pull)
 {
     gpio_init(pin);
     gpio_set_pulls(pin, pull == PULL_UP, pull == PULL_DOWN);
+    while_read &= ~(1u << pin);
+    if (pull == PULL_DOWN) {
+        while_read |= 1u << pin;
+        gpio_set_input_enabled(pin, false);
+    }
 }
 
 void hal_pin_off(unsigned pin)
 {
     gpio_init(pin);
     gpio_set_pulls(pin, false, true);
-    gpio_set_input_enabled(pin, false);         /* RP2350-E9: with its input on, a pad with only its pull-down sticks at 2 V */
+    gpio_set_input_enabled(pin, false);         /* RP2350-E9, as above */
+    while_read &= ~(1u << pin);
 }
 
 void hal_put(unsigned pin, bool level) { gpio_put(pin, level); }
-bool hal_get(unsigned pin) { return gpio_get(pin); }
+bool hal_get(unsigned pin)
+{
+    if (!(while_read >> pin & 1))
+        return gpio_get(pin);
+    gpio_set_input_enabled(pin, true);
+    busy_wait_at_least_cycles(8);               /* the pad, and the two stages that bring it to the clock */
+    bool level = gpio_get(pin);
+    gpio_set_input_enabled(pin, false);
+    return level;
+}
 
 #define TICK_CYCLES 24              /* 160 ns at 150 MHz */
 _Static_assert(TICK_CYCLES * 1000ll >= HAL_TICK_NS * (SYS_CLK_HZ / 1000000ll), "hal_tick() counts cycles");
@@ -79,33 +99,48 @@ static void bus_pins(void)
     gpio_set_function(PIN_SCL, GPIO_FUNC_I2C);
 }
 
-/* A part that was cut off in the middle of a byte holds SDA low: nine clocks let it finish. */
+/* Let go or pulled low, and never driven high: the bus has its own resistors, to 3V3_RF */
+static void bus_low(unsigned pin, bool low)
+{
+    gpio_set_dir(pin, low ? GPIO_OUT : GPIO_IN);    /* low, as gpio_init() left it */
+    busy_wait_us(3);
+}
+
+/* A part that was cut off while it was sending holds SDA low: clocks let it finish, nine at the most, and none that it does not need: one that was being
+ * written to would take them for ones. Then a START and a STOP, which end whatever a part believes itself to be in. While 3V3_RF is missing both lines are
+ * low, and there is nobody to free. */
 static void bus_free(void)
 {
     gpio_init(PIN_SDA);
     gpio_init(PIN_SCL);
     gpio_disable_pulls(PIN_SDA);                /* the bus has its own resistors to 3V3_RF. A pad wakes up with its pull-down on, which */
     gpio_disable_pulls(PIN_SCL);                /* slows every rise, and a pull-up would feed the RF side from this one's supply */
-    for (int i = 0; i < 9; i++) {
-        gpio_set_dir(PIN_SCL, GPIO_OUT);        /* low, as gpio_init() left it */
-        busy_wait_us(3);
-        gpio_set_dir(PIN_SCL, GPIO_IN);         /* and up by the bus's own resistor */
-        busy_wait_us(3);
+    busy_wait_us(3);
+    if (gpio_get(PIN_SCL)) {
+        for (int i = 0; i < 9 && !gpio_get(PIN_SDA); i++) {
+            bus_low(PIN_SCL, true);
+            bus_low(PIN_SCL, false);
+        }
+        bus_low(PIN_SDA, true);
+        bus_low(PIN_SDA, false);
     }
     bus_pins();
 }
 
 bool hal_i2c(uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
 {
-    if (nw && i2c_write_timeout_us(BUS, addr, w, nw, nr > 0, I2C_PATIENCE_US) != (int)nw) {
+    if ((!nw || i2c_write_timeout_us(BUS, addr, w, nw, nr > 0, I2C_PATIENCE_US) == (int)nw)
+        && (!nr || i2c_read_timeout_us(BUS, addr, r, nr, false, I2C_PATIENCE_US) == (int)nr))
+        return true;
+    /* The block ends by itself, with a STOP, what nobody acknowledges, and the SDK does not always wait for that */
+    for (uint64_t end = time_us_64() + I2C_STOP_US; BUS->hw->status & I2C_IC_STATUS_MST_ACTIVITY_BITS && time_us_64() < end;)
+        tight_loop_contents();
+    busy_wait_us(2);                            /* the bus stays free for 1.3 us */
+    if (BUS->hw->status & I2C_IC_STATUS_MST_ACTIVITY_BITS || !gpio_get(PIN_SDA) || !gpio_get(PIN_SCL)) {
+        i2c_init(BUS, I2C_HZ);                  /* still in the middle of it, or a line is held: from the beginning */
         bus_free();
-        return false;
     }
-    if (nr && i2c_read_timeout_us(BUS, addr, r, nr, false, I2C_PATIENCE_US) != (int)nr) {
-        bus_free();
-        return false;
-    }
-    return true;
+    return false;
 }
 
 /* ---- the calibration flash */

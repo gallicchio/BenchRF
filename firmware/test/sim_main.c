@@ -32,10 +32,10 @@ static const char help[] =
     "model DELAY LOSS SWITCH_NS (factors on what was computed, a switch's delay) | lengths MM SEED (every line off by up to this)\\n"
     "mismatch CLOSED OFF SEED (what a switch itself reflects, 0 to 1)\\n"
     "tap JACK FRACTION|off (a DC tap's divider is off by this)\\n"
-    "rf_rail_dead 0|1 | unlock 0|1 (the source's loop) | flicker US (its lock pin changes this often; 0: no)\\n"
+    "rf_rail_dead 0|1 | rf_rail_gap | rf_rail_rise US1 US2 (as a gap, and the ADCs answer that late) | unlock 0|1 (the source's loop) | flicker US (its lock pin changes this often; 0: no)\\n"
     "pair NAME THROW NAME THROW DB|off (two throws that lose this when closed together)\\n"
     "met (which jacks have been connected to what, at any latch since clear)\\n"
-    "advance SECONDS | later MS COMMAND | trigger N | button port|state 0|1 | over DBM (times the meter above it) | clear";
+    "advance SECONDS | later MS COMMAND | trigger N | trigger_at_latch N | button port|state 0|1 | over DBM (times the meter above it) | clear";
 
 /* ---- hal.h's last few */
 
@@ -96,9 +96,9 @@ static void state(void)
     printf("}, \"att\": [%g, %g], \"synth\": {\"rail\": %.3f, \"hz\": %.3f, \"dbm\": %g}, ", S.att[0], S.att[1], y.rail_v, y.hz, y.dbm);
     printf("\"meter_dbm\": %.3f, \"refl_dbm\": %.3f, \"over_us_max\": %.1f, ", sim_meter_dbm(), sim_reflectometer_dbm(), S.over_us_max);
     printf("\"breaches\": {\"undefined\": %d, \"direct\": %d, \"held\": %d, \"timing\": %d, \"synth\": %d, \"reference\": %d, \"backfed\": %d, "
-           "\"unlocked\": %d, \"flash\": %d}, \"poll_gap_us\": %.0f, ",
+           "\"unlocked\": %d, \"floating\": %d, \"flash\": %d}, \"poll_gap_us\": %.0f, ",
            S.breach.undefined, S.breach.direct, S.breach.held, S.breach.timing, S.breach.synth, S.breach.reference, S.breach.backfed,
-           S.breach.unlocked, flash_chip.breaches, S.poll_gap_us);
+           S.breach.unlocked, S.breach.floating, flash_chip.breaches, S.poll_gap_us);
     printf("\"latches\": %ld, \"trig_out\": %ld, \"led_frames\": %ld, \"flash_ops\": %d, \"leds\": [", S.latches, S.trig_out, S.led_frames,
            flash_chip.programs + flash_chip.erases);
     for (int i = 0; i < SIM_LEDS; i++)
@@ -165,6 +165,11 @@ static bool side(char *line)
         met();
     } else if (!strcmp(v[0], "rf_rail_dead") && n == 2) {
         sim_rf_rail(x != 0);
+    } else if (!strcmp(v[0], "rf_rail_gap") && n == 1) {      /* gone and back before anybody can look */
+        sim_rf_rail(true);
+        sim_rf_rail(false);
+    } else if (!strcmp(v[0], "rf_rail_rise") && n == 3) {
+        sim_rf_rise(atof(v[1]), x);
     } else if (!strcmp(v[0], "unlock") && n == 2) {
         S.unlock = x != 0;
     } else if (!strcmp(v[0], "flicker") && n == 2) {
@@ -184,7 +189,7 @@ static bool side(char *line)
         sim_trace(jack, t, sizeof t);
         printf("{\"trace\": \"%s\"}", t);
     } else if (!strcmp(v[0], "dc") && jack >= 0 && n == 3) {
-        S.dc[jack] = off ? NAN : x;
+        sim_dc(jack, off ? NAN : x);
     } else if (!strcmp(v[0], "rf") && jack >= 0 && n >= 3) {
         S.rf_dbm[jack] = off ? -INFINITY : atof(v[2]);
         if (n == 4)
@@ -243,6 +248,8 @@ static bool side(char *line)
         return false;
     } else if (!strcmp(v[0], "trigger") && n == 2) {
         S.trig_in += atoi(v[1]);
+    } else if (!strcmp(v[0], "trigger_at_latch") && n == 2) {
+        S.trig_at_latch = atoi(v[1]);
     } else if (!strcmp(v[0], "button") && n == 3) {
         S.button[!strcmp(v[1], "state")] = x != 0;
     } else if (!strcmp(v[0], "over") && n == 2) {

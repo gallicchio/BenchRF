@@ -8,7 +8,7 @@
 enum { PULL_NONE, PULL_UP, PULL_DOWN };
 
 void hal_pin_out(unsigned pin, bool level);     /* make it an output that starts at this level, with no glitch */
-void hal_pin_in(unsigned pin, int pull);
+void hal_pin_in(unsigned pin, int pull);         /* with PULL_DOWN its input buffer is on only while hal_get() reads it: RP2350-E9 */
 void hal_pin_off(unsigned pin);                 /* no output, no input buffer, pulled down: for a pin of an unpowered chip */
 void hal_put(unsigned pin, bool level);
 bool hal_get(unsigned pin);
