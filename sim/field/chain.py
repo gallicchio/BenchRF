@@ -3,6 +3,8 @@
 joined pin to pin and plane to plane, and the board is solved as one network of about 900 ports for a state of its switches.
 
     ~/.local/micromamba/envs/em/bin/python sim/field/chain.py          the 32 routes, the link and the standards: routes.json, and a print
+        --jobs 6     in so many processes (with OMP_NUM_THREADS=1), a quarter of an hour in one; the figures are the same
+        --out PATH   write there and leave routes.json as it is
 
 - A window that is not solved is taken from its mirror image (the board is close to symmetrical left to right) or, for a via or a south
   jack, from one of its kind; both are listed in the print as "stand-in".
@@ -12,6 +14,7 @@ joined pin to pin and plane to plane, and the board is solved as one network of 
 """
 import json
 import math
+import multiprocessing
 import os
 import re
 import sys
@@ -327,6 +330,24 @@ def beside(pieces):
     return [w for p in pieces for w in (("line", p[3]), ("line", p[4]))], S
 
 
+JOBS, _WORK = 1, None
+
+
+def _call(q):
+    return _WORK(q)
+
+
+def spread(fn, items):
+    """fn of every item, in their order, by JOBS processes that share what is loaded (forked, so fn may be any function): no solve needs another's."""
+    global _WORK
+    if JOBS < 2:
+        yield from map(fn, items)
+        return
+    _WORK = fn
+    with multiprocessing.get_context("fork").Pool(JOBS) as pool:
+        yield from pool.imap(_call, items)
+
+
 class Net:
     """All components and their connections. state: {switch: use of the throw that is on} as gen/rfplan.py names them ("P3": "T1")."""
 
@@ -496,23 +517,27 @@ def isolation(N):
     jack = {(kind, d): TJ.leak(kind, F, apart=d) for kind in "IB" for d in (1, 2)}
     solved = all(jack[kind, 1] is not None for kind in "IB")
     near = lambda kind, d, ks: jack[kind, d][ks] if (kind, d) in jack and jack[kind, d] is not None else 0.0   # noqa: E731
-    for q, (i, j) in enumerate(R):
-        for k, l in R[q + 1:]:
-            if i == k or j == l:
-                continue
-            try:
-                st = state_of([(i, j), (k, l)])
-            except KeyError:
-                continue
-            for g, ks in at.items():
-                S, _ = N.solve(st, jacks=["I%d" % i, "B%d" % j, "I%d" % k, "B%d" % l], at=ks)
-                v = max(abs(S[:, 3, 0]).max(), abs(S[:, 1, 2]).max())
-                out[g].append((round(-float(db(v)), 1), "I%d-B%d" % (i, j), "I%d-B%d" % (k, l)))
-                if solved:
-                    ci, cb = near("I", abs(i - k), ks), near("B", abs(j - l), ks)
-                    v = max((abs(S[:, 3, 0]) + ci * abs(S[:, 3, 2]) + cb * abs(S[:, 1, 0])).max(),
-                            (abs(S[:, 1, 2]) + ci * abs(S[:, 1, 0]) + cb * abs(S[:, 3, 2])).max())
-                    both[g].append((round(-float(db(v)), 1), "I%d-B%d" % (i, j), "I%d-B%d" % (k, l)))
+
+    def pair(q):
+        (i, j), (k, l) = q
+        try:
+            st = state_of([(i, j), (k, l)])
+        except KeyError:
+            return []
+        got = []
+        for g, ks in at.items():
+            S, _ = N.solve(st, jacks=["I%d" % i, "B%d" % j, "I%d" % k, "B%d" % l], at=ks)
+            v = [max(abs(S[:, 3, 0]).max(), abs(S[:, 1, 2]).max())]
+            if solved:
+                ci, cb = near("I", abs(i - k), ks), near("B", abs(j - l), ks)
+                v.append(max((abs(S[:, 3, 0]) + ci * abs(S[:, 3, 2]) + cb * abs(S[:, 1, 0])).max(),
+                             (abs(S[:, 1, 2]) + ci * abs(S[:, 1, 0]) + cb * abs(S[:, 3, 2])).max()))
+            got.append((g, [(round(-float(db(x)), 1), "I%d-B%d" % (i, j), "I%d-B%d" % (k, l)) for x in v]))
+        return got
+    for got in spread(pair, [(p, r) for q, p in enumerate(R) for r in R[q + 1:] if p[0] != r[0] and p[1] != r[1]]):
+        for g, v in got:
+            for keep, x in zip((out, both), v):
+                keep[g].append(x)
     res = {}
     for g, L in out.items():
         L.sort()
@@ -536,9 +561,8 @@ def link(N, j=3, k=6):
     comes by other ways when they are set to 63 dB."""
     st = dict(IDLE, M1="LINK", M4="LINK", T1="P%d" % j, T4="P%d" % k)
     st.update({"P%d" % j: "T1", "P%d" % k: "T4"})
-    r = {}
-    for a in (0, 20, 40, 63):
-        S, _ = N.solve(st, att=a / 2, jacks=["B%d" % j, "B%d" % k])   # two in a row, half each
+    r, steps = {}, (0, 20, 40, 63)
+    for a, S in zip(steps, spread(lambda a: N.solve(st, att=a / 2, jacks=["B%d" % j, "B%d" % k])[0], steps)):      # two in a row, half each
         at = [int(np.argmin(abs(F - g * 1e9))) for g in (1, 3, 6)]
         r["%d" % a] = dict(through=[round(-float(db(S[q, 1, 0])), 2) for q in at], rl=[round(-float(db(S[q, 0, 0])), 1) for q in at])
         print("link B%d to B%d, %2d dB set: %s dB through at 1, 3, 6 GHz; return loss at the first %s" % (j, k, a, r["%d" % a]["through"], r["%d" % a]["rl"]), flush=True)
@@ -554,19 +578,23 @@ def links(N, only=None):
     at = [int(np.argmin(abs(F - (g + d) * 1e9))) for g in (1, 3, 6) for d in (-0.2, 0, 0.2)]
     cc = {d: TJ.leak("B", F[at], to="coax", apart=d) for d in (1, 2)}
     out = {}
-    for j, k in only or [(j, k) for j in range(1, 9) for k in range(1, 9) if j != k]:
+
+    def one(q):
+        j, k = q
         try:
             [RP.throw_of(*q) for q in (("T1", "P%d" % j), ("P%d" % j, "T1"), ("T4", "P%d" % k), ("P%d" % k, "T4"))]
         except Exception:                                               # trunk 1 does not reach port 1, nor trunk 4 port 8
-            continue
+            return None
         st = dict(IDLE, M1="LINK", M4="LINK", T1="P%d" % j, T4="P%d" % k)
         st.update({"P%d" % j: "T1", "P%d" % k: "T4"})
         a, b = (-db(N.solve(st, att=q, jacks=["B%d" % j, "B%d" % k], at=at)[0][:, 1, 0]) for q in (0, 200))
         t, l = [float(a[q]) for q in (1, 4, 7)], [float(b[q:q + 3].min()) for q in (0, 3, 6)]
-        out["B%d-B%d" % (j, k)] = dict(through=[round(v, 1) for v in t], leak=[round(v, 1) for v in l], good_to=[round(y - x - 19.3, 1) for x, y in zip(t, l)])
+        r = dict(through=[round(v, 1) for v in t], leak=[round(v, 1) for v in l], good_to=[round(y - x - 19.3, 1) for x, y in zip(t, l)])
         if cc.get(abs(j - k)) is not None:
             lj = [float((-db(10 ** (-b[q:q + 3] / 20) + cc[abs(j - k)][q:q + 3])).min()) for q in (0, 3, 6)]
-            out["B%d-B%d" % (j, k)].update(good_to_with_jacks=[round(y - x - 19.3, 1) for x, y in zip(t, lj)], jacks_apart=abs(j - k))
+            r.update(good_to_with_jacks=[round(y - x - 19.3, 1) for x, y in zip(t, lj)], jacks_apart=abs(j - k))
+        return "B%d-B%d" % (j, k), r
+    out.update(q for q in spread(one, only or [(j, k) for j in range(1, 9) for k in range(1, 9) if j != k]) if q)
     for q, g in enumerate((1, 3, 6)):
         v = sorted((o["good_to"][q], n) for n, o in out.items())
         print("links at %d GHz: loss %.1f to %.1f dB; under 1 dB of error to a setting of %.1f dB (%s), middle %.1f" % (
@@ -580,17 +608,20 @@ def links(N, only=None):
 
 
 def main():
+    global JOBS
     alone = "ideal" in sys.argv                                         # every window as plain line: what the switches and lines do alone
+    JOBS = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else 1
     N = Net(only_ideal=alone)
     print("windows: %d; ports %d; stand-ins: %s" % (len(W.rects()) - 1, len(N.names), ", ".join("%s<%s" % q for q in sorted(N.notes.items()))))
     x, ext = SW.load()
     G = [1, 3, 6]
     k = [int(np.argmin(abs(F - g * 1e9))) for g in G]
     out = dict(routes={}, stand_ins=N.notes, plain_mm={n: round(v, 1) for n, v in N.plain.items()})
+    both_ways = [((i, j), e) for i in range(1, 5) for j in range(1, 9) for e in (None, ext)]
+    got = spread(lambda q: N.solve(state_of([q[0]]), extra=q[1], jacks=["I%d" % q[0][0], "B%d" % q[0][1]])[0], both_ways)
     for i in range(1, 5):
         for j in range(1, 9):
-            S, jn = N.solve(state_of([(i, j)]), jacks=["I%d" % i, "B%d" % j])
-            M, _ = N.solve(state_of([(i, j)]), extra=ext, jacks=["I%d" % i, "B%d" % j])
+            S, M = next(got), next(got)
             gd = -np.gradient(np.unwrap(np.angle(S[:, 1, 0])), 2 * np.pi * F) * 1e9
             band = F <= 6.01e9
             r = dict(loss=[round(-float(db(S[q, 1, 0])), 2) for q in k], loss_max=[round(-float(db(M[q, 1, 0])), 2) for q in k],
@@ -609,7 +640,8 @@ def main():
             out[key] = {kind: {to: [round(-float(db(v)), 1) for v in TJ.leak(kind, hz, to, apart=d)] for to in ("coax", "line")} for kind in "IB"}
             print("from a jack's coax, dB at 1, 3, 6 GHz: out of the %s instrument jack's coax %s, into its line %s; board ports %s, %s" % (
                 words, out[key]["I"]["coax"], out[key]["I"]["line"], out[key]["B"]["coax"], out[key]["B"]["line"]), flush=True)
-    json.dump(out, open(os.path.join(HERE, "routes_switches_only.json" if alone else "routes.json"), "w"), indent=1)
+    to = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else os.path.join(HERE, "routes_switches_only.json" if alone else "routes.json")
+    json.dump(out, open(to, "w"), indent=1)
 
 
 if __name__ == "__main__":
