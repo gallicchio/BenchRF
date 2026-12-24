@@ -49,8 +49,8 @@ otherwise. |S11| is seen from the jack.
 
 3. **Side by side at a P switch** (col3, port 3): the throws T1_P3 and T2_P3 (RF2 and RF4, 4 mm of parallel lines 1.4 mm apart) couple -52 / -43 / -37 dB at 1 / 3 / 6 GHz;
    T3_P3 and T4_P3 -58 / -49 / -45 dB; the common line EP3 and the LOAD's pad next to it -48 / -39 / -33 dB. Pads into their lines reflect -24 to -32 dB at 6 GHz. The
-   switch's own isolation, common to an off throw, is 65 to 85 dB at 1 GHz, 47 to 62 at 3 and 32 to 41 at 6 (data sheet, typical; `switch.py`): below about 3 GHz the lines
-   beside each other couple more than the switch leaks, at 6 GHz the two are alike. What that does to a route's isolation is for the chain.
+   switch's own isolation, common to an off throw, by throw: 47 to 62 dB to 1 GHz, 41 to 56 to 2 GHz, 36 to 48 to 4 GHz, 32 to 41 to 6 GHz (data sheet, `switch.py`). So the
+   lines beside each other couple about as much as the switch leaks, at every frequency; what that does to a route's isolation is for the chain.
 
 ## The method
 
