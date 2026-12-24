@@ -14,6 +14,11 @@ Each section starts from `*RST`.
 - **The switches move together:** all that change go to "off, everything terminated" on one edge, and to their new throws on a second one, about
   0.1 ms later. The pattern is read back through the shift registers before and after each edge.
 
+## What it takes from USB
+
+About 250 mA (computed). **Use a port that gives 500 mA.** The board draws it from the moment it is plugged in, before the computer has agreed to it, and
+also while the computer sleeps: the switches keep their places.
+
 ## How much it stands
 
 | Where | At most | Because |

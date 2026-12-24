@@ -68,8 +68,6 @@ These are ours and not from a data sheet. What is not in this list is meant to b
   PLL locks (the chip's 60 us, the MAX2871's) are estimates.
 - The boot ROM's image was copied from picoem's repository, which says that it is Raspberry Pi's; it was not compared with a chip.
 - RF levels, detectors and the standards' reflections are `sim_rf.c`'s, the same as in the simulator: they are not a second opinion.
-- After an address that nobody answers, the SDK can take the pins in the middle of the STOP: an SCL pulse of 0.3 us follows. The tests with a dead I2C
-  part do not count it.
 - `KNOWN` in `emuboard.py` are two inputs that hang for a moment on every board and harm nothing: the first LED's data for 1.4 ms at plug-in,
   and SYN_MUX while the synthesizer leaves it open.
 

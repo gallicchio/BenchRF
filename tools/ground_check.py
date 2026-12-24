@@ -7,6 +7,8 @@
 2. A piece over AREA hangs on two vias or more, or is named in the list this prints.
 3. Every part that ends or shunts RF to ground has a ground via at its own pad, within REACH of the pad's middle.
 4. Beside every 50 ohm line ground stands at the solved gap on both sides; no stretch longer than BARE without it.
+5. At every RF jack the strip of In1 at the board's edge is there and as wide as it was solved (LG.STRIP_TO), the other inner planes open:
+   a strip under the zone's least width is left out of the fill without a word.
 From the reviews of 2026-12-23 (Astra 24, 26, 35, 36; Kimi LAY-01, LAY-02).
 """
 import collections
@@ -90,6 +92,20 @@ def beside(B):
     return out
 
 
+def strips(B):
+    """What is not as solved at the jacks' mouths, read off the filled planes on the pad's axis and on both sides of it."""
+    planes = {l: unary_union([g for (L, n, g) in B.items["fills"] if L == l and n == "GND"]) for l in LG.VOID_LAYERS}
+    jacks = [("B%d" % j, x, lambda d: d) for j, x in RP.PORT_X.items()] + [(n, x, lambda d: RP.H - d) for n, x in RP.SOUTH_X.items()]
+    for name, x, Y in jacks:
+        for l in LG.VOID_LAYERS:
+            for dx in (-1.2, 0.0, 1.2):
+                g = LineString([(x + dx, Y(0)), (x + dx, Y(LG.VOID_LEN - 0.1))]).intersection(planes[l])
+                got = sorted(round(abs(v - Y(0)), 2) for v in (g.bounds[1], g.bounds[3])) if not g.is_empty else None
+                want = [0.30, LG.STRIP_TO[l]] if l in LG.STRIP_TO else None
+                if (got is None) != (want is None) or got and max(abs(a - b) for a, b in zip(got, want)) > 0.015:
+                    yield "%s: %s has ground from %s mm at the edge, %s wanted" % (name, l, got, want)
+
+
 def main(argv):
     B = board_geom.Board(argv[0] if argv else os.path.join(ROOT, "hardware", "BenchRF.kicad_pcb"))
     bad = []
@@ -117,6 +133,9 @@ def main(argv):
     print("beside the lines: the longest stretches with no ground at the gap on one side: %s"
           % ("; ".join("%s %.1f mm %s at %s" % (net, m, lay, at) for m, net, lay, at in worst[:6]) or "none"))
     bad += ["%s: %.1f mm with no ground beside it, %s, at %s" % (net, m, lay, at) for m, net, lay, at in worst if m > BARE]
+    odd = list(strips(B))
+    print("launches: %d faults at the mouths of %d jacks" % (len(odd), len(RP.PORT_X) + len(RP.SOUTH_X)))
+    bad += odd
     for b in bad:
         print("  FAULT " + b)
     print("ground check: %d faults" % len(bad))

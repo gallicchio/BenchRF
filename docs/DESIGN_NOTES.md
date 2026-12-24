@@ -27,7 +27,8 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 - **A ground via stands in every cell of the bus.** Solved with 3 vias between two lines and with 24: 7 dB less far-end coupling.
 - **The jack:** end-launch, its pad over holes in all four inner planes, a 0.25 mm taper, and a strip of In1's ground 0.25 mm wide left across the hole at
   the board's edge: 28 dB return loss or better to 6 GHz (*solved*, `sim/field/NOTES.md`). The planes reach the jack's flange only through its legs, about
-  0.35 nH; the strip's 0.1 pF answers it. Without it 17 dB. An earlier solve said 22.5 because its own line was 53 to 55 ohm (`sim/launch/README.md`).
+  0.35 nH; the strip's 0.1 pF answers it. Without it 17 dB. It helps up to about 9 GHz and does harm above (12 dB at 10 GHz
+  against 14 without; a like strip on another board was nearly a short at 12): what a board under test sends above 9 GHz comes back from the jack. An earlier solve said 22.5 because its own line was 53 to 55 ohm (`sim/launch/README.md`).
 
 ## The blocks
 
