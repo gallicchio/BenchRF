@@ -68,38 +68,44 @@ def board(pcb=PCB):
     return _B[pcb]
 
 
-def with_10k(B, V, jack, on_line=None):
-    """What if: 10 k 0402 to ground on the switches' side of a jack's capacitor, drawn into a board that has none (R8xx4 of the next
-    board): centre 1.26 mm from the line, level with the capacitor's second pad, a 0.2 mm track to it, the top pour 0.2 mm away.
-    on_line: mm from the board's edge: instead of that, its first pad is on the line itself there, and In1 is open under it."""
-    c = next(p for p in B.items["pads"] if p[1] == "2" and p[0] == "C12%02d" % int(jack[1:]))
-    x, y, net = c[7][0], c[7][1], c[2]
-    ref = "R8%02d4" % int(jack[1:])
-    if any(p[0] == ref for p in B.items["pads"]):
-        return B, V                                                     # this board has it
+ON_LINE = {"0402": dict(kind="R", pad=(0.54, 0.64), pitch=1.02, hole=(-0.32, 0.70, 0.45)),          # pads along and across the part; its In1 opening:
+           "0201": dict(kind="r", pad=(0.46, 0.40), pitch=0.64, hole=(-0.25, 0.45, 0.30))}          # from, to along the part from the line's middle; half across
+
+
+def with_10k(B, V, jack, size, dy=11.3, dx=2.9):
+    """What if: 10 k to ground on the switches' side of a board jack's capacitor, its first pad on the line itself, where that runs
+    straight again after its slant: dx from the jack's axis, dy from the board's edge, the part pointing away from the port's switches.
+    The top pour stands 0.25 mm off the first pad, a ground via is in the second, In1 is open under the first."""
+    q = ON_LINE[size]
+    j = int(jack[1:])
+    s = -1 if j % 2 else 1
+    x, y, net, ref = RP.PORT_X[j] + s * dx, dy, "BP%d" % j, "R8%02d4" % j
     N = copy.copy(B)
     it = N.items = {k: list(v) for k, v in B.items.items()}
-    if on_line:
-        y = on_line if y < RP.H / 2 else RP.H - on_line
-    pad = lambda cx: box(cx - 0.27, y - 0.32, cx + 0.27, y + 0.32)      # noqa: E731
-    near = 0.0 if on_line else 0.75
-    P1, P2 = pad(x - near), pad(x - near - 1.02)
-    keep = box(x - 2.2, y - 0.6, x - 0.3, y + 0.6)
-    gone = {v[4] for v in it["vias"] if v[4] != "GND" and keep.contains(Point(v[0], v[1]))} | {
-        t[1] for t in it["tracks"] if t[0] == "F.Cu" and t[1] not in ("GND", net) and LineString([(t[2], t[3]), (t[4], t[5])]).intersects(keep)}
-    it["tracks"] = [t for t in it["tracks"] if not (t[1] in gone and LineString([(t[2], t[3]), (t[4], t[5])]).distance(keep) < 2)]
-    it["vias"] = [v for v in it["vias"] if not (v[4] in gone and Point(v[0], v[1]).distance(keep) < 2)]
-    if not on_line:
-        it["tracks"].append(("F.Cu", net, x, y, x - near, y, 0.2))
-    hot = P1.union(box(x - near, y - 0.1, x, y + 0.1)).buffer(0.2, join_style=2)
-    it["fills"] = [(l, n, g.difference(hot) if l == "F.Cu" and n == "GND" and g.intersects(hot) else g) for l, n, g in it["fills"]]
-    if on_line:
-        hole = box(x - 0.9, y - 0.45, x + 0.4, y + 0.45)
-        it["fills"] = [(l, n, g.difference(hole) if l == "In1.Cu" and g.intersects(hole) else g) for l, n, g in it["fills"]]
-    a = c
-    for num, nn, s, cx in (("1", net, P1, x - near), ("2", "GND", P2, x - near - 1.02)):
-        it["pads"].append((ref, num, nn, a[3], s, a[5], a[6], (cx, y)) + tuple(a[8:]))
-    return N, dict(V, **{ref: ("R", 1e4)})
+    span = lambda a, b, h: box(min(x + s * a, x + s * b), y - h, max(x + s * a, x + s * b), y + h)      # noqa: E731
+    P1 = span(-q["pad"][0] / 2, q["pad"][0] / 2, q["pad"][1] / 2)
+    P2 = span(q["pitch"] - q["pad"][0] / 2, q["pitch"] + q["pad"][0] / 2, q["pad"][1] / 2)
+    keep = span(-0.3, q["pitch"] + 0.5, 0.6)
+    gone = {t[1] for t in it["tracks"] if t[0] == "F.Cu" and t[1] not in ("GND", net) and LineString([(t[2], t[3]), (t[4], t[5])]).intersects(keep)}
+    if gone:
+        print("with_10k: tracks in the way are left out:", gone)
+    it["tracks"] = [t for t in it["tracks"] if not (t[1] in gone and t[0] == "F.Cu" and LineString([(t[2], t[3]), (t[4], t[5])]).distance(keep) < 1)]
+    hot, hole = P1.buffer(0.25), span(q["hole"][0], q["hole"][1], q["hole"][2])
+    it["fills"] = [(l, n, g.difference(hot) if l == "F.Cu" and n == "GND" and g.intersects(hot) else g.difference(hole) if l == "In1.Cu" and g.intersects(hole) else g)
+                   for l, n, g in it["fills"]]
+    a = next(p for p in B.items["pads"] if p[0] == "R8%02d1" % j and p[1] == "1")
+    for num, nn, shp, at in (("1", net, P1, x), ("2", "GND", P2, x + s * q["pitch"])):
+        it["pads"].append((ref, num, nn, a[3], shp, a[5], a[6], (at, y)) + tuple(a[8:]))
+    it["vias"].append((x + s * (q["pitch"] + 0.1), y, 0.45, 0.2, "GND") + tuple(it["vias"][0][5:]))
+    return N, dict(V, **{ref: (q["kind"], 1e4)})
+
+
+def with_strip(B, x, y1, y0=0.3, half=1.5):
+    """What if: In1's void under a jack's pad starts y1 from the board's edge, so that a strip of ground lies across it at the edge."""
+    N = copy.copy(B)
+    N.items = {k: list(v) for k, v in B.items.items()}
+    N.items["fills"].append(("In1.Cu", "GND", box(x - half - 0.1, y0, x + half + 0.1, y1)))
+    return N
 
 
 def ports_in(B, rect, coax=None, floor=None, leave=()):
@@ -161,16 +167,27 @@ def rects():
                 continue
             n += 1
             out["via%d_%s" % (ln.vias.index(v) + 1, ln.net)] = ((x - 2.3, max(y - 2.3, 24.8), x + 2.3, min(y + 2.3, 48.5) if y < 48 else y + 2.3), dict(own=ln.net))      # no further than the switches' windows' planes
-    for n, ref in (("jackB3", "J3"), ("jackS12", "J12")):
-        out[n + "+10k"] = (out[n][0], dict(out[n][1], add=(ref,)))
-        out[n + "+10kline"] = (out[n][0], dict(out[n][1], add=(ref, 7.15 if ref == "J3" else 6.95)))
+    # a board jack all the way to its pin at the E switch, without and with the resistor
+    X = RP.PORT_X[3]
+    r, k = (X - 5.6, 0.0, X + 4.0, 14.65), dict(coax="J3", whole=True)
+    out["boardB3+0402+strip"] = (r, dict(k, add=("J3", "0402"), strip=0.55))
+    out["boardB3"], out["boardB3+0402"], out["boardB3+0201"] = (r, k), (r, dict(k, add=("J3", "0402"))), (r, dict(k, add=("J3", "0201")))
     return out
 
 
 def window(name, pcb=PCB, **over):
     if name.startswith(("launch", "line")):                             # proof.py's: launch, or launch:0.07,0.1,0.35 with another mesh
         import proof
-        w = proof.launch(res=tuple(float(v) for v in name.split(":")[1].split(","))) if ":" in name else proof.launch()
+        q = name.split(":")
+        kw = dict(v.split("=") for v in q[3].split(",")) if len(q) > 3 and q[3] else {}       # launch:::void_w=2.4,voids=123,er=4.4_4.6
+        er = kw.pop("er", None)
+        kw = {k: v if k in ("voids", "strip") else float(v) for k, v in kw.items()}
+        if len(q) > 1 and q[1]:
+            kw["res"] = tuple(float(v) for v in q[1].split(","))
+        w = proof.launch(**kw)
+        if er:
+            w.er = dict(zip(("prepreg", "core"), map(float, er.split("_"))))
+        w.fat = float(q[2]) if len(q) > 2 and q[2] else 0.0                      # launch::0.45, ground barrels 0.45 mm square, as sim/launch has them
         w.drive = [1]
         return w
     B, V = board(pcb)
@@ -178,9 +195,18 @@ def window(name, pcb=PCB, **over):
     kw = dict(kw, **over)
     if "add" in kw:
         B, V = with_10k(B, V, *kw.pop("add"))
+    strip = kw.pop("strip", None)
+    if strip:
+        B = with_strip(B, RP.PORT_X[int(kw["coax"][1:])], strip)
     coax, leave, own = kw.pop("coax", None), kw.pop("leave", ()), kw.pop("own", None)
     kw.setdefault("floor", None)
     ports = ports_in(B, rect, coax, kw["floor"], leave)
+    if kw.pop("whole", False):
+        coax = None
+        ports = {k + 1: s for k, s in enumerate(sorted(ports.values(), key=lambda s: s[0] != "coax"))}
+        whole = True
+    else:
+        whole = False
     if coax:                                                            # the plan numbers the jacks: this one's line is what crosses the edge
         assert len(ports) == 2, (name, ports)
         kw["lens"] = {(ports[2][1], ports[2][2]): list(kw["lens"].values())[0]}
@@ -200,6 +226,11 @@ def window(name, pcb=PCB, **over):
     def on_route(n):
         net = w.P[n]["net"]
         return net in NETS and not net.startswith("THRU")
+    if strip:
+        w.more = ([], [strip - w.res[1] / 6, strip + w.res[1] * 5 / 6])
+    if whole:
+        w.drive = w.need = [1]                                          # from the jack only
+        return w
     w.need = list(w.drive)                                              # chain.py can use the window when these are solved
     if not own and not coax:
         w.need = [n for n in w.drive if on_route(n)]

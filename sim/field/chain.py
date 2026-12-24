@@ -195,6 +195,55 @@ def loaded(name, only_ideal=False):
     return w, ideal(w), "ideal"
 
 
+FAR, NEAR, PITCH = 0.00144, 0.0052, 1.3                                 # two lines 1.3 mm apart: far end a mm at 6 GHz, backward coefficient (sim/aslaid, solved)
+
+
+def beside(pieces):
+    """All plain pieces of line as one component, with the coupling of those that run side by side on one layer, to first order. It is
+    solved at 1.3 mm; further off it is taken to fall as the cube of the distance (est.), and nothing is counted past 3 mm."""
+    pts = []
+    step = 0.5
+    for k, (net, a, b, _, _, _) in enumerate(pieces):
+        s = 0.0
+        for l, ps in RP.by_net()[net].segs:
+            for (xa, ya), (xb, yb) in zip(ps, ps[1:]):
+                L = math.hypot(xb - xa, yb - ya)
+                if L:
+                    lo, hi = max(a, s), min(b, s + L)
+                    for q in np.arange(lo + step / 2, hi, step):
+                        pts.append((k, l, xa + (q - s) / L * (xb - xa), ya + (q - s) / L * (yb - ya), (xb - xa) / L, (yb - ya) / L, q - a))
+                s += L
+    N = 2 * len(pieces)
+    S = np.zeros((len(F), N, N), complex)
+    for k, p in enumerate(pieces):
+        S[:, 2 * k, 2 * k + 1] = S[:, 2 * k + 1, 2 * k] = p[5]
+    beta = 2 * np.pi * F * np.sqrt(EEFF) / C0
+    X = np.array([p[2:4] for p in pts])
+    for i, p in enumerate(pts):
+        d = np.hypot(*(X - X[i]).T)
+        for j in np.nonzero((d > 0.5) & (d < 3.0))[0]:
+            q = pts[j]
+            if q[0] <= p[0] or q[1] != p[1]:
+                continue
+            along = (q[2] - p[2]) * p[4] + (q[3] - p[3]) * p[5]
+            same = p[4] * q[4] + p[5] * q[5]
+            if abs(along) > step / 2 or abs(same) < 0.99:
+                continue
+            k = (PITCH / d[j]) ** 3 * step
+            n, m = 2 * p[0], 2 * q[0]
+            Ln, Lm = (pieces[p[0]][2] - pieces[p[0]][1]), (pieces[q[0]][2] - pieces[q[0]][1])
+            sn, sm = p[6], q[6]
+            for from_b in (0, 1):                                       # a wave into n's first end, then into its last
+                run = Ln - sn if from_b else sn
+                fwd_to_b = (same > 0) != bool(from_b)
+                for to_b in (0, 1):
+                    c = -1j * FAR * F / 6e9 if bool(to_b) == fwd_to_b else 2j * beta * NEAR
+                    v = c * k * np.exp(-1j * beta * (run + (Lm - sm if to_b else sm)))
+                    S[:, m + to_b, n + from_b] += v
+                    S[:, n + from_b, m + to_b] += v
+    return [w for p in pieces for w in (("line", p[3]), ("line", p[4]))], S
+
+
 class Net:
     """All components and their connections. state: {switch: use of the throw that is on} as gen/rfplan.py names them ("P3": "T1")."""
 
@@ -202,7 +251,7 @@ class Net:
         self.S, self.names, self.notes, self.conn, ends = [], [], {}, [], {}
         rects = W.rects()
         for name in rects:
-            if name == "vco" or "+" in name:
+            if name == "vco" or name.startswith("board"):
                 continue
             w, S, note = loaded(name, only_ideal)
             if note:
@@ -246,7 +295,7 @@ class Net:
                 if s[0] == "pad" and s[1] in NAME and (name != "meter" or s[2] == "24") and not (name == "T1M1" and s[1] == "U31" and s[2] == "24"):
                     self.conn.append(((name, n), (NAME[s[1]], PIN_NAME.get(s[2], s[2]))))
         self.ends = ends
-        self.plain = {}
+        self.plain, pieces = {}, []
         for net, e in ends.items():
             e.sort(key=lambda q: (round(q[0], 2), q[1] > q[0]))           # at one place, the window that lies before it first
             done = set()
@@ -256,21 +305,20 @@ class Net:
                     if mm < -0.02:
                         print("OVERLAP", net, pa, pb, round(mm, 2))
                     t = piece(max(mm, 0))
-                    q = np.zeros((len(F), 2, 2), complex)
-                    q[:, 0, 1] = q[:, 1, 0] = t
-                    self.add("line %s" % net, [("line", pa), ("line", pb)], q)
+                    pieces.append((net, a, max(b, a), pa, pb, t))
                     self.conn += [(pa, ("line", pa)), (pb, ("line", pb))]
                     self.plain[net] = self.plain.get(net, 0) + mm
                     done |= {pa, pb}
             loose = [q[2] for q in e if q[2] not in done]
             if loose:
                 print("NOT JOINED", net, loose, [(round(q[0], 1), round(q[1], 1), q[2][0]) for q in e])
+        self.add("lines", *beside(pieces))
         self.index = {p: k for k, p in enumerate(self.names)}
         self.jacks = {COAX[W.window(n).ports[1][1]]: (n, 1) for n in rects if n.startswith("jack") and "+" not in n and (n, 1) in self.index}
 
     def add(self, name, ports, S):
         self.S.append(S)
-        self.names += ports
+        self.names += list(ports)
 
     def solve(self, state, extra=None, att=0.0, x=None, jacks=None):
         """S between the jacks, [k, n, n], and their names."""
@@ -339,7 +387,8 @@ db = lambda v: 20 * np.log10(np.abs(v) + 1e-12)                         # noqa: 
 
 
 def main():
-    N = Net()
+    alone = "ideal" in sys.argv                                         # every window as plain line: what the switches and lines do alone
+    N = Net(only_ideal=alone)
     print("windows: %d; ports %d; stand-ins: %s" % (len(W.rects()) - 1, len(N.names), ", ".join("%s<%s" % q for q in sorted(N.notes.items()))))
     x, ext = SW.load()
     G = [1, 3, 6]
@@ -359,7 +408,7 @@ def main():
             out["routes"]["I%d-B%d" % (i, j)] = r
             print("I%d-B%d  loss %5.2f %5.2f %5.2f (most %5.2f %5.2f %5.2f)  RL board %4.1f %4.1f %4.1f, worst %4.1f at %.1f | inst %4.1f %4.1f %4.1f, worst %4.1f at %.1f | delay %.3f..%.3f ns" % (
                 (i, j) + tuple(r["loss"]) + tuple(r["loss_max"]) + tuple(r["rl_board"]) + tuple(r["rl_board_worst"]) + tuple(r["rl_inst"]) + tuple(r["rl_inst_worst"]) + (r["delay_ns"][0], r["delay_ns"][2])), flush=True)
-    json.dump(out, open(os.path.join(HERE, "routes.json"), "w"), indent=1)
+    json.dump(out, open(os.path.join(HERE, "routes_switches_only.json" if alone else "routes.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":

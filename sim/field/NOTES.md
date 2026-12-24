@@ -5,15 +5,39 @@ otherwise. |S11| is seen from the jack.
 
 ## Faults and costs, largest first
 
-1. **10 k to ground beside the blocking capacitor (planned for the next board), as the tap's mirror image: about 0.1 pF on the line.** Instrument jack I2 with everything
-   behind it up to the line:
+1. **The launch reflects about twice what sim/launch says: 17 dB of return loss at 6 GHz, not 22.5. A strip of In1 at the edge mends it.** The planes end 0.3 mm short of the
+   board's edge and meet the jack's flange only through its legs: about 0.35 nH in series, right at the edge. The pad behind it is near enough (53.7 ohm in 2D, `pad2d.py`).
+   A strip of In1 ground across the void, 0.30 to 0.55 mm from the edge, is the 0.1 pF that cancels it. |S11| of the bare launch, at the edge, in 50 ohm:
 
-   | | 2 GHz | 3 GHz | 4 GHz | 5 GHz | 6 GHz |
-   |---|---|---|---|---|---|
-   | without (return loss) | 35.8 | 28.8 | 22.7 | 18.1 | 14.6 dB |
-   | with it, 0.2 mm track, pads at 0.75 and 1.77 mm | 26.6 | 19.4 | 14.9 | 11.8 | 9.8 dB |
+   | | 2 GHz | 3 GHz | 4 GHz | 5 GHz | 6 GHz | worst to 6 GHz |
+   |---|---|---|---|---|---|---|
+   | as laid | 0.032 | 0.056 | 0.085 | 0.116 | 0.147 | 16.7 dB |
+   | as laid, finer mesh | 0.030 | 0.053 | 0.081 | 0.111 | 0.141 | 17.0 dB |
+   | **In1 strip to 0.55 mm** | 0.019 | 0.027 | 0.032 | 0.030 | 0.022 | **29.9 dB** |
+   | In1 strip to 0.75 mm | 0.040 | 0.057 | 0.070 | 0.081 | 0.099 | 20.1 dB |
+   | void 2.4 mm wide (3.0 as laid) | 0.019 | 0.040 | 0.066 | 0.094 | 0.122 | 18.3 dB |
+   | void 2.0 mm wide | 0.047 | 0.075 | 0.105 | 0.136 | 0.166 | 15.6 dB |
+   | voids in In1 and In2 only | 0.028 | 0.051 | 0.079 | 0.109 | 0.140 | 17.1 dB |
+   | void in In1 only | 0.062 | 0.097 | 0.134 | 0.173 | 0.212 | 13.5 dB |
+   | pad 1.8 mm wide (1.5 as laid) | 0.029 | 0.053 | 0.084 | 0.116 | 0.149 | 16.5 dB |
 
-   The resistor's first pad, its track and its ground pad 0.5 mm away are the capacitance, not the 10 k. Variants are being solved.
+   Why sim/launch said 0.075 (its model run again: 0.079): on its mesh the 0.32 mm line comes out at 53 to 55 ohm, and that mismatch takes away part of the launch's. With such a
+   line and its laminate this model gives 0.121 and the same shape over frequency, a dip near 3 GHz. Not the cause: mesh, laminate constants (0.144), the ground vias' width (0.149 in
+   their own impedance, against 0.150), the coax port's plane. The rest, 0.121 against 0.079, is not explained.
+
+2. **10 k to ground at a jack: where it stands decides what it costs.** (Planned for the next board; drawn into this one by `with_10k` in `windows.py`.) As the DC tap's
+   mirror image beside the capacitor, with a 0.2 mm track, it is about 0.1 pF on the line. With its first pad on the line itself and In1 open under that, it costs nothing.
+   Return loss at the jack:
+
+   | | 3 GHz | 4 GHz | 5 GHz | 6 GHz |
+   |---|---|---|---|---|
+   | I2, jack to line: without | 28.8 | 22.7 | 18.1 | 14.6 dB |
+   | I2: with it beside the capacitor | 19.4 | 14.9 | 11.8 | 9.8 dB |
+   | B3, jack to the E switch's pin: without | 26.0 | 16.5 | 12.9 | 12.2 dB |
+   | B3: with it on the line, 11.3 mm from the edge, after the slant | 25.7 | 16.8 | 13.6 | 13.3 dB |
+
+   Place: pad 1 (0402) 2.9 mm from the jack's axis, the part pointing away from the port's switches; In1 open from 0.32 mm inside to 0.70 mm outside the line's middle,
+   0.9 mm wide. Solved at B3 only. An 0201 at the same place gives 12.5 dB at 6 GHz: no better, so the 0402 is the choice.
 
 ## The method
 

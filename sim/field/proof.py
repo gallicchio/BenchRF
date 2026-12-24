@@ -31,20 +31,23 @@ def line(layer, L=12.0, res=(0.09, 0.15, 0.4), floor="In2.Cu", name=None):
     return FM.Window(B, name or "line_%s" % layer[0], (-L / 2, -2.5, L / 2, 2.5), {1: ("line", "S", "x0"), 2: ("line", "S", "x1")}, floor=floor, res=res, line_len=1.0)
 
 
-def launch(y1=9.0, **kw):
-    """The end launch of sim/launch/endlaunch.py on a plain board: its voids, taper and pads, no parts."""
+def launch(y1=9.0, void_w=None, voids="1234", pad_w=None, taper=None, strip="", strip_to=1.0, half=5.0, line_w=0.32, **kw):
+    """The end launch of sim/launch/endlaunch.py on a plain board: its voids, taper and pads, no parts. For trials: the voids' width,
+    the inner layers that have them, the pad's width, the taper's length, the layers whose void starts only strip_to from the edge,
+    half the window's width, the line's width."""
     import launch_geom as LG
     from shapely.geometry import Polygon
     B = board_geom.SynthBoard()
-    B.track("F.Cu", "S", (0, LG.PAD_LEN + LG.TAPER - 0.1), (0, 30), 0.32)
-    B.pad("J1", "1", "S", ("F.Cu",), box(-LG.PAD_W / 2, 0, LG.PAD_W / 2, LG.PAD_LEN), (0, 2.1))
-    a, b, h, l = LG.PAD_LEN, LG.PAD_LEN + LG.TAPER, LG.PAD_W / 2, 0.16
+    void_w, pad_w, taper = void_w or LG.VOID_W, pad_w or LG.PAD_W, taper or LG.TAPER
+    B.track("F.Cu", "S", (0, LG.PAD_LEN + taper - 0.1), (0, 30), line_w)
+    B.pad("J1", "1", "S", ("F.Cu",), box(-pad_w / 2, 0, pad_w / 2, LG.PAD_LEN), (0, 2.1))
+    a, b, h, l = LG.PAD_LEN, LG.PAD_LEN + taper, pad_w / 2, line_w / 2
     B.fill("F.Cu", "S", Polygon([(-h, a - 0.05), (h, a - 0.05), (h, a), (l, b), (-l, b), (-h, a)]))
-    void = box(-LG.VOID_W / 2, 0, LG.VOID_W / 2, LG.VOID_LEN)
-    g0, g1 = h + LG.GAP_PAD, l + 0.25
+    void = box(-void_w / 2, 0, void_w / 2, LG.VOID_LEN)
+    g0, g1 = LG.PAD_W / 2 + LG.GAP_PAD, l + 0.25
     whole = box(-30, 0.3, 30, 30)
     for q in ("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"):
-        B.fill(q, "GND", whole.difference(void))
+        B.fill(q, "GND", whole.difference(void.intersection(box(-9, strip_to if q[2] in strip else 0, 9, 9))) if q[2] in voids else whole)
     B.fill("B.Cu", "GND", whole)
     B.fill("F.Cu", "GND", whole.difference(Polygon([(-g0, 0), (g0, 0), (g0, a), (g1, b), (g1, 31), (-g1, 31), (-g1, b), (-g0, a)])))
     for s in (-1, 1):
@@ -52,7 +55,11 @@ def launch(y1=9.0, **kw):
             B.via((s * LG.PITCH, y), "GND")
         for k in range(12):
             B.via((s * 0.85, b + 0.6 + 1.2 * k), "GND")
-    return FM.Window(B, "launch", (-5.0, 0.0, 5.0, y1), {1: ("coax", "J1", "B"), 2: ("line", "S", "y1")}, floor=None, **kw)
+    w = FM.Window(B, "launch", (-half, 0.0, half, y1), {1: ("coax", "J1", "B"), 2: ("line", "S", "y1")}, floor=None, **kw)
+    if strip:
+        d = w.res[1]
+        w.more = ([], [strip_to - d / 6, strip_to + d * 5 / 6])
+    return w
 
 
 def report(w, L):

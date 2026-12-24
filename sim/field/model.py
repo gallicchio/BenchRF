@@ -38,8 +38,8 @@ UNIT, NPML = 1e-3, 8
 ORDER = em3d.ORDER
 ZF0, ZF1, ZB0, ZB1 = em3d.ZF0, em3d.ZF1, em3d.ZB0, em3d.ZB1
 ER = em3d.ER
-# bodies: length, width, height, wrapped end (mm). TNPW0402 / RT0402, an 0402 MLCC, ESD103-B1-02EL in TSSLP-2 (0.62 x 0.32 x 0.31)
-BODY = {"R": (1.0, 0.5, 0.35, 0.25), "C": (1.0, 0.5, 0.50, 0.25), "D": (0.62, 0.32, 0.31, 0.20)}
+# bodies: length, width, height, wrapped end (mm). TNPW0402 / RT0402, an 0201 resistor, an 0402 MLCC, ESD103-B1-02EL in TSSLP-2 (0.62 x 0.32 x 0.31)
+BODY = {"R": (1.0, 0.5, 0.35, 0.25), "r": (0.6, 0.3, 0.23, 0.12), "C": (1.0, 0.5, 0.50, 0.25), "D": (0.62, 0.32, 0.31, 0.20)}
 ER_ALUMINA = 9.8
 COAX_MM = 5.0
 JACK_CODE = "3"                                                         # the same for what only the jacks' windows have
@@ -78,6 +78,9 @@ class Window:
         self.B, self.name, self.rect, self.ports = B, name, tuple(rect), ports
         self.focus, self.floor, self.res, self.air = focus, floor, res, air
         self.values, self.skip, self.line_len, self.lens = parts or {}, set(skip), line_len, lens or {}      # lens: {(net, edge): mm from the edge to the port's plane}
+        self.fat = 0.0                                                  # a trial: ground barrels as wide as this, on mesh lines at a jack
+        self.more = ([], [])                                            # more mesh lines wanted, x and y
+        self.er = {}                                                    # a trial: other dielectric constants, as {"prepreg": 4.4}
         self.only, self.cut = only, cut                                 # only: these nets and GND; cut: boxes with no copper of a signal
         self.W = B.window(*rect)
         self.pads = {}
@@ -200,7 +203,7 @@ class Window:
         q = lambda v: round(v, 3)                                       # noqa: E731
         s = sorted((l, net == "GND", tuple((q(x - x0), q(y - y0)) for x, y in g.exterior.coords)) for l, g, net in self.shapes())
         rel = [(k, kd, v, q(a[0] - x0), q(a[1] - y0), q(b[0] - x0), q(b[1] - y0)) for k, (_, kd, v, a, b) in enumerate(self.bodies)]
-        w = [CODE + ("j" + JACK_CODE if self.jack else ""), q(self.rect[2] - x0), q(self.rect[3] - y0), self.floor, self.res, self.air, self.focus and [[q(c) for c in f] for f in self.foci()],
+        w = [("fat%g" % self.fat if self.fat else "") + ("er%s" % sorted(self.er.items()) if self.er else "") + CODE + ("j" + JACK_CODE if self.jack else ""), q(self.rect[2] - x0), q(self.rect[3] - y0), self.floor, self.res, self.air, self.focus and [[q(c) for c in f] for f in self.foci()],
              s, rel, [[q(v - o) for v in ls] for ls, o in zip(self.lines(), (x0, y0))], [(q(x - x0), q(y - y0), r) for x, y, r in self.barrels()], sorted((n, p["kind"]) for n, p in self.P.items())]
         return hashlib.sha1(json.dumps(w).encode()).hexdigest()[:10]
 
@@ -216,7 +219,7 @@ class Window:
 
     def lines(self):
         """The mesh lines wanted: the edges of what carries the signal. Ground vias need none at this step."""
-        fx, fy = [], []
+        fx, fy = list(self.more[0]), list(self.more[1])
         nets = self.nets
         for (l, net, xa, ya, xb, yb, w) in self.B.items["tracks"]:
             if net in nets and l in self.layers and w > 0.25 and LineString([(xa, ya), (xb, yb)]).intersects(box(*self.rect)):
@@ -274,7 +277,7 @@ class Window:
         for k, (za, zz, m) in enumerate(LS.SLABS):
             lo, hi = max(za, zb), min(zz, zt)
             if hi > lo:
-                CSX.AddMaterial("d%d" % k, epsilon=ER[m]).AddBox([bx0, by0, lo], [bx1, by1, hi], priority=1)
+                CSX.AddMaterial("d%d" % k, epsilon=self.er.get(m, ER[m])).AddBox([bx0, by0, lo], [bx1, by1, hi], priority=1)
         CSX.AddMaterial("maskF", epsilon=ER["mask"]).AddBox([bx0, by0, ZF0], [bx1, by1, ZF1], priority=2)
         if not self.floor:
             CSX.AddMaterial("maskB", epsilon=ER["mask"]).AddBox([bx0, by0, ZB0], [bx1, by1, ZB1], priority=2)
@@ -293,6 +296,9 @@ class Window:
                     continue
                 pec.AddBox([a0, b0, za], [a1, b1, zz], priority=10)
         for x, y, r in self.barrels():
+            if self.fat and self.jack:
+                pec.AddBox([x - self.fat / 2, y - self.fat / 2, max(zb, ZB0)], [x + self.fat / 2, y + self.fat / 2, ZF1], priority=40)
+                continue
             pec.AddCylinder([x, y, max(zb, ZB0) if not self.floor else zb], [x, y, ZF1], radius=r, priority=40)
         zextra = self._parts(CSX, pec)
         if self.jack:
@@ -393,7 +399,7 @@ class Window:
             if kind == "C" and val >= 1e-11:                            # its electrodes, a block 0.07 off the laminate's side: a short from 0.1 GHz up
                 bx(pec, -g, g, W * 0.7, z0 + 0.07, z0 + H - 0.07, 35)
                 z += [z0 + 0.07, z0 + H - 0.07, z0 + H]
-            elif kind == "R":                                           # alumina, the film on its upper face
+            elif kind in "Rr":                                          # alumina, the film on its upper face
                 bx(CSX.AddMaterial("al%d" % k, epsilon=ER_ALUMINA), -g, g, W, z0, z0 + H, 30)
                 el = CSX.AddLumpedElement("R%d_%s" % (k, ref), ny=0 if ux else 1, caps=True, LEtype=0, R=float(val))
                 bx(el, -g, g, W * 0.7, z0 + H - 0.05, z0 + H, 35)
@@ -428,17 +434,23 @@ class Window:
         g0 = LG.PAD_W / 2 + LG.GAP_PAD
         half = [LG.PAD_W / 2 - t, LG.PAD_W / 2 + u, g0 - u, g0 + t, LG.PITCH - LEG_W / 2 + t, LG.PITCH + LEG_W / 2 - t, LG.FLANGE / 2, COAX["d_i"] / 2, COAX["d_o"] / 2]
         fx = [x] + [x + k * v for v in half for k in (-1, 1)]
-        return fx, [e + s * v for v in (0, -FLANGE_T, 0.3, LG.PIN_LEN, LG.PAD_LEN - t, LG.PAD_LEN + u, LG.PAD_LEN + LG.TAPER)]
+        if self.fat:
+            fx = [x] + [x + k * (LG.PITCH + v) for k in (-1, 1) for v in (-self.fat / 2, self.fat / 2)] + fx[1:]
+            return fx, [e + s * (v + q) for v in LG.GND_VIAS_X for q in (-self.fat / 2, self.fat / 2)] + [e + s * v for v in (0, -FLANGE_T, 0.3, LG.PIN_LEN, LG.PAD_LEN - t, LG.PAD_LEN + u, LG.PAD_LEN + LG.TAPER)]
+        edge = (0.3 + t, 0.3 - u) if self.more[1] else (0.3,)           # a strip that starts there: its width counts
+        return fx, [e + s * v for v in (0, -FLANGE_T, *edge, LG.PIN_LEN, LG.PAD_LEN - t, LG.PAD_LEN + u, LG.PAD_LEN + LG.TAPER)]
 
     # ---- a run
     def file(self, n):
         return os.path.join(RAW, "%s_%s_p%s.npz" % (self.name, self.key(), n))
 
-    def run(self, n, threads=12, f_max=14e9, end=None, nrts=None, dry=False):
+    def run(self, n, threads=12, f_max=None, end=None, nrts=None, dry=False):
         from CSXCAD import ContinuousStructure
         from openEMS import openEMS
-        # slow tracks beside a jack ring on for long, 25 dB down, with nothing to damp them: 11000 steps (0.9 ns) hold all that the ports see
-        end, nrts = end or (3e-4 if self.jack else 3e-5), nrts or (11000 if self.jack else 45000)
+        # A jack on the board rings at 11.3 GHz with a Q of about 20: a pulse that ends at 8.5 GHz leaves that alone. What still goes on
+        # when a run is stopped is faded out over its last fifth.
+        f_max, end = f_max or (8.5e9 if self.jack else 10e9), end or (1e-4 if self.jack else 3e-5)
+        nrts = nrts or (14000 if self.jack else 45000)
         os.makedirs(RAW, exist_ok=True)
         sim = os.path.join(os.path.dirname(RAW), "tmp", "%s_p%s_%d" % (self.name, n, os.getpid()))
         shutil.rmtree(sim, ignore_errors=True)
@@ -455,8 +467,14 @@ class Window:
             return info
         t = time.time()
         FDTD.Run(sim, cleanup=True, numThreads=threads, verbose=0)
-        f = np.arange(0.1e9, 10.001e9, 0.1e9)                          # the pulse reaches f_max: a wider one is shorter
+        f = np.arange(0.1e9, 10.001e9, 0.1e9) 
         out = dict(f=f)
+        for p in os.listdir(sim):
+            if p.startswith("port_"):
+                q = os.path.join(sim, p)
+                d = np.loadtxt(q, comments="%")
+                d[:, 1:] *= np.clip(0.5 - 0.5 * np.cos(np.pi * (d[-1, 0] - d[:, 0]) / (0.2 * d[-1, 0])), 0, 1)[:, None] ** np.where(d[:, 0] > 0.8 * d[-1, 0], 1, 0)[:, None]
+                np.savetxt(q, d, fmt="%.12g", delimiter="\t")
         for m, prt in ports.items():
             prt.CalcPort(sim, f)                                        # a line's own impedance is measured here
             if self.P[m]["kind"] != "pad":
