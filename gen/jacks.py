@@ -213,6 +213,7 @@ def jack_table():
         "dc_refused_v": 0.5,
         "source_dbm": SOURCE_DBM,
         "own_file_sets": ["BOARD", "SELFTEST", "FACTORY"],
+        "leaks": leaks(),
         "sources": {
             "band_hz": "gen/board_info.py, TAGLINE",
             "max_switching_dbm": "docs/COMMANDS.md, \"How much it stands\": while switches move at 100 MHz and below the RF is off, or at "
@@ -223,6 +224,10 @@ def jack_table():
             "empty_reads_v": "gen/firmware_tables.py, DC_OPEN_V and DC_OPEN_BAND_V: what the board's own reading of a jack calls OPEN",
             "dc_refused_v": "docs/COMMANDS.md, \"DC\": the limit at power-up (:LIMit:DC), either sign",
             "source_dbm": "firmware/src/source.h: see the jacks' max_out_dbm",
+            "leaks": "sim/field/routes.json, jacks and jacks_two_apart: out of one jack's coax into the other's, computed by field solves of I1 with I2 "
+                     "and I3 and of B3 with B4 and B5, good to about 2 dB; the other pairs are taken to be like them (docs/COMMANDS.md, \"What "
+                     "leaks\"). Not computed, so not here: jacks further apart, and AUX1, AUX2 and the expansion jacks, which stand on the "
+                     "instruments' edge at the same 14 mm",
             "own_file_sets": "docs/COMMANDS.md, \"Calibration files\": no file of a user's is written into these (-258)",
         },
     }
@@ -236,6 +241,14 @@ def jack_table():
         "jacks": jacks,
         "matrix": matrix,
     }
+
+
+def leaks():
+    """What goes from one jack to another through the air, for the route layer: [side by side, one jack between], [Hz, dB], of each edge's jacks."""
+    solved = json.load(open(os.path.join(BI.ROOT, "sim", "field", "routes.json")))
+    return [{"jacks": ["%s%d" % (kind, n) for n in range(1, last + 1)],
+             "leak_db": [[[hz, -round(db)] for hz, db in zip((1e9, 3e9, 6e9), solved[key][kind]["coax"])] for key in ("jacks", "jacks_two_apart")]}
+            for kind, last in (("I", 4), ("B", 8))]
 
 
 def beside():

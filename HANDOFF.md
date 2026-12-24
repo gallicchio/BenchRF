@@ -127,9 +127,10 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Running since 2026-12-24: the last field solves (pick this up if no session is watching)
 
-- **A queue on `bell` is solving the rest of [`sim/field/`](sim/field/NOTES.md) at the next level of detail** (Prompt 22). **At 13:00 on 2026-12-24 all is
-  solved but two windows:** `T1M1` (9 of its 14 ports left) and `T4M4` (14), about 35 minutes a port with two threads while `bell` is busy: it will run
-  through the night. They are T1 and T4 with their mode switches; the chain uses T2 and the meter in their places until then. **Until they are through
+- **A queue on `bell` is solving the rest of [`sim/field/`](sim/field/NOTES.md) at the next level of detail** (Prompt 22). **At 14:36 on 2026-12-24 all is
+  solved but one window, `T4M4`** (T4 with its mode switch; 13 of its 14 ports left, about 7 minutes a port with 12 threads: until about 16:15). The chain
+  takes `T1M1`'s mirror image in its place until then. With `T1M1` solved no route's loss moves by more than 0.11 dB and the worst pair of routes stays at
+  45.0 dB at 6 GHz with the jacks at their most; `sim/field/routes.json` is still the one before it, and is written once more when `T4M4` is through. **Until it is through
   and read, the order stays on hold.**
 - **What the second level has shown so far** ([`sim/field/NOTES.md`](sim/field/NOTES.md), items 17 and 18):
   - **The 61 windows solved in place of mirror images and likenesses changed no figure by more than the solver's own error, and none asks for copper.**
@@ -149,12 +150,12 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
     when it is not. Its log is `build/field/threads.log`.
 - **If the queue died** (the machine was restarted), start what is left; what is solved is skipped:
 
-      setsid nohup $PY sim/field/run.py T1M1 T4M4 >> build/field/rest.log 2>&1 &
+      setsid nohup $PY sim/field/run.py T4M4 >> build/field/rest.log 2>&1 &
 
   The pairs of jacks are in `build/field/two_jacks.log`, `two_jacks_vias.log` (the what-if) and `two_jacks_28mm.log`, `two_jacks_28mm_B.log` (two apart); `$PY sim/field/two_jacks.py I1 I2` prints the table again
   from the kept result, and with `--vias x,y x,y ...` solves it with ground vias added.
 
-- **When `build/field/rest.log` ends with "the queue is through":** `left.py` must print nothing; `$PY sim/field/chain.py` (a quarter of an hour) writes
+- **When `build/field/rest.log` ends with "the queue is through":** `left.py` must print nothing; `OMP_NUM_THREADS=1 $PY sim/field/chain.py --jobs 8` (about 6 minutes) writes
   `sim/field/routes.json`, whose `stand_ins` should then hold only the 19 lone vias; compare its routes I1-B* and I4-B* with those of today (`git diff`, or
   `build/field/routes_after_all.json`); write what changed into `sim/field/NOTES.md` (item 18, the table of the whole matrix, its "Not solved" list),
   [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) and here; commit; write Response 22 in the chat log. Then, and only if nothing asks for new copper, the hold
@@ -168,8 +169,9 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 3. **The driver** in `~/mudd/lab-instrument-control/bench/` (`benchrf.py`, its tests and page) is committed there as `7205829` (Prompt 9), not pushed.
    **Since 2026-12-24 its three files hold changes that are not committed** (that repository's rule: only when he asks): the figures of the present
    `docs/COMMANDS.md`, `reset()`, `untested()`, a `link()` that respects another project's I1 and I4, and a `w()` that raises what the unit did by itself
-   before it sends anything; its notes say which jacks stand side by side. 15 of its tests pass against the firmware's simulator, and the 210 of the
-   route layer above it (2 skipped). Ask him to commit them, or do it
+   before it sends anything, but never holds back `off()`, `link_off()`, `clear()` or `reset()`; it works on after Ctrl-C in the middle of a query (before,
+   a `reset()` in a `finally` block could fail then and leave the route up). Its notes say which jacks stand side by side. Its 21 tests pass against the
+   firmware's simulator, and the 326 of the route layer above it (3 skipped). Ask him to commit them, or do it
    when he says so: `git -C ~/mudd/lab-instrument-control commit -- bench/benchrf.py bench/benchrf.md bench/test_benchrf.py`.
 4. **JLCPCB's written word** that it will fit and solder the 24 edge jacks, and at what price, before the order is paid.
 5. **Reviewers from outside:** GPT-6.3-Astra (53 findings) and Kimi (19) have read the board; each finding has its answer in
@@ -183,8 +185,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   "Waiting for Jason", 3. **After any change to `docs/COMMANDS.md` or to a limit, read `benchrf.py` and `benchrf.md` against it:** nothing checks that yet.
 - **`bringup/jacks.json`** is new: what each jack is and stands, in the route layer's format, written by `gen/jacks.py` from the circuit and the printed limits
   (`build.py`'s step `jacks`). It fails if `gen/board_info.py`, `docs/COMMANDS.md` or `firmware/src/source.h` stop saying its figures. To load it with the
-  route layer's own reader: `python3 gen/jacks.py --with ~/mudd/lab-instrument-control/bench/bench_jacks.py`. The route layer still reads its own hand-typed
-  `bench/benchrf.jacks.json`; its session has been told where the two differ.
+  route layer's own reader: `python3 gen/jacks.py --with ~/mudd/lab-instrument-control/bench/bench_jacks.py`. The route layer keeps a copy of it as
+  `bench/benchrf.jacks.json`. Its `matrix.leaks` says what goes through the air between I1 to I4 and between B1 to B8.
 - **Firmware:** `:COEFFicient:CREATE` refuses the sets `BOARD` and `SELFTEST`, which hold the DC zeros and what the self-test learned: a user's file could
   replace them without an error (found on the simulator). `:COEFFicient:DELete SELFTEST,REFERENCE` is how what was learned is forgotten; `docs/COMMANDS.md`
   now says so. A refusal for a trunk or a port names both parties ("I1 and the link both need trunk 1"): it used to name the one that is not there as the one

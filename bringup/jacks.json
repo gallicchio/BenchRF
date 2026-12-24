@@ -340,6 +340,88 @@
    "SELFTEST",
    "FACTORY"
   ],
+  "leaks": [
+   {
+    "jacks": [
+     "I1",
+     "I2",
+     "I3",
+     "I4"
+    ],
+    "leak_db": [
+     [
+      [
+       1000000000.0,
+       -70
+      ],
+      [
+       3000000000.0,
+       -60
+      ],
+      [
+       6000000000.0,
+       -47
+      ]
+     ],
+     [
+      [
+       1000000000.0,
+       -81
+      ],
+      [
+       3000000000.0,
+       -72
+      ],
+      [
+       6000000000.0,
+       -55
+      ]
+     ]
+    ]
+   },
+   {
+    "jacks": [
+     "B1",
+     "B2",
+     "B3",
+     "B4",
+     "B5",
+     "B6",
+     "B7",
+     "B8"
+    ],
+    "leak_db": [
+     [
+      [
+       1000000000.0,
+       -71
+      ],
+      [
+       3000000000.0,
+       -62
+      ],
+      [
+       6000000000.0,
+       -49
+      ]
+     ],
+     [
+      [
+       1000000000.0,
+       -86
+      ],
+      [
+       3000000000.0,
+       -74
+      ],
+      [
+       6000000000.0,
+       -67
+      ]
+     ]
+    ]
+   }
+  ],
   "sources": {
    "band_hz": "gen/board_info.py, TAGLINE",
    "max_switching_dbm": "docs/COMMANDS.md, \"How much it stands\": while switches move at 100 MHz and below the RF is off, or at 0 dBm at the most, which is an estimate; above 100 MHz the jacks' own limit",
@@ -349,6 +431,7 @@
    "empty_reads_v": "gen/firmware_tables.py, DC_OPEN_V and DC_OPEN_BAND_V: what the board's own reading of a jack calls OPEN",
    "dc_refused_v": "docs/COMMANDS.md, \"DC\": the limit at power-up (:LIMit:DC), either sign",
    "source_dbm": "firmware/src/source.h: see the jacks' max_out_dbm",
+   "leaks": "sim/field/routes.json, jacks and jacks_two_apart: out of one jack's coax into the other's, computed by field solves of I1 with I2 and I3 and of B3 with B4 and B5, good to about 2 dB; the other pairs are taken to be like them (docs/COMMANDS.md, \"What leaks\"). Not computed, so not here: jacks further apart, and AUX1, AUX2 and the expansion jacks, which stand on the instruments' edge at the same 14 mm",
    "own_file_sets": "docs/COMMANDS.md, \"Calibration files\": no file of a user's is written into these (-258)"
   }
  }
