@@ -125,6 +125,29 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **Section 1 is history** from "Where things stand" to "Order of work"; what it says of Jason, the shared bench and the other repositories holds.
 - **What the board is:** [`PLAN.md`](PLAN.md). **Why:** [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md). **What may go wrong:** [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 
+### Running since 2026-12-24: the last field solves (pick this up if no session is watching)
+
+- **A queue on `bell` is solving the rest of [`sim/field/`](sim/field/NOTES.md) at the next level of detail** (Prompt 22). At 11:00 on 2026-12-24 the columns were
+  done and 45 port runs were left in 13 windows: 11 of the vias, then two pairs of neighbouring jacks (`sim/field/two_jacks.py`: B3 with B4, I1 with I2), then
+  `T1M1` (10 of 14 ports left) and `T4M4` (14), 20 to 45 minutes a port with five threads. It will run into the night. **Until it is through and read, the order
+  stays on hold.** So far no solve has asked for a change of copper.
+- **Where:** results in `build/field/` (git ignores it; they are not lost by a new session, only by deleting the folder). The log is `build/field/rest.log`, the
+  pairs' `build/field/two_jacks.log`. With `PY=~/.local/micromamba/envs/em/bin/python`:
+  - alive? `cat build/field/queue.pid`, then `ps -o pid,etime,args -p` those two numbers. Stop it only with `$PY sim/field/run.py stop`.
+  - what is left? `$PY sim/field/left.py` (a minute). It prints nothing when all windows are solved.
+  - threads: `sim/field/threads.py` runs beside it and writes `build/field/THREADS` from the machine's load every ten minutes: 2 while `bell` is busy, up to 12
+    when it is not. Its log is `build/field/threads.log`.
+- **If the queue died** (the machine was restarted), start what is left; what is solved is skipped:
+
+      V=$($PY sim/field/left.py | awk '/^via/ {print $1}')
+      setsid nohup $PY sim/field/run.py $V T1M1 T4M4 >> build/field/rest.log 2>&1 &
+      nice -n 19 $PY sim/field/two_jacks.py B3 B4 --threads 5; nice -n 19 $PY sim/field/two_jacks.py I1 I2 --threads 5
+
+- **When `build/field/rest.log` ends with "the queue is through":** `left.py` must print nothing (port 1 of `T1M1` was killed once and is solved again by this
+  pass); `$PY sim/field/chain.py` writes `sim/field/routes.json`; compare it with `build/field/routes_before_all.json`, the routes as the first level had them;
+  read `build/field/two_jacks.log`; write what changed into `sim/field/NOTES.md` (its "Not solved" list too), [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) and here;
+  commit. Then, and only if nothing asks for new copper, the hold on the order ends.
+
 ### Waiting for Jason
 
 0. **The push**, if `git status` still says that `main` is ahead: `git push -u origin main`, here and in `~/pcbs/ai-pcb-design`. The SSH key forwarded from his login was gone by the morning.
