@@ -985,3 +985,21 @@ skipped, passed on the present firmware earlier the same day. The figures are in
 - **The demand for a thickness is out of the order without jacks.** Its lower limit of 1.45 mm had no source, and a jack goes on JLCPCB's own 1.40 to 1.71 too.
 - The notes list all 21 files of the zip, and the total says that the charge for drilling is not in it. The shared check of the notes was copied again.
 - **Built again and checked:** 61 lines, 468 placements, no jack; the notes pass, with remarks of 146 and 193 characters; the two zips differ in the assembly request alone.
+
+## Prompt 30 (2026-12-24, 23:33)
+
+> This needs a better README.md with a proper rendering.
+>
+> Add everything you know that we need to consign in ~/pcbs/CONSIGNMENT.md with a reference to your project and a way for an agent to verify that this part is, in fact, still needed in your project if ~/pcbs/CONSIGNMENT.md gets stale.
+
+## Response 30 2026-12-24 23:33 - 23:55 Claude Opus 5.6
+
+- **Nothing has to be consigned.** JLCPCB has enough of all 61 parts for 3 boards, but for the 24 jacks, which Jason buys and solders himself. BenchRF's section of `~/pcbs/CONSIGNMENT.md`
+  says so, names the two parts that are thin there (PE42482A-X, ESD103-B1), and lists the 76 jacks to buy.
+- **How an agent checks it:** `python3 tools/consign_check.py` takes the parts from the circuit as it is now and asks JLCPCB; with `--check PART` it answers for one part, "NOT NEEDED" included. What no
+  file can know (ordered, bought, sent) is written by hand at the top of that script.
+- **`README.md` is new:** what it is for, how it works, what it has, the computed figures, pictures. Its cost was out of date and is now that of the order without jacks, about $409 a board.
+- **Six ray-traced pictures** instead of KiCad's flat ones, by `tools/render_board.py` with Blender: the board, its four routes glowing in the dark, the middle from close by, top, underside, the case open.
+  The glowing copper and the lights' colours come from the simulated board, which gets the same four commands that the README prints.
+- **Drawn, not taken from a maker's model:** the SMA jacks (from Amphenol's drawing 132322), the LEDs and a few small parts. Some chips wear KiCad's body of the same size. The colours of the case and the table are chosen.
+- **Checked:** `build.py --only checks` passes, the case's check has 0 faults, the documents' tests pass, every link in the README leads somewhere. No copper, part or firmware changed.

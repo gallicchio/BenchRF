@@ -14,7 +14,9 @@ board is; [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) why.
     python3 build.py --only checks   the built board's checks (seconds). --list names the steps
     python3 gen/board.py --planned   placement and the fixed copper without the router (50 s); then tools/pcb_check.py --planned, before a route of 10 minutes
     python3 firmware/build.py --test firmware, simulated board, every test
-    python3 tools/readme_figures.py  the schematic's PDF and README.md's pictures (a minute): after any change they show
+    python3 tools/readme_figures.py  the schematic's PDF and README.md's pictures (six minutes; `sch` alone: seconds): after any change they show
+    python3 tools/render_board.py --quick hero    one of the ray-traced pictures, small, to look at; --keep: with the 3D files of the run before
+    python3 tools/consign_check.py   would a part have to be sent in to JLCPCB? What it answers belongs in ~/pcbs/CONSIGNMENT.md
 
 RF scripts run in `~/.local/micromamba/envs/em/bin/python`; KiCad's Python is found by `tools/kienv.py`.
 

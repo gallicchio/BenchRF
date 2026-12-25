@@ -233,6 +233,10 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **The limit is +20 dBm at any RF jack, +18 dBm below 100 MHz** (it was +18): the 50 ohm loads are 0.105 W parts now. The switches set it; the reasons are
   in [`docs/COMMANDS.md`](docs/COMMANDS.md#how-much-it-stands). `gen/board_info.py` has the text that board, lid and schematic print.
 - **The schematic is 16 pages** (A3, one A4) with a block diagram first, in `docs/BenchRF_schematic.pdf`. After a change that shows, `python3 tools/readme_figures.py`.
+- **`README.md`'s pictures are ray-traced since the night of 2026-12-24** (Prompt 30): `tools/render_board.py`, with Blender. The routes that glow and the LEDs' colours come from the
+  simulated board, which is sent the four commands that the README shows. The case's picture needs `mech/*.stl`, which git does not keep: `mech/build.py` makes them.
+- **`tools/consign_check.py`** says whether any part would have to be sent in to JLCPCB. BenchRF's section of `~/pcbs/CONSIGNMENT.md` points to it. What no file can know (ordered, bought, sent) is
+  written by hand at the top of the script: whoever learns of it writes it there.
 
 ### To order
 

@@ -16,6 +16,7 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 - **Why not 5:** the faults that would make boards useless are shared by all of them. Two other models have reviewed it and found faults that are
   now corrected, and a newer one of the author's maker has reviewed the corrected board and found no blocker; no person has.
   About one chance in eight that something needs a wire or a new board before it works at all (judgement).
+- **With the jacks soldered by hand,** as Jason means to do it, 3 assembled come to about $1,226, or $409 a board, and 72 jacks bought elsewhere (asked 2026-12-24, 20:24).
 - **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
   charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 236,000 (3,496 holes). Read it off the cart.
 - **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
