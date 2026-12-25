@@ -154,12 +154,13 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
 3. Nothing about the driver: `bench/benchrf.py`, its tests and page are committed in `~/mudd/lab-instrument-control` (`6b64d2f`, Prompt 29) and pushed with the
    route layer on it (`e9bf063`, by the big-plans session on Jason's word, 2026-12-24). It has not met a real unit. Its 21 tests pass against the firmware's simulator.
-4. **The jacks: BenchRF cannot be ordered as it stands.** C42394535 (Amphenol 132322) is sold out at JLCPCB: 1 left, none free, 72 needed (asked 2026-12-24, 16:48; 337 the
+4. **The jacks. The order without them, `mfg/release_jacks_by_hand/`, is ready:** its files were read by a reviewer of the big-plans session on 2026-12-24, who found layers, drills,
+   copper against netlist, codes and polarity right. **The order with them, `mfg/release/`, cannot be placed.** C42394535 (Amphenol 132322) is sold out at JLCPCB: 1 left, none free, 72 needed (asked 2026-12-24, 16:48; 337 the
    evening before). LCSC's own shop has the same 1. The other 61 codes are enough for 3 boards. The ways out, his to choose:
    - **JLCPCB assembles the boards without jacks and he solders them** (recommended). **Ready as an option since 17:30:** `python3 mfg/make_release.py --boards 5 --assembled 3
      --jacks-by-hand` writes `mfg/release_jacks_by_hand/`, with `JACKS_BY_HAND.txt` (what to buy, how to solder). The big-plans session reports that he said at about 17:10 "I can order
      them and solder them myself"; he had not yet said it in this session. When he has: make it the default (`main()` in `make_release.py`, step `release` in `build.py`),
-     so that only one release folder is left to upload from. After the soldering: `python3 bringup/jack_test.py`, because `*TST?` does not see an open centre pin (simulated). The lands carry no paste, so no copper changes. It also ends the question to JLCPCB below. JLCPCB's part falls from about $1,508 to $1,223; the jacks are bought elsewhere (Mouser is said to have over
+     so that only one release folder is left to upload from. After the soldering: `python3 bringup/jack_test.py`, because `*TST?` does not see an open centre pin (simulated). The lands carry no paste, so no copper changes. It also ends the question to JLCPCB below. JLCPCB's part falls from about $1,508 to $1,226, without the charge for drilling; the jacks are bought elsewhere (Mouser is said to have over
      1,300 at about $7 to 10 each; from a search, not confirmed). Five joints a jack, 72 jacks; a board used alone needs 14 of its 24 (B1 to B8, I1 to I4, the triggers).
    - JLCPCB buys the jacks in for the order, or it restocks: then **its written word** first, that it fits and solders them, and at what price.
    - Another jack: its land and launch would have to be solved again. Not recommended.
@@ -235,11 +236,13 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### To order
 
-1. `python3 mfg/make_release.py --boards 5 --assembled 3 --refresh` on the day: stock and prices are asked again. (`build.py` makes it for the same 5 and 3 without asking again.) Everything to upload is then in `mfg/release/`;
-   go down `FABRICATION_NOTES.txt` beside the form, line by line.
+1. `python3 mfg/make_release.py --boards 5 --assembled 3 --refresh --jacks-by-hand` on the day: stock and prices are asked again. Everything to upload is then in
+   **`mfg/release_jacks_by_hand/`**; go down its `FABRICATION_NOTES.txt` beside the form, line by line. The BOM has 61 lines and no SMA jack: if one shows, it is the wrong folder.
+   **Not `mfg/release/`,** which `build.py` makes: there JLCPCB fits the jacks, which it does not have. While they are short, `00_STOP_DO_NOT_UPLOAD.txt` stands first in it.
 2. In JLCPCB's placement preview look at every part in `PLACEMENT_CHECKS.txt`, and write what was seen into `mfg/jlc_rotation.py`. The coil L1 goes by its dot: at the 1.1 V end.
    In the production file of the board: the nine holes in each QFN-24's centre pad are among the filled ones (the paste is printed onto them).
-3. The jacks have no drawing at JLCPCB: `ASSEMBLY_REQUEST.txt` and `.png` say how they go on. Send both with the question about the jacks, before paying.
+3. Buy the jacks elsewhere, 76 of Amphenol RF 132322 for three boards, and solder them after the first tests: `JACKS_BY_HAND.txt` in that folder. (If JLCPCB is to fit them after
+   all: it has no drawing of them. Send `ASSEMBLY_REQUEST.txt` and `.png` of `mfg/release/` with the question, before paying.)
 4. Read the charge for drilling off the cart (236,000 holes a square metre; extra above 150,000) and put it into `docs/REV_A_RISK.md`.
 
 ### When boards come

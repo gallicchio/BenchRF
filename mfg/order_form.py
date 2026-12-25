@@ -27,7 +27,8 @@ import rfplan as RP
 import stack as ST
 from sexp import parse, kids, kid, val
 
-THICK = (1.45, 1.70)                    # mm, finished, at the edge: the jack's slot is 1.73 (gen/footprints.py)
+THICK = (1.45, 1.70)                    # mm, finished, at the edge, asked for when JLCPCB fits the jacks: their slot is 1.73 (gen/footprints.py)
+USUAL = (0.9 * ST.THICKNESS, 1.1 * ST.THICKNESS)        # JLCPCB's own tolerance, +-10 %. A jack goes on that too, so nothing is asked when they go on by hand
 RAIL, SPARE, PLAIN_GAP = 5.0, 1.0, 2.0  # mm: JLCPCB's tooling edge; free beyond a part that stands out; routed gap where nothing does
 TABS_FROM_CORNER = 2.0
 EDGES = {"left": "the left short edge", "right": "the right short edge", "top": "the top long edge", "bottom": "the bottom long edge"}
@@ -174,7 +175,6 @@ def assembly_request(B, code):
     if B.by_hand:
         L += P("2. EMPTY FOOTPRINTS: %s. These %d edge connectors are not in the parts list, and we solder them ourselves. Please leave their pads "
                "bare, on both sides: no part, no solder. They carry no solder paste." % (spans(J), len(J)))
-        L += P("   - They clamp the edge later, in a slot of 1.73 mm: the finished board must be %.2f to %.2f mm thick at the edge." % THICK)
         L += P("3. Please take the rails off before delivery.")
         return "\n".join(L) + "\n"
     L += P("2. JACKS: %s, LCSC %s, Amphenol RF 132322. %d end-launch SMA jacks: each clamps the board's edge, threaded end off the board." % (
@@ -233,8 +233,8 @@ def remarks(B, fill):
     near = [r for r, _ in B.standing_out("left")]
     empty = ("Leave the 24 SMA footprints J1-J42 EMPTY, their pads free of solder. Rails and tabs ONLY on the 2 SHORT edges, gap %g mm at %s; none on the "
              "long edges. See ASSEMBLY_REQUEST in the Gerber zip." % (B.gap("left"), "/".join(near)))
-    return ("Fill and cap ALL %d plated holes of 0.20 and 0.25 mm, those in the QFN pads too. Jack pads reach the board edge on purpose: trim 0.2 mm at most. "
-            "Finished thickness at the edge %.2f-%.2f mm." % (fill, *THICK),
+    return ("Fill and cap ALL %d plated holes of 0.20 and 0.25 mm, those in the QFN pads too. Jack pads reach the board edge on purpose: trim 0.2 mm at most." % fill
+            + ("" if B.by_hand else " Finished thickness at the edge %.2f-%.2f mm." % THICK),
             empty if B.by_hand else "%d SMA edge jacks: solder top AND bottom. Rails and tabs ONLY on the 2 SHORT edges, gap %g mm at %s; none on the long edges. "
             "See ASSEMBLY_REQUEST in the Gerber zip." % (len(B.jacks), B.gap("left"), "/".join(near)))
 
@@ -351,8 +351,8 @@ def jacks_by_hand(B, assembled):
     L += ["", "BEFORE THE FIRST ONE"]
     L += P("- Bring the board up first (PLAN.md, 'The first tests on a real board', 1 to 3). A board that does not start needs no jacks yet.")
     L += P("- Do the first one on a board that JLCPCB has not assembled: does it go on, and how much heat does it want? The jack's slot is 1.73 mm, by the drawing's "
-           "general tolerance 1.53 to 1.93, and the board %.2f to %.2f. It should slide on without force. If it does not, look for a burr on the edge, try "
-           "another jack, and write down both thicknesses: do not press it on." % THICK)
+           "general tolerance 1.53 to 1.93, and the board %.2f to %.2f by JLCPCB's. It should slide on without force. If it does not, look for a burr on the edge, try "
+           "another jack, and write down both thicknesses: do not press it on." % USUAL)
     L += ["", "EACH JACK: five joints"]
     L += P("1. USB unplugged. Push the jack on until its flange stands flat against the board's edge, the pin in the middle of the centre pad. A gap there is a "
            "longer ground path and costs match at 6 GHz.")

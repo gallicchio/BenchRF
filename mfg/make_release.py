@@ -19,6 +19,8 @@ their minimum is 2). Writes mfg/release/ (ignored by git: built again on the day
 --jacks-by-hand writes mfg/release_jacks_by_hand/ instead: JLCPCB leaves the 24 edge jacks off (no parts, no placements, a request that
 their pads stay bare), and JACKS_BY_HAND.txt says what to buy and how to solder it.
 
+If JLCPCB has too few of a part, the folder gets 00_STOP_DO_NOT_UPLOAD.txt, the notes begin with it, and the exit code is 1.
+
 It stops if a part has no code, a code's description disagrees with the schematic's value or package, the board has no filled
 zones, the rule check is not clean, a part wants a hole that the board lacks, JLCPCB's drawing of a part cannot be read and
 nobody has compared it by hand (READ_BY_HAND), a rating is below what the circuit asks (ratings()), the Gerber job file has
@@ -258,7 +260,7 @@ def export_gerbers(papers):
         p = os.path.join(OUT, "%s_assembly_%s.pdf" % (NAME, side))
         run(["pcb", "export", "pdf", "-o", p, "--layers", layers, "--mode-single", "--exclude-value"]
             + (["--mirror"] if mirror else []) + [PCB])
-    return zpath, sorted(os.listdir(gerb))
+    return zpath
 
 
 # ---------------------------------------------------------------------------
@@ -447,6 +449,9 @@ FEES = dict(setup=25.75, stencil=8.27, markup=1.0066, feeder=2.7006, smt_pad=0.0
 DUTY, SHIPPING = 0.35, 35.0                             # collected by JLCPCB (DDP); UPS, est. 25 to 40
 
 
+STOP = "00_STOP_DO_NOT_UPLOAD.txt"
+
+
 def money(smt, boards, assembled, refresh):
     """[(line, US$)] of an order, the total last; and per code its line for cost_estimate.csv."""
     k = RP.W * RP.H / 100 / ECP5_AREA * boards / 5.0
@@ -477,10 +482,11 @@ def money(smt, boards, assembled, refresh):
     rows = [(n, round(v, 2)) for n, v in rows]          # the total is of the lines as printed
     goods = sum(v for _, v in rows)
     rows += [("US duty, 35 % (JLCPCB collects it)", round(goods * DUTY, 2)), ("shipping, est.", SHIPPING)]
-    return rows + [("TOTAL", sum(v for _, v in rows))], lines, thin, ext, short
+    return rows + [("TOTAL, without the charge for drilling", sum(v for _, v in rows))], lines, thin, ext, short
 
 
-def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, zpath):
+def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, zpath):
+    names = zipfile.ZipFile(zpath).namelist()
     rows, lines, thin, ext, short = money(smt, boards, assembled, refresh)
     with open(os.path.join(OUT, "cost_estimate.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -514,8 +520,8 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, z
     N += ["Holes by tool, mm: " + ", ".join("%s %g x %d" % (k[0], k[1], n) for k, n in sorted(holes.items())) + ".",
           "Checks passed: DRC clean (%s); %d filled zone polygons; every part has a code whose description matches its value and" % (drc, nf),
           "package; these notes follow JLCPCB's form of %s. Land patterns: %s (FOOTPRINT_CHECK.txt)." % (check_order_notes.FORM_DATE, fp_verdict),
-          "Files: " + ", ".join(gfiles)]
-    bad, unsure = check_order_notes.check("\n".join(N), zipfile.ZipFile(zpath).namelist())
+          "In %s: %s" % (os.path.basename(zpath), ", ".join(names))]
+    bad, unsure = check_order_notes.check("\n".join(N), names)
     if bad:
         raise SystemExit("FAILED: the notes do not follow JLCPCB's order form (mfg/order_form.py):\n  " + "\n  ".join(bad))
     open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write("\n".join(N) + "\n")
@@ -556,13 +562,17 @@ def main(argv):
     unchecked, moved = write_cpl(smt, fits)
     code = next((r["lcsc"] for r in smt if r["ref"] in B.jacks), None)
     text = lambda t: lambda path: open(path, "w").write(t)              # noqa: E731
-    zpath, gfiles = export_gerbers({"IMPEDANCE_TABLE.txt": text(OF.impedance_table(B)), "ASSEMBLY_REQUEST.txt": text(OF.assembly_request(B, code)),
+    zpath = export_gerbers({"IMPEDANCE_TABLE.txt": text(OF.impedance_table(B)), "ASSEMBLY_REQUEST.txt": text(OF.assembly_request(B, code)),
                                     "ASSEMBLY_REQUEST.png": lambda path: OF.drawing(B, path)})
     if by_hand:
         text(OF.jacks_by_hand(B, assembled))(os.path.join(OUT, "JACKS_BY_HAND.txt"))
     job_file(os.path.join(OUT, "gerbers"))
     placement_checks(rows, unchecked, fits, moved)
-    N, short = notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, zpath)
+    N, short = notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, zpath)
+    if short:                                                           # sorted first in the folder, for who opens it without the notes
+        text("DO NOT UPLOAD ANYTHING FROM THIS FOLDER. JLCPCB cannot fill this order for %d boards:\n\n  %s\n\n%s" % (assembled, "\n  ".join(short), "" if by_hand else
+             "The order without the jacks, which are then bought elsewhere and soldered by hand, is in mfg/release_jacks_by_hand/:\n"
+             "    python3 mfg/make_release.py --boards %d --assembled %d --jacks-by-hand\n" % (boards, assembled)))(os.path.join(OUT, STOP))
     print("\n".join(N))
     print("release in", os.path.relpath(OUT, ROOT))
     if short:

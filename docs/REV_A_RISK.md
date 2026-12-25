@@ -54,7 +54,7 @@ In order, with what stands against each:
 
 ## Still open before the order
 
-- [ ] Look at every part in JLCPCB's placement preview (`mfg/release/PLACEMENT_CHECKS.txt`).
+- [ ] Look at every part in JLCPCB's placement preview (`mfg/release_jacks_by_hand/PLACEMENT_CHECKS.txt`).
 - [x] The jack's group of capacitor, ESD diode and tap: solved, and the ground opened under it (`sim/aslaid/README.md`).
 - [x] A review of values, ratings and RF layout by a second agent of the same model, which had not seen the author's reasons
   (`design_reviews/2026-12-23_Claude-Opus-5.6_values/`): nothing that stops the board, 4 high findings, all acted on; [`design_reviews/`](../design_reviews/README.md).

@@ -235,7 +235,8 @@ probably never going to use these once we are quickly forced to do a revB, I'd o
 
 ## 11. Parts
 
-The list with codes, stock and prices is made with the order: `mfg/release/BenchRF_bom.csv` and `cost_estimate.csv`. What cost most on 2026-12-23, for
+The list with codes, stock and prices is made with the order, which leaves the jacks to be soldered by hand: `BenchRF_bom.csv` and `cost_estimate.csv` in
+`mfg/release_jacks_by_hand/`. What cost most on 2026-12-23, for
 2 boards:
 
 | Part | A board | US$ each | US$ a board | Free at JLCPCB |

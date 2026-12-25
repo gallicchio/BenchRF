@@ -37,10 +37,24 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-23 | Kimi K3.1 Pro, by the brief: [report](2026-12-23_Kimi-K3.1-Pro/REPORT.md) | the same board, commit 0ae5c01 | order after its fixes: 6 major, no blocker, all answered below |
 | 2026-12-24 | Claude Fable 5.2, asked by Jason for the concept, the parts and a second review from top to bottom: [report](2026-12-24_Claude-Fable-5.2/REPORT.md). Three agents of its own that had seen nothing of the history took the order's files, the firmware and the layout | **the corrected board,** commit 58cd335 | order it, once the field solves are through and JLCPCB has answered about the jacks: no blocker, 16 findings, 9 mended, none by moving copper |
 | 2026-12-24 | Claude Opus 5.6, an agent of the big-plans session, by eye: [report](2026-12-24_Claude-Opus-5.6_by-eye/REPORT.md) | the board, the drawing and the jackless order, commit 7418ecd | order it: nothing high, three missing lines in the note on soldering the jacks; answered below |
+| 2026-12-24 | another agent of the big-plans session, with a Gerber reader of its own (the report is with that session) | the order's files, both release folders | order from `mfg/release_jacks_by_hand/`; answered below |
 
 No person has reviewed it. Of the other models, none has seen the corrected board: Fable is the author's maker's own, a newer model.
 
 ## What was found, and what was done
+
+### The order's files (2026-12-24)
+
+Copper, drills, codes, pin 1 and polarity were found right in both zips.
+
+| Finding | Done |
+|---|---|
+| Two release folders, and the one with the usual name cannot be ordered; `PLAN.md` and `HANDOFF.md` point to it | Both point to `mfg/release_jacks_by_hand/`. A release that is short of a part gets `00_STOP_DO_NOT_UPLOAD.txt`. One folder only: when Jason says so |
+| The remark's 1.45 to 1.70 mm is narrower than JLCPCB's own tolerance and may bring a question | Taken out of the order without jacks, from the remark and the request. The 1.45 had no source |
+| "Files:" names 18 of the 21 files in the zip | It is read from the zip now |
+| The estimate leaves out the charge for drilling | Still: its size shows only in the cart. The total's own line says so now |
+| `tools/check_order_notes.py` is older than the shared one | Copied again |
+| Two drill maps in the zip; no ink at 14 front LEDs | Left: harmless, and their rotation agrees with JLCPCB's drawing |
 
 ### Claude Opus 5.6, by eye (2026-12-24)
 
@@ -99,7 +113,7 @@ No person has reviewed it. Of the other models, none has seen the corrected boar
 | 44 | major | The lid hides the condition on 25 V DC | The lid says it: connect it, then switch it on |
 | 09 | major | The LEDs' series diode has no guaranteed least drop | A 2.2 k bleed keeps current in it: 5.11 V at most with the LEDs dark, 5.3 allowed (simulated) |
 | 14 | major | A collapsing VBUS can reverse-bias the regulators | One Schottky diode, D90, before all three: 0.01 V in place of 2.2 V (simulated) |
-| 15 | major | 1.6 mm nominal does not promise a fit in the jacks' fork | The order's remarks ask for a finished edge of 1.45 to 1.70 mm. A jack is to be tried on a bare board |
+| 15 | major | 1.6 mm nominal does not promise a fit in the jacks' fork | When JLCPCB fits the jacks, the remark asks for a finished edge of 1.45 to 1.70 mm. By hand nothing is asked: JLCPCB's own +-10 % is 1.40 to 1.71. A jack is to be tried on a bare board |
 | 33 | major | The edge jacks' second side needs an operation nobody has confirmed | **Open: Jason asks JLCPCB for written word and a price before he pays.** The remark is written |
 | 34 | major | The gerber job file states another stack-up | The real one is in the board file, and the release stops if the job file differs |
 | 30 | major | -25 V is exactly code zero | The range is now -27.5 to +30 V. Within 1 % of an end it answers OVER, which counts as DC |

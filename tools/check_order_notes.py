@@ -38,7 +38,7 @@ FORM = [
     ("PCB Specifications", "Material Type", ALWAYS), ("PCB Specifications", "Surface Finish", ALWAYS), ("PCB Specifications", "Gold Thickness", ("Surface Finish", r"^ENIG")),
     ("High-spec Options", "Outer Copper Weight", ALWAYS), ("High-spec Options", "Inner Copper Weight", SOME), ("High-spec Options", "Specify Layer Sequence", SOME),
     ("High-spec Options", "Specify Stackup", SOME), ("High-spec Options", "Layer Stackup", ("Specify Stackup", r"^yes")), ("High-spec Options", "Impedance Control", SOME),
-    ("High-spec Options", "Impedance Test Report", SOME), ("High-spec Options", "Via Covering", ALWAYS), ("High-spec Options", "Min via hole size/diameter", ALWAYS),
+    ("High-spec Options", "Impedance Test Report", SOME), ("High-spec Options", "Via Covering", ALWAYS), ("High-spec Options", "Via Plating Method", SOME), ("High-spec Options", "Min via hole size/diameter", ALWAYS),
     ("High-spec Options", "Board Outline Tolerance", ALWAYS), ("High-spec Options", "Confirm Production file", ALWAYS), ("High-spec Options", "Mark on PCB", ALWAYS),
     ("High-spec Options", "Electrical Test", ALWAYS), ("High-spec Options", "Gold Fingers", ALWAYS), ("High-spec Options", "Beveling", ("Gold Fingers", r"^yes")),
     ("High-spec Options", "Castellated Holes", ALWAYS), ("High-spec Options", "Press-Fit Hole", ALWAYS), ("High-spec Options", "Edge Plating", ALWAYS),
@@ -121,6 +121,8 @@ def check(text, zipped=None):
             bad.append("%s is missing" % f)
         elif when == SOME:
             notes.append("%s is not in the file: right only if the form does not show it for this board" % f)
+        elif f == "Panel Format" and re.match(r"([2-9]|1\d)\b", value.get("Different Design", "")):
+            continue                                                    # different boards on one panel: the form has no such row (Hertz to Heart, 9 designs, 2026-12-24)
         elif isinstance(when, tuple) and re.search(when[1], value.get(when[0], ""), re.I) and (f != FORM[-1][1] or assembled):
             bad.append("%s is missing: \"%s: %s\" opens it" % (f, when[0], value[when[0]][:40]))
     if zipped is not None and re.match(r"(\+-|\+/-|±)", value.get("Impedance Control", "")) and not any("imped" in z.lower() for z in zipped):
@@ -152,6 +154,8 @@ def self_test():
              ("a field twice", but("Layers", good[at["Layers"]] + "\n" + good[at["Layers"]]), 1), ("paragraphs", "BOARD\n  Layers 6. Size 70 x 70 mm. Remark: 'x'", 1)]
     wrong = 0
     cases = [(*c, None) for c in cases]
+    several = but("Panel Format", None).replace(good[at["Different Design"]], "   >> Different Design ... 9")
+    cases += [("a panel with no Panel Format", but("Panel Format", None), 1, None), ("nine designs, no Panel Format", several, 0, None)]
     controlled = but("Impedance Control", "   >> Impedance Control ... +-10%")
     cases += [("+-10% and no table in the zip", controlled, 1, ["a-F_Cu.gbr"]), ("+-10% and a table", controlled, 0, ["a-F_Cu.gbr", "IMPEDANCE_TABLE.txt"]),
               ("no requirement, no table", but("Impedance Control", "   Impedance Control ... No requirement (+-10% would oblige a table)"), 0, ["a-F_Cu.gbr"])]
