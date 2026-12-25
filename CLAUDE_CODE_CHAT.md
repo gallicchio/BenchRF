@@ -882,3 +882,28 @@ session (no SSH key, and the repository wants a login over HTTPS). The hand-off 
 `tools/check_order_notes.py` is the copy of `ef6a2d2`, and `make_release.py` gives it the names in the Gerber zip. Tried with two whole releases in a scratch folder:
 as it is, it passes; with the impedance table left out of the zip, it stops and writes no notes. `mfg/release/` was not remade: the notes, the parts list, the
 placement and the Gerbers of the scratch release are the same as those in it, dates apart.
+
+## Response 22 2026-12-23 13:31 - 2026-12-24 16:20 Claude Opus 5.6 (Claude Fable 5.2 from 04:19 to 14:19 on December 24)
+
+All of it is done: the firmware has been written and debugged on two simulations, every circuit has been through SPICE, and every piece of RF copper from jack to jack
+through a 3D field solve. The last solve ended at 16:13 on December 24. (BenchRF has no gateware: there is no FPGA on it.) Everything below is computed or simulated, nothing measured.
+
+**What the simulations found wrong with the board, all put right before the present layout (58cd335):**
+
+- **The launch at every jack** reflected 17 dB at 6 GHz, not the 22.5 this repository had said. A strip of ground on In1 at the board's edge mends it.
+- **Ground between lines that rang:** two strips without vias of their own, at 4.1 and 5.55 GHz, took 12 to 15 % of the power. 18 places were like that. They have vias now.
+- **The DC taps' joints** had been led round by the router and cost 10 dB of match at 6 GHz. They are fixed copper now.
+- **SPICE and the reviews:** buffers behind the DC taps, 10 k to ground on every board route, resistors in the slow control lines, and a USB inlet that does not ring.
+- **The compiled firmware on an emulated RP2354A, wired from the board's own netlist,** showed faults that a build for the PC could not. They are fixed and kept as tests.
+
+**What the last day of solves showed:**
+
+- **Nothing asks for new copper.** With every window solved as it is laid, no route's loss moves by more than 0.22 dB against the first level.
+- **The final figures:** a route loses 3.5 to 5.6 dB at 1 GHz and 6.3 to 10.1 dB at 6 GHz. The worst of 336 pairs of routes stands at 58.7 dB at 1 GHz (3 pairs are under the
+  wanted 60) and at 45.0 dB at 6 GHz (wanted 45), with the leak between jacks at its most.
+- **The one thing no copper cures:** two jacks side by side leak into each other through the air, -47 dB at 6 GHz. Take jacks that are not neighbours.
+
+**Not in it:** the AUX and expansion jacks beside each other, jacks three or more apart, 19 single vias taken from others of their kind, and pSemi's measured data of the switch.
+
+Checked at the end: `left.py` finds nothing unsolved for the present copper; `build.py --only checks` passes; the firmware's 366 tests, and 293 on the emulated chip with 5
+skipped, passed on the present firmware earlier the same day. The figures are in `sim/field/NOTES.md` (item 18 and "The whole matrix").

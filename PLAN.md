@@ -168,7 +168,7 @@ The standards that the instrument sees on the extras switch check the analyzer a
 
 | | Wanted (the brief) | Computed |
 |---|---|---|
-| Loss of a route, typical switches | 4 dB at 1 GHz, 8 dB at 6 GHz | 3.7 to 5.7 dB at 1 GHz, 4.9 to 7.4 at 3 GHz, 6.3 to 9.7 at 6 GHz |
+| Loss of a route, typical switches | 4 dB at 1 GHz, 8 dB at 6 GHz | 3.5 to 5.7 dB at 1 GHz, 4.4 to 7.4 at 3 GHz, 6.3 to 10.1 at 6 GHz (the range of two solves, `sim/aslaid` and the finer `sim/field`, which differ by 0.7 dB at most for any route) |
 | The longest route with the data sheet's largest losses | | 7.0, 11.2 and 15.0 dB at 1, 3 and 6 GHz: 95 of 100 random draws of the switches' phases lose less. Not a bound |
 | Isolation between routes that are on together | 60 dB at 1 GHz, 45 dB at 6 GHz | 59 dB at 1 GHz for the worst of 336 pairs (the only one under 60), 88 for the middle one; 46 dB at 6 GHz for the worst, 60 for the middle one. **With what goes through the air from a jack to the one beside it** ([`sim/field/NOTES.md`](sim/field/NOTES.md), item 17), at the most: 58.7 dB at 1 GHz (three pairs under 60) and 45.0 dB at 6 GHz for the worst pair, 72 and 52 dB for the middle one |
 | Return loss at a board jack | 12 dB to 6 GHz | 21, 14 and 15 dB at 1, 3 and 6 GHz in the middle case; 15, 9 and 9 or better in 95 of 100 random draws |

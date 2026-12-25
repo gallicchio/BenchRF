@@ -24,7 +24,7 @@ below is computed or from a data sheet, and the firmware has run on a simulated 
 
 | | computed | measured |
 |---|---|---|
-| Loss of a route at 1, 3 and 6 GHz | 3.7 to 5.7, 4.9 to 7.4 and 6.3 to 9.7 dB | |
+| Loss of a route at 1, 3 and 6 GHz | 3.5 to 5.7, 4.4 to 7.4 and 6.3 to 10.1 dB | |
 | Isolation between two routes, the worst pair | 58.7 dB at 1 GHz, 45.0 dB at 6 GHz, with the leak between jacks at its most | |
 | From one jack into the jack beside it, whatever is routed | 70 dB down at 1 GHz, 60 at 3 GHz, 47 at 6 GHz; into the next but one 81, 72 and 55 | |
 | Return loss at a board jack, middle case at 1, 3 and 6 GHz | 21, 14 and 15 dB | |

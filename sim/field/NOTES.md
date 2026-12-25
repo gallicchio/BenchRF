@@ -170,53 +170,58 @@ and 5 of 1362a99, items 6 to 10 of abfc10d, the rest of **58cd335, the final boa
    - The launches themselves are as the single jacks had them: I1 reflects -30, -27, -25 dB at 1, 3, 6 GHz, B3 -32, -33, -21 dB; B3 loses 3 % of the power at 6 GHz
      and reflects -14 dB at 7 GHz, above the band.
 
-18. **The second level changed no figure by more than the solver's own error** (58cd335; solved now, each as it is laid: the other six columns, T3, X2 and X4,
-   the 17 jacks that had been taken from one of their kind, and 35 vias). With these 61 windows in place of mirror images and likenesses, a route's loss moves by
-   -0.17 to +0.20 dB at 6 GHz and by 0.06 dB at most at 1 GHz; the worst return loss of any route from 11.3 to 11.1 dB at a board jack and from 10.0 to 9.9 dB at
-   an instrument's; the worst pair of routes from 47.4 to 47.9 dB at 6 GHz; the links not at all. **No window asks for copper.** `build/field/routes_before_all.json`
-   is the first level's result, for anyone who wants to compare.
+18. **The second level changed nothing that limits the board by more than the solver's own error** (58cd335; solved now, each as it is laid: the other six columns, T3, X2 and X4,
+   the 17 jacks that had been taken from one of their kind, 35 vias, and at last T1 with M1 and T4 with M4). With these 63 windows in place of mirror images and
+   likenesses, a route's loss moves by -0.17 to +0.22 dB at 6 GHz and by 0.06 dB at most at 1 GHz; the worst return loss of any route from 11.3 to 10.8 dB at a board jack
+   and from 10.0 to 10.1 dB at an instrument's; the worst pair of routes from 47.4 to 47.8 dB at 6 GHz; the worst links by 1.2 dB at most. **No window asks for copper.**
+   `build/field/routes_before_all.json` is the first level's result, for anyone who wants to compare.
+   - **What did move,** deep down: the links between B3 and B4 and between B5 and B6, before the jacks' own leak, are good to 40 to 46 dB at 6 GHz where the first
+     level had 35 to 36. (An earlier state of this item said that the links had not moved at all; that was wrong.) With the jacks' leak at its most those pairs are good to 11 dB, so it makes no difference in use.
+   - **T1M1 and T4M4 are clean:** their pads reflect -22 dB or less at 6 GHz, but for T1_X1 (-19.6; item 15 has its other end), LINK1 (-17.4) and LINK4 (-18.1).
+     Two throws side by side couple at -39 dB at most. Each is reciprocal to 0.007 and gives out no more than 1.004 of the power that goes in. T4M4 differs from
+     T1M1's mirror image by 0.033 at most (the source's pin aside, which stands where T1M1 has the meter's): mirror images were good stand-ins.
 
 ## The whole matrix (58cd335; `chain.py`, `routes.json`)
 
 | | 1 GHz | 3 GHz | 6 GHz |
 |---|---|---|---|
-| loss of the 32 routes, typical switches | 3.5 to 5.6 dB | 4.4 to 7.4 dB | 6.3 to 10.0 dB |
+| loss of the 32 routes, typical switches | 3.5 to 5.6 dB | 4.4 to 7.3 dB | 6.3 to 10.1 dB |
 | the same, sim/aslaid's middle | 3.7 to 5.7 | 4.9 to 7.4 | 6.3 to 9.7 |
-| this less sim/aslaid, a route: mean (range) | -0.18 (-0.48 to 0) | -0.36 (-0.64 to -0.05) | -0.10 (-0.40 to +0.41) |
-| loss with the data sheet's largest for every switch | 4.5 to 7.2 | 6.0 to 10.0 | 8.5 to 13.7 |
-| two routes on together, worst of 336 pairs | 59.7 dB | | 47.9 dB |
+| this less sim/aslaid, a route: mean (range) | -0.18 (-0.50 to +0.02) | -0.37 (-0.67 to -0.10) | -0.11 (-0.41 to +0.41) |
+| loss with the data sheet's largest for every switch | 4.5 to 7.2 | 6.0 to 9.9 | 8.5 to 13.8 |
+| two routes on together, worst of 336 pairs | 59.5 dB | | 47.8 dB |
 | the same with the jacks' own coupling (item 17), an upper bound | 58.7 dB | | 45.0 dB |
 | the same, sim/aslaid, which has no jack beside another | 59.2 dB | | 45.9 dB |
 | two routes on together, the middle pair; with the jacks | 100; 72 dB | | 75; 52 dB |
-| a link's loss at 0 dB set, 43 pairs of ports | 10.9 to 11.8 | 12.9 to 15.3 | 17.6 to 21.3 dB |
-| a link is good to a setting of (under 1 dB of error by leaks), worst pair: B5-B4, at 3 GHz B8-B3 | 33 dB | 23 dB | 13 dB |
-| the same between two neighbouring ports, with the jacks (upper bound of the leak), B5-B4; the best of them | 29; 38 dB | 21; 27 dB | 6; 11 dB |
-| the same between two ports two apart, with the jacks, B5-B3; the best of them | 40; 51 dB | 30; 39 dB | 20; 23 dB |
-| the same, a middling pair | 70 dB | 52 dB | 39 dB |
+| a link's loss at 0 dB set, 43 pairs of ports | 10.9 to 11.8 | 13.1 to 15.4 | 17.8 to 20.6 dB |
+| a link is good to a setting of (under 1 dB of error by leaks), worst pair: B8-B3, at 6 GHz B5-B4 | 33 dB | 23 dB | 14 dB |
+| the same between two neighbouring ports, with the jacks (upper bound of the leak), B5-B4; the best of them | 29; 38 dB | 21; 27 dB | 7; 11 dB |
+| the same between two ports two apart, with the jacks, B5-B3; the best of them | 40; 51 dB | 30; 39 dB | 19; 23 dB |
+| the same, a middling pair | 70 dB | 51 dB | 41 dB |
 
 The figures are of the second level (item 18). **With the jacks:** what goes from a jack to the one beside it is added to the chain's own leak, amplitude to
 amplitude, as if both were always in phase, for jacks side by side and two apart. That is the most it can be; the truth for a pair lies between the two rows.
 
-- Return loss of a route, worst from 0.3 to 6 GHz: 11.1 to 12.9 dB at the board's jack, 9.9 to 13.1 dB at the instrument's, at 1 to 2 GHz for all but five routes, which have it
-  at 5 to 6 GHz. That is the switches: without any copper it is 11.5 to 14.6 dB (first level).
-- Group delay 0.71 to 1.15 ns by route; within a route it moves by 80 ps at most from 0.3 to 6 GHz.
-- The worst pairs: I2-B6 with I4-B4 47.9 dB, then 50.6 dB; one of 336 is under the wanted 60 dB at 1 GHz (59.7), none under 45 dB at 6 GHz. **With the jacks' own coupling as
-  its upper bound** three are under 60 dB at 1 GHz (58.7, 59.0, 59.8) and none under 45 dB at 6 GHz, the worst 45.0 (I1-B8 with I2-B6), then 45.5: the wanted figure is
+- Return loss of a route, worst from 0.3 to 6 GHz: 10.8 to 12.9 dB at the board's jack, 10.1 to 13.1 dB at the instrument's, at 0.7 to 2.1 GHz for all but six ends of routes,
+  which have it at 5 to 6 GHz. That is the switches: without any copper it is 11.5 to 14.6 dB (first level).
+- Group delay 0.71 to 1.16 ns by route; within a route it moves by 78 ps at most from 0.3 to 6 GHz.
+- The worst pairs: I2-B6 with I4-B4 47.8 dB, then 50.3 dB; one of 336 is under the wanted 60 dB at 1 GHz (59.5), none under 45 dB at 6 GHz. **With the jacks' own coupling as
+  its upper bound** three are under 60 dB at 1 GHz (58.7, 58.8, 59.9) and none under 45 dB at 6 GHz, the worst 45.0 (I1-B8 with I2-B6), then 45.5: the wanted figure is
   met with nothing at all to spare. The middle pair falls from 75 to 52 dB at 6 GHz, because most pairs have two jacks side by side or two apart.
-- Of the links B8-B3 is as bad as B5-B4 at 3 GHz. **Between two neighbouring ports at 6 GHz a link is good to 6 to 11 dB, not 13,** between ports two apart to 20 to 23 dB:
+- Of the links B8-B3 is as bad as B5-B4 at 3 GHz. **Between two neighbouring ports at 6 GHz a link is good to 7 to 11 dB, not 14,** between ports two apart to 19 to 23 dB:
   `docs/COMMANDS.md` said 8 dB for the worst pair and now says 5 for neighbours.
-- **What limits the board, in this order:** the five switches in a route (with the lines' loss 5.9 to 9.2 dB of the 6.2 to 9.9 at 6 GHz); then reflections of the copper, 0.3 dB on average and 0.7 at most;
+- **What limits the board, in this order:** the five switches in a route (with the lines' loss 5.9 to 9.2 dB of the 6.3 to 10.1 at 6 GHz); then reflections of the copper, 0.3 dB on average and 0.7 at most;
   then the leak between lines side by side, which sets the worst pairs. No copper is left that is worth a change.
 
-What the chain is made of: solved on 58cd335 are all eight columns, T2 and T3, X1 to X4 with the source's splitter, the link, the meter, all 22 jacks and 36 vias. Still taken from another: T1 with M1 and T4 with M4 (from T2 and the meter; their solves were running on 2026-12-24) and 19 vias that stand alone (from one
-of their kind). They are listed under `stand_ins` in `routes.json`. Two lines side by side between windows couple by a first-order rule from sim/aslaid. The switches are a circuit fitted to
+What the chain is made of: solved on 58cd335 are all eight columns, T1 to T4, M1 and M4 with T1 and T4, X1 to X4 with the source's splitter, the link, the meter, all 22 jacks and
+36 vias. Still taken from another: 19 vias that stand alone (from one of their kind). They are listed under `stand_ins` in `routes.json`. Two lines side by side between windows couple by a first-order rule from sim/aslaid. The switches are a circuit fitted to
 the data sheet's tables. Estimates: 1.3 + 0.5 f / 6 GHz dB for each attenuator. Left out: the capacitors' and jacks' own loss, about 0.24 dB a route at 6 GHz (est.).
 
 ## Not solved
 
 The triggers' jacks; two jacks three or more apart; any pairs but I1 with I2 and I3 and B3 with B4 and B5 (the others are taken to be like them); the AUX and
-expansion jacks beside each other and beside I1 and I4; the ground cavity of the whole board (only the pieces inside the windows); T1's
-and T4's own surroundings (in the queue on 2026-12-24: `left.py` says what is left); 19 vias that stand alone; the source's line after X3; the switches with measured
+expansion jacks beside each other and beside I1 and I4; the ground cavity of the whole board (only the pieces inside the windows);
+19 vias that stand alone; the source's line after X3; the switches with measured
 S-parameters: pSemi has a file for the PE42482 behind its terms, which only Jason can accept.
 
 ## The method

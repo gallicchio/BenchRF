@@ -11,7 +11,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 - **The line is 0.32 mm with 0.25 mm gaps,** 50.6 ohm. A wider line over a deeper plane was solved first, because the brief thought loss
   the first problem (`sim/lines/line_study.py`). It saves little on this laminate, where the dielectric loses most, and its vias and
   neighbours cost more.
-- **FR-4** is Jason's choice for rev A. At 6 GHz the line is 1 to 3.5 dB of a route's 6.3 to 9.7; the switches are most of the rest.
+- **FR-4** is Jason's choice for rev A. At 6 GHz the line is 1 to 3.5 dB of a route's 6.3 to 10.1; the switches are most of the rest.
 - **Vias stand in pads,** filled and capped, which JLCPCB does free on six layers.
 
 ## Where the RF parts stand

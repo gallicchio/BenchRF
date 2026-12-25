@@ -125,15 +125,15 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **Section 1 is history** from "Where things stand" to "Order of work"; what it says of Jason, the shared bench and the other repositories holds.
 - **What the board is:** [`PLAN.md`](PLAN.md). **Why:** [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md). **What may go wrong:** [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 
-### Running since 2026-12-24: the last field solves (pick this up if no session is watching)
+### The field solves of 2026-12-23 and 24 are done (Prompt 22)
 
-- **A queue on `bell` is solving the rest of [`sim/field/`](sim/field/NOTES.md) at the next level of detail** (Prompt 22). **At 14:36 on 2026-12-24 all is
-  solved but one window, `T4M4`** (T4 with its mode switch; 13 of its 14 ports left, about 7 minutes a port with 12 threads: until about 16:15). The chain
-  takes `T1M1`'s mirror image in its place until then. With `T1M1` solved no route's loss moves by more than 0.11 dB and the worst pair of routes stays at
-  45.0 dB at 6 GHz with the jacks at their most; `sim/field/routes.json` is still the one before it, and is written once more when `T4M4` is through. **Until it is through
-  and read, the order stays on hold.**
-- **What the second level has shown so far** ([`sim/field/NOTES.md`](sim/field/NOTES.md), items 17 and 18):
-  - **The 61 windows solved in place of mirror images and likenesses changed no figure by more than the solver's own error, and none asks for copper.**
+- **Every window of [`sim/field/`](sim/field/NOTES.md) is solved as it is laid, the last (`T4M4`) at 16:13 on 2026-12-24,** and `chain.py` has written the final
+  `sim/field/routes.json`. Only 19 vias that stand alone are still taken from others of their kind. **Nothing asks for new copper,** so the solves no longer hold the
+  order. What still does is under "Waiting for Jason": JLCPCB's word on the jacks, and the leak between jacks, which is his to weigh.
+- **The final figures:** a route loses 3.5 to 5.6, 4.4 to 7.3 and 6.3 to 10.1 dB at 1, 3 and 6 GHz; the worst pair of routes stands at 58.7 dB at 1 GHz (3 of 336 under
+  the wanted 60) and 45.0 dB at 6 GHz with the jacks' leak at its most, 59.5 and 47.8 dB without it. Computed, not measured.
+- **What the second level has shown** ([`sim/field/NOTES.md`](sim/field/NOTES.md), items 17 and 18):
+  - **The 63 windows solved in place of mirror images and likenesses changed nothing that limits the board by more than the solver's own error, and none asks for copper.**
   - **Two jacks side by side leak into each other through the air: -47 dB at 6 GHz** (-60 at 3 GHz, -70 at 1 GHz) between two instruments' jacks, -49 dB
     between two board ports, whatever is routed. No window had two jacks in it before. A what-if with twelve ground vias between I1 and I2 changed it
     by 0.3 dB in the mean (the figures are good to about 2 dB), so **no copper cures it and none is proposed.** **Two apart (28 mm, solved with the jack between them) it is 8 to 12 dB less between instruments, 12 to 18 dB less between
@@ -142,24 +142,10 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
     `docs/COMMANDS.md` ("What leaks"), `README.md`, `PLAN.md` and `docs/REV_A_RISK.md` say so, and that an analyzer's two ports go on I1 and I3, on
     I2 and I4 or on I1 and I4. **This is Jason's to weigh before the order:** it is a property of 22 jacks at 14 mm, which he chose, and a wall between jacks
     belongs to the case.
-- **Where:** results in `build/field/` (git ignores it; they are not lost by a new session, only by deleting the folder). The log is `build/field/rest.log`, the
-  pairs' `build/field/two_jacks.log`. With `PY=~/.local/micromamba/envs/em/bin/python`:
-  - alive? `cat build/field/queue.pid`, then `ps -o pid,etime,args -p` those two numbers. Stop it only with `$PY sim/field/run.py stop`.
-  - what is left? `$PY sim/field/left.py` (a minute). It prints nothing when all windows are solved.
-  - threads: `sim/field/threads.py` runs beside it and writes `build/field/THREADS` from the machine's load every ten minutes: 2 while `bell` is busy, up to 12
-    when it is not. Its log is `build/field/threads.log`.
-- **If the queue died** (the machine was restarted), start what is left; what is solved is skipped:
-
-      setsid nohup $PY sim/field/run.py T4M4 >> build/field/rest.log 2>&1 &
-
-  The pairs of jacks are in `build/field/two_jacks.log`, `two_jacks_vias.log` (the what-if) and `two_jacks_28mm.log`, `two_jacks_28mm_B.log` (two apart); `$PY sim/field/two_jacks.py I1 I2` prints the table again
-  from the kept result, and with `--vias x,y x,y ...` solves it with ground vias added.
-
-- **When `build/field/rest.log` ends with "the queue is through":** `left.py` must print nothing; `OMP_NUM_THREADS=1 $PY sim/field/chain.py --jobs 8` (about 6 minutes) writes
-  `sim/field/routes.json`, whose `stand_ins` should then hold only the 19 lone vias; compare its routes I1-B* and I4-B* with those of today (`git diff`, or
-  `build/field/routes_after_all.json`); write what changed into `sim/field/NOTES.md` (item 18, the table of the whole matrix, its "Not solved" list),
-  [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) and here; commit; write Response 22 in the chat log. Then, and only if nothing asks for new copper, the hold
-  on the order ends as far as the solves go.
+- **Where:** results in `build/field/` (git ignores it; they are lost only by deleting the folder: 337 files, two days of solving). After a change of copper `$PY sim/field/left.py`
+  (a minute; `PY=~/.local/micromamba/envs/em/bin/python`) names the windows to solve again, `$PY sim/field/run.py <names>` solves them, and
+  `OMP_NUM_THREADS=1 nice -n 19 $PY sim/field/chain.py --jobs 8` (3 to 6 minutes) writes `routes.json`. Stop a queue only with `$PY sim/field/run.py stop`.
+  `$PY sim/field/two_jacks.py I1 I2` prints the pairs' table from the kept result; with `--vias x,y x,y ...` it solves it with ground vias added.
 
 ### Waiting for Jason
 
