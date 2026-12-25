@@ -449,7 +449,7 @@ def money(smt, boards, assembled, refresh):
     k = RP.W * RP.H / 100 / ECP5_AREA * boards / 5.0
     rows = [(n, v * k if grows else v) for n, v, grows in PCB_LINES]
     cnt = collections.Counter(r["lcsc"] for r in smt)
-    parts, ext, lines, thin = 0.0, 0, [], []
+    parts, ext, lines, thin, short = 0.0, 0, [], [], []
     for c, n in sorted(cnt.items(), key=lambda t: -t[1]):
         p, ts = jlc_api.by_code(c, refresh=refresh)
         buy = max(n * assembled + int(p.get("lossNumber") or 0), int(p.get("leastPatchNumber") or 0))
@@ -457,7 +457,9 @@ def money(smt, boards, assembled, refresh):
         free = min(int(p.get("stockCount") or 0), int(p.get("canPresaleNumber") if p.get("canPresaleNumber") is not None else 10 ** 9))
         ext += lt not in ("Basic", "Preferred")
         parts += price * buy
-        if free < 3 * buy:
+        if free < buy:
+            short.append("%s %s: %d free, %d to buy (asked %s)" % (c, p.get("componentModelEn", ""), free, buy, ts[:16].replace("T", " ")))
+        elif free < 3 * buy:
             thin.append("%s %s: %d free, %d to buy" % (c, p.get("componentModelEn", ""), free, buy))
         lines.append([c, n, lt, free, buy, "%.4f" % price, "%.2f" % (price * buy), ts, p.get("componentModelEn", "")])
     pads = pad_counts()
@@ -472,11 +474,11 @@ def money(smt, boards, assembled, refresh):
     rows = [(n, round(v, 2)) for n, v in rows]          # the total is of the lines as printed
     goods = sum(v for _, v in rows)
     rows += [("US duty, 35 % (JLCPCB collects it)", round(goods * DUTY, 2)), ("shipping, est.", SHIPPING)]
-    return rows + [("TOTAL", sum(v for _, v in rows))], lines, thin, ext
+    return rows + [("TOTAL", sum(v for _, v in rows))], lines, thin, ext, short
 
 
 def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, zpath):
-    rows, lines, thin, ext = money(smt, boards, assembled, refresh)
+    rows, lines, thin, ext, short = money(smt, boards, assembled, refresh)
     with open(os.path.join(OUT, "cost_estimate.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["LCSC", "a board", "library", "free stock", "to buy for %d" % assembled, "unit US$", "US$", "asked", "part"])
@@ -485,8 +487,10 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, z
     total = sum(holes.values())
     fill = sum(n for (kind, d), n in holes.items() if kind == "PTH" and d <= 0.3)       # vias, and the holes in the QFN-24s' centre pads
     paddle = 9 * sum(1 for r in smt if "QFN-24" in r["fp"])
-    N = ["%s rev %s: the order at JLCPCB (written %s; design date %s)" % (NAME, BI.REV, datetime.date.today().isoformat(), BI.DATE), "",
-         "BEFORE ORDERING, in writing from JLCPCB, with ASSEMBLY_REQUEST.txt and .png sent to them: that they fit the %d jacks %s" % (
+    N = ["%s rev %s: the order at JLCPCB (written %s; design date %s)" % (NAME, BI.REV, datetime.date.today().isoformat(), BI.DATE), ""]
+    if short:
+        N += ["STOP. JLCPCB cannot fill this order for %d boards:" % assembled] + ["  " + t for t in short] + [""]
+    N += ["BEFORE ORDERING, in writing from JLCPCB, with ASSEMBLY_REQUEST.txt and .png sent to them: that they fit the %d jacks %s" % (
              len(OF.jacks(smt)), next(r["lcsc"] for r in smt if r["ref"] == "J1")),
          "   to the board's edge and solder them on both sides under Standard PCBA, top side, and at what price; and that the rails go on the two",
          "   short edges. The estimate below counts the jacks as hand joints; nobody has confirmed it.", ""]
@@ -497,7 +501,10 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, z
           "  Not in it: the charge for drilling. %d holes are %.0f thousand a square metre, and over 150 thousand JLCPCB adds one, whose size its page" % (
               total, total / (RP.W * RP.H * 1e-6) / 1000),
           "  shows only as a picture. Read it off the cart.", ""]
-    N += ["THIN STOCK (less than three times what this order buys):"] + (["  " + t for t in thin] or ["  none"]) + [""]
+    N += ["STOCK, asked %s: %s. Thin (less than three times what this order buys):" % (
+        min(q[7] for q in lines)[:16].replace("T", " "), "%d SHORT, see the top" % len(short) if short else "enough of every part")]
+    N += ["  " + t for t in thin] or ["  none"]
+    N += [""]
     N += ["Holes by tool, mm: " + ", ".join("%s %g x %d" % (k[0], k[1], n) for k, n in sorted(holes.items())) + ".",
           "Checks passed: DRC clean (%s); %d filled zone polygons; every part has a code whose description matches its value and" % (drc, nf),
           "package; these notes follow JLCPCB's form of %s. Land patterns: %s (FOOTPRINT_CHECK.txt)." % (check_order_notes.FORM_DATE, fp_verdict),
@@ -506,7 +513,7 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, z
     if bad:
         raise SystemExit("FAILED: the notes do not follow JLCPCB's order form (mfg/order_form.py):\n  " + "\n  ".join(bad))
     open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write("\n".join(N) + "\n")
-    return N + ["NOTE: " + x for x in unsure]
+    return N + ["NOTE: " + x for x in unsure], short
 
 
 def main(argv):
@@ -527,6 +534,7 @@ def main(argv):
     if nocode:
         raise SystemExit("FAILED: parts without an LCSC code: %s" % ", ".join(nocode))
     smt, by = write_bom(rows)
+    jlc_api.fresh(by)                                                   # stock and prices are of this hour, whatever the cache holds
     bad, unasked = code_value_check(smt, refresh)
     bad += ratings(smt)
     if bad or unasked:
@@ -539,8 +547,11 @@ def main(argv):
                                     "ASSEMBLY_REQUEST.png": lambda path: OF.drawing(B, smt, path)})
     job_file(os.path.join(OUT, "gerbers"))
     placement_checks(rows, unchecked, fits, moved)
-    print("\n".join(notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, zpath)))
+    N, short = notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, zpath)
+    print("\n".join(N))
     print("release in", os.path.relpath(OUT, ROOT))
+    if short:
+        raise SystemExit("FAILED: JLCPCB is short of parts for %d boards (the release is written, but do not order it):\n  %s" % (assembled, "\n  ".join(short)))
     return 0
 
 

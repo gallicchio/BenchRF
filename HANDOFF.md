@@ -154,7 +154,14 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
 3. Nothing about the driver: `bench/benchrf.py`, its tests and page are committed in `~/mudd/lab-instrument-control` (`6b64d2f`, Prompt 29) and pushed with the
    route layer on it (`e9bf063`, by the big-plans session on Jason's word, 2026-12-24). It has not met a real unit. Its 21 tests pass against the firmware's simulator.
-4. **JLCPCB's written word** that it will fit and solder the 24 edge jacks, and at what price, before the order is paid.
+4. **The jacks: BenchRF cannot be ordered as it stands.** C42394535 (Amphenol 132322) is sold out at JLCPCB: 1 left, none free, 72 needed (asked 2026-12-24, 16:48; 337 the
+   evening before). LCSC's own shop has the same 1. The other 61 codes are enough for 3 boards. The ways out, his to choose:
+   - **JLCPCB assembles the boards without jacks and he solders them** (recommended). The lands carry no paste, so no copper changes; the release, the remarks and
+     `ASSEMBLY_REQUEST` do. It also ends the question to JLCPCB below. JLCPCB's part falls from about $1,508 to $1,223; the jacks are bought elsewhere (Mouser is said to have over
+     1,300 at about $7 to 10 each; from a search, not confirmed). Five joints a jack, 72 jacks; a board used alone needs 14 of its 24 (B1 to B8, I1 to I4, the triggers).
+   - JLCPCB buys the jacks in for the order, or it restocks: then **its written word** first, that it fits and solders them, and at what price.
+   - Another jack: its land and launch would have to be solved again. Not recommended.
+   `make_release.py` asks for the stock itself now, whatever the cache holds, and fails with the shortage on the notes' first line. Its cached "THIN STOCK: none" was a day old.
 5. **Reviewers from outside:** GPT-6.3-Astra (53 findings) and Kimi (19) have read the board; each finding has its answer in
    [`design_reviews/README.md`](design_reviews/README.md). Grok waits for January 1 (Prompt 15). A run costs money: only when he says so. No person has reviewed the board.
    **The corrected board was reviewed on 2026-12-24 by Claude Fable 5.2** (Prompt 25): the concept, the parts, and everything again from the data sheets. No blocker.

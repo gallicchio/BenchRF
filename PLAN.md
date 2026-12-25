@@ -241,7 +241,7 @@ The list with codes, stock and prices is made with the order: `mfg/release/Bench
 | Part | A board | US$ each | US$ a board | Free at JLCPCB |
 |---|---|---|---|---|
 | PE42482A-X, switch | 26 | 4.95 | 129 | 281 |
-| Amphenol 132322, end-launch SMA | 24 | 3.20 | 77 | 337 |
+| Amphenol 132322, end-launch SMA | 24 | 3.20 | 77 | **none** (2026-12-24, 16:48; 337 the day before) |
 | AD8317, detector | 2 | 13.28 | 27 | deep |
 | ADS7828, ADC | 2 | 4.97 | 10 | deep |
 | MAX2871, synthesizer | 1 | 8.66 | 9 | deep |

@@ -19,7 +19,8 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 - **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
   charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 236,000 (3,496 holes). Read it off the cart.
 - **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
-- **Stock is enough for 5** (2026-12-23): 269 PE42482 free where 5 boards take 130, 337 jacks where they take 120. 11 boards would empty it.
+- **The jack is sold out at JLCPCB** (asked 2026-12-24, 16:48): 1 left of C42394535 and none of it free, where 3 boards take 72. The evening before there were 337.
+  Every other part is there: the scarcest are the PE42482 with 255 free (3 boards take 78) and the ESD103 with 89 (24).
 
 ## If it falls short
 
@@ -63,7 +64,8 @@ In order, with what stands against each:
   findings, 9 mended with no copper moved. Its judgement: about nine in ten that at least one of three boards works on the day it comes, with no more work than the jacks.
 - [ ] **In JLCPCB's production file: the nine holes in each QFN-24's centre pad among the filled ones** (252; the remark asks for them). The paste is printed onto them.
 - [ ] A review by a person. None has been done.
-- [ ] **JLCPCB's written word, before paying, on the 24 edge jacks:** that they solder them on both faces, and at what price. Both reviewers asked for it.
+- [ ] **Where the 24 jacks a board come from** (sold out at JLCPCB on 2026-12-24), and who solders them.
+- [ ] If JLCPCB does: **its written word, before paying, on the 24 edge jacks:** that they solder them on both faces, and at what price. Both reviewers asked for it.
 
 ## For a rev B, if there is one
 

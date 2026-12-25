@@ -84,6 +84,21 @@ def search(keyword, page_size=20, refresh=False):
     return lst, _cache[key]["fetched"]
 
 
+def fresh(codes, hours=1.0):
+    """Asks again, four at a time, for every code whose answer is older than this. A stock of yesterday is no stock: on 2026-12-23 337 of a jack were
+    there at 16:57 and 1 was left at 22:57, and the release of the next afternoon still said that there were enough."""
+    from concurrent.futures import ThreadPoolExecutor
+    key = lambda c: "s:5:%s" % c                                        # noqa: E731
+    old = [c for c in sorted(set(codes)) if (time.time() - (_cache.get(key(c)) or {}).get("fetched_epoch", 0)) / 3600.0 > hours]
+    with ThreadPoolExecutor(4) as pool:
+        for c, got in zip(old, pool.map(lambda c: _post(c, 5), old)):
+            now = datetime.datetime.now().astimezone()
+            _cache[key(c)] = {"list": got, "fetched": now.isoformat(timespec="seconds"), "fetched_epoch": time.time()}
+    if old:
+        _save(_cache)
+    return len(old)
+
+
 def by_code(code, refresh=False):
     """Look one LCSC code up exactly.  Returns (part_dict_or_None, timestamp)."""
     lst, ts = search(code, page_size=5, refresh=refresh)
