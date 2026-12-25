@@ -19,7 +19,7 @@ their minimum is 2). Writes mfg/release/ (ignored by git: built again on the day
 It stops if a part has no code, a code's description disagrees with the schematic's value or package, the board has no filled
 zones, the rule check is not clean, a part wants a hole that the board lacks, JLCPCB's drawing of a part cannot be read and
 nobody has compared it by hand (READ_BY_HAND), a rating is below what the circuit asks (ratings()), the Gerber job file has
-another stack-up than gen/stack.py, or the notes do not follow the order form (tools/check_order_notes.py). After GPiBridge's mfg/make_release.py.
+another stack-up than gen/stack.py, or the notes do not follow the order form or the zip lacks the impedance table (tools/check_order_notes.py). After GPiBridge's mfg/make_release.py.
 """
 import collections, csv, datetime, json, math, os, re, shutil, subprocess, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -475,7 +475,7 @@ def money(smt, boards, assembled, refresh):
     return rows + [("TOTAL", sum(v for _, v in rows))], lines, thin, ext
 
 
-def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles):
+def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, zpath):
     rows, lines, thin, ext = money(smt, boards, assembled, refresh)
     with open(os.path.join(OUT, "cost_estimate.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -502,7 +502,7 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles):
           "Checks passed: DRC clean (%s); %d filled zone polygons; every part has a code whose description matches its value and" % (drc, nf),
           "package; these notes follow JLCPCB's form of %s. Land patterns: %s (FOOTPRINT_CHECK.txt)." % (check_order_notes.FORM_DATE, fp_verdict),
           "Files: " + ", ".join(gfiles)]
-    bad, unsure = check_order_notes.check("\n".join(N))
+    bad, unsure = check_order_notes.check("\n".join(N), zipfile.ZipFile(zpath).namelist())
     if bad:
         raise SystemExit("FAILED: the notes do not follow JLCPCB's order form (mfg/order_form.py):\n  " + "\n  ".join(bad))
     open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write("\n".join(N) + "\n")
@@ -539,7 +539,7 @@ def main(argv):
                                     "ASSEMBLY_REQUEST.png": lambda path: OF.drawing(B, smt, path)})
     job_file(os.path.join(OUT, "gerbers"))
     placement_checks(rows, unchecked, fits, moved)
-    print("\n".join(notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles)))
+    print("\n".join(notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, zpath)))
     print("release in", os.path.relpath(OUT, ROOT))
     return 0
 

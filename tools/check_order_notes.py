@@ -11,6 +11,7 @@ should be selected, I'm less likely to mess it up. ... The Remark can only be 20
 A release that does not pass is not a release: call check() from make_release.py and stop. It fails when
   - a field of the form is missing, has no value, stands twice, or stands out of the form's order;
   - a field that another choice opens is missing (Gold Thickness under ENIG, Beveling under Gold Fingers, Panel Format under a panel, ...);
+  - Impedance Control is +-10% and the Gerber zip holds no impedance table (looked for when the zip's file names are given, or a *gerber*.zip lies beside the notes);
   - a remark is longer than 200 characters, or is not one line between double quotes: a wrapped remark carries its line breaks and indents into the box.
 It cannot know whether a value is right for the board. A field that the form shows only for some boards and that the file leaves out is a NOTE.
 
@@ -20,8 +21,11 @@ A field's line: its name as the form writes it, then dots or at least two spaces
 
 FORM is the form of 2026-12-24 (a 6-layer customer panel with Standard assembly on both sides, from Jason's screenshots). When the form changes, change FORM here.
 """
+import glob
+import os
 import re
 import sys
+import zipfile
 
 FORM_DATE = "2026-12-24"
 LIMIT = 200                             # characters; the box shows "200/200" and cuts the rest off (PCB Remark, seen 2026-12-24)
@@ -92,8 +96,8 @@ def remark(value):
     return m.group(1), "has %d characters, the box takes %d: it would be cut after \"...%s\"" % (n, LIMIT, m.group(1)[LIMIT - 25:LIMIT]) if n > LIMIT else None
 
 
-def check(text):
-    """(faults, notes) of a FABRICATION_NOTES.txt."""
+def check(text, zipped=None):
+    """(faults, notes) of a FABRICATION_NOTES.txt. zipped: the names of the files in the Gerber zip, if they are to be looked at too."""
     got, bad, notes = fields(text), [], []
     if not got:
         return ["no order form in this file: no line begins with \"%s\"" % FORM[0][1]], []
@@ -119,6 +123,8 @@ def check(text):
             notes.append("%s is not in the file: right only if the form does not show it for this board" % f)
         elif isinstance(when, tuple) and re.search(when[1], value.get(when[0], ""), re.I) and (f != FORM[-1][1] or assembled):
             bad.append("%s is missing: \"%s: %s\" opens it" % (f, when[0], value[when[0]][:40]))
+    if zipped is not None and re.match(r"(\+-|\+/-|±)", value.get("Impedance Control", "")) and not any("imped" in z.lower() for z in zipped):
+        bad.append("Impedance Control is %s and the Gerber zip has no impedance table (net or width, layer, gap, reference, ohms): the order waits on a question" % value["Impedance Control"].split()[0])
     for f in REMARKS:
         if value.get(f):
             fault = remark(value[f])[1]
@@ -145,8 +151,12 @@ def self_test():
              ("one board, its rails said to make a panel", but("Delivery Format", "   >> Delivery Format ... Single PCB (JLCPCB makes the panel)"), 0), ("another list after the form", "\n".join(good) + "\n   Surface Finish ... as above", 0),
              ("a field twice", but("Layers", good[at["Layers"]] + "\n" + good[at["Layers"]]), 1), ("paragraphs", "BOARD\n  Layers 6. Size 70 x 70 mm. Remark: 'x'", 1)]
     wrong = 0
-    for what, text, want in cases:
-        bad = check(text)[0]
+    cases = [(*c, None) for c in cases]
+    controlled = but("Impedance Control", "   >> Impedance Control ... +-10%")
+    cases += [("+-10% and no table in the zip", controlled, 1, ["a-F_Cu.gbr"]), ("+-10% and a table", controlled, 0, ["a-F_Cu.gbr", "IMPEDANCE_TABLE.txt"]),
+              ("no requirement, no table", but("Impedance Control", "   Impedance Control ... No requirement (+-10% would oblige a table)"), 0, ["a-F_Cu.gbr"])]
+    for what, text, want, zipped in cases:
+        bad = check(text, zipped)[0]
         ok = bool(bad) == bool(want) and len(bad) <= 1
         wrong += not ok
         print("%-6s %-36s %s" % ("ok" if ok else "WRONG", what, "; ".join(bad) or "passes"))
@@ -165,7 +175,8 @@ def main(argv):
         return 0
     if len(argv) != 1:
         print(__doc__); return 2
-    bad, notes = check(open(argv[0], encoding="utf-8").read())
+    zips = [z for z in glob.glob(os.path.join(os.path.dirname(os.path.abspath(argv[0])), "*.zip")) if "gerber" in os.path.basename(z).lower()]
+    bad, notes = check(open(argv[0], encoding="utf-8").read(), [n for z in zips for n in zipfile.ZipFile(z).namelist()] if zips else None)
     for x in notes:
         print("NOTE  " + x)
     for x in bad:

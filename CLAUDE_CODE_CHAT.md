@@ -870,3 +870,15 @@ stand-in, 21 of 21 on the firmware's simulator. The changes of other sessions in
 
 Read in the clone: `6b64d2f` is in main, nothing is uncommitted, and git recorded a push to origin/main at 15:33:30. GitHub itself could not be asked from this
 session (no SSH key, and the repository wants a login over HTTPS). The hand-off is brought up to date.
+
+## Message from the RabbitEars session (2026-12-24, about 16:01): from a teammate, relaying Jason's words
+
+> Jason asked me to tell you to fix your mfg files now that the order-form format is settled: they went through JLCPCB's form with notes in this format, and every line matched.
+> Your notes pass. What is left: your tools/check_order_notes.py is an older copy. Please copy it again from ~/pcbs/ai-pcb-design/tools/order_form/ (commit ef6a2d2) and pass it the names of the files in your Gerber zip: check(text, names). Your finding is in it: it fails when Impedance Control is +-10% and the zip has no impedance table.
+> If Jason has an order of yours open, tell them before you remake the release folder, so that no file changes during an upload.
+
+## Response 2026-12-24 16:02 - 16:05 Claude Opus 5.6
+
+`tools/check_order_notes.py` is the copy of `ef6a2d2`, and `make_release.py` gives it the names in the Gerber zip. Tried with two whole releases in a scratch folder:
+as it is, it passes; with the impedance table left out of the zip, it stops and writes no notes. `mfg/release/` was not remade: the notes, the parts list, the
+placement and the Gerbers of the scratch release are the same as those in it, dates apart.

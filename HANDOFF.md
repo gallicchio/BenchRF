@@ -228,7 +228,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   `mfg/order_form.py` writes it with sizes, counts and overhangs read from the board. The release stops if a line is missing or out of order, or a remark is over the
   200 characters its box takes (`tools/check_order_notes.py`, a copy of ai-pcb-design's). Both old remarks were far over, so the box would have cut them off.
 - **What the remarks have no room for is in the Gerber zip:** `ASSEMBLY_REQUEST.txt` and `.png` (rails, tabs, the 24 jacks), and `IMPEDANCE_TABLE.txt`, which
-  "Impedance Control: +-10%" asks for and the zip did not have.
+  "Impedance Control: +-10%" asks for and the zip did not have. The release stops now if it is missing from the zip.
 - **A new check, `tools/straps_check.py`:** a new pull-up, strap or setting part needs a row in its table.
 
 ### Changed on 2026-12-23, in the morning (Prompt 8)
