@@ -1003,3 +1003,20 @@ skipped, passed on the present firmware earlier the same day. The figures are in
   The glowing copper and the lights' colours come from the simulated board, which gets the same four commands that the README prints.
 - **Drawn, not taken from a maker's model:** the SMA jacks (from Amphenol's drawing 132322), the LEDs and a few small parts. Some chips wear KiCad's body of the same size. The colours of the case and the table are chosen.
 - **Checked:** `build.py --only checks` passes, the case's check has 0 faults, the documents' tests pass, every link in the README leads somewhere. No copper, part or firmware changed.
+
+## Message from the big-plans session (2026-12-25, about 15:04): from a teammate, not typed by Jason
+
+> Jason is at his desk now (FPGA boards, test equipment, some of the boards already built) and asks every agent: is there anything he should do while he is there?
+> His words, 2026-12-25 about 15:00: "I am currently at my desk, which has several FPGAs, test equipment, and some of the boards that we've built. Ask all agents if there is anything that I should do while I'm here."
+> Please answer from what you already know, within a few minutes, by a message back to bell-big-plans. Start no new work for this, and don't open or drive any instrument or board yourself.
+> For each item (five at most, most useful first): what to do in one or two sentences; which board, part or instrument it needs; minutes of his time; what the result decides, and whether it holds up an order or a commit. Include looks and measurements with a ruler or caliper, plugging something in so that you can work on it remotely, photos, and questions only he can answer at the bench. If there is nothing, say "nothing".
+
+## Response 2026-12-25 15:04 - 15:05 Claude Opus 5.6
+
+Five items sent back, about a quarter of an hour of his time; nothing was changed in the design:
+
+1. Whether the order without jacks becomes the only release, and whether to order now. He is asked to answer in this session. Holds up the order.
+2. Whether the leak between neighbouring jacks, -47 dB at 6 GHz (computed), is good enough. Holds up the order only if it is not.
+3. The slot of a 132322 jack by caliper, if he has one, and whether it slides onto a 1.6 mm board: all 76 jacks at once, or a few to try.
+4. The width of the head of his 8 mm SMA wrench: at most 18 mm fits beside a cable that is on (computed).
+5. The hole that his M3 heat-set inserts ask for; the case has 4.0 mm.
