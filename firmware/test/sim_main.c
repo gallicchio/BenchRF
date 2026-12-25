@@ -195,6 +195,11 @@ static bool side(char *line)
         printf("{\"trace\": \"%s\"}", t);
     } else if (!strcmp(v[0], "dc") && jack >= 0 && n == 3) {
         sim_dc(jack, off ? NAN : x);
+    } else if (!strcmp(v[0], "pin_off") && jack >= 0 && n == 3) {
+        sim_dc(jack, S.dc[jack]);                   /* the taps up to now */
+        S.pin_off[jack] = x != 0;
+    } else if (!strcmp(v[0], "cap_off") && jack >= 0 && n == 3) {
+        S.cut_ns[jack] = x;
     } else if (!strcmp(v[0], "rf") && jack >= 0 && n >= 3) {
         S.rf_dbm[jack] = off ? -INFINITY : atof(v[2]);
         if (n == 4)

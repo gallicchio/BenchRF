@@ -39,6 +39,8 @@ typedef struct {
     double mm[N_SW][9];             /* each line's real length, by the switch and pin at either end: sim_rf_lengths() */
     double tap_off[N_JK];           /* planted: how far a DC tap's two resistors are from equal, a fraction; NAN: as built */
     double dc[N_JK];                /* volts at a jack; NAN: nothing there */
+    bool pin_off[N_JK];             /* planted: the jack's pin does not touch its land: what is plugged in is not there */
+    double cut_ns[N_JK];            /* planted: the line ends this much before the jack's land: its blocking capacitor is off */
     double rf_dbm[N_JK], rf_hz;     /* a signal into a jack; -INFINITY: none */
     double temp;
     bool dead[128];                 /* I2C addresses that do not answer */

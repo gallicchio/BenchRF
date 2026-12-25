@@ -942,3 +942,28 @@ skipped, passed on the present firmware earlier the same day. The figures are in
 - **Checked:** 61 codes and 468 placements, no jack among them; enough stock of every part; the notes pass the check, with remarks of 191 and 193 characters. The estimate is $1,223,
   the jacks not in it. With the jacks at JLCPCB the request comes out as it was.
 - **For the purchase and the soldering:** `JACKS_BY_HAND.txt` in that folder. Amphenol RF 132322, 76 for three boards with 4 spare; DroneSAR's ten beside them.
+
+## Message from the big-plans session (2026-12-24, about 20:15): from a teammate, not typed by Jason
+
+> BenchRF: a fresh reader looked at the whole board by eye this evening and found nothing of rank A or B; three of rank C, all of them missing lines in `JACKS_BY_HAND.txt`. This is from bell-big-plans.
+>
+> Why: Jason wrote to me at about 20:00 "Feel free to launch more design review type of agents for any of the boards that have not yet been ordered. [...] Just be sure to finish up around 11:30." The reviewer only read. The report is `REPORT.md` in a temporary folder (copy it if you want to keep it).
+>
+> 1. **No check there proves a jack's centre joint.** An unsoldered centre pin reads "1.25 V, OPEN" like an empty jack, because the DC tap sits on the board's side of the joint. Proposed: with a short or a 50 ohm load screwed on, the reading of B1 to B8 and I1 to I4 must fall to about 0 V; the E and AUX jacks have no tap, so an ohmmeter from the centre contact to the capacitor behind it. The reviewer thinks that `*TST?` misses it too, but did not simulate that: please do, and if so, a guided jack test in the driver would be worth more than a line of text.
+> 2. **Parts that a broad tip can move:** the blocking capacitor and the tap resistor 0.65 to 0.69 mm behind each centre land, D41 and D42 0.81 mm from a ground land at the trigger jacks. The text warns of the LED only.
+> 3. **The jack's slot against the board:** by the drawing's general tolerance the 1.73 mm slot can be 1.53 mm, and the board is 1.55 mm nominal. Try a jack on one of the two unassembled boards first.
+>
+> Another reviewer is reading the order files of BenchRF and BenchPower; its findings follow, probably by 21:15. What you take is yours to judge by your repository's own rules. Please finish by about 23:15 and tell me the result in two lines.
+
+(The path of the temporary folder is left out here.)
+
+## Response 2026-12-24 20:15 - 20:27 Claude Opus 5.6
+
+- **All three findings are right, and all three are in the note now.** The distances agree with the board file to the hundredth, and the note now takes them from there. No copper and no
+  file of the order's zip changed for them.
+- **`*TST?` does miss it, simulated:** with the centre pins of all 22 RF jacks off, or all their blocking capacitors, it passes on 40 of 40 boards that differ as real ones may. After
+  `:SELFtest:LEARn` it finds a lost capacitor (40 of 40), but a single open pin on 0 to 32 of the 40, depending on the jack.
+- **New: `bringup/jack_test.py`.** Screw a short on one jack after another: it says which jack fell to 0 V, and whether it stayed there while the plug is pushed. It only reads. It is in
+  this repository and not in the driver, because it is needed once, on the day of the soldering, and nothing is to be committed there without Jason's word.
+- **My first version had a hole:** a pin that let go within the first 50 ms and stayed off was reported as held. Found on reading it again after an unsteady test, put right, and tested.
+- **Tests:** 373 of 373 on the simulated board, seven of them new. The jackless release was built again and passes its checks. Not tried on a real board: there is none.

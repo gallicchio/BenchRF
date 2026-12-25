@@ -60,6 +60,7 @@ Two 3D-printed halves that part at the jacks' axis; the board also stands on its
 | [`hardware/`](hardware) | The KiCad 10 project. **Written by the scripts in `gen/`: change those** |
 | [`firmware/`](firmware/README.md) | The controller's firmware, and a simulated board to try it on |
 | [`bringup/jacks.json`](bringup/jacks.json) | What each jack is and the most it stands, with a source for every figure: for programs that connect instruments through the board. Written by `gen/jacks.py` |
+| [`bringup/jack_test.py`](bringup/jack_test.py) | Is every jack's centre pin soldered? A guided check with a short in your hand; the self-test does not see it |
 | [`sim/`](sim/aslaid/README.md) | Field solves, and the routed board's loss, match and isolation |
 | [`mech/`](mech/README.md), [`mfg/`](mfg) | The case; the order for JLCPCB |
 | [`docs/DATASHEETS.md`](docs/DATASHEETS.md), [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | What was read, and the sources of the first plan's figures |

@@ -399,6 +399,12 @@ that failed (`FORCE` does), nor, `FORCE` or not, from one that broke off, passed
 `LOAD`, `R25` or `R100` at once, look at the switches' own match first: the comparison stands about 2 dB less return loss than the data sheet's
 typical 15 dB. A switch that is stuck at the only throw the source gets to (X1, X2, X3: the way to a port; M4: `SOURCE`) does not show.
 
+**It does not see the jacks' own joints.** With the centre pins of all 22 RF jacks off their pads, or their blocking capacitors gone, `*TST?` still
+passes against the computed readings (simulated, on 40 boards that differ as real ones may): at 150 to 1200 MHz the line only looks a little shorter.
+And an open pin reads 1.25 V, `OPEN`, like an empty jack, because the DC tap is on the board's side of the joint. `python3 bringup/jack_test.py`
+finds the pins of B1 to B8 and I1 to I4 with a short in your hand, and says where to put an ohmmeter for the others. After `:SELFtest:LEARn` a capacitor
+that comes off B3 or I2 does show; a pin does on 10 (B3) and 32 (I2) of the 40 boards, one at an expansion jack or AUX2 on none.
+
 ## The system
 
 ```

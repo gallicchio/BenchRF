@@ -16,9 +16,12 @@ import collections
 import math
 import os
 import re
+import sys
 import textwrap
 
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "bringup"))
 import board_info as BI
+import jack_test as JT
 import launch_geom as LG
 import rfplan as RP
 import stack as ST
@@ -54,12 +57,21 @@ class Board:
         self.vias = collections.Counter((float(val(kid(v, "size"), 1)), float(val(kid(v, "drill"), 1))) for v in kids(doc, "via"))
         self.jacks = []
         self.bodies, self.yards = {}, {}                                # ref -> box of the part's body, of its courtyard
+        self.lands = []                                                 # (ref, pad, top side?, box) of every pad
         for f in kids(doc, "footprint"):
             at = kid(f, "at")
             (X, Y), a = xy(at), math.radians(-float(val(at, 3)) if len(at) > 3 else 0)
             ref = next(val(p, 2) for p in kids(f, "property") if val(p, 1) == "Reference")
             if "SMA_EndLaunch" in val(f, 1):
                 self.jacks.append(ref)
+            for p in kids(f, "pad"):
+                (x, y), pa = xy(kid(p, "at")), math.radians(float(val(kid(p, "at"), 3)) if len(kid(p, "at")) > 3 else 0)
+                w, h = xy(kid(p, "size"))
+                cx, cy = X + x * math.cos(a) - y * math.sin(a) - x0, Y + x * math.sin(a) + y * math.cos(a) - y0
+                bw, bh = abs(w * math.cos(pa)) + abs(h * math.sin(pa)), abs(w * math.sin(pa)) + abs(h * math.cos(pa))
+                on = {q[1] for q in kid(p, "layers")[1:]}
+                self.lands += [(ref, val(p, 1), top, (cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2))
+                               for top, cu in ((True, "F.Cu"), (False, "B.Cu")) if on & {cu, "*.Cu"}]
             for lay, keep in (("F.Fab", self.bodies), ("F.CrtYd", self.yards)):
                 pts = [xy(q) for t in ("fp_line", "fp_rect", "fp_poly") for g in kids(f, t) if val(kid(g, "layer"), 1) == lay
                        for q in [kid(g, k) for k in ("start", "end") if kid(g, k)] + (kids(kid(g, "pts"), "xy") if kid(g, "pts") else [])]
@@ -72,6 +84,21 @@ class Board:
         """{edge: mm} by which a box stands out of the board."""
         d = {"left": -box[0], "top": -box[1], "right": box[2] - self.w, "bottom": box[3] - self.h}
         return {e: round(v, 2) for e, v in d.items() if v > 0.05}
+
+    def beside_jacks(self, within=1.0):
+        """{(is it the centre land?, part's letters): [(mm, part, jack), ...]} of the parts whose pads are this near to a jack's land, on its side."""
+        out = collections.defaultdict(list)
+        for j, pad, top, a in self.lands:
+            if j in self.jacks:
+                near = {}
+                for r, _, side, b in self.lands:
+                    if r not in self.jacks and side == top:
+                        d = math.hypot(max(a[0] - b[2], b[0] - a[2], 0), max(a[1] - b[3], b[1] - a[3], 0))
+                        if d < within:
+                            near[r] = min(d, near.get(r, 9))
+                for r, d in near.items():
+                    out[pad == "1", re.match(r"\D+", r)[0]].append((round(d, 2), r, j))
+        return {k: sorted(v) for k, v in out.items()}
 
     def standing_out(self, edge):
         """[(ref, mm)] of the parts that JLCPCB fits and whose bodies stand past this edge."""
@@ -311,15 +338,21 @@ def jacks_by_hand(B, assembled):
     """For the person who buys and solders the jacks. Sizes: Amphenol's drawing 132322, rev D, and gen/launch_geom.py. Heat and order of work: judgement."""
     P = lambda t: textwrap.wrap(t, 118, subsequent_indent="   ")        # noqa: E731
     n, alone = len(B.jacks), 14
+    near = B.beside_jacks()
+    least = lambda centre, kind: near[centre, kind][0][0]               # noqa: E731
+    trig = [r for _, r, _ in near[False, "D"] if r in ("D41", "D42")]
+    assert trig == ["D41", "D42"] and near[True, "C"][-1][0] < 1 and ("R904", "J42") in [x[1:] for x in near[True, "R"]], near
     L = ["%s rev %s: THE %d SMA JACKS OF A BOARD, BOUGHT AND SOLDERED BY HAND" % (BI.NAME, BI.REV, n), "", "BUY"]
     L += P("- Amphenol RF 132322: SMA end-launch jack, 0.250 inch square flange, for a 0.062 inch board, gold on brass. The number is complete as it stands. "
            "Nothing else fits for certain: the pads and the launch under them were solved for this one.")
     L += P("- %d for %d boards, and %d more for accidents: %d." % (n * assembled, assembled, 4, n * assembled + 4))
     L += P("- A board used alone needs %d of its %d: J1-J8 (B1 to B8), J11-J14 (I1 to I4), J41 and J42 (the triggers). J21-J28 chain a second board, J31 and "
-           "J32 are AUX; they can follow later (the self-test has not been tried with those missing). That is %d for %d boards, and 3 more: %d." % (alone, n, alone * assembled, assembled, alone * assembled + 3))
+           "J32 are AUX; they can follow later: `*TST?` passes without them (simulated). That is %d for %d boards, and 3 more: %d." % (alone, n, alone * assembled, assembled, alone * assembled + 3))
     L += ["", "BEFORE THE FIRST ONE"]
     L += P("- Bring the board up first (PLAN.md, 'The first tests on a real board', 1 to 3). A board that does not start needs no jacks yet.")
-    L += P("- Look along the edges: no burr where a jack goes. The jack's slot is 1.73 mm and the board %.2f to %.2f: it slides on without force." % THICK)
+    L += P("- Do the first one on a board that JLCPCB has not assembled: does it go on, and how much heat does it want? The jack's slot is 1.73 mm, by the drawing's "
+           "general tolerance 1.53 to 1.93, and the board %.2f to %.2f. It should slide on without force. If it does not, look for a burr on the edge, try "
+           "another jack, and write down both thicknesses: do not press it on." % THICK)
     L += ["", "EACH JACK: five joints"]
     L += P("1. USB unplugged. Push the jack on until its flange stands flat against the board's edge, the pin in the middle of the centre pad. A gap there is a "
            "longer ground path and costs match at 6 GHz.")
@@ -327,8 +360,17 @@ def jacks_by_hand(B, assembled):
     L += P("3. The ground pads run straight into the planes, without spokes, so they draw much heat: a broad tip, 350 to 380 C (an estimate), flux, and better "
            "still a board warmed from below to 100 C. Solder must flow along the leg and wet the pad, not sit on it as a ball.")
     L += P("4. The centre pin last, with little solder: a thin fillet along the pin. A blob there is capacitance, and the gap to the ground beside it is %.2f mm." % LG.GAP_PAD)
-    L += P("5. On the long edges an LED stands 0.4 mm from the pad of one leg: come from the other side, and keep solder off it.")
+    L += P("5. Small parts stand close to the jacks' pads, and a broad tip moves them. Keep the tip on the outer 3 mm of each pad, towards the board's edge. Behind the "
+           "centre pad: the blocking capacitor (C1201 to C1232) at %.2f mm, at B1 to B8 and I1 to I4 a resistor of the DC tap (R8011 to R8141) at %.2f, and R904 at "
+           "J42. Beside the ground pads: an LED at %.2f mm on the long edges, and at the trigger jacks D41 and D42 at %.2f. Look at these parts under the "
+           "magnifier after each jack." % (least(True, "C"), least(True, "R"), least(False, "D"), next(d for d, r, _ in near[False, "D"] if r in trig)))
     L += ["", "AFTER"]
-    L += P("- No short from the pin to the shell at any jack (an ohmmeter), all five joints whole under a magnifier.")
+    L += P("- All five joints whole under a magnifier. With an ohmmeter and USB unplugged, no short from the centre contact to the shell at any jack.")
     L += P("- Nothing plugged in: `:MEASure:VOLTage:ZERO`, then `*TST?`: 0 failures. Every empty jack B1 to B8 and I1 to I4 reads about 1.25 V, OPEN.")
+    L += P("- THAT DOES NOT PROVE THE CENTRE JOINTS. A pin that does not touch its pad reads 1.25 V too, and `*TST?` passes (simulated). For B1 to B8 and I1 to I4: "
+           "`python3 bringup/jack_test.py`, and screw a short or a 50 ohm load on one jack after another. It says which jack falls to 0 V and whether it stays there "
+           "while you push the plug from side to side. By hand: `:MEASure:VOLTage? B1`, and so on.")
+    L += P("- The other jacks have no DC tap: an ohmmeter from the centre contact, inside the jack, to the pad behind it, under 1 ohm.")
+    L += ["  " + x for x in JT.by_ohmmeter()]
+    L += P("- A blocking capacitor that has come off shows in none of these. The first sweep of every route does (PLAN.md, test 5).")
     return "\n".join(L) + "\n"

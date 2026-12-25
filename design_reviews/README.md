@@ -36,10 +36,22 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-23 | GPT-6.3 Astra, by the brief: [report](2026-12-23_GPT-6.3-Astra/REPORT.md) | the whole board, commit be219a8 | do not order yet: 2 blockers, 26 major, all answered below |
 | 2026-12-23 | Kimi K3.1 Pro, by the brief: [report](2026-12-23_Kimi-K3.1-Pro/REPORT.md) | the same board, commit 0ae5c01 | order after its fixes: 6 major, no blocker, all answered below |
 | 2026-12-24 | Claude Fable 5.2, asked by Jason for the concept, the parts and a second review from top to bottom: [report](2026-12-24_Claude-Fable-5.2/REPORT.md). Three agents of its own that had seen nothing of the history took the order's files, the firmware and the layout | **the corrected board,** commit 58cd335 | order it, once the field solves are through and JLCPCB has answered about the jacks: no blocker, 16 findings, 9 mended, none by moving copper |
+| 2026-12-24 | Claude Opus 5.6, an agent of the big-plans session, by eye: [report](2026-12-24_Claude-Opus-5.6_by-eye/REPORT.md) | the board, the drawing and the jackless order, commit 7418ecd | order it: nothing high, three missing lines in the note on soldering the jacks; answered below |
 
 No person has reviewed it. Of the other models, none has seen the corrected board: Fable is the author's maker's own, a newer model.
 
 ## What was found, and what was done
+
+### Claude Opus 5.6, by eye (2026-12-24)
+
+[The report](2026-12-24_Claude-Opus-5.6_by-eye/REPORT.md). Its three findings are about `JACKS_BY_HAND.txt`, and all three are right. No copper changes.
+
+| # | Severity | Finding | Done |
+|---|---|---|---|
+| C1 | LOW | No check proves a jack's centre joint: an open pin reads 1.25 V like an empty jack, and `*TST?` probably misses it too. | **Simulated: it does miss it,** with all 22 pins off, on 40 of 40 boards. New: `bringup/jack_test.py`, a guided check with a short in hand, tested in `firmware/test/test_jacks.py`; an ohmmeter's list for the jacks without a tap; `docs/COMMANDS.md` says what the self-test does not see |
+| C2 | LOW | Small parts 0.65 to 0.81 mm from the jacks' lands, and the note warns of the LED only. | Warned of, with the distances taken from the board file |
+| C3 | LOW | The jack's slot can be 1.53 mm by the drawing's general tolerance, the board 1.70. | The first jack goes on an unassembled board |
+| D1, D2 | LOW | Three lines with foreign copper 0.165 to 0.18 mm away for half a millimetre; chip names between two chips. | Left, as it advises |
 
 ### Claude Fable 5.2 (2026-12-24)
 

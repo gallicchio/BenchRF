@@ -477,7 +477,7 @@ static void taps(void)              /* bring every input's capacitor up to now *
             if (a->kind == 0) {
                 if (!isnan(S.tap_off[a->jack]))
                     err = 1 + S.tap_off[a->jack];
-                open = isnan(S.dc[a->jack]);
+                open = isnan(S.dc[a->jack]) || S.pin_off[a->jack];
                 x = at_jack[i] = open ? at_jack[i] : S.dc[a->jack];
             } else if (a->kind == 1 || a->kind == 2) {
                 sim_synth y = sim_synth_now();

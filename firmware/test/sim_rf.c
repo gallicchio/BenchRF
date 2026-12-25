@@ -97,7 +97,7 @@ static walk_end walk(int sw, int pin, double hz, char *text, size_t size)
         int out = pin ? 0 : at;
         const sim_wire *l = &sim_wires[sw][out];
         w.db += (between(sim_sw_loss[at], hz) + S.mm[sw][out] * between(sim_mm_loss, hz) + l->vias * between(sim_via_loss, hz)) * S.loss_is;
-        w.ns += S.switch_ns + S.mm[sw][out] / SIM_MM_PER_NS * S.delay_is + (l->kind == W_JACK ? JACK_NS : 0);
+        w.ns += S.switch_ns + S.mm[sw][out] / SIM_MM_PER_NS * S.delay_is + (l->kind != W_JACK ? 0 : S.cut_ns[l->sw] > 0 ? -S.cut_ns[l->sw] : S.pin_off[l->sw] ? 0 : JACK_NS);
         w.kind = l->kind;
         w.pin = out;
         if (l->kind == W_SWITCH) {
@@ -111,7 +111,7 @@ static walk_end walk(int sw, int pin, double hz, char *text, size_t size)
             pin_of(W_ATT, 0, s, &sw, &pin);
         } else {
             double ohm = S.std[sw][out] >= 0 ? S.std[sw][out] : l->kind == W_GND ? 0 : l->kind == W_OHMS ? l->ohms : 1e9;
-            w.gamma = l->kind == W_METER || l->kind == W_SOURCE ? 0.05 : l->kind == W_JACK && !isnan(S.dc[l->sw]) ? 0.1
+            w.gamma = l->kind == W_METER || l->kind == W_SOURCE ? 0.05 : l->kind == W_JACK && !isnan(S.dc[l->sw]) && !S.pin_off[l->sw] && !(S.cut_ns[l->sw] > 0) ? 0.1
                       : (ohm - 50) / (ohm + 50);
             w.db += more;
             w.back += both_ways(w.db, w.ns, hz) * w.gamma;

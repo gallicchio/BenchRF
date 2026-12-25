@@ -159,7 +159,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
    - **JLCPCB assembles the boards without jacks and he solders them** (recommended). **Ready as an option since 17:30:** `python3 mfg/make_release.py --boards 5 --assembled 3
      --jacks-by-hand` writes `mfg/release_jacks_by_hand/`, with `JACKS_BY_HAND.txt` (what to buy, how to solder). The big-plans session reports that he said at about 17:10 "I can order
      them and solder them myself"; he had not yet said it in this session. When he has: make it the default (`main()` in `make_release.py`, step `release` in `build.py`),
-     so that only one release folder is left to upload from. The lands carry no paste, so no copper changes. It also ends the question to JLCPCB below. JLCPCB's part falls from about $1,508 to $1,223; the jacks are bought elsewhere (Mouser is said to have over
+     so that only one release folder is left to upload from. After the soldering: `python3 bringup/jack_test.py`, because `*TST?` does not see an open centre pin (simulated). The lands carry no paste, so no copper changes. It also ends the question to JLCPCB below. JLCPCB's part falls from about $1,508 to $1,223; the jacks are bought elsewhere (Mouser is said to have over
      1,300 at about $7 to 10 each; from a search, not confirmed). Five joints a jack, 72 jacks; a board used alone needs 14 of its 24 (B1 to B8, I1 to I4, the triggers).
    - JLCPCB buys the jacks in for the order, or it restocks: then **its written word** first, that it fits and solders them, and at what price.
    - Another jack: its land and launch would have to be solved again. Not recommended.
@@ -167,6 +167,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 5. **Reviewers from outside:** GPT-6.3-Astra (53 findings) and Kimi (19) have read the board; each finding has its answer in
    [`design_reviews/README.md`](design_reviews/README.md). Grok waits for January 1 (Prompt 15). A run costs money: only when he says so. No person has reviewed the board.
    **The corrected board was reviewed on 2026-12-24 by Claude Fable 5.2** (Prompt 25): the concept, the parts, and everything again from the data sheets. No blocker.
+   A reader by eye the same evening (an agent of the big-plans session) found nothing high either.
 
 ### Changed on 2026-12-24, from midday (a message of the big-plans session; Claude Fable 5.2)
 
@@ -183,7 +184,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   that is.
 - **The simulator ends when its standard input closes.** Started by hand in the background it is gone at once: give it a pipe that stays open, as
   `firmware/test/simboard.py` does.
-- **Tested with the firmware of `109f4ca`:** `firmware/build.py --test` 366 of 366 on the simulated board; `firmware/emu/run.py --all` 293 passed and
+- **Tested with the firmware of `109f4ca`:** `firmware/build.py --test` 366 of 366 on the simulated board, and 373 of 373 with the seven new tests of the jacks; `firmware/emu/run.py --all` 293 passed and
   5 skipped on the emulated chip (14 minutes each half while `bell` is busy).
 - **Lessons** of the day are in `~/pcbs/ai-pcb-design` (`dbe4903`, `82af1e5`; not pushed): two jacks in one window, a driver's error queue, a stale
   driver, the firmware's own files.

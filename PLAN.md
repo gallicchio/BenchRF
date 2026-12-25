@@ -221,7 +221,7 @@ probably never going to use these once we are quickly forced to do a revB, I'd o
 | 1 | Under a magnifier, before power: the standards' and loads' resistors (49.9, 100 and 24.9 ohm, each with one land in the ground pour: an end may have lifted in the oven); the dot of L1 at its 1.1 V end; each jack's five joints and the LED beside one of its legs. Then the resistance from each supply's test point to ground | all flat and whole; none under 100 ohm |
 | 2 | 5 V from a current-limited supply: TP2 and TP3, then TP4 | 3.3 V within 2 % at TP2 and TP3; **TP4 stays at 0** until `:SOURce:STATe ON` (its regulator is held off) |
 | 3 | Load the firmware by USB; `*IDN?`; `:SYSTem:SWITches?` | answers; every switch OFF but T2 and T3 at X, X2 and X3 at LOAD: the parked I2 and I3 |
-| 4 | Jacks empty: `:MEASure:VOLTage:ZERO`, then `*TST?` | 0 failures |
+| 4 | Jacks empty: `:MEASure:VOLTage:ZERO`, then `*TST?`. Then `python3 bringup/jack_test.py` with a short in hand, and an ohmmeter where it says | 0 failures; every centre pin holds while its plug is pushed: `*TST?` does not see these joints |
 | 5 | Every route's two-port, 10 MHz to 6 GHz: I2 and I3 first | loss within 2 dB of section 7 |
 | 6 | One route from 9 kHz | says if the PE42582 is ever needed |
 | 7 | Isolation: I3 to B7 with I4 to B1 on, and five other pairs | 60 dB at 1 GHz, 45 dB at 6 GHz |
