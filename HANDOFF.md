@@ -156,8 +156,10 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
    route layer on it (`e9bf063`, by the big-plans session on Jason's word, 2026-12-24). It has not met a real unit. Its 21 tests pass against the firmware's simulator.
 4. **The jacks: BenchRF cannot be ordered as it stands.** C42394535 (Amphenol 132322) is sold out at JLCPCB: 1 left, none free, 72 needed (asked 2026-12-24, 16:48; 337 the
    evening before). LCSC's own shop has the same 1. The other 61 codes are enough for 3 boards. The ways out, his to choose:
-   - **JLCPCB assembles the boards without jacks and he solders them** (recommended). The lands carry no paste, so no copper changes; the release, the remarks and
-     `ASSEMBLY_REQUEST` do. It also ends the question to JLCPCB below. JLCPCB's part falls from about $1,508 to $1,223; the jacks are bought elsewhere (Mouser is said to have over
+   - **JLCPCB assembles the boards without jacks and he solders them** (recommended). **Ready as an option since 17:30:** `python3 mfg/make_release.py --boards 5 --assembled 3
+     --jacks-by-hand` writes `mfg/release_jacks_by_hand/`, with `JACKS_BY_HAND.txt` (what to buy, how to solder). The big-plans session reports that he said at about 17:10 "I can order
+     them and solder them myself"; he had not yet said it in this session. When he has: make it the default (`main()` in `make_release.py`, step `release` in `build.py`),
+     so that only one release folder is left to upload from. The lands carry no paste, so no copper changes. It also ends the question to JLCPCB below. JLCPCB's part falls from about $1,508 to $1,223; the jacks are bought elsewhere (Mouser is said to have over
      1,300 at about $7 to 10 each; from a search, not confirmed). Five joints a jack, 72 jacks; a board used alone needs 14 of its 24 (B1 to B8, I1 to I4, the triggers).
    - JLCPCB buys the jacks in for the order, or it restocks: then **its written word** first, that it fits and solders them, and at what price.
    - Another jack: its land and launch would have to be solved again. Not recommended.

@@ -7,6 +7,9 @@ order, or a remark longer than the box's 200 characters. (That file is a copy of
     ASSEMBLY_REQUEST.txt     how the 24 edge jacks go on, and where rails and tabs may be; ASSEMBLY_REQUEST.png is its drawing. All that the
                              assembly remark has no room for
 
+With the jacks by hand (make_release.py --jacks-by-hand) the request is that their footprints stay empty, and JACKS_BY_HAND.txt, for the person who
+solders them, says what to buy and how they go on. It is not in the zip.
+
 Sizes, counts and what stands past which edge come from the board file.
 """
 import collections
@@ -16,6 +19,7 @@ import re
 import textwrap
 
 import board_info as BI
+import launch_geom as LG
 import rfplan as RP
 import stack as ST
 from sexp import parse, kids, kid, val
@@ -29,7 +33,9 @@ EDGES = {"left": "the left short edge", "right": "the right short edge", "top": 
 class Board:
     """The board file, asked for its outline, its controlled lines and the parts at its edges. mm from the outline's top left corner."""
 
-    def __init__(self):
+    def __init__(self, by_hand=False):
+        """by_hand: JLCPCB leaves the edge jacks off."""
+        self.by_hand = by_hand
         doc = parse(open(BI.PCB, encoding="utf-8").read())[0]
         xy = lambda n: (float(val(n, 1)), float(val(n, 2)))             # noqa: E731
         edge = [xy(kid(g, k)) for t in ("gr_line", "gr_arc", "gr_rect") for g in kids(doc, t) if val(kid(g, "layer"), 1) == "Edge.Cuts"
@@ -46,11 +52,14 @@ class Board:
                 q[0] += math.dist(xy(kid(s, "start")), xy(kid(s, "end")))
                 q[1].add(net)
         self.vias = collections.Counter((float(val(kid(v, "size"), 1)), float(val(kid(v, "drill"), 1))) for v in kids(doc, "via"))
+        self.jacks = []
         self.bodies, self.yards = {}, {}                                # ref -> box of the part's body, of its courtyard
         for f in kids(doc, "footprint"):
             at = kid(f, "at")
             (X, Y), a = xy(at), math.radians(-float(val(at, 3)) if len(at) > 3 else 0)
             ref = next(val(p, 2) for p in kids(f, "property") if val(p, 1) == "Reference")
+            if "SMA_EndLaunch" in val(f, 1):
+                self.jacks.append(ref)
             for lay, keep in (("F.Fab", self.bodies), ("F.CrtYd", self.yards)):
                 pts = [xy(q) for t in ("fp_line", "fp_rect", "fp_poly") for g in kids(f, t) if val(kid(g, "layer"), 1) == lay
                        for q in [kid(g, k) for k in ("start", "end") if kid(g, k)] + (kids(kid(g, "pts"), "xy") if kid(g, "pts") else [])]
@@ -65,8 +74,9 @@ class Board:
         return {e: round(v, 2) for e, v in d.items() if v > 0.05}
 
     def standing_out(self, edge):
-        """[(ref, mm)] of the parts whose bodies stand past this edge."""
-        return [(r, self.past(b)[edge]) for r, b in sorted(self.bodies.items(), key=lambda t: natural(t[0])) if edge in self.past(b)]
+        """[(ref, mm)] of the parts that JLCPCB fits and whose bodies stand past this edge."""
+        return [(r, self.past(b)[edge]) for r, b in sorted(self.bodies.items(), key=lambda t: natural(t[0]))
+                if edge in self.past(b) and not (self.by_hand and r in self.jacks)]
 
     def gap(self, edge):
         """The routed gap that a rail along this edge needs."""
@@ -100,10 +110,6 @@ def spans(refs):
     return ", ".join("%s%d" % (k, a) if a == b else "%s%d-%s%d" % (k, a, k, b) for k, a, b in out)
 
 
-def jacks(smt):
-    return [r["ref"] for r in smt if "SMA_EndLaunch" in r["fp"]]
-
-
 # ---- the two papers in the zip
 def impedance_table(B):
     ref = {"F.Cu": "layer 2 (In1.Cu)", "B.Cu": "layer 5 (In4.Cu)"}
@@ -123,22 +129,29 @@ def impedance_table(B):
     return "\n".join(L) + "\n"
 
 
-def assembly_request(B, smt):
-    J = jacks(smt)
+def assembly_request(B, code):
+    J = B.jacks
     out = {e: B.standing_out(e) for e in EDGES}
     most = max(mm for v in out.values() for _, mm in v)
-    assert not out["right"] and {r for v in out.values() for r, _ in v} == set(J) | {"J51"}, out
+    assert not out["right"] and {r for v in out.values() for r, _ in v} == (set() if B.by_hand else set(J)) | {"J51"}, out
     P = lambda t: textwrap.wrap(t, 118, subsequent_indent="   ")        # noqa: E731
     L = ["%s rev %s: ASSEMBLY REQUEST. The drawing is ASSEMBLY_REQUEST.png." % (BI.NAME, BI.REV), "",
          "The board is %g x %g mm. Positions are in mm from its top left corner, seen from the top, x to the right and y down." % (B.w, B.h), ""]
     L += P("1. RAILS on the two SHORT edges only, the left one and the right one, with your fiducials and tooling holes: the board has none of its own. "
-           "No rail, frame or tab on the two long edges, where jacks stand out by %.1f mm." % most)
+           + ("No rail, frame, tab or V-cut on the two long edges: edge connectors will clamp them later, and a burr would keep them off." if B.by_hand else
+              "No rail, frame or tab on the two long edges, where jacks stand out by %.1f mm." % most))
     for e in ("left", "right"):
         L += P("   - %s: routed gap of %g mm or more. Tabs only at y %s.%s" % (
             EDGES[e][0].upper() + EDGES[e][1:], B.gap(e), ", ".join("%g to %g" % w for w in B.windows(e)),
-            " %s stand out here." % ", ".join("%s (%.1f mm)" % q for q in out[e]) if out[e] else " Nothing stands out here."))
+            " Past this edge stand: %s." % ", ".join("%s (%.1f mm)" % q for q in out[e]) if out[e] else " Nothing stands out here."))
+    if B.by_hand:
+        L += P("2. EMPTY FOOTPRINTS: %s. These %d edge connectors are not in the parts list, and we solder them ourselves. Please leave their pads "
+               "bare, on both sides: no part, no solder. They carry no solder paste." % (spans(J), len(J)))
+        L += P("   - They clamp the edge later, in a slot of 1.73 mm: the finished board must be %.2f to %.2f mm thick at the edge." % THICK)
+        L += P("3. Please take the rails off before delivery.")
+        return "\n".join(L) + "\n"
     L += P("2. JACKS: %s, LCSC %s, Amphenol RF 132322. %d end-launch SMA jacks: each clamps the board's edge, threaded end off the board." % (
-        spans(J), next(r["lcsc"] for r in smt if r["ref"] == J[0]), len(J)))
+        spans(J), code, len(J)))
     L += P("   - Please solder five joints on each: the centre pin and both ground legs on the top, both ground legs on the bottom. The lands "
            "carry no solder paste.")
     L += P("   - Beside one leg of each jack on the long edges stands an LED, 0.4 mm from the leg's land. Please keep solder off it.")
@@ -147,12 +160,12 @@ def assembly_request(B, smt):
     return "\n".join(L) + "\n"
 
 
-def drawing(B, smt, path):
+def drawing(B, path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.patches import Rectangle
-    J, gap = set(jacks(smt)), {e: B.gap(e) for e in ("left", "right")}
+    J, gap = set(B.jacks), {e: B.gap(e) for e in ("left", "right")}
     fig, ax = plt.subplots(figsize=(15, 7.4))
     box = lambda b, **k: ax.add_patch(Rectangle((b[0], b[1]), b[2] - b[0], b[3] - b[1], **k))                   # noqa: E731
     box((0, 0, B.w, B.h), fc="#e4f0e4", ec="black", lw=1.6)
@@ -164,8 +177,13 @@ def drawing(B, smt, path):
             box((-gap["left"], a, 0, b) if e == "left" else (B.w, a, B.w + gap["right"], b), fc="#f6e3a8", ec="#a08020", lw=0.8, hatch="//")
     for ref, b in B.bodies.items():
         if B.past(b):
-            box(b, fc="#d9b36c" if ref in J else "#bbbbbb", ec="black", lw=0.8)
-            inside = "left" in B.past(b)
+            if ref in J and B.by_hand:                                  # only what lies on the board: bare lands
+                b = (max(b[0], 0), max(b[1], 0), min(b[2], B.w), min(b[3], B.h))
+                box(b, fc="white", ec="black", lw=0.8, ls="--")
+                inside = b[0] == 0
+            else:
+                box(b, fc="#d9b36c" if ref in J else "#bbbbbb", ec="black", lw=0.8)
+                inside = "left" in B.past(b)
             ax.text(b[2] + 1 if inside else (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, ref, ha="left" if inside else "center", va="center", fontsize=8)
     for y, t in ((-14, "NO rail, frame or tab on this long edge"), (B.h + 14, "NO rail, frame or tab on this long edge")):
         ax.text(B.w / 2, y, t, ha="center", va="center", fontsize=12, color="#b00000", weight="bold")
@@ -173,8 +191,8 @@ def drawing(B, smt, path):
     ax.text(-gap["left"] / 2, -5, "%g mm" % gap["left"], ha="center", va="bottom", fontsize=9)
     ax.annotate("", (B.w, -4), (B.w + gap["right"], -4), arrowprops=dict(arrowstyle="<->"))
     ax.text(B.w + gap["right"] / 2, -5, "%g mm" % gap["right"], ha="center", va="bottom", fontsize=9)
-    ax.text(B.w / 2, B.h / 2, "%s rev %s, top side, %g x %g mm\nhatched: the only places for tabs\n%d SMA jacks: solder on the top AND on the bottom"
-            % (BI.NAME, BI.REV, B.w, B.h, len(J)), ha="center", va="center", fontsize=12)
+    ax.text(B.w / 2, B.h / 2, "%s rev %s, top side, %g x %g mm\nhatched: the only places for tabs\n%s"
+            % (BI.NAME, BI.REV, B.w, B.h, ("dashed: %d connector footprints that stay EMPTY" if B.by_hand else "%d SMA jacks: solder on the top AND on the bottom") % len(J)), ha="center", va="center", fontsize=12)
     ax.set_xlim(-22, B.w + 14)
     ax.set_ylim(B.h + 18, -18)
     ax.set_aspect("equal")
@@ -184,17 +202,19 @@ def drawing(B, smt, path):
 
 
 # ---- the form
-def remarks(B, smt, fill):
+def remarks(B, fill):
     near = [r for r, _ in B.standing_out("left")]
+    empty = ("Leave the 24 SMA footprints J1-J42 EMPTY, their pads free of solder. Rails and tabs ONLY on the 2 SHORT edges, gap %g mm at %s; none on the "
+             "long edges. See ASSEMBLY_REQUEST in the Gerber zip." % (B.gap("left"), "/".join(near)))
     return ("Fill and cap ALL %d plated holes of 0.20 and 0.25 mm, those in the QFN pads too. Jack pads reach the board edge on purpose: trim 0.2 mm at most. "
             "Finished thickness at the edge %.2f-%.2f mm." % (fill, *THICK),
-            "%d SMA edge jacks: solder top AND bottom. Rails and tabs ONLY on the 2 SHORT edges, gap %g mm at %s; none on the long edges. "
-            "See ASSEMBLY_REQUEST in the Gerber zip." % (len(jacks(smt)), B.gap("left"), "/".join(near)))
+            empty if B.by_hand else "%d SMA edge jacks: solder top AND bottom. Rails and tabs ONLY on the 2 SHORT edges, gap %g mm at %s; none on the long edges. "
+            "See ASSEMBLY_REQUEST in the Gerber zip." % (len(B.jacks), B.gap("left"), "/".join(near)))
 
 
-def form(B, smt, by, boards, assembled, fill):
+def form(B, boards, assembled, fill):
     """[(section, [(field, value, the form's default or None where ours is the default, why)])]"""
-    pcb, asm = remarks(B, smt, fill)
+    pcb, asm = remarks(B, fill)
     size = min(B.vias)                                                  # (land, hole) of the smallest via
     assert size == (0.35, 0.2), size
     count = lambda t: "%d of 200 characters: paste what stands between the quotes" % len(t)                    # noqa: E731
@@ -256,10 +276,10 @@ def form(B, smt, by, boards, assembled, fill):
     ]
 
 
-def lines(B, smt, by, boards, assembled, fill):
+def lines(B, boards, assembled, fill):
     out = ["1. Upload %s_gerbers.zip with Add gerber file (or Re-Upload)." % BI.NAME,
            "2. Set the form from top to bottom. A line marked >> is NOT the form's default: it must be changed.", ""]
-    for section, rows in form(B, smt, by, boards, assembled, fill):
+    for section, rows in form(B, boards, assembled, fill):
         out.append("  " + section)
         for field, value, default, why in rows:
             say = " ".join(x for x in ("NOT %s." % default if default else "", why) if x)
@@ -274,14 +294,41 @@ def lines(B, smt, by, boards, assembled, fill):
 
 def after(B, smt, by, assembled, paddle):
     """The pages behind the form, and when to stop."""
-    J, W = jacks(smt), lambda t: textwrap.wrap(t, 130, subsequent_indent="   ")                                 # noqa: E731
+    J, W = B.jacks, lambda t: textwrap.wrap(t, 130, subsequent_indent="   ")                                 # noqa: E731
     n = collections.Counter(r["lcsc"] for r in smt)
     sw = next(r["lcsc"] for r in smt if "QFN-24" in r["fp"])
-    t = W("3. The parts page must say %d parts detected, all confirmed, no shortage. Quantities for %d boards: %s (the switch) %d, %s (the jack) %d." % (
-        len(by), assembled, sw, n[sw] * assembled, next(r["lcsc"] for r in smt if r["ref"] == J[0]), len(J) * assembled))
+    t = W("3. The parts page must say %d parts detected, all confirmed, no shortage. Quantities for %d boards: %s (the switch) %d, %s." % (
+        len(by), assembled, sw, n[sw] * assembled,
+        "and no SMA jack" if B.by_hand else "%s (the jack) %d" % (next(r["lcsc"] for r in smt if r["ref"] == J[0]), len(J) * assembled)))
     t += W("4. The page Component Placements: hold every part in PLACEMENT_CHECKS.txt against the preview. L1 is placed by its dot, not by its pad "
            "numbers: the dot belongs at its 1.1 V end, by the silkscreen's dot. Stop if a part stands off its pads or anything is turned.")
     t += W("5. The production file, before confirming it. Stop unless: the %d holes in the centre pads of the QFN-24s are among the filled ones (the drill file "
-           "calls them component holes, and solder paste is printed onto them); rails and tabs are on the short edges only and stand clear of the "
-           "jacks, as in ASSEMBLY_REQUEST.png; the lines on the top and the bottom are still %g mm wide." % (paddle, ST.LINE_W))
+           "calls them component holes, and solder paste is printed onto them); rails and tabs are on the short edges only and stand clear of %s, as in ASSEMBLY_REQUEST.png; the lines on the top and the bottom are still %g mm wide." % (paddle, "J51 and of the jacks' bare pads" if B.by_hand else "the jacks", ST.LINE_W))
     return t + [""]
+
+
+def jacks_by_hand(B, assembled):
+    """For the person who buys and solders the jacks. Sizes: Amphenol's drawing 132322, rev D, and gen/launch_geom.py. Heat and order of work: judgement."""
+    P = lambda t: textwrap.wrap(t, 118, subsequent_indent="   ")        # noqa: E731
+    n, alone = len(B.jacks), 14
+    L = ["%s rev %s: THE %d SMA JACKS OF A BOARD, BOUGHT AND SOLDERED BY HAND" % (BI.NAME, BI.REV, n), "", "BUY"]
+    L += P("- Amphenol RF 132322: SMA end-launch jack, 0.250 inch square flange, for a 0.062 inch board, gold on brass. The number is complete as it stands. "
+           "Nothing else fits for certain: the pads and the launch under them were solved for this one.")
+    L += P("- %d for %d boards, and %d more for accidents: %d." % (n * assembled, assembled, 4, n * assembled + 4))
+    L += P("- A board used alone needs %d of its %d: J1-J8 (B1 to B8), J11-J14 (I1 to I4), J41 and J42 (the triggers). J21-J28 chain a second board, J31 and "
+           "J32 are AUX; they can follow later (the self-test has not been tried with those missing). That is %d for %d boards, and 3 more: %d." % (alone, n, alone * assembled, assembled, alone * assembled + 3))
+    L += ["", "BEFORE THE FIRST ONE"]
+    L += P("- Bring the board up first (PLAN.md, 'The first tests on a real board', 1 to 3). A board that does not start needs no jacks yet.")
+    L += P("- Look along the edges: no burr where a jack goes. The jack's slot is 1.73 mm and the board %.2f to %.2f: it slides on without force." % THICK)
+    L += ["", "EACH JACK: five joints"]
+    L += P("1. USB unplugged. Push the jack on until its flange stands flat against the board's edge, the pin in the middle of the centre pad. A gap there is a "
+           "longer ground path and costs match at 6 GHz.")
+    L += P("2. Tack one ground leg on the top. Look again: flush, square, the pin on its pad. Then the second leg on the top and both on the bottom.")
+    L += P("3. The ground pads run straight into the planes, without spokes, so they draw much heat: a broad tip, 350 to 380 C (an estimate), flux, and better "
+           "still a board warmed from below to 100 C. Solder must flow along the leg and wet the pad, not sit on it as a ball.")
+    L += P("4. The centre pin last, with little solder: a thin fillet along the pin. A blob there is capacitance, and the gap to the ground beside it is %.2f mm." % LG.GAP_PAD)
+    L += P("5. On the long edges an LED stands 0.4 mm from the pad of one leg: come from the other side, and keep solder off it.")
+    L += ["", "AFTER"]
+    L += P("- No short from the pin to the shell at any jack (an ohmmeter), all five joints whole under a magnifier.")
+    L += P("- Nothing plugged in: `:MEASure:VOLTage:ZERO`, then `*TST?`: 0 failures. Every empty jack B1 to B8 and I1 to I4 reads about 1.25 V, OPEN.")
+    return "\n".join(L) + "\n"

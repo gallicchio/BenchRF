@@ -926,3 +926,19 @@ skipped, passed on the present firmware earlier the same day. The figures are in
 - **Recommended:** JLCPCB assembles the boards without jacks and Jason solders them. Their lands carry no paste, so the copper stays. The estimate falls from
   $1,508 to $1,223, the jacks not in it. The rest is under "Waiting for Jason" in the hand-off. It waits for his word.
 - Distributors' stock could not be confirmed: their pages refuse automated requests. A search says that Mouser has over 1,300.
+
+## Message from the big-plans session (2026-12-24, about 17:20): from a teammate, relaying Jason's words
+
+> Jason has decided about BenchRF's jacks: he buys them elsewhere and solders them himself. His words to the big-plans session, 2026-12-24, about 17:10: "If the good jacks are sold out, I can order them and solder them myself."
+>
+> That is the yes you were waiting for, as you described it to me: JLCPCB assembles without the jacks, the board stays as it is, and the release files change. If he has already told you something different in your own session, that counts.
+>
+> Please give him, in your session, what he needs for the purchase: the exact maker's number, how many for how many boards with a few spare, and DroneSAR's ten as a separate line. No reply needed.
+
+## Response 2026-12-24 17:22 - 17:27 Claude Opus 5.6
+
+- **The jackless release is ready, as an option:** `make_release.py --jacks-by-hand` writes `mfg/release_jacks_by_hand/`. The question was asked in this session, so the default
+  waits for Jason's own word here; the usual release still stops for the missing jacks.
+- **Checked:** 61 codes and 468 placements, no jack among them; enough stock of every part; the notes pass the check, with remarks of 191 and 193 characters. The estimate is $1,223,
+  the jacks not in it. With the jacks at JLCPCB the request comes out as it was.
+- **For the purchase and the soldering:** `JACKS_BY_HAND.txt` in that folder. Amphenol RF 132322, 76 for three boards with 4 spare; DroneSAR's ten beside them.

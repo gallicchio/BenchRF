@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The manufacturing release, for JLCPCB: everything to upload, in one folder.
 
-    python3 mfg/make_release.py [--boards N] [--assembled N] [--refresh]
+    python3 mfg/make_release.py [--boards N] [--assembled N] [--refresh] [--jacks-by-hand]
 
 --boards is the number of bare boards ordered (JLCPCB's minimum, 5), --assembled how many of them JLCPCB fits parts to (3;
 their minimum is 2). Writes mfg/release/ (ignored by git: built again on the day of the order):
@@ -15,6 +15,9 @@ their minimum is 2). Writes mfg/release/ (ignored by git: built again on the day
     BenchRF_assembly_*.pdf           every designator
     cost_estimate.csv                stock and price per code, with the time asked
     FABRICATION_NOTES.txt            JLCPCB's order form line by line (mfg/order_form.py), and the total
+
+--jacks-by-hand writes mfg/release_jacks_by_hand/ instead: JLCPCB leaves the 24 edge jacks off (no parts, no placements, a request that
+their pads stay bare), and JACKS_BY_HAND.txt says what to buy and how to solder it.
 
 It stops if a part has no code, a code's description disagrees with the schematic's value or package, the board has no filled
 zones, the rule check is not clean, a part wants a hole that the board lacks, JLCPCB's drawing of a part cannot be read and
@@ -45,7 +48,7 @@ NOT_PARTS = ("TP", "H")                        # bare pads and holes: nothing to
 READ_BY_HAND = {"C42394535": "the jack: gen/launch_geom.py's land is Amphenol's own drawing, 132322",
                 "C49655028": "a 0402 resistor on the same land as every other one",
                 "C2079459": "ERJ2RK, a 0402 resistor of 1.00 x 0.50 mm (its data sheet, 2026-12-23) on the same land as every other one"}
-HAND = {}                                      # JLCPCB fits everything, the 24 edge jacks too
+HAND = {}                                      # ref: why. JLCPCB fits everything, the 24 edge jacks too, but with --jacks-by-hand
 
 
 def run(args):
@@ -490,11 +493,14 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, z
     N = ["%s rev %s: the order at JLCPCB (written %s; design date %s)" % (NAME, BI.REV, datetime.date.today().isoformat(), BI.DATE), ""]
     if short:
         N += ["STOP. JLCPCB cannot fill this order for %d boards:" % assembled] + ["  " + t for t in short] + [""]
-    N += ["BEFORE ORDERING, in writing from JLCPCB, with ASSEMBLY_REQUEST.txt and .png sent to them: that they fit the %d jacks %s" % (
-             len(OF.jacks(smt)), next(r["lcsc"] for r in smt if r["ref"] == "J1")),
+    if B.by_hand:
+        N += ["THE %d SMA JACKS OF A BOARD ARE NOT IN THIS ORDER: bought elsewhere and soldered by hand (JACKS_BY_HAND.txt). JLCPCB leaves them off." % len(B.jacks), ""]
+    else:
+        N += ["BEFORE ORDERING, in writing from JLCPCB, with ASSEMBLY_REQUEST.txt and .png sent to them: that they fit the %d jacks %s" % (
+             len(B.jacks), next(r["lcsc"] for r in smt if r["ref"] == "J1")),
          "   to the board's edge and solder them on both sides under Standard PCBA, top side, and at what price; and that the rails go on the two",
          "   short edges. The estimate below counts the jacks as hand joints; nobody has confirmed it.", ""]
-    N += OF.lines(B, smt, by, boards, assembled, fill) + OF.after(B, smt, by, assembled, paddle)
+    N += OF.lines(B, boards, assembled, fill) + OF.after(B, smt, by, assembled, paddle)
     N += ["COST, US$, estimated for %d boards of which %d assembled; %d placements a board, %d codes, %d of them Extended" % (boards, assembled, len(smt), len(by), ext)]
     N += ["  %-46s %9.2f" % r for r in rows]
     N += ["  a working board: %.0f" % (rows[-1][1] / assembled), "  Fees: a real cart for the same stack-up, 2026-10-09, scaled to this board's area.",
@@ -517,12 +523,19 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, z
 
 
 def main(argv):
+    global OUT
+    by_hand = "--jacks-by-hand" in argv
+    if by_hand:
+        OUT = os.path.join(ROOT, "mfg", "release_jacks_by_hand")
     boards = int(argv[argv.index("--boards") + 1]) if "--boards" in argv else 5
     assembled = int(argv[argv.index("--assembled") + 1]) if "--assembled" in argv else 3
     refresh = "--refresh" in argv
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
+    B = OF.Board(by_hand)
+    if by_hand:
+        HAND.update({r: "SMA edge jack, Amphenol RF 132322: JACKS_BY_HAND.txt" for r in B.jacks})
     nf = filled_zones()
     if not nf:
         raise SystemExit("FAILED: the board file has no filled zones (run gen/board.py)")
@@ -541,10 +554,12 @@ def main(argv):
         raise SystemExit("FAILED: LCSC codes that do not match the schematic, or were not answered for:\n  " + "\n  ".join(bad + unasked))
     fp_verdict, fits = footprint_check(refresh)          # before the CPL: it says where JLCPCB's origins are
     unchecked, moved = write_cpl(smt, fits)
-    B = OF.Board()
+    code = next((r["lcsc"] for r in smt if r["ref"] in B.jacks), None)
     text = lambda t: lambda path: open(path, "w").write(t)              # noqa: E731
-    zpath, gfiles = export_gerbers({"IMPEDANCE_TABLE.txt": text(OF.impedance_table(B)), "ASSEMBLY_REQUEST.txt": text(OF.assembly_request(B, smt)),
-                                    "ASSEMBLY_REQUEST.png": lambda path: OF.drawing(B, smt, path)})
+    zpath, gfiles = export_gerbers({"IMPEDANCE_TABLE.txt": text(OF.impedance_table(B)), "ASSEMBLY_REQUEST.txt": text(OF.assembly_request(B, code)),
+                                    "ASSEMBLY_REQUEST.png": lambda path: OF.drawing(B, path)})
+    if by_hand:
+        text(OF.jacks_by_hand(B, assembled))(os.path.join(OUT, "JACKS_BY_HAND.txt"))
     job_file(os.path.join(OUT, "gerbers"))
     placement_checks(rows, unchecked, fits, moved)
     N, short = notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, gfiles, zpath)
