@@ -1042,3 +1042,11 @@ No use for them here, and none claimed: BenchRF has no FPGA, and its open questi
   list was read; nothing was opened).
 - **What would help is a Raspberry Pi Pico 2:** the start of the chip, USB, the flash's timing, the watchdog and the way into the bootloader have run on an emulated chip only. Asked of Jason.
 - The permission is in `HANDOFF.md` for the next agent.
+
+## Prompt 32 (2026-12-25, about 17:09)
+
+> I do, but I'm not there. Remind me when I'm there.
+
+## Response 32 2026-12-25 17:09 Claude Opus 5.6
+
+Noted in `HANDOFF.md` and in this project's memory, and passed to the big-plans session, which keeps the list of what to do at the desk.

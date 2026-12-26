@@ -261,7 +261,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **The switch's limit for a DC level plugged in live is not published.** 10 nF blocks and the text on the board lower the risk; they do not remove it.
 - **The synthesizer's loop filter** was simulated here (`sim/spice/loop.py`), not with the maker's tool.
 - **The FPGA boards on `bell` are free for every session to use** (Jason, Prompt 31): two ZCU102, two Brain-1, one ECP5, SD cards too. Agree with the other sessions first. None carries
-  an RP2350, so they do not help this board by themselves. A Raspberry Pi Pico 2 would: it has the chip's flash, USB, clock and watchdog for real (its GPIO23 to 25 are taken on its own board).
+  an RP2350, so they do not help this board by themselves. A Raspberry Pi Pico 2 would: it has the chip's flash, USB, clock and watchdog for real (its GPIO23 to 25 are taken on its own board). **Jason has one and asked to be reminded when at the desk** (Prompt 32): into any USB port of `bell`, with BOOTSEL held.
 - **The firmware has run on a simulated board and on an emulated chip only.** `firmware/README.md` lists what needs the first board: RF levels, the synthesizer's lock, noise,
   supply sag, USB signal quality, the RP2350's erratum E9.
 - **The case is not printed** ([`mech/README.md`](mech/README.md)).
