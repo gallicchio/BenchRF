@@ -1188,3 +1188,9 @@ The table at the top is now one order for each shop and address (the lab, his ho
 - **Not needed first:** the jacks, the case, the USB ID, the pushes.
 - **By my mistake the order's folder was made again:** I asked `make_release.py` for `--help`, which it did not know, so it ran. Compared with yesterday's copy: the same but for dates and 15 cents. It has a real `--help` now and stops at an
   option that it does not know, before it touches the folder; a full run after the change gave the same files.
+
+## Message from the ECP5-2ADC-2DAC session (2026-12-26, about 07:55): from a teammate, not typed by Jason
+
+> For BUY_FOR_LAB.md: Jason told me on 2026-12-26 (about 07:50) "I have the jumpers, M3 hardware, and Mini-HDMI somewhere in lab." [...] No M3 sizes or quantities were named, so I left your M3 rows and the other projects' as CHECK. [...]
+
+**Done:** the row of the case's inserts says so now, and stays at CHECK: which sizes the lab has is not known. The screws' rows refer to it. They matter only when a case is printed.
