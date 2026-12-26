@@ -10,6 +10,12 @@
 enum { STR_LANG, STR_MAKER, STR_PRODUCT, STR_SERIAL, STR_PORT, STR_RESET, N_STR };
 enum { ITF_CDC, ITF_CDC_DATA, ITF_RESET, N_ITF };
 
+#ifdef BENCHRF_BARE                 /* firmware/bare/bare.c: by this name it is told from the board, and from others with the test ID */
+#define PRODUCT FW_MODEL " bare test"
+#else
+#define PRODUCT FW_MODEL " RF switch matrix"
+#endif
+
 #define EP_NOTIFY 0x81
 #define EP_OUT 0x02
 #define EP_IN 0x82
@@ -54,7 +60,7 @@ const uint8_t *tud_descriptor_configuration_cb(uint8_t index)
 const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t langid)
 {
     static uint16_t desc[32];
-    const char *const strings[N_STR] = {[STR_MAKER] = FW_MAKER, [STR_PRODUCT] = FW_MODEL " RF switch matrix", [STR_SERIAL] = hal_serial(),
+    const char *const strings[N_STR] = {[STR_MAKER] = FW_MAKER, [STR_PRODUCT] = PRODUCT, [STR_SERIAL] = hal_serial(),
                                         [STR_PORT] = FW_MODEL " commands", [STR_RESET] = "Reset"};
     unsigned n = 0;
     (void)langid;

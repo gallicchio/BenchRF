@@ -1037,6 +1037,7 @@ u32 ppb_read(u32 a)
     switch (a) {
     case 0xe000e010: v = cpu.syst_csr; cpu.syst_csr &= ~(1u << 16); return v;
     case 0xe000e014: return cpu.syst_rvr;
+    case 0xe0001004: return (u32)(now / cpu_tick);      /* DWT_CYCCNT */
     case 0xe000e018: return cpu.syst_csr & 1 ? cpu.syst_rvr - (u32)((now - cpu.syst_from) / cpu_tick % (cpu.syst_rvr + 1ull)) : 0;
     case 0xe000ed00: return 0x411fd210;
     case 0xe000ed04: return cpu.ipsr | (u32)cpu.pend_sv << 28 | (u32)cpu.pend_st << 26 | (u32)cpu.pend_nmi << 31;

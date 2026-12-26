@@ -152,6 +152,9 @@ bool chip_pad_listens(int g) { return pad[g] >> 6 & 1; }
 static bool pin_in[30], level_was[30];
 static struct { u8 out, oe; } per[30][12];      /* what each function wants of a pin */
 u32 sio_out, sio_oe;
+u32 chip_pin_writes[4];             /* by the program, since the emulator started: to pin functions and their interrupts, pads, output levels, output enables. The bare build */
+u32 chip_rom_pin_writes[4], chip_driven;            /* makes none. The boot ROM's own; and every pin that has ever had its output on */
+static void pin_write(int k) { (cpu.r[15] < 0x8000 ? chip_rom_pin_writes : chip_pin_writes)[k]++; }
 enum { F_SPI = 1, F_I2C = 3, F_SIO = 5, F_PIO0 = 6 };
 
 static void io_irq(void)
@@ -173,6 +176,7 @@ static void pad_drive(int p)
     u32 want = (u32)(oe ? 1 + out : 0) | (pd >> 3 & 1) << 2 | (pd >> 2 & 1) << 3 | (pd & 0x30);
     if (pd >> 8 & 1) want = pad_latch[p];       /* isolated: the pad keeps what it had */
     else pad_latch[p] = want;
+    if (want & 3) chip_driven |= 1u << p;
     board_gpio(p, (want & 3) == 0 ? -1 : (int)(want & 3) - 1, (int)(want >> 2 & 3) | (int)(want & 0x30));
 }
 static bool pad_input(int p)
@@ -202,6 +206,7 @@ static void per_set(int p, int f, int out, int oe)
 }
 void gpio_out_op(int what, u64 mask, u64 value)
 {
+    pin_write(2 + (what != 0));
     u32 *w = what ? &sio_oe : &sio_out, old = *w, v = (old & ~(u32)mask) | ((u32)value & (u32)mask), ch = (old ^ v) & 0x3fffffffu;
     *w = v;
     for (; ch; ch &= ch - 1) {
@@ -244,7 +249,7 @@ static void spi_step(void *x)
     (void)x;
     if (!(spi.bit & 1)) {           /* the rising edge: both sides sample. The PL022 takes MISO as it was just before */
         int m = spi_pin(0);
-        int v = m >= 0 ? pin_in[m] : 0;
+        int v = spi.cr1 & 1 ? (int)(spi.sh >> 7 & 1) : m >= 0 ? pin_in[m] : 0;      /* LBM: its output led back inside */
         spi_out(2, 1);
         spi.sh = spi.sh << 1 | (u32)v;
     } else {
@@ -701,6 +706,10 @@ static void resets_write(u32 v)
 #include "bootdev.h"
 
 /* ---- the map */
+static u32 fc_khz(u32 source)       /* CLOCKS_FC0_SRC: 8 clk_ref, 9 clk_sys, 11 clk_usb. A clock's length in ticks of 1/12 ps */
+{
+    return source == 9 ? (u32)(12000000000ull / t_sys / 1000) : source == 11 ? 48000 : source == 8 ? 12000 : 0;
+}
 static u32 per_read(u32 a)
 {
     u32 r = a & 0xfff;
@@ -714,6 +723,8 @@ static u32 per_read(u32 a)
         case 0x50: case 0x5c: case 0x68: case 0x74: return 1;
         case 0x54: case 0x60: case 0x6c: return *cell(a) | (*cell(a) >> 11 & 1) << 28;
         case 0x88: return 0;
+        case 0xa4: return 1u << 4 | 1;                                                     /* the frequency counter: done, and right */
+        case 0xa8: return fc_khz(*cell(0x400100a0)) << 5;
         }
         return *cell(a);
     case 0x40018000 >> 15: return r == 8 ? psm_wdsel : r == 12 ? 0x1ffffff : *cell(a);
@@ -769,6 +780,7 @@ static void per_write(u32 a, u32 v, int op)
     case 0x40018000 >> 15: if (r == 8) psm_wdsel = v; else { *cell(a) = v; if (v) note(a, 'w'); } return;
     case 0x40020000 >> 15: if (r == 0) resets_write(v); else *cell(a) = v; return;
     case 0x40028000 >> 15:
+        pin_write(0);
         if (r < 0xf0) { if (r & 4) { io_ctrl[r >> 3] = v; pad_drive((int)(r >> 3)); chip_pad_changed((int)(r >> 3)); } return; }
         if (r >= 0x230 && r < 0x240) { intr[(r - 0x230) / 4] &= ~(v & 0xcccccccc); io_irq(); return; }
         if (r >= 0x248 && r < 0x258) { inte[(r - 0x248) / 4] = v; io_irq(); return; }
@@ -776,6 +788,7 @@ static void per_write(u32 a, u32 v, int op)
         *cell(a) = v;
         return;
     case 0x40038000 >> 15:
+        pin_write(1);
         if (r >= 4 && r < 0x7c) { pad[(r - 4) / 4] = v & 0x1ff; pad_drive((int)(r - 4) / 4); chip_pad_changed((int)(r - 4) / 4); } else *cell(a) = v;
         return;
     case 0x40048000 >> 15:

@@ -15,12 +15,22 @@
 sim_state S;
 void (*sim_due)(uint64_t us);
 
+#ifdef BENCHRF_BARE                 /* firmware/bare/bare.c: this board in the RAM of a real RP2350. Time is the chip's, hal_rp2350.c waits, */
+#include "../bare/bare.h"           /* polls and tells it; and the model takes longer than any pulse, so none is too short */
+#define STEP_NS 5000000
+#else
+#define STEP_NS 500000
+#endif
+
 static uint64_t skew_ns;            /* time the firmware has waited for */
 static bool level[30], output[30];
 static int pull[30];
 
 /* ---- time */
 
+#ifdef BENCHRF_BARE
+uint64_t sim_ns(void) { return bare_ns(); }
+#else
 uint64_t sim_ns(void)
 {
     static uint64_t start;
@@ -31,6 +41,7 @@ uint64_t sim_ns(void)
         start = now;
     return now - start + skew_ns;
 }
+#endif
 
 static bool over;                   /* the meter hears more than S.over_dbm: looked at whenever something changes */
 
@@ -63,9 +74,11 @@ void sim_skip_us(uint64_t us)
     changed();
 }
 
+#ifndef BENCHRF_BARE
 uint64_t hal_us(void) { return sim_ns() / 1000; }
 void hal_delay_us(uint32_t us) { sim_skip_us(us); }
 void hal_tick(void) { skip_ns(HAL_TICK_NS); }
+#endif
 
 /* A pin's last edges, in the firmware's own time, against the least a part needs. */
 static uint64_t edge_at[30];
@@ -468,7 +481,7 @@ static void taps(void)              /* bring every input's capacitor up to now *
     if (now - tap_ns > 200000000)
         tap_ns = now - 200000000;
     while (tap_ns < now) {
-        uint64_t dt = now - tap_ns > 500000 ? 500000 : now - tap_ns;
+        uint64_t dt = now - tap_ns > STEP_NS ? STEP_NS : now - tap_ns;
         tap_ns += dt;
         for (unsigned i = 0; i < N_ADC; i++) {
             const sim_adc *a = &sim_adcs[i];
@@ -597,6 +610,7 @@ void hal_leds(const uint32_t *grb, unsigned n)
 
 uint32_t hal_trigger_edges(void) { return (uint32_t)S.trig_in; }
 
+#ifndef BENCHRF_BARE
 static uint64_t polled_ns;
 
 void hal_poll(void)
@@ -604,6 +618,7 @@ void hal_poll(void)
     S.poll_gap_us = fmax(S.poll_gap_us, (double)(skew_ns - polled_ns) / 1000);
     polled_ns = skew_ns;
 }
+#endif
 
 void sim_board_start(void)
 {

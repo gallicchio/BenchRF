@@ -9,6 +9,9 @@
 #include "hardware/watchdog.h"
 #include "pico/stdlib.h"
 #include "tusb.h"
+#ifdef BENCHRF_BARE
+#include "bare.h"
+#endif
 
 #define HANGS_TO_BOOTLOADER 3       /* counted in watchdog scratch register 0, which a power cycle clears */
 
@@ -31,6 +34,10 @@ int main(void)
         board_task();
         for (char c = 0; c != '\n' && tud_cdc_available();) {      /* a line at a time: the rest has its turn between them */
             c = (char)tud_cdc_read_char();
+#ifdef BENCHRF_BARE
+            if (bare_char(c))
+                continue;
+#endif
             commands_char(c);
         }
         if (hal_reboot_asked()) {

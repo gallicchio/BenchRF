@@ -19,6 +19,9 @@
 #include "pico/stdlib.h"
 #include "pico/unique_id.h"
 #include "tusb.h"
+#ifdef BENCHRF_BARE                 /* a test build that touches no pin: firmware/bare/bare.c. What reaches one is left out here, */
+#include "bare.h"                   /* and the simulator's board answers in its place */
+#endif
 
 /* The SDK's reset interface lets the host name a GPIO that is to blink during an update. No pin of this board is free for that: 25 would pulse
  * TRIG OUT and 17 turn the switches' drivers on. (CMakeLists.txt sets it for every file.) */
@@ -39,6 +42,7 @@ _Static_assert(PIN_SDA % 2 == 0 && PIN_SCL % 2 == 1 && PIN_SDA / 2 % 2 == PIN_SC
 #define I2C_STOP_US 50              /* est: what is left of a byte, 23 us at the most, and the STOP, twice over */
 
 /* ---- pins */
+#ifndef BENCHRF_BARE
 
 void hal_pin_out(unsigned pin, bool level)
 {
@@ -81,6 +85,7 @@ bool hal_get(unsigned pin)
     hw_clear_bits(&pads_bank0_hw->io[pin], PADS_BANK0_GPIO0_IE_BITS);
     return level;
 }
+#endif
 
 #define TICK_CYCLES 24              /* 160 ns at 150 MHz */
 _Static_assert(TICK_CYCLES * 1000ll >= HAL_TICK_NS * (SYS_CLK_HZ / 1000000ll), "hal_tick() counts cycles");
@@ -92,6 +97,7 @@ uint64_t hal_us(void) { return time_us_64(); }
 void hal_delay_us(uint32_t us) { busy_wait_us(us); }
 
 /* ---- I2C */
+#ifndef BENCHRF_BARE
 
 static void bus_pins(void)
 {
@@ -154,6 +160,7 @@ void hal_spi(const uint8_t *out, uint8_t *in, size_t n)
     else
         spi_write_read_blocking(FLASH_SPI, out, in, n);
 }
+#endif
 
 /* ---- the LEDs: WS2812B-2020 by a PIO program of four instructions, 50.8 ns a step: 7 5/8 of the system's clocks.
  * A 0 is high for 6 steps (220 to 380 ns by the data sheet, V6 p. 5) and low for 19 (580 to 1000), a 1 is high for 13 and low for 12 (both 580 to
@@ -185,12 +192,24 @@ static void leds_init(void)
     sm_config_set_out_shift(&c, false, true, 24);
     sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
     sm_config_set_clkdiv_int_frac8(&c, LED_DIV / 256, LED_DIV % 256);
+#ifndef BENCHRF_BARE
     pio_gpio_init(pio0, PIN_LED_DAT);
+#endif
     pio_sm_set_consecutive_pindirs(pio0, led_sm, PIN_LED_DAT, 1, true);
     pio_sm_init(pio0, led_sm, at, &c);
     pio_sm_set_enabled(pio0, led_sm, true);
 }
 
+#ifdef BENCHRF_BARE
+void hal_leds_unseen(void)
+{
+    static bool once;
+    if (!once)
+        leds_init();
+    once = true;
+}
+void hal_leds_unseen_put(uint32_t grb) { pio_sm_put_blocking(pio0, led_sm, grb << 8); }
+#else
 void hal_leds(const uint32_t *grb, unsigned n)
 {
     while (n--)
@@ -226,6 +245,7 @@ uint32_t hal_trigger_edges(void)
     }
     return n;
 }
+#endif
 
 /* ---- the host */
 
@@ -241,6 +261,9 @@ bool hal_reboot_asked(void) { return reboot_asked; }
 
 void hal_poll(void)
 {
+#ifdef BENCHRF_BARE
+    bare_poll();
+#endif
     static bool inside;
     if (!inside) {                              /* TinyUSB's task is not to be entered twice */
         inside = true;
@@ -298,6 +321,9 @@ void hal_bootloader(void)
 
 void hal_init(void)
 {
+#ifdef BENCHRF_BARE
+    bare_start();
+#else
     spi_init(FLASH_SPI, SPI_HZ);                /* mode 0 */
     gpio_set_function(PIN_FL_SCK, GPIO_FUNC_SPI);
     gpio_set_function(PIN_FL_MOSI, GPIO_FUNC_SPI);
@@ -308,4 +334,5 @@ void hal_init(void)
     leds_init();
     gpio_init(PIN_TRIG_IN);
     gpio_set_irq_enabled_with_callback(PIN_TRIG_IN, GPIO_IRQ_EDGE_RISE, true, on_edge);
+#endif
 }

@@ -3,6 +3,17 @@
 
 sim_flash flash_chip;
 
+#ifdef BENCHRF_BARE                     /* on the chip itself there is no room for 16 MB */
+#include "../bare/bare.h"
+#define cell bare_cell
+#define look bare_look
+#define forget bare_forget
+#else
+static uint8_t *cell(uint32_t at) { return &flash_chip.mem[at]; }
+static uint8_t look(uint32_t at) { return flash_chip.mem[at]; }
+static void forget(uint32_t at) { memset(&flash_chip.mem[at], 0xff, 4096); }
+#endif
+
 static uint8_t cmd, buf[256], wel, reset_enabled;
 static uint32_t addr, n;
 static bool selected, wrapped;
@@ -48,7 +59,7 @@ void sim_flash_select(bool low)
         if (die && chance() % 4 == 0)
             c->die();                                           /* before anything has changed */
         for (uint32_t k = 0; k < count; k++) {
-            uint8_t *m = &c->mem[page | ((addr + k) & 255)], want = buf[k];
+            uint8_t *m = cell(page | ((addr + k) & 255)), want = buf[k];
             if (want & ~*m)
                 c->breaches++;
             *m &= k < whole ? want : (uint8_t)(want | chance());
@@ -63,8 +74,8 @@ void sim_flash_select(bool low)
             c->breaches++;
             return;
         }
-        uint8_t *m = &c->mem[addr & ~4095u];
         if (dying()) {
+            uint8_t *m = cell(addr & ~4095u);
             unsigned kind = chance() % 4;                       /* hardly begun, half way, nearly done, not begun */
             if (kind == 3)
                 c->die();
@@ -72,7 +83,7 @@ void sim_flash_select(bool low)
                 m[k] |= (uint8_t)(kind == 0 ? chance() & chance() & chance() : kind == 1 ? chance() : chance() | chance() | chance());
             c->die();
         }
-        memset(m, 0xff, 4096);
+        forget(addr & ~4095u);
         c->erases++;
         wel = 0;
         busy_until = c->now_us() + 60000;
@@ -107,7 +118,7 @@ uint8_t sim_flash_byte(uint8_t in)
             addr = addr << 8 | in;
             return 0xff;
         }
-        return busy ? 0xff : c->mem[addr++ % SIM_FLASH_SIZE];
+        return busy ? 0xff : look(addr++ % SIM_FLASH_SIZE);
     case 0x02:
     case 0x20:
         if (k <= 3)

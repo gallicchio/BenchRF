@@ -4,6 +4,7 @@
     python3 firmware/build.py               build/benchrf.uf2 for the board, build-host/benchrf-sim for a PC
     python3 firmware/build.py --host        the simulator only: needs gcc and nothing else
     python3 firmware/build.py --test        both, and every test
+    python3 firmware/build.py --bare        build-bare/benchrf-bare.uf2 only: the program for any RP2350A board, touching no pin of it (bare/README.md)
 
 The board's part needs arm-none-eabi-gcc 12 or later and cmake: the system's are taken first (/usr/bin), because other tools bring old ones
 along on PATH. The Pico SDK (2.1.1, with TinyUSB) goes into firmware/.deps/, which git ignores: copied from a GPiBridge repository beside
@@ -23,7 +24,7 @@ ROOT = os.path.dirname(HERE)
 SDK = os.path.join(HERE, ".deps", "pico-sdk")
 SDK_VERSION = "2.1.1"
 SDK_URL = "https://github.com/raspberrypi/pico-sdk.git"
-OUT, HOST = os.path.join(HERE, "build"), os.path.join(HERE, "build-host")
+OUT, HOST, BARE = os.path.join(HERE, "build"), os.path.join(HERE, "build-host"), os.path.join(HERE, "build-bare")
 FLASH_START, FLASH_SIZE, RAM_SIZE = 0x10000000, 2 << 20, 520 << 10
 WARN = ["-std=gnu11", "-Wall", "-Wextra", "-Wshadow", "-Werror", "-O2", "-g"]
 ENV = dict(os.environ, PATH="/usr/bin:/bin:" + os.environ.get("PATH", ""))
@@ -97,17 +98,18 @@ def uf2(binary, family=0xE48BFF59):
                     + data[256 * k:256 * k + 256] + bytes(220) + struct.pack("<I", 0x0AB16F30) for k in range(n))
 
 
-def target():
+def target(bare=False):
+    out, name = (BARE, "benchrf-bare") if bare else (OUT, "benchrf")
     sdk()
-    run(["cmake", "-S", HERE, "-B", OUT, "-DPICO_TOOLCHAIN_PATH=/usr", "-DCMAKE_BUILD_TYPE=Release"])
-    log = run(["cmake", "--build", OUT, "-j", str(os.cpu_count() or 4)])
+    run(["cmake", "-S", HERE, "-B", out, "-DPICO_TOOLCHAIN_PATH=/usr", "-DCMAKE_BUILD_TYPE=Release", "-DBENCHRF_BARE=%d" % bare])
+    log = run(["cmake", "--build", out, "-j", str(os.cpu_count() or 4)])
     warnings = [x for x in log.splitlines() if "warning" in x.lower()]
     if warnings:
         sys.exit("warnings:\n" + "\n".join(warnings))
-    elf, image = os.path.join(OUT, "benchrf.elf"), os.path.join(OUT, "benchrf.bin")
+    elf, image = os.path.join(out, "benchrf.elf"), os.path.join(out, "benchrf.bin")
     run(["arm-none-eabi-objcopy", "-O", "binary", elf, image])
     data = open(image, "rb").read()
-    with open(os.path.join(OUT, "benchrf.uf2"), "wb") as f:
+    with open(os.path.join(out, name + ".uf2"), "wb") as f:
         f.write(uf2(data))
     size = {}
     for line in run(["arm-none-eabi-size", "-A", elf]).splitlines():
@@ -117,7 +119,7 @@ def target():
     ram = sum(n for n, at in size.values() if 0x20000000 <= at < 0x20082000 and n)
     stack = sum(n for k, (n, at) in size.items() if k.startswith(".stack"))
     print("%s: flash %d bytes of %d (%.1f %%), RAM %d of %d (%.1f %%), the stack's %d among them" % (
-        rel(os.path.join(OUT, "benchrf.uf2")), len(data), FLASH_SIZE, 100 * len(data) / FLASH_SIZE, ram, RAM_SIZE, 100 * ram / RAM_SIZE, stack), flush=True)
+        rel(os.path.join(out, name + ".uf2")), len(data), FLASH_SIZE, 100 * len(data) / FLASH_SIZE, ram, RAM_SIZE, 100 * ram / RAM_SIZE, stack), flush=True)
 
 
 def test():
@@ -154,7 +156,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", action="store_true", help="the simulator only")
     ap.add_argument("--test", action="store_true", help="and run every test")
+    ap.add_argument("--bare", action="store_true", help="only the test build that touches no pin")
     a = ap.parse_args()
+    if a.bare:
+        tables()
+        target(bare=True)
+        return 0
     tables()
     print("%s: the simulated board" % rel(host()), flush=True)
     if not a.host:

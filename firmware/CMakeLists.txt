@@ -19,7 +19,16 @@ list(TRANSFORM CORE PREPEND src/)
 list(TRANSFORM CORE APPEND .c)
 set(OURS ${CORE} src/hal_rp2350.c src/main.c src/usb_descriptors.c)
 set(RESET ${PICO_SDK_PATH}/src/rp2_common/pico_stdio_usb/reset_interface.c)
+# the test build that touches no pin (bare/bare.c), in a build folder of its own: python3 firmware/build.py --bare
+if(BENCHRF_BARE)
+    set(BARE bare/bare.c test/sim_board.c test/sim_rf.c test/sim_flash.c)
+    list(APPEND OURS ${BARE})
+endif()
 add_executable(benchrf ${OURS} ${RESET})
+if(BENCHRF_BARE)
+    target_compile_definitions(benchrf PRIVATE BENCHRF_BARE)
+    target_include_directories(benchrf PRIVATE bare test)
+endif()
 target_include_directories(benchrf PRIVATE src ${PICO_SDK_PATH}/src/rp2_common/pico_stdio_usb/include)
 target_compile_definitions(benchrf PRIVATE
     PICO_STDIO_USB_ENABLE_RESET_VIA_VENDOR_INTERFACE=1
