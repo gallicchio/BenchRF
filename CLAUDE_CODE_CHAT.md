@@ -1031,3 +1031,14 @@ It passes on Jason's words to all sessions, and adds how to claim a board (short
 ## Response 2026-12-25 16:09 Claude Opus 5.6
 
 No use for them here, and none claimed: BenchRF has no FPGA, and its open questions (loss, isolation, solder joints) need the board itself.
+
+## Prompt 31 (2026-12-25, about 16:52)
+
+> All of the Claude sessions and agents on bell should coordinate with each other on sharing the 2 ZCU102, 2 Brain-1, and 1 ECP5 FPGA connected to bell. They should all feel free to use them for whatever would debug or de-risk their projects. They can do whatever they want to the SD cards too. I give all sessions permission for this. I'll tell the other sessions this explicitly.
+
+## Response 31 2026-12-25 16:53 - 16:54 Claude Opus 5.6
+
+- **Looked again: none of the five helps BenchRF by itself,** so none is claimed. What is untested here is the board's own RF, and the firmware on a real RP2350. No RP2350 is connected to `bell` (its USB
+  list was read; nothing was opened).
+- **What would help is a Raspberry Pi Pico 2:** the start of the chip, USB, the flash's timing, the watchdog and the way into the bootloader have run on an emulated chip only. Asked of Jason.
+- The permission is in `HANDOFF.md` for the next agent.
