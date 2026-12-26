@@ -1168,5 +1168,5 @@ big-plans passes on Jason's words (shortened here):
   `python3 tools/consign_check.py --lab` says from the board as it is whether the jacks are still to buy.
 - **The other eleven sessions on `bell`** were asked to add their boards, each with what stood in its notes. CostasLink-FMC, DroneSAR and perhaps the RACON want the same jack: together about 100.
 
-**By 00:37 all boards with parts for him are in it** (12 projects and a section for the bench's cables), each written by the session that looks after it; the script reads every row: 23 different parts to buy now, 67 to look for first, 19 waiting, 2 here.
+**By 00:37 all boards with parts for him are in it** (13 projects and a section for the bench's cables), each written by the session that looks after it; the script reads every row: 24 different parts to buy now, 67 to look for first, 19 waiting, 2 here.
 The table at the top is now one order for each shop and address (the lab, his home). The jack 132322: 92, with DroneSAR's 10 and CostasLink-FMC's 6. The RACON's 10 stay on the consignment list until Jason says that he solders them himself.
