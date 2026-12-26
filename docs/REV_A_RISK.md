@@ -16,7 +16,7 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 - **Why not 5:** the faults that would make boards useless are shared by all of them. Two other models have reviewed it and found faults that are
   now corrected, and a newer one of the author's maker has reviewed the corrected board and found no blocker; no person has.
   About one chance in eight that something needs a wire or a new board before it works at all (judgement).
-- **With the jacks soldered by hand,** as Jason means to do it, 3 assembled come to about $1,226, or $409 a board, and 72 jacks bought elsewhere (asked 2026-12-24, 20:24).
+- **With the jacks soldered by hand,** as Jason has decided (2026-12-25), 3 assembled come to about $1,226, or $409 a board, and 72 jacks bought elsewhere (asked 2026-12-24, 20:24).
 - **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
   charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 236,000 (3,496 holes). Read it off the cart.
 - **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
@@ -47,8 +47,8 @@ In order, with what stands against each:
 1. **A land pattern or a turned part,** repeated 26 times for the switch. Pins were transcribed from the data sheets by a second agent
    and compared; pads and nets of all 2,494 pads were compared; JLCPCB's own drawing of each part was laid on the board's pads, and fits
    to 0.1 mm for the chips. Not checked by anyone: JLCPCB's placement preview. **Look at it before paying.**
-2. **The 24 edge jacks,** soldered by hand at JLCPCB, which has no drawing of them. The order says how they go on (`ASSEMBLY_REQUEST.txt` and its drawing, in the Gerber zip). They
-   are easy to repair.
+2. **The 24 edge jacks,** which Jason solders by hand (`JACKS_BY_HAND.txt` in the order's folder). The order asks JLCPCB to leave their pads bare. `bringup/jack_test.py` finds a centre pin
+   that is not soldered. They are easy to repair.
 3. **The controller does not start:** the core regulator's coil or the crystal. Both are copied from GPiBridge's built board.
 4. **USB:** D+ and D- were traced from the jack to the chip in the audit.
 5. **The 3.3 V supplies:** three small regulators of one type, each with its own test point.
@@ -65,8 +65,8 @@ In order, with what stands against each:
   findings, 9 mended with no copper moved. Its judgement: about nine in ten that at least one of three boards works on the day it comes, with no more work than the jacks.
 - [ ] **In JLCPCB's production file: the nine holes in each QFN-24's centre pad among the filled ones** (252; the remark asks for them). The paste is printed onto them.
 - [ ] A review by a person. None has been done.
-- [ ] **Where the 24 jacks a board come from** (sold out at JLCPCB on 2026-12-24), and who solders them.
-- [ ] If JLCPCB does: **its written word, before paying, on the 24 edge jacks:** that they solder them on both faces, and at what price. Both reviewers asked for it.
+- [x] Where the 24 jacks a board come from, and who solders them: Jason buys them and solders them (2026-12-25). JLCPCB, where they are sold out, leaves them off.
+- [ ] Buy the jacks: 76 of Amphenol RF 132322 for three boards.
 
 ## For a rev B, if there is one
 

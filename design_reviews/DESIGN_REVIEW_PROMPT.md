@@ -76,7 +76,7 @@ bell has 32 cores and 122 GB, shared with other people's long jobs. Its disk is 
 | `python3 build.py --only checks` (DRC and parity, the RF plan, every path, the pin audit, the as-laid cascade) | `hardware/checks/drc.json`, `docs/PATHS.md`, `sim/aslaid/routes.json` | 20 s |
 | `python3 firmware/build.py --test` | `firmware/build*/`, the four generated C files | 90 s |
 | `EM mech/build.py`, then `python3 tools/readme_figures.py` | `mech/*.scad, *.stl`; `docs/images/`, the schematic's PDF | 3 min, 30 s |
-| `python3 mfg/make_release.py --boards 5 --assembled 3` | `mfg/release/`: gerbers, BOM, placements, the checks, the cost. Not in git: make it to review it | 1 min |
+| `python3 mfg/make_release.py --boards 5 --assembled 3` | `mfg/release_jacks_by_hand/`: gerbers, BOM, placements, the checks, the cost. Not in git: make it to review it | 1 min |
 | `python3 gen/board.py --planned`; without `--planned` | `hardware/BenchRF.kicad_pcb`: the fixed copper alone; routed from nothing | 1 min; 5 to 25 min |
 | `EM sim/aslaid/windows.py`, `jack_group.py`, `sim/launch/endlaunch.py` | openEMS solves; scratch in `EM_SCRATCH` | 2 to 60 min each |
 
@@ -104,7 +104,7 @@ Read in this order: `README.md`, `docs/BenchRF_schematic.pdf` (page 1 is the blo
 `docs/REV_A_RISK.md`. `CLAUDE_CODE_CHAT.md` has every request of the owner, Jason, and every answer: **read it only up to
 Prompt 10.** From Prompt 11 on, and in `HANDOFF.md` and the commit messages after 2026-12-23 10:41, it tells what other reviewers of this round found.
 
-**The claim to break.** Order 5 boards, 3 assembled, from `mfg/release/`. Then:
+**The claim to break.** Order 5 boards, 3 assembled, from `mfg/release_jacks_by_hand/`; the 24 SMA jacks are bought and soldered by hand. Then:
 
 1. They power up from any USB port or charger, answer on USB, and harm nothing connected to them.
 2. Every supply pin is inside its data sheet's range in every state, and every pair arrives the right way round.

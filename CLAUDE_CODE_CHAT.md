@@ -1119,3 +1119,18 @@ big-plans passes on Jason's words (shortened here):
   emulator with a slow flash, mended, run again.
 - **Still for the first board:** its pins, I2C, everything RF.
 - The session at that board did the loading, had saved its flash first and restores it. A Pico 2 is no longer needed for BenchRF, so the reminder is withdrawn.
+
+## Message from the big-plans session (2026-12-25, about 23:29): from a teammate, not typed by Jason
+
+> Jason's answer, typed to me at about 23:28 today: "BenchRF: should the version without jacks become the only release? Yes."
+> So `mfg/release_jacks_by_hand/` is the one release to order from. Please do in your repository what follows from that: retire or remove the other release so that nobody can upload it by mistake, and mend the notes that offer two (README, shopping list, your line in ~/pcbs/CONSIGNMENT.md: jacks he solders himself are not consigned). Check before you commit that the files to upload are unchanged from those of 19:41 or later, or say what changed. Commit on `bell`; Jason pushes. A one-line answer when it is done is enough.
+
+## Response 2026-12-25 23:30 - 23:38 Claude Opus 5.6
+
+**The order without the SMA jacks is the only release: `mfg/release_jacks_by_hand/`.** Done on Jason's answer as the big-plans session passed it on; nothing in it is hard to take back.
+
+- **The files to upload have not changed** since 19:43 to 19:45: all 33 are the same by their hashes. `mfg/release/` is deleted; git never held it, and a script made it.
+- **`make_release.py` writes this order without being asked,** and so does `build.py`. Tried into a scratch folder: BOM, placements and the 21 files of the zip equal those in the order's folder but for dates. The files as if JLCPCB fitted
+  the jacks can still be made, for a question to JLCPCB, with `--jacks-at-jlcpcb`: they go to `build/`, away from what is uploaded.
+- **Stock at 23:32:** enough of all 61 codes for 3 boards. The board's checks pass.
+- **Notes that offered two releases say one now:** the hand-off, the risk page, the review prompt, `~/pcbs/CONSIGNMENT.md`.

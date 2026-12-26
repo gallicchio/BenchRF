@@ -49,7 +49,7 @@ Copper, drills, codes, pin 1 and polarity were found right in both zips.
 
 | Finding | Done |
 |---|---|
-| Two release folders, and the one with the usual name cannot be ordered; `PLAN.md` and `HANDOFF.md` point to it | Both point to `mfg/release_jacks_by_hand/`. A release that is short of a part gets `00_STOP_DO_NOT_UPLOAD.txt`. One folder only: when Jason says so |
+| Two release folders, and the one with the usual name cannot be ordered; `PLAN.md` and `HANDOFF.md` point to it | Both point to `mfg/release_jacks_by_hand/`. A release that is short of a part gets `00_STOP_DO_NOT_UPLOAD.txt`. Since 2026-12-25 that folder is the only one |
 | The remark's 1.45 to 1.70 mm is narrower than JLCPCB's own tolerance and may bring a question | Taken out of the order without jacks, from the remark and the request. The 1.45 had no source |
 | "Files:" names 18 of the 21 files in the zip | It is read from the zip now |
 | The estimate leaves out the charge for drilling | Still: its size shows only in the cart. The total's own line says so now |

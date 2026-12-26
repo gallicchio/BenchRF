@@ -35,7 +35,7 @@ RF scripts run in `~/.local/micromamba/envs/em/bin/python`; KiCad's Python is fo
 | `gen/jacks.py`: what each jack is and stands, from the circuit and the printed limits | `bringup/jacks.json`, which the bench's route layer reads |
 
 Never edit what is written by a script: `hardware/*.kicad_*`, `firmware/src/board_tables.*`, `board_pins.h`,
-`docs/PATHS.md`, `docs/BenchRF_schematic.pdf`, `docs/images/`, `mech/*.scad`, `mfg/release/`, `bringup/jacks.json`.
+`docs/PATHS.md`, `docs/BenchRF_schematic.pdf`, `docs/images/`, `mech/*.scad`, `mfg/release_jacks_by_hand/`, `bringup/jacks.json`.
 
 ## Ground rules
 

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The manufacturing release, for JLCPCB: everything to upload, in one folder.
 
-    python3 mfg/make_release.py [--boards N] [--assembled N] [--refresh] [--jacks-by-hand]
+    python3 mfg/make_release.py [--boards N] [--assembled N] [--refresh] [--jacks-at-jlcpcb]
 
 --boards is the number of bare boards ordered (JLCPCB's minimum, 5), --assembled how many of them JLCPCB fits parts to (3;
-their minimum is 2). Writes mfg/release/ (ignored by git: built again on the day of the order):
+their minimum is 2). Writes mfg/release_jacks_by_hand/, the only release
+(ignored by git: built again on the day of the order):
 
     BenchRF_gerbers.zip              Gerbers and drill files, IMPEDANCE_TABLE.txt, ASSEMBLY_REQUEST.txt and its drawing
     BenchRF_bom.csv                  one line per LCSC code
@@ -16,8 +17,9 @@ their minimum is 2). Writes mfg/release/ (ignored by git: built again on the day
     cost_estimate.csv                stock and price per code, with the time asked
     FABRICATION_NOTES.txt            JLCPCB's order form line by line (mfg/order_form.py), and the total
 
---jacks-by-hand writes mfg/release_jacks_by_hand/ instead: JLCPCB leaves the 24 edge jacks off (no parts, no placements, a request that
-their pads stay bare), and JACKS_BY_HAND.txt says what to buy and how to solder it.
+JLCPCB leaves the 24 edge jacks off (no parts, no placements, a request that their pads stay bare): Jason buys and solders them, and
+JACKS_BY_HAND.txt says what to buy and how. --jacks-at-jlcpcb makes the files as if JLCPCB fitted them, for a question to JLCPCB. They go to
+build/release_jacks_at_jlcpcb/, away from what is uploaded.
 
 If JLCPCB has too few of a part, the folder gets 00_STOP_DO_NOT_UPLOAD.txt, the notes begin with it, and the exit code is 1.
 
@@ -50,7 +52,7 @@ NOT_PARTS = ("TP", "H")                        # bare pads and holes: nothing to
 READ_BY_HAND = {"C42394535": "the jack: gen/launch_geom.py's land is Amphenol's own drawing, 132322",
                 "C49655028": "a 0402 resistor on the same land as every other one",
                 "C2079459": "ERJ2RK, a 0402 resistor of 1.00 x 0.50 mm (its data sheet, 2026-12-23) on the same land as every other one"}
-HAND = {}                                      # ref: why. JLCPCB fits everything, the 24 edge jacks too, but with --jacks-by-hand
+HAND = {}                                      # ref: why. The 24 edge jacks, but with --jacks-at-jlcpcb: main()
 
 
 def run(args):
@@ -530,9 +532,9 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, zpath):
 
 def main(argv):
     global OUT
-    by_hand = "--jacks-by-hand" in argv
-    if by_hand:
-        OUT = os.path.join(ROOT, "mfg", "release_jacks_by_hand")
+    by_hand = "--jacks-at-jlcpcb" not in argv
+    if not by_hand:
+        OUT = os.path.join(ROOT, "build", "release_jacks_at_jlcpcb")
     boards = int(argv[argv.index("--boards") + 1]) if "--boards" in argv else 5
     assembled = int(argv[argv.index("--assembled") + 1]) if "--assembled" in argv else 3
     refresh = "--refresh" in argv
@@ -571,8 +573,8 @@ def main(argv):
     N, short = notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, zpath)
     if short:                                                           # sorted first in the folder, for who opens it without the notes
         text("DO NOT UPLOAD ANYTHING FROM THIS FOLDER. JLCPCB cannot fill this order for %d boards:\n\n  %s\n\n%s" % (assembled, "\n  ".join(short), "" if by_hand else
-             "The order without the jacks, which are then bought elsewhere and soldered by hand, is in mfg/release_jacks_by_hand/:\n"
-             "    python3 mfg/make_release.py --boards %d --assembled %d --jacks-by-hand\n" % (boards, assembled)))(os.path.join(OUT, STOP))
+             "The order, without the jacks, is in mfg/release_jacks_by_hand/:\n"
+             "    python3 mfg/make_release.py --boards %d --assembled %d\n" % (boards, assembled)))(os.path.join(OUT, STOP))
     print("\n".join(N))
     print("release in", os.path.relpath(OUT, ROOT))
     if short:

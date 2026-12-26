@@ -7,7 +7,7 @@ order, or a remark longer than the box's 200 characters. (That file is a copy of
     ASSEMBLY_REQUEST.txt     how the 24 edge jacks go on, and where rails and tabs may be; ASSEMBLY_REQUEST.png is its drawing. All that the
                              assembly remark has no room for
 
-With the jacks by hand (make_release.py --jacks-by-hand) the request is that their footprints stay empty, and JACKS_BY_HAND.txt, for the person who
+With the jacks by hand (the default of make_release.py) the request is that their footprints stay empty, and JACKS_BY_HAND.txt, for the person who
 solders them, says what to buy and how they go on. It is not in the zip.
 
 Sizes, counts and what stands past which edge come from the board file.

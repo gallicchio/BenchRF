@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check_order_notes.py - FABRICATION_NOTES.txt must follow JLCPCB's order form line by line, and its remarks must fit the form.
 
-    python3 check_order_notes.py mfg/release/FABRICATION_NOTES.txt     exit 0: ok; 1: a FAIL is printed for each fault
+    python3 check_order_notes.py mfg/release_jacks_by_hand/FABRICATION_NOTES.txt     exit 0: ok; 1: a FAIL is printed for each fault
     python3 check_order_notes.py --form                                the form's fields, in order
     python3 check_order_notes.py --self-test                           faults planted in a good file must be found
 

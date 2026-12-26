@@ -21,7 +21,7 @@ PCB = os.path.join(HW, NAME + ".kicad_pcb")
 SCH = os.path.join(HW, NAME + ".kicad_sch")
 CHECKS = os.path.join(HW, "checks")
 NETLIST = os.path.join(CHECKS, "netlist.net")     # KiCad's netlist of the drawn schematic (gen/draw.py)
-RELEASE = os.path.join(ROOT, "mfg", "release")
+RELEASE = os.path.join(ROOT, "mfg", "release_jacks_by_hand")
 import stack as _ST                                                     # noqa: E402
 PCB_LAYERS = _ST.N
 STACKUP = _ST.NAME

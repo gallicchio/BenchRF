@@ -47,6 +47,5 @@ __pycache__/
 .unison*
 /sim/em_lib/data/
 mech/*.stl
-mfg/release/
 mfg/release_jacks_by_hand/
 mfg/jlc_footprint_cache.json
