@@ -186,12 +186,14 @@ static bool pad_input(int p)
     return io == 1 ? !v : io == 2 ? false : io == 3 ? true : v;
 }
 static void pio_input(void);
+static void iic_edge(int p);
 void chip_pad_changed(int p)
 {
     bool v = pad_input(p);
     pin_in[p] = v;
     if (v == level_was[p]) return;
     level_was[p] = v;
+    iic_edge(p);
     u32 sh = (u32)(p & 7) * 4;
     intr[p >> 3] = (intr[p >> 3] & ~(3u << sh)) | (v ? 2u : 1u) << sh;
     intr[p >> 3] |= (v ? 8u : 4u) << sh;
@@ -300,18 +302,28 @@ static struct {
     u16 tx[16], rx[16];
     int nt, nr, bit, phase;
     u32 cmd;
-    bool active, addressing, reading, wait_high, aborted;
-    u8 sh;
+    bool active, addressing, reading, wait_high, aborted, busy;
+    u8 sh, was;                     /* busy: a START was seen, and no STOP yet. was: the wires, SDA in bit 0 */
     event ev;
     u64 waited;
 } iic;
 enum { IP_START, IP_LOW, IP_HIGH, IP_STOP_LOW, IP_STOP_HIGH, IP_BUF, IP_RESTART_LOW, IP_RESTART_HIGH };
 static void iic_pin(int scl, int low) { for (int p = scl; p < 30; p += 4) per_set(p, F_I2C, 0, low); }
-static int iic_level(int scl)
+static int iic_level(int scl)       /* "the logical OR of these GPIO inputs" (data sheet 9.4): with no pin of its own a wire is low */
 {
-    int v = 1;
-    for (int p = scl; p < 30; p += 4) if ((io_ctrl[p] & 31) == F_I2C && !pin_in[p]) v = 0;
+    int v = 0;
+    for (int p = scl; p < 30; p += 4) if ((io_ctrl[p] & 31) == F_I2C && pin_in[p]) v = 1;
     return v;
+}
+/* A START at its pins, whoever made it, and the bus is taken until a STOP (data sheet 12.2.8): the block then begins nothing. Switching it off and on, as the SDK does
+ * before every transfer, does not help, only its reset; and SDA's pin given to another block is such a START. BenchPower saw both on a real RP2354A (its
+ * firmware/owl, 2026-12-25), and this model is BenchPower's. */
+static void iic_edge(int p)
+{
+    if ((p & 3) > 1 || in_reset(RST_I2C0)) return;
+    u8 is = (u8)(iic_level(0) | iic_level(1) << 1), was = iic.was;
+    iic.was = is;
+    if ((is & 2) && (was & 2) && ((is ^ was) & 1)) iic.busy = !(is & 1);
 }
 static u32 iic_h(void) { return ((iic.con >> 1 & 3) == 1 ? iic.hcnt[0] : iic.hcnt[1]) + iic.spk + 3; }    /* data sheet 12.2.14: +SPKLEN+7 with the filter's 4 in our rise */
 static u32 iic_l(void) { return ((iic.con >> 1 & 3) == 1 ? iic.lcnt[0] : iic.lcnt[1]) + 1; }
@@ -348,7 +360,7 @@ static void iic_next_byte(void)
 static void iic_go(void)
 {
     if (iic.active || !(iic.enable & 1) || !iic.nt || in_reset(RST_I2C0) || iic.aborted) return;
-    if (iic_level(0) == 0 || iic_level(1) == 0) { event_at(&iic.ev, now + US(1), iic_step, NULL); iic.phase = IP_BUF; return; }     /* waits for a free bus */
+    if (iic_level(0) == 0 || iic_level(1) == 0 || (iic.busy && iic.phase != IP_RESTART_HIGH)) { event_at(&iic.ev, now + US(1), iic_step, NULL); iic.phase = IP_BUF; return; }     /* waits for a free bus */
     iic.active = true;
     iic.raw |= 1u << 10;
     iic.addressing = true;
@@ -389,7 +401,7 @@ static void iic_step(void *x)
         int v = iic_level(0);
         if (iic.bit < 8) {
             if (iic.reading && !iic.addressing) iic.sh = (u8)(iic.sh << 1 | v);
-            else if (v != (iic.sh >> (7 - iic.bit) & 1)) {
+            else if (!v && iic.sh >> (7 - iic.bit) & 1) {               /* it let go, and somebody else holds the wire */
                 iic.abrt = 1u << 12;                                    /* ARB_LOST */
                 goto abort;
             }
@@ -427,8 +439,8 @@ static void iic_step(void *x)
         iic_go();
         return;
     case IP_STOP_HIGH:
+        if (!iic_level(0)) iic.raw |= 1u << 9;                          /* STOP_DET is what it sees at its pins */
         iic_pin(0, 0);
-        iic.raw |= 1u << 9;
         iic.active = false;
         iic_irq();
         iic_in(iic_l(), IP_BUF);
@@ -677,7 +689,7 @@ static void block_reset(int b)
     case RST_SPI0: event_off(&spi.ev); memset(&spi, 0, sizeof spi); for (int p = 0; p < 30; p++) per[p][F_SPI].oe = per[p][F_SPI].out = 0; break;
     case RST_I2C0:
         event_off(&iic.ev); event_off(&iic_hold); memset(&iic, 0, sizeof iic);
-        iic.con = 0x65; iic.tar = 0x55; iic.hcnt[0] = 0x28; iic.lcnt[0] = 0x2f; iic.hcnt[1] = 6; iic.lcnt[1] = 0xd; iic.hold = 1; iic.spk = 7; iic.mask = 0x8ff;
+        iic.was = 3; iic.con = 0x65; iic.tar = 0x55; iic.hcnt[0] = 0x28; iic.lcnt[0] = 0x2f; iic.hcnt[1] = 6; iic.lcnt[1] = 0xd; iic.hold = 1; iic.spk = 7; iic.mask = 0x8ff;
         iic_pin(0, 0); iic_pin(1, 0); cpu_irq(36, false);
         break;
     case RST_PIO0:
@@ -781,7 +793,7 @@ static void per_write(u32 a, u32 v, int op)
     case 0x40020000 >> 15: if (r == 0) resets_write(v); else *cell(a) = v; return;
     case 0x40028000 >> 15:
         pin_write(0);
-        if (r < 0xf0) { if (r & 4) { io_ctrl[r >> 3] = v; pad_drive((int)(r >> 3)); chip_pad_changed((int)(r >> 3)); } return; }
+        if (r < 0xf0) { if (r & 4) { io_ctrl[r >> 3] = v; pad_drive((int)(r >> 3)); chip_pad_changed((int)(r >> 3)); iic_edge((int)(r >> 3)); } return; }
         if (r >= 0x230 && r < 0x240) { intr[(r - 0x230) / 4] &= ~(v & 0xcccccccc); io_irq(); return; }
         if (r >= 0x248 && r < 0x258) { inte[(r - 0x248) / 4] = v; io_irq(); return; }
         if (r >= 0x260 && r < 0x270) { intf[(r - 0x260) / 4] = v; io_irq(); return; }

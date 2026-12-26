@@ -46,6 +46,7 @@ tables' delay and loss of every step against the netlist. It also makes each rea
 Everything here needs the first board:
 
 - **Every pin, and I2C:** pin set-up, levels, pull-ups, edges, the trigger's interrupt. No test in `test/` runs `hal_rp2350.c`; [`emu/`](emu/README.md) does, on an emulated chip.
+  How the I2C block behaves when a START has no STOP was measured on a real chip in BenchPower's firmware (2026-12-25), and the way out of it is the same here.
 - **What of the chip itself has run on real silicon** (2026-12-25, an RP2354A, stepping A4, on another board, no pin touched; [`bare/`](bare/README.md), 29 checks of 29): the start, USB
   with a real Linux host (256 kB at 811 kB/s, a question in 0.3 ms), the clocks, `hal_tick()` (206 ns), the flash's SPI block led back into itself (18.75 MHz), the LEDs' PIO program (a 0 is high
   253 to 320 ns, a 1 653 to 720, a bit 1270), a hang and a bus fault each ended by the watchdog after 2.0 to 2.2 s, and the third in a row in the bootloader. The self-test's arithmetic ran there too, against the board model.

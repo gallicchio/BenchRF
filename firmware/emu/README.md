@@ -61,7 +61,8 @@ These are ours and not from a data sheet. What is not in this list is meant to b
 - A pin has 5 pF and a track 1.2 pF/cm (estimates). Capacitors from 9 nF are integrated every 100 us, smaller ones are part of an edge.
 - Supplies are ideal but for the regulators' start and end (TPS7A20: 750 us, then 200 us up). No current is added up, and nothing sags.
 - I2C: what the data sheet leaves open about switching the controller off in the middle of a transfer is assumed: a clock held low stays low, a
-  STOP that has begun is finished.
+  STOP that has begun is finished. A START that it sees at its pins, whoever made it, takes the
+  bus until a STOP or the block's reset, and an input without a pin is low: so did a real RP2354A (BenchPower, 2026-12-25).
 - The host at the other end of USB is ours, written after what Linux and Windows send. A real Linux host has taken the same descriptors but for the product's name ([`bare/`](../bare/README.md), 2026-12-25).
 - A diode drops 0.35 V (D90) or 0.85 V (D100), read off their curves; an amplifier is 0.4 mV off, the typical value.
 - The resistance of an output (the controller's 30 to 120 ohm by its drive strength, the registers', the flash's, the buffers') and the time in which a

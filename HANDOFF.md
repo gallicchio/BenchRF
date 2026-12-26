@@ -166,12 +166,16 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Changed on 2026-12-25 (Claude Opus 5.6)
 
-- **In3 is ground along both jack edges** (`cbd1322`), and both release folders were remade at 19:43: see "Two jacks side by side" above. The other five copper layers have the same shapes
+- **In3 is ground along both jack edges** (`cbd1322`), and the order's files were remade at 19:43: see "Two jacks side by side" above. The other five copper layers have the same shapes
   as before (compared as shapes and Gerber by Gerber), so the field solves of the routes stand; `windows.py` goes on reading 58cd335, `two_jacks.py` the new board.
 - **`bringup/jacks.json` has new leak figures.** The route layer's copy of it, `bench/benchrf.jacks.json` in lab-instrument-control, still has the old ones, which are worse than the
   board: safe, but to be copied again when Jason allows a commit there.
 - **The firmware has run on a real RP2354A** (stepping A4), on Jason's OWLternatingCurrent board, looked after by a session on Jason's other computer: `firmware/bare/`, a build that touches no pin, 29 checks of 29.
   Never load `benchrf.uf2` on another board: it drives its pins. **No Pico 2 is needed any more;** Jason could not find it.
+- **One release only:** `mfg/release_jacks_by_hand/`; see "Waiting for Jason", 4.
+- **The I2C bus comes back after a disturbance** (`hal_rp2350.c`). One START without a STOP, a spike at the wires, had left it dead until a restart, with all ports terminated. The block was reset only while it was at
+  work or a wire was low, and the recovery itself made such a START. BenchPower's session found both on a real RP2354A; the emulator's I2C block now does as that chip did, the old firmware failed on it, and the new one passes
+  (`emu/test/test_findings.py`, 13 tests). The cure's order was measured on the chip in BenchPower's firmware; BenchRF's own has run on the emulated chip only.
 
 ### Changed on 2026-12-24, from midday (a message of the big-plans session; Claude Fable 5.2)
 

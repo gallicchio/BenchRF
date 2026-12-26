@@ -52,7 +52,7 @@ void emu_res(int a, int b, double ohm)
     Rs[nR] = (res_t){a, b, 1 / (ohm > 1e-3 ? ohm : 1e-3), N[a].res, N[b].res};
     N[a].res = N[b].res = nR++;
 }
-void emu_res_set(int i, double ohm) { Rs[i].g = 1 / (ohm > 1e-3 ? ohm : 1e-3); }        /* the i-th that was given: it takes effect at the next step */
+/* emu_res_set() is below solve() */
 static struct { int a, b; double f; } Cs[1024];
 static int nCs;
 void emu_cap(int a, int b, double f) { Cs[nCs].a = a; Cs[nCs].b = b; Cs[nCs++].f = f; N[a].cap += f; if (a != b) N[b].cap += f; }     /* the other end as good as ground, for what is slow */
@@ -179,6 +179,13 @@ static void solve(int c, double dt)                     /* dt > 0: with the capa
     }
 }
 
+void emu_res_set(int i, double ohm)     /* the i-th that was given, at once: something is held against a wire, or taken away */
+{
+    res_t *r = &Rs[i];
+    r->g = 1 / (ohm > 1e-3 ? ohm : 1e-3);
+    int c = N[r->a].stiff ? N[r->b].cl : N[r->a].cl;
+    if (built && c >= 0) solve(c, 0);
+}
 void pin_drive(part *p, int pin, double v, double r)
 {
     int net = p->net[pin];

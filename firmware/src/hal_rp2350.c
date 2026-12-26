@@ -133,19 +133,29 @@ static void bus_free(void)
     bus_pins();
 }
 
+/* The block stays in reset until its pins are its own again. An input that no pin feeds is low for it (data sheet 9.4): taking SDA away is a START to a block that
+ * runs, no STOP follows, and it takes the bus for busy until its next reset. (Measured on a real RP2354A by BenchPower's session, 2026-12-25; the emulator shows it) */
+static void bus_afresh(void)
+{
+    i2c_deinit(BUS);
+    bus_free();
+    i2c_init(BUS, I2C_HZ);
+}
+
 bool hal_i2c(uint8_t addr, const uint8_t *w, size_t nw, uint8_t *r, size_t nr)
 {
-    if ((!nw || i2c_write_timeout_us(BUS, addr, w, nw, nr > 0, I2C_PATIENCE_US) == (int)nw)
-        && (!nr || i2c_read_timeout_us(BUS, addr, r, nr, false, I2C_PATIENCE_US) == (int)nr))
+    const int wrote = nw ? i2c_write_timeout_us(BUS, addr, w, nw, nr > 0, I2C_PATIENCE_US) : 0;
+    const int got = nr && wrote == (int)nw ? i2c_read_timeout_us(BUS, addr, r, nr, false, I2C_PATIENCE_US) : 0;
+    if (wrote == (int)nw && got == (int)nr)
         return true;
     /* The block ends by itself, with a STOP, what nobody acknowledges, and the SDK does not always wait for that */
     for (uint64_t end = time_us_64() + I2C_STOP_US; BUS->hw->status & I2C_IC_STATUS_MST_ACTIVITY_BITS && time_us_64() < end;)
         tight_loop_contents();
     busy_wait_us(2);                            /* the bus stays free for 1.3 us */
-    if (BUS->hw->status & I2C_IC_STATUS_MST_ACTIVITY_BITS || !gpio_get(PIN_SDA) || !gpio_get(PIN_SCL)) {
-        i2c_init(BUS, I2C_HZ);                  /* still in the middle of it, or a line is held: from the beginning */
-        bus_free();
-    }
+    /* Still in the middle of it, or a line is held: from the beginning. And after every transfer that ran out of time: a block that has seen a START and no STOP
+     * waits with both lines high and no activity, and only its reset ends that */
+    if (wrote == PICO_ERROR_TIMEOUT || got == PICO_ERROR_TIMEOUT || BUS->hw->status & I2C_IC_STATUS_MST_ACTIVITY_BITS || !gpio_get(PIN_SDA) || !gpio_get(PIN_SCL))
+        bus_afresh();
     return false;
 }
 
@@ -329,8 +339,7 @@ void hal_init(void)
     gpio_set_function(PIN_FL_MOSI, GPIO_FUNC_SPI);
     gpio_set_function(PIN_FL_MISO, GPIO_FUNC_SPI);
     gpio_pull_up(PIN_FL_MISO);                  /* without a flash it reads 0xff and not noise */
-    i2c_init(BUS, I2C_HZ);
-    bus_free();                                 /* a reset may have come in the middle of a byte */
+    bus_afresh();                               /* a reset may have come in the middle of a byte */
     leds_init();
     gpio_init(PIN_TRIG_IN);
     gpio_set_irq_enabled_with_callback(PIN_TRIG_IN, GPIO_IRQ_EDGE_RISE, true, on_edge);

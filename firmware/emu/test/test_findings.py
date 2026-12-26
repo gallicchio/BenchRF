@@ -1,6 +1,7 @@
 """What the emulator found in the firmware on 2026-12-23. Each failed then, and has been put right since: firmware/test/test_drift.py has the same on
 the simulated board. What is found next goes here first, as an expected failure (strict), until it is put right."""
 import pytest
+import netlist as NL
 from emuboard import Board
 
 TRIG_IN = 22
@@ -117,3 +118,92 @@ def test_a_restart_in_the_middle_of_a_transfer():
             b.boot()
             assert b.errors() == [] and abs(float(b.ask(":MEASure:VOLTage? B1").split(",")[0]) - 1.25) < 0.1
     assert held and free, "every restart was at the same kind of moment"
+
+
+class pulled_board(Board):
+    """With something at the bus's wires that can pull them down: pull(SDA's ohms, SCL's)."""
+    def __init__(self):
+        nl = NL.Netlist()
+        for w in ("SDA", "SCL"):
+            nl.short(w, "GND", 1e9)
+        res = nl.passive()[0]
+        self.at = [next(k for k, r in enumerate(res) if r[2] == 1e9 and w in r[:2]) for w in ("SDA", "SCL")]
+        self.netlist = lambda: nl
+        super().__init__()
+        self.run(1.5)                                                   # the temperature's first conversion takes a second
+
+    def pull(self, *ohms):
+        for k, x in zip(self.at, ohms):
+            self.lib.emu_res_set(k, x)
+
+    def reads(self):
+        """A voltage of an empty jack from each ADC, and the temperature: all three parts on the bus. Whatever they said before is forgotten."""
+        self.errors()
+        for q, least, most in ((":MEASure:VOLTage? B1", 1.15, 1.35), (":MEASure:VOLTage? I2", 1.15, 1.35), (":TEMPerature?", 0, 60)):
+            self.send(q)
+            e = self.errors_after(q)
+            assert not e, (q, e)
+            assert least < self.value < most, (q, self.value)
+        return True
+
+    def errors_after(self, q):
+        """A question that fails has no answer: ask for the count of errors behind it, and see how many lines come."""
+        self.send(":SYSTem:ERRor:COUNt?")
+        first = self.line(5)
+        n = int(first) if first.isdigit() else 0
+        if not n:
+            self.value, n = float(first.split(",")[0]), int(self.line(5))
+        self.asked = False
+        return self.errors() if n else []
+
+
+@pytest.mark.parametrize("k", range(4))
+def test_a_start_without_its_stop(k):
+    """Something at the wires makes a START and no STOP. The I2C block takes the bus for busy then, both wires high, and only its reset ends that. BenchPower's session saw it on
+    a real RP2354A on 2026-12-25; here a block was only reset while it was at work or a wire was low, so that nothing on the bus had answered again."""
+    with pulled_board() as b:
+        assert b.reads()
+        b.do(":ROUTe 2,B3")
+        b.run(0.0137 * k)
+        for ohms in ((1, 1e9), (1, 1), (1e9, 1), (1e9, 1e9)):           # SDA down, SCL down, SDA up, SCL up
+            b.pull(*ohms)
+            b.run(5e-6)
+        if k % 2:
+            b.send(":MEASure:VOLTage? B1")                              # this one may fail: it finds the block waiting. Else it is the firmware's own reading
+        b.run(1.5)
+        b.more()
+        b.rx, b.asked = b"", False
+        assert b.trace("I2") == "B3" and b.ask(":ROUTe? 2") == "B3"     # nobody has to know
+        assert b.reads()
+
+
+@pytest.mark.parametrize("ohms", [(1, 1e9), (1e9, 1), (1, 1)], ids=["SDA", "SCL", "both"])
+def test_a_wire_was_held_low_for_a_while(ohms):
+    """The recovery itself made a START without a STOP: it took the pins from a block that was running, and an input without a pin is low for the block (data sheet 9.4)."""
+    with pulled_board() as b:
+        assert b.reads()
+        b.pull(*ohms)
+        b.fails(":MEASure:VOLTage? B1")
+        b.run(1.2)
+        b.pull(1e9, 1e9)
+        b.run(1.5)
+        b.rx, b.asked = b"", False
+        assert b.reads()
+
+
+@pytest.mark.parametrize("wire", ["SDA", "SCL"])
+@pytest.mark.parametrize("us", [3, 40, 2500])                           # a spike, a bit's length and a few, longer than the SDK is let wait
+def test_something_at_a_wire_in_the_middle_of_a_transfer(wire, us):
+    with pulled_board() as b:
+        assert b.reads()
+        for k in range(8):
+            b.send(":MEASure:VOLTage? B1")
+            assert b.until(lambda: b.volts("SCL") < 1, 0.1, 2e-6)
+            b.run((3 + 17.3 * k) * 1e-6)
+            b.pull(*((1, 1e9) if wire == "SDA" else (1e9, 1)))
+            b.run(us * 1e-6)
+            b.pull(1e9, 1e9)
+            b.run(1.5)
+            b.more()
+            b.rx, b.asked = b"", False
+            assert b.reads(), k
