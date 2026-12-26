@@ -8,7 +8,8 @@ Frame: the board's edge on the y axis at x = 0, the board at x < 0, the connecto
 """
 import stack
 
-# the maker's recommended layout
+# The maker's recommended layout, but moved to the edge: the drawing shows all its lands some 0.42 mm further in (scaled off it; it gives no figure), its 0.30 being
+# how far the ground lands stand back from the centre one's end. Ours reach 0.44 mm beyond the pin's tip where the maker's reach 0.86. The launch was solved as it is here.
 PAD_W, PAD_LEN = 1.50, 4.25            # the centre pad, from the edge
 GPAD_W, GPAD_LEN, GPAD_X0 = 1.50, 3.95, 0.30    # the ground pads, top and bottom, from 0.30 mm in
 PITCH = 2.77                           # centre to ground pad (5.54 between the bottom pair)

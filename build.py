@@ -28,9 +28,9 @@ STEPS = [
     ("board", "hardware/BenchRF.kicad_pcb, placed and routed, with its 3D bodies: every net must be routed",
      [[PY, "gen/footprints.py"], [PY, "gen/models3d.py"], [PY, "gen/board.py", "--planned"], [PY, "tools/pcb_check.py", "--planned"], [PY, "gen/board.py"]]),
     ("checks", "the built board: design rules and parity; the RF plan; every path and control line against the firmware's tables; every pin "
-     "against its data sheet; loss, match, isolation and ground from the copper",
+     "against its data sheet; the jacks against their outline and the board's edge; loss, match, isolation and ground from the copper",
      [[PY, "tools/pcb_check.py"], [EM, "tools/rfplan_check.py"], [PY, "tools/path_walk.py"], [PY, "tools/pin_audit/pin_audit.py", "tools/pin_audit/BenchRF.py"], [PY, "tools/straps_check.py"],
-      [EM, "tools/ground_check.py"], [EM, "tools/etch_check.py"], [EM, "sim/aslaid/cascade.py"]]),
+      [PY, "tools/jack_lands.py"], [EM, "tools/ground_check.py"], [EM, "tools/etch_check.py"], [EM, "sim/aslaid/cascade.py"]]),
     ("jacks", "bringup/jacks.json: what each jack is and stands, for the bench's route layer; its figures must be the ones on the board and in "
      "docs/COMMANDS.md", [[PY, "gen/jacks.py"]]),
     ("firmware", "firmware/build/benchrf.uf2 and the simulated board, with every test", [[PY, "firmware/build.py", "--test"]]),

@@ -427,6 +427,11 @@ def footprint_check(refresh):
     hard = [l.strip() for l in text if l.startswith("       HOLE")]       # a problem line, not the legend
     if hard:
         raise SystemExit("FAILED: a part wants a hole the board does not have:\n  " + "\n  ".join(hard))
+    import check_lands as CL                                              # and has every footprint been compared with something? gen/lands.json has what JLCPCB does not place
+    wrong, said, _ = CL.check(CL.read(BI.PCB), json.load(open(os.path.join(ROOT, "gen", "lands.json"))), CL.reports([os.path.join(OUT, "FOOTPRINT_CHECK.txt")]))
+    if wrong:
+        raise SystemExit("FAILED: a footprint that does not fit its part, or that nothing has compared:\n  " + "\n  ".join(wrong))
+    open(os.path.join(OUT, "FOOTPRINT_CHECK.txt"), "a").write("\nEvery footprint has been compared (tools/check_lands.py, gen/lands.json): " + said[0] + "\n")
     return ("no part wants a hole; %d note(s) to read; %d not at JLCPCB: %s"
             % (sum(1 for l in text if l.startswith(("       land", "       datum", "       PADS"))), len(set(lost)),
                "; ".join("%s, %s" % (c, READ_BY_HAND[c]) for c in sorted(set(lost))) or "none"), FC.FITS)

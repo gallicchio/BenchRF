@@ -1,0 +1,8 @@
+{
+ "SMA_EndLaunch_Amphenol_132322": {
+  "source": "Amphenol RF 132322 rev D, outline: pin 0.76 on the axis; legs 0.81 wide at the outer sides of the 6.35 flange; all 3.81 long from face B, which stands at the board's edge",
+  "terminals": [["1", -1.905, 0, 3.81, 0.76], ["2", -1.905, -2.77, 3.81, 0.81], ["2", -1.905, 2.77, 3.81, 0.81]],
+  "min": 0.9, "why": "the ground lands begin 0.30 mm in from the edge, so the first 0.30 of a leg's 3.81 mm lies on none"
+ },
+ "TestPoint_Pad_*": {"nothing_soldered": "bare pads for a probe"}
+}
