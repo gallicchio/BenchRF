@@ -21,7 +21,7 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
   charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 236,000 (3,496 holes). Read it off the cart.
 - **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
 - **The jack is sold out at JLCPCB** (asked 2026-12-24, 16:48): 1 left of C42394535 and none of it free, where 3 boards take 72. The evening before there were 337.
-  Every other part is there: the scarcest are the PE42482 with 255 free (3 boards take 78) and the ESD103 with 89 (24).
+  Every other part is there: the scarcest are the PE42482 with 255 free (3 boards take 78) and the ESD103 with 75 (24; it had 106 two days before), asked 2026-12-26, 07:47.
 
 ## If it falls short
 
@@ -66,7 +66,7 @@ In order, with what stands against each:
 - [ ] **In JLCPCB's production file: the nine holes in each QFN-24's centre pad among the filled ones** (252; the remark asks for them). The paste is printed onto them.
 - [ ] A review by a person. None has been done.
 - [x] Where the 24 jacks a board come from, and who solders them: Jason buys them and solders them (2026-12-25). JLCPCB, where they are sold out, leaves them off.
-- [ ] Buy the jacks: 76 of Amphenol RF 132322 for three boards, about $605 at Digi-Key's price for 50 and more (2026-12-26).
+- [ ] Buy the jacks: 76 of Amphenol RF 132322 for three boards, in one order of 102 with those of the other boards, $7.58 each at Digi-Key (2026-12-26; `~/pcbs/BUY_FOR_LAB.md`). They may come after the boards.
 
 ## For a rev B, if there is one
 

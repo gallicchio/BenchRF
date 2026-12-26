@@ -28,7 +28,7 @@ zones, the rule check is not clean, a part wants a hole that the board lacks, JL
 nobody has compared it by hand (READ_BY_HAND), a rating is below what the circuit asks (ratings()), the Gerber job file has
 another stack-up than gen/stack.py, or the notes do not follow the order form or the zip lacks the impedance table (tools/check_order_notes.py). After GPiBridge's mfg/make_release.py.
 """
-import collections, csv, datetime, json, math, os, re, shutil, subprocess, sys, zipfile
+import argparse, collections, csv, datetime, json, math, os, re, shutil, subprocess, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -532,12 +532,15 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, zpath):
 
 def main(argv):
     global OUT
-    by_hand = "--jacks-at-jlcpcb" not in argv
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
+    ap.add_argument("--boards", type=int, default=5)
+    ap.add_argument("--assembled", type=int, default=3)
+    ap.add_argument("--refresh", action="store_true", help="ask again for the parts' descriptions and drawings too")
+    ap.add_argument("--jacks-at-jlcpcb", action="store_true", help="as if JLCPCB fitted the jacks, into build/: not to be uploaded")
+    a = ap.parse_args(argv)                                             # a word it does not know stops it here, before the folder is emptied
+    by_hand, boards, assembled, refresh = not a.jacks_at_jlcpcb, a.boards, a.assembled, a.refresh
     if not by_hand:
         OUT = os.path.join(ROOT, "build", "release_jacks_at_jlcpcb")
-    boards = int(argv[argv.index("--boards") + 1]) if "--boards" in argv else 5
-    assembled = int(argv[argv.index("--assembled") + 1]) if "--assembled" in argv else 3
-    refresh = "--refresh" in argv
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)

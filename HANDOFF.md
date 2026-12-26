@@ -155,7 +155,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 4. **The jacks: decided.** Jason buys them and solders them, and the order without them is the only release (his answer of 2026-12-25, about 23:28, given to the big-plans session): `mfg/release_jacks_by_hand/`,
    which `make_release.py` and the `release` step of `build.py` write. Its files were read by a reviewer of the big-plans session on 2026-12-24, who found layers, drills,
    copper against netlist, codes and polarity right; since then only In3 has changed. **Left for him: buy 76 of Amphenol RF 132322** (Digi-Key ACX1652-ND: 2,918 there, $7.96 each from 50, $7.58 from 100, read 2026-12-26). They stand in `~/pcbs/BUY_FOR_LAB.md`, the shared list of what
-   he buys for himself (Prompt 34), with those of the other boards: together they may reach the price for 100. When he has bought them: `LAB_BOUGHT` in `tools/consign_check.py`, and the Status there.
+   he buys for himself (Prompt 34), with those of the other boards: 102 in one order, about $773, since he solders the RACON's ten too (Prompt 35). When he has bought them: `LAB_BOUGHT` in `tools/consign_check.py`, and the Status there.
    `JACKS_BY_HAND.txt` in that folder says how they go on: five joints a jack, 72 jacks; a board used alone needs 14 of its 24 (B1 to B8, I1 to I4, the triggers). The lands carry no paste. After the
    soldering: `python3 bringup/jack_test.py`, because `*TST?` does not see an open centre pin (simulated).
    JLCPCB is sold out of the jack (C42394535: none free, 72 needed, 2026-12-25). `make_release.py --jacks-at-jlcpcb` still makes the files as if it fitted them, for a question to JLCPCB, in
@@ -164,6 +164,14 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
    [`design_reviews/README.md`](design_reviews/README.md). Grok waits for January 1 (Prompt 15). A run costs money: only when he says so. No person has reviewed the board.
    **The corrected board was reviewed on 2026-12-24 by Claude Fable 5.2** (Prompt 25): the concept, the parts, and everything again from the data sheets. No blocker.
    A reader by eye the same evening (an agent of the big-plans session) found nothing high either.
+
+### Before the order: nothing in the design is open (2026-12-26, Prompt 35)
+
+- **Asked and made again on 2026-12-26 at 07:47:** enough of all 61 codes for 3 boards, $1,225.51 without the charge for drilling, the board's checks pass, and the order's files are those of the day before but for dates.
+- **One part is running out at JLCPCB:** the ESD diode ESD103-B1-02EL (C535146, D1 to D8), 24 needed: 106 free on 2026-12-24 at 16:45, 84 at 23:36, 75 on 2026-12-26 at 07:47. Less than 24 in three to seven days at that pace (an estimate).
+  Order before then, or buy 30 into the account's own parts library.
+- **What is left happens in the order itself,** and is Jason's: "To order", below. The jacks need not be there first: they go on after the boards have come.
+- `make_release.py` refuses an option that it does not know. Before, `--help` or a slip of the pen emptied the folder and made the default order.
 
 ### Changed on 2026-12-25 (Claude Opus 5.6)
 

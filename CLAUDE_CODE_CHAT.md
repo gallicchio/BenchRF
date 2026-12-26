@@ -1170,3 +1170,21 @@ big-plans passes on Jason's words (shortened here):
 
 **By 00:37 all boards with parts for him are in it** (13 projects and a section for the bench's cables), each written by the session that looks after it; the script reads every row: 24 different parts to buy now, 67 to look for first, 19 waiting, 2 here.
 The table at the top is now one order for each shop and address (the lab, his home). The jack 132322: 92, with DroneSAR's 10 and CostasLink-FMC's 6. The RACON's 10 stay on the consignment list until Jason says that he solders them himself.
+
+## Prompt 35 (2026-12-26, 07:47)
+
+> Yes, I'll solder. Make sure this is in the order document, next to the consignment document. What else, if anything, is holding up ordering this?
+
+## Response 35 2026-12-26 07:47 - 07:51 Claude Opus 5.6
+
+(His "Yes" answers the question whether he will solder the RACON's ten jacks himself, as on the other boards.)
+
+**It is in `~/pcbs/BUY_FOR_LAB.md`:** 102 of Amphenol 132322 in one Digi-Key order, about $773: BenchRF 76, DroneSAR 10, RACON 10, CostasLink-FMC 6. The RACON's session had already moved its ten there from the consignment list.
+
+**Nothing in the design holds up BenchRF's order.** Asked and made again this morning: enough of all 61 parts at JLCPCB for three boards, $1,225.51 without the charge for drilling, the board's checks pass, and the files to upload are yesterday's but for dates.
+
+- **One reason not to wait:** the ESD diode at the board jacks (C535146) is selling. 24 needed; 106 free on Thursday afternoon, 75 now. At that pace too few are left in three to seven days (an estimate).
+- **In the order itself, for Jason:** the charge for drilling, which only the cart shows; the placement preview; the production file before confirming it.
+- **Not needed first:** the jacks, the case, the USB ID, the pushes.
+- **By my mistake the order's folder was made again:** I asked `make_release.py` for `--help`, which it did not know, so it ran. Compared with yesterday's copy: the same but for dates and 15 cents. It has a real `--help` now and stops at an
+  option that it does not know, before it touches the folder; a full run after the change gave the same files.
