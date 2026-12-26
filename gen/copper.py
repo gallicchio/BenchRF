@@ -745,11 +745,19 @@ def escape(R, u1, cx, cy):
 
 
 # ---- planes and pours
+# In3 is ground, not 3.3 V, so far in from the two long edges (mm). A plane of 3.3 V that runs from one jack's launch to the next carries 6 GHz
+# between them, and ground vias pass it by: -47 dB with it, -56 without (sim/field/NOTES.md, item 17). North: C911 has its 3.3 V via at 5.1.
+EDGE_GROUND = {"north": 4.7, "south": 6.5}
+
+
 def supply_planes(R):
-    """In3: the RF side's 3.3 V over the whole board but two corners, which have the controller's and the synthesizer's."""
+    """In3: the RF side's 3.3 V over the whole board but two corners, which have the controller's and the synthesizer's, and the strips under
+    the jacks, which are ground. The router does not know of the strips: a 3.3 V via that it set there would be a loose piece to heal()."""
     whole = [(-W / 2 + 0.5, 0.5), (W / 2 - 0.5, 0.5), (W / 2 - 0.5, H - 0.5), (-W / 2 + 0.5, H - 0.5)]
     R.pours = [("3V3_RF", pcbnew.In3_Cu, whole, 1), ("3V3_S", pcbnew.In3_Cu, rect(SYNTH_BOX), 3),
-               ("3V3_D", pcbnew.In3_Cu, rect(LOGIC_BOX), 3)]
+               ("3V3_D", pcbnew.In3_Cu, rect(LOGIC_BOX), 3),
+               ("GND", pcbnew.In3_Cu, rect((-60.0, 0.5, 60.0, EDGE_GROUND["north"])), 4),
+               ("GND", pcbnew.In3_Cu, rect((-W / 2 + 0.5, H - EDGE_GROUND["south"], W / 2 - 0.5, H - 0.5)), 4)]
     RT.PLANES.clear()
     RT.PLANES["GND"] = None
     RT.PLANES["3V3_S"] = rect(SYNTH_BOX, 0.4)
@@ -876,7 +884,7 @@ def pours(board):
     synth_grounds(board)
     whole = [(-W / 2, 0), (W / 2, 0), (W / 2, H), (-W / 2, H)]
     for net, layer, pts, prio in R.pours:
-        R.zone(net, layer, pts, priority=prio, clearance=0.2, min_width=0.2, item=False, connect="solid", name=net)
+        R.zone(net, layer, pts, priority=prio, clearance=0.2, min_width=0.2, item=False, connect="solid", name=net if net != "GND" else "GND edge %d" % (pts[0][1] > H / 2))
     for layer, clear, mw in ((pcbnew.In1_Cu, 0.2, 0.2), (pcbnew.In4_Cu, 0.2, 0.2), (pcbnew.In2_Cu, 0.2, 0.2),
                              (pcbnew.F_Cu, stack.LINE_GAP, 0.15), (pcbnew.B_Cu, stack.LINE_GAP, 0.15)):
         z = R.zone("GND", layer, whole, priority=0, clearance=clear, min_width=mw, item=False, name="GND " + board.GetLayerName(layer))

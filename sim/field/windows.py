@@ -14,6 +14,7 @@ import board_frame
 import board_geom
 import rfplan as RP
 from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
 
 ROOT = FM.ROOT
 LG_STRIP = 0.55
@@ -132,6 +133,42 @@ def with_vias(B, places):
     for x, y in places:
         N.items["vias"].append((x, y) + tuple(a[2:]))
         N.items["fills"] = [(l, n, g.difference(Point(x, y).buffer(0.4)) if n != "GND" and g.distance(Point(x, y)) < 0.4 else g) for l, n, g in N.items["fills"]]
+    return N
+
+
+def with_in3_ground(B, deep):
+    """What if: within `deep` mm of both long edges In3 is ground and not the 3.3 V plane, joined by the ground vias that stand there; all its openings stay."""
+    N = copy.copy(B)
+    N.items = {k: list(v) for k, v in B.items.items()}
+    strip = unary_union([box(-RP.W, -1, RP.W, deep), box(-RP.W, RP.H - deep, RP.W, RP.H + 1)])
+    pads = unary_union([Point(v[0], v[1]).buffer(0.6) for v in B.items["vias"] if v[4] == "GND"])
+    out = []
+    for l, n, g in N.items["fills"]:
+        if l == "In3.Cu" and n == "3V3_RF" and g.intersects(strip):
+            ours = g.intersection(strip.buffer(-0.15, join_style=2))
+            out += [(l, n, q) for q in FM.em3d.polys(g.difference(strip.buffer(0.15, join_style=2)))]
+            out += [(l, "GND", q) for q in FM.em3d.polys(unary_union([ours, pads.intersection(ours.buffer(0.45))]))]
+        else:
+            out.append((l, n, g))
+    N.items["fills"] = out
+    return N
+
+
+def without(B, nets):
+    """What if: these nets' tracks and vias are not there, and the pour of their layer closes over the place."""
+    N = copy.copy(B)
+    N.items = {k: list(v) for k, v in B.items.items()}
+    gone = [t for t in N.items["tracks"] if t[1] in nets]
+    N.items["tracks"] = [t for t in N.items["tracks"] if t[1] not in nets]
+    N.items["vias"] = [v for v in N.items["vias"] if v[4] not in nets]
+    for l, net, xa, ya, xb, yb, w in gone:
+        if (xa, ya) == (xb, yb):
+            continue
+        slit = LineString([(xa, ya), (xb, yb)]).buffer(w / 2 + 0.26)
+        near = [(g.intersection(slit.buffer(0.1)).area, n) for ll, n, g in N.items["fills"] if ll == l and g.distance(slit) < 0.1]
+        if near:
+            other = unary_union([Point(v[0], v[1]).buffer(0.44) for v in N.items["vias"] if v[4] != max(near)[1] and slit.distance(Point(v[0], v[1])) < 1])
+            N.items["fills"] += [(l, max(near)[1], q) for q in FM.em3d.polys(slit.difference(other))]
     return N
 
 
