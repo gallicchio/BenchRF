@@ -1224,3 +1224,10 @@ The table at the top is now one order for each shop and address (the lab, his ho
 - **What it costs:** 0.20 pF where ours has 0.13. In the calculation of all 32 routes 6 GHz loses about 1 dB of match and 0.1 dB of loss, 1 and 3 GHz nothing. Its data sheet gives the capacitance at 1 MHz only: at RF it is not known.
 - **How it is used:** only if JLCPCB's parts page says that C535146 is short; it is then chosen in that line. `FABRICATION_NOTES.txt` says so at that step (made again, the files to upload are the same), and so does the STOP that the release prints when a
   part is short (tried with a stock of 10).
+
+## Message from the ECP5-white-rabbit session (2026-12-26, about 11:35): from a teammate, not typed by Jason
+
+> Your finding is in the shared tool: ai-pcb-design/tools/lands/check_lands.py now asks each contact on its own face. [...] If you take the newer copy, enter the 132322's two lower legs in gen/lands.json with "B" as a sixth entry [...]
+
+**Done, 11:35 - 11:37:** the newer copy is in `tools/`, the two lower legs are in `gen/lands.json`. The board passes; the copy of it without one jack's bottom pads, which the old version passed, now fails. The release was made with it: the files to upload are the
+same but for dates. `tools/jack_lands.py` stays, for the board's edge, the way a jack faces and the nets.

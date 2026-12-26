@@ -3,8 +3,8 @@
 
     python3 tools/jack_lands.py [BOARD.kicad_pcb]
 
-JLCPCB does not fit the jacks, so its land pattern is laid on nothing here; tools/check_lands.py with gen/lands.json does that, but takes a leg for
-soldered when there is copper on either face, and does not look where the board ends. The sizes below are from the OUTLINE on Amphenol RF's drawing 132322
+JLCPCB does not fit the jacks, so its land pattern is laid on nothing here. In the release tools/check_lands.py holds them against gen/lands.json; it does
+not look where the board ends, which way a jack faces, or at the nets. The sizes below are from the OUTLINE on Amphenol RF's drawing 132322
 rev D, not from the layout that it recommends, which gen/launch_geom.py was drawn from.
 """
 import math, os, sys

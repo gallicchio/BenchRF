@@ -16,6 +16,8 @@ A footprint with pads needs one witness, or the check fails and names it:
       {"source": "206617A figure 6.1", "terminals": [["1", x, y, w, h], ["2", x, y, w, h, "pin"], ...]}
               the part's own terminals from its maker's OUTLINE drawing (not from the land pattern the footprint was drawn from),
               seen from above in the footprint's frame: mm, x to the right, y down, centre and size. "pin" goes through a hole.
+              A contact must lie on copper of the face that the part stands on; "B" as a sixth entry asks for the other face (the lower
+              legs of an edge-launch jack, a card edge).
               "min": 0.8 with a "why" lowers the share of a terminal that must lie on copper (0.95).
       {"nothing_soldered": "why"}     test pads, fiducials, a cable that clips on
       {"excused": "why"}              looked at in another way; printed in every run
@@ -55,7 +57,7 @@ def nums(node, key, default):
 
 
 def read(path):
-    """[(name, reference, on the back, pads)]; a pad is (number, kind, shape, x, y, angle, w, h, drill, polygons) in the footprint's frame."""
+    """[(name, reference, on the back, pads)]; a pad is (number, kind, shape, x, y, angle, w, h, drill, polygons, faces) in the footprint's frame."""
     files = sorted(os.path.join(path, f) for f in os.listdir(path) if f.endswith(".kicad_mod")) if os.path.isdir(path) else [path]
     out = []
     for f in files:
@@ -73,7 +75,9 @@ def read(path):
                 w, h = nums(p, "size", [0, 0])[:2]
                 d = nums(p, "drill", [])
                 polys = [[(float(q[1]), float(q[2])) for q in kids(kids(g, "pts")[0], "xy")] for c in kids(p, "primitives") for g in kids(c, "gr_poly")]
-                pads.append((p[1], p[2], p[3], x, y, round((a - turn) % 360, 3), w, h, tuple((d + d)[:2]) if d else (), tuple(map(tuple, polys))))
+                on_layers = (kids(p, "layers") or [[]])[0][1:]
+                faces = "".join(s for s in "FB" if any(v in (s + ".Cu", "*.Cu", "F&B.Cu") for v in on_layers))
+                pads.append((p[1], p[2], p[3], x, y, round((a - turn) % 360, 3), w, h, tuple((d + d)[:2]) if d else (), tuple(map(tuple, polys)), faces))
             out.append((fp[1].split(":")[-1], ref, kids(fp, "layer")[:1] == [["layer", "B.Cu"]], tuple(pads)))
     return out
 
@@ -93,7 +97,7 @@ def slot(x, y, w, h):
 
 
 def on(pad, x, y, hole):
-    _, _, shape, px, py, a, w, h, drill, polys = pad
+    shape, px, py, a, w, h, drill, polys = pad[2:10]
     c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
     dx, dy = x - px, y - py
     dx, dy = dx * c - dy * s, dx * s + dy * c
@@ -105,20 +109,21 @@ def on(pad, x, y, hole):
 
 
 def shares(terminals, pads):
-    """[(number, share of the terminal that lies on pads, or for a pin in holes, of its own number)]"""
+    """[(number, share of the terminal that lies on pads of its face, or for a pin in holes, of its own number)]"""
     out, n = [], 100
     for t in terminals:
         num, x, y, w, h = t[:5]
-        mine = [p for p in pads if p[0] == num]
-        steps = [i / n - .5 for i in range(n + 1)] if len(t) > 5 else [(i + .5) / n - .5 for i in range(n)]      # a pin to its corners; a contact by area
+        pin, face = "pin" in t[5:], "B" if "B" in t[5:] else "F"
+        mine = [p for p in pads if p[0] == num and (pin or face in p[10])]
+        steps = [i / n - .5 for i in range(n + 1)] if pin else [(i + .5) / n - .5 for i in range(n)]      # a pin to its corners; a contact by area
         pts = [(x + w * u, y + h * v) for u in steps for v in steps]
-        out.append((num, sum(any(on(p, a, b, len(t) > 5) for p in mine) for a, b in pts) / len(pts)))
+        out.append((num + (" on the other face" if face == "B" else ""), sum(any(on(p, a, b, pin) for p in mine) for a, b in pts) / len(pts)))
     return out
 
 
 def mirrored(pads, axis):
     return [(p[0], p[1], p[2], p[3] * (-1 if axis == "x" else 1), p[4] * (-1 if axis == "y" else 1), -p[5], p[6], p[7], p[8],
-             tuple(tuple((u * (-1 if axis == "x" else 1), v * (-1 if axis == "y" else 1)) for u, v in q) for q in p[9])) for p in pads]
+             tuple(tuple((u * (-1 if axis == "x" else 1), v * (-1 if axis == "y" else 1)) for u, v in q) for q in p[9]), p[10].translate({70: 66, 66: 70})) for p in pads]
 
 
 def faults(row, pads, back):
@@ -128,7 +133,7 @@ def faults(row, pads, back):
     lost = {p[0] for p in pads if p[0] and p[1] != "np_thru_hole"} ^ {t[0] for t in T if t[0]}
     if lost:
         bad.append("pads and terminals do not have the same numbers: " + ", ".join(sorted(lost)))
-    need = lambda t: 0.999 if len(t) > 5 else row.get("min", SHARE)
+    need = lambda t: 0.999 if "pin" in t[5:] else row.get("min", SHARE)
     low = lambda P: [(num, k) for (num, k), t in zip(shares(T, P), T) if k < need(t)]
     # A part on the back is written mirrored, top to bottom by KiCad and left to right by some generators.
     got, P = min(((low(P), P) for P in ([mirrored(pads, "y"), mirrored(pads, "x")] if back else [pads])), key=lambda g: len(g[0]))
@@ -164,6 +169,8 @@ def check(feet, table, rep, whole=True):
         sort = [k for k in ("terminals", "nothing_soldered", "excused") if k in row]
         if len(sort) != 1 or not row[sort[0]] or sort == ["terminals"] and not row.get("source"):
             bad.append('row "%s": needs one of terminals (with a source), nothing_soldered, excused' % key)
+        elif any(set(t[5:]) - {"pin", "F", "B"} for t in row.get("terminals", [])):
+            bad.append('row "%s": after the size only "pin", "F" or "B"' % key)
         elif "min" in row and not row.get("why"):
             bad.append('row "%s": a lower "min" needs a "why"' % key)
     count = dict.fromkeys(("maker's terminals", "JLCPCB's drawing", "nothing soldered", "excused", "no pads", "NOTHING"), 0)
@@ -211,16 +218,19 @@ def self_test():
     at = [("1", -2.1, -2.54), ("2", -2.1, 0), ("3", -2.1, 2.54), ("4", 2.1, 2.54), ("5", 2.1, 0), ("6", 2.1, -2.54), ("7", 0, -y), ("8", 0, y)]
 
     def foot(name="Si549", six=(1.95, 1.55), two=(.75, 1.8), turn=0, back=False, move=0, extra="", ref="Y1"):
-        pads = "".join('(pad "%s" smd rect (at %g %g %g) (size %g %g) (layers "F.Cu"))' % (n, px + move, -py if back else py, turn, *(two if n in "78" else six)) for n, px, py in at)
+        pads = "".join('(pad "%s" smd rect (at %g %g %g) (size %g %g) (layers "%s.Cu"))' % (n, px + move, -py if back else py, turn, *(two if n in "78" else six), "B" if back else "F") for n, px, py in at)
         return '(footprint "lib:%s" (layer "%s.Cu") (at 10 20 %g) (property "Reference" "%s") %s%s)' % (name, "B" if back else "F", turn, ref, pads, extra)
     row = {"Si549": {"source": "206617A figure 6.1", "terminals": term}}
     pin = lambda drill: '(footprint "lib:Jack" (layer "F.Cu") (at 0 0) (property "Reference" "J1") (pad "1" thru_hole circle (at 0 0) (size 2 2) (drill %g)))' % drill
     jack = {"Jack": {"source": "drawing", "terminals": [["1", 0, 0, .8, .8, "pin"]]}}
+    leg = lambda kept, back=False: '(footprint "lib:Edge" (layer "%s.Cu") (at 5 5) (property "Reference" "J2") %s)' % ("B" if back else "F", "".join(
+        '(pad "2" smd rect (at 0 0) (size 1 4) (layers "%s.Cu" "%s.Mask"))' % (s, s) for s in kept))
+    edge = {"Edge": {"source": "drawing", "terminals": [["2", 0, 0, .8, 3.8], ["2", 0, 0, .8, 3.8, "B"]]}}
     yes, no = "  ok C1     Si549      OSC-SMD_8P    2 placement(s)\n", "  ?         Si549      cannot fetch footprint for : HTTP Error 404: Not Found\n"
     cases = [                                                                      # what it is, file, table, report, words that must be in the errors ("" for none)
         ("right", foot(), row, {}, ""), ("right, turned on the board", foot(turn=90), row, {}, ""), ("right, on the back", foot(back=True, turn=270), row, {}, ""),
         ("pads turned", foot(six=(1.55, 1.95), two=(1.8, .75)), row, {}, "TURNED BY 90"), ("the same on the back", foot(six=(1.55, 1.95), two=(1.8, .75), back=True), row, {}, "TURNED BY 90"),
-        ("moved by 0.6 mm", foot(move=.6), row, {}, "of terminal 7"), ("a pad too many", foot(extra='(pad "9" smd rect (at 0 0) (size 1 1))'), row, {}, "same numbers: 9"),
+        ("moved by 0.6 mm", foot(move=.6), row, {}, "of terminal 7"), ("a pad too many", foot(extra='(pad "9" smd rect (at 0 0) (size 1 1) (layers "F.Cu"))'), row, {}, "same numbers: 9"),
         ("no witness", foot(), {}, {}, "nothing has compared it"), ("JLCPCB's drawing laid on it", foot(), {}, yes, ""), ("the same with a note", foot(), {}, yes.replace("ok", "!!"), ""),
         ("no drawing to lay on it", foot(), {}, no, "cannot fetch"), ("a code of which they have no drawing", foot(), {}, "  !! C2     Si549      ?     2 placement(s)\n", "nothing has compared it"),
         ("one code with a drawing, one without", foot(), {}, yes + no, ""), ("a drawing of another footprint", foot(), {}, yes.replace("Si549", "Si570"), "nothing has compared it"),
@@ -228,7 +238,10 @@ def self_test():
         ("an empty reason", foot(), {"Si549": {"excused": ""}}, {}, "needs one of"), ("a lower limit without a reason", foot(), {"Si549": dict(row["Si549"], min=.5)}, {}, 'needs a "why"'),
         ("terminals without a source", foot(), {"Si549": {"terminals": term}}, {}, "with a source"),
         ("a row for a footprint that is gone", foot(), dict(row, Si570={"excused": "x"}), {}, "renamed?"), ("two of one name, one turned", foot() + foot(two=(1.8, .75), ref="Y2"), row, {}, "Y2"),
-        ("a 0.8 mm square pin in a 1.2 mm hole", pin(1.2), jack, {}, ""), ("the same pin in a 1.0 mm hole", pin(1.0), jack, {}, "of terminal 1"), ("an empty board", "", {}, {}, "nothing was checked")]
+        ("a 0.8 mm square pin in a 1.2 mm hole", pin(1.2), jack, {}, ""), ("the same pin in a 1.0 mm hole", pin(1.0), jack, {}, "of terminal 1"), ("legs on both faces", leg("FB"), edge, {}, ""), ("the lower leg's pad is missing", leg("F"), edge, {}, "terminal 2 on the other face"), ("the upper leg's pad is missing", leg("B"), edge, {}, "0 % of terminal 2"),
+        ("the same jack on the back, its far pad missing", leg("B", True), edge, {}, "terminal 2 on the other face"), ("a part whose pads are on the other face", foot().replace('"F.Cu"', '"B.Cu"').replace('(layer "B.Cu")', '(layer "F.Cu")'), row, {}, "0 % of terminal 1"),
+        ("a word that means nothing", foot(), {"Si549": {"source": "x", "terminals": [t + ["Pin"] for t in term]}}, {}, 'only "pin"'),
+        ("an empty board", "", {}, {}, "nothing was checked")]
     import tempfile
     wrong = 0
     with tempfile.TemporaryDirectory() as d:
