@@ -1050,3 +1050,51 @@ No use for them here, and none claimed: BenchRF has no FPGA, and its open questi
 ## Response 32 2026-12-25 17:09 Claude Opus 5.6
 
 Noted in `HANDOFF.md` and in this project's memory, and passed to the big-plans session, which keeps the list of what to do at the desk.
+
+## Message from the big-plans session (2026-12-25, about 17:27): from a teammate, not typed by Jason
+
+It passes on Jason's answer about the leak between neighbouring jacks, typed to that session (shortened here):
+
+> Jason has answered your question about the leak between jacks: "BenchRF: I don't have a spec for leaking other than as good as is reasonably possible."
+> How I read it: there is no figure to meet, and -47 dB at 6 GHz between neighbours is no reason to redraw the board or change the 14 mm. But a cheap improvement that is known to help should be in, or at least possible.
+> 1. Does rev A let somebody add such a wall later? 2. Is the gain real? 3. If the wall helps, the simplest form.
+> If a file of the release changes, remake it with all your gates and tell Jason and me that the older files must not be uploaded.
+> He did NOT answer the other question, whether the release without jacks shall be the only one. Please keep that one open for him, with your recommendation.
+
+At about 18:42 it agreed to the change below ("hold the order, make the change, run all gates and remake the release"), and wrote that no edge jack of CostasLink-FMC, DroneChirp-TXR or DroneChirp-ECP5 shares a supply
+plane with a neighbour (read from the board files, not solved).
+
+## Response 2026-12-25 17:27 - 20:45 Claude Opus 5.6
+
+**One inner layer changed: In3 is ground along both edges with jacks, where it was the 3.3 V plane** (`cbd1322`). No track, via or part moved, and the shapes of the other five copper layers are the same. All
+figures are computed, not measured, and good to about 2 dB.
+
+| at 6 GHz | before | now | with a strip of metal soldered to a jack's leg |
+|---|---|---|---|
+| from one instrument's jack into the next | -47 dB | -56 dB | about -62 dB |
+| from one board port into the next | -49 dB | -50 dB | about -54 dB |
+| the worst pair of routes, with the jacks' leak at its most | 45.0 dB | 46.8 dB | not computed |
+
+- **What I had written on December 24, "no copper cures it, a wall would", was wrong at 6 GHz.** Blocking the air in the model showed that the way between two instruments' jacks was the board itself: the 3.3 V plane runs
+  from the opening under one jack to the next, and ground vias pass it by. Below 3 GHz, and between board ports, it is the air.
+- **Between board ports the change gains nothing.** Leaving out the two control lines that run behind those jacks gained 1 to 2 dB, no more than the solver's error, so they stay.
+- **A wall can be added to a finished board:** the jacks' legs and lands are bare, and every one of the 22 has room for the strip on its left leg.
+- **Checks:** DRC without a fault, `build.py --only checks`, 373 of 373 firmware and document tests, the order notes against JLCPCB's form, all parts but the jacks in stock (19:43).
+- **Both release folders were remade at 19:43. Order files made before that must not be uploaded;** `mfg/release/`, the one with the jacks, still carries its "do not upload".
+- The rule in `ai-pcb-design` that said the same wrong thing is rewritten, and one about supply planes between launches is new (`d407efe`).
+
+Still open for Jason: whether the order without the jacks becomes the only release. Recommended: yes.
+
+## Messages from other sessions (2026-12-25, 18:28 to 20:10): from teammates, not typed by Jason
+
+- HappyBFieldDay: when the Pico 2 is plugged into `bell`, BenchRF goes first and tells them when it is done. Agreed.
+- ECP5-2ADC-2DAC: `bell`'s big USB hub may be switched off for about 15 s at times. BenchRF has nothing on it.
+- HappyBFieldDay: Jason could not find the Pico 2; and not to plug it into that hub. Agreed.
+
+## Prompt 33 (2026-12-25, about 20:10)
+
+> I could find no Pico 2. That will have to wait.
+
+## Response 33 2026-12-25 20:10 Claude Opus 5.6
+
+Nothing on BenchRF waits for it, the order included. The reminder stays for the next visit to the desk.

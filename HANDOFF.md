@@ -128,20 +128,18 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 ### The field solves of 2026-12-23 and 24 are done (Prompt 22)
 
 - **Every window of [`sim/field/`](sim/field/NOTES.md) is solved as it is laid, the last (`T4M4`) at 16:13 on 2026-12-24,** and `chain.py` has written the final
-  `sim/field/routes.json`. Only 19 vias that stand alone are still taken from others of their kind. **Nothing asks for new copper,** so the solves no longer hold the
-  order. What still does is under "Waiting for Jason": JLCPCB's word on the jacks, and the leak between jacks, which is his to weigh.
-- **The final figures:** a route loses 3.5 to 5.6, 4.4 to 7.3 and 6.3 to 10.1 dB at 1, 3 and 6 GHz; the worst pair of routes stands at 58.7 dB at 1 GHz (3 of 336 under
-  the wanted 60) and 45.0 dB at 6 GHz with the jacks' leak at its most, 59.5 and 47.8 dB without it. Computed, not measured.
+  `sim/field/routes.json`. Only 19 vias that stand alone are still taken from others of their kind. One change of copper came of them, on
+  2026-12-25 (the leak between jacks, below); it is in the board and in both release folders. The solves no longer hold the order.
+- **The final figures:** a route loses 3.5 to 5.6, 4.4 to 7.3 and 6.3 to 10.1 dB at 1, 3 and 6 GHz; the worst pair of routes stands at 58.7 dB at 1 GHz (2 of 336 under
+  the wanted 60) and 46.8 dB at 6 GHz with the jacks' leak at its most, 59.5 and 47.8 dB without it. Computed, not measured.
 - **What the second level has shown** ([`sim/field/NOTES.md`](sim/field/NOTES.md), items 17 and 18):
-  - **The 63 windows solved in place of mirror images and likenesses changed nothing that limits the board by more than the solver's own error, and none asks for copper.**
-  - **Two jacks side by side leak into each other through the air: -47 dB at 6 GHz** (-60 at 3 GHz, -70 at 1 GHz) between two instruments' jacks, -49 dB
-    between two board ports, whatever is routed. No window had two jacks in it before. A what-if with twelve ground vias between I1 and I2 changed it
-    by 0.3 dB in the mean (the figures are good to about 2 dB), so **no copper cures it and none is proposed.** **Two apart (28 mm, solved with the jack between them) it is 8 to 12 dB less between instruments, 12 to 18 dB less between
-    board ports.** With both, at their most, the worst pair of routes is at 45.0 dB at 6 GHz against the wanted 45 (nothing at all to spare) and 58.7 dB at
-    1 GHz against 60; a link between two neighbouring ports is good to a setting of 5 dB at 6 GHz, between ports two apart to 20 dB.
-    `docs/COMMANDS.md` ("What leaks"), `README.md`, `PLAN.md` and `docs/REV_A_RISK.md` say so, and that an analyzer's two ports go on I1 and I3, on
-    I2 and I4 or on I1 and I4. **This is Jason's to weigh before the order:** it is a property of 22 jacks at 14 mm, which he chose, and a wall between jacks
-    belongs to the case.
+  - **The 63 windows solved in place of mirror images and likenesses changed nothing that limits the board by more than the solver's own error.**
+  - **Two jacks side by side leak into each other, whatever is routed.** Jason, on 2026-12-25: no specification "other than as good as is reasonably possible". At 6 GHz it went
+    through In3's 3.3 V plane between two instruments' jacks, so **In3 is ground along both jack edges since then** (`EDGE_GROUND` in `gen/copper.py`; no track, via or part
+    moved): -47 dB became **-56 dB** at 6 GHz. Between two board ports it stays at **-50 dB**: that is mostly the air. Two apart it is -64 dB or less. The worst pair of routes, with it
+    at its most, stands at 46.8 dB at 6 GHz. A link between two neighbouring ports is still good to a setting of 5 dB at 6 GHz, between ports two apart to 20 dB.
+  - **A wall can be added to a finished rev A:** a strip soldered to a jack's leg, 4 to 6 dB better (computed, not tried; measures in `sim/field/NOTES.md`, item 17).
+  - **Order files made before 19:43 on 2026-12-25 have the old In3: do not upload any.**
 - **Where:** results in `build/field/` (git ignores it; they are lost only by deleting the folder: 337 files, two days of solving). After a change of copper `$PY sim/field/left.py`
   (a minute; `PY=~/.local/micromamba/envs/em/bin/python`) names the windows to solve again, `$PY sim/field/run.py <names>` solves them, and
   `OMP_NUM_THREADS=1 nice -n 19 $PY sim/field/chain.py --jobs 8` (3 to 6 minutes) writes `routes.json`. Stop a queue only with `$PY sim/field/run.py stop`.
@@ -170,6 +168,14 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
    **The corrected board was reviewed on 2026-12-24 by Claude Fable 5.2** (Prompt 25): the concept, the parts, and everything again from the data sheets. No blocker.
    A reader by eye the same evening (an agent of the big-plans session) found nothing high either.
 
+### Changed on 2026-12-25 (Claude Opus 5.6)
+
+- **In3 is ground along both jack edges** (`cbd1322`), and both release folders were remade at 19:43: see "Two jacks side by side" above. The other five copper layers have the same shapes
+  as before (compared as shapes and Gerber by Gerber), so the field solves of the routes stand; `windows.py` goes on reading 58cd335, `two_jacks.py` the new board.
+- **`bringup/jacks.json` has new leak figures.** The route layer's copy of it, `bench/benchrf.jacks.json` in lab-instrument-control, still has the old ones, which are worse than the
+  board: safe, but to be copied again when Jason allows a commit there.
+- **The Pico 2 was not to be found** (Jason, 2026-12-25). Remind Jason at the next visit to the desk; not on `bell`'s big USB hub, whose power is switched at times.
+
 ### Changed on 2026-12-24, from midday (a message of the big-plans session; Claude Fable 5.2)
 
 - **A route layer now stands on the driver** (`bench/routes.md` in lab-instrument-control, written by a sub-agent of the big-plans session; committed and pushed there as `e9bf063`).
@@ -178,7 +184,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **`bringup/jacks.json`** is new: what each jack is and stands, in the route layer's format, written by `gen/jacks.py` from the circuit and the printed limits
   (`build.py`'s step `jacks`). It fails if `gen/board_info.py`, `docs/COMMANDS.md` or `firmware/src/source.h` stop saying its figures. To load it with the
   route layer's own reader: `python3 gen/jacks.py --with ~/mudd/lab-instrument-control/bench/bench_jacks.py`. The route layer keeps a copy of it as
-  `bench/benchrf.jacks.json`. Its `matrix.leaks` says what goes through the air between I1 to I4 and between B1 to B8.
+  `bench/benchrf.jacks.json`. Its `matrix.leaks` says what goes from jack to jack between I1 to I4 and between B1 to B8.
 - **Firmware:** `:COEFFicient:CREATE` refuses the sets `BOARD` and `SELFTEST`, which hold the DC zeros and what the self-test learned: a user's file could
   replace them without an error (found on the simulator). `:COEFFicient:DELete SELFTEST,REFERENCE` is how what was learned is forgotten; `docs/COMMANDS.md`
   now says so. A refusal for a trunk or a port names both parties ("I1 and the link both need trunk 1"): it used to name the one that is not there as the one

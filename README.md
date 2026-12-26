@@ -62,8 +62,9 @@ the jacks have the colours that the firmware gives them.*
 | | computed | measured |
 |---|---|---|
 | Loss of a route at 1, 3 and 6 GHz | 3.5 to 5.7, 4.4 to 7.4 and 6.3 to 10.1 dB | |
-| Isolation between two routes, the worst pair | 58.7 dB at 1 GHz, 45.0 dB at 6 GHz, with the leak between jacks at its most | |
-| From one jack into the jack beside it, whatever is routed | 70 dB down at 1 GHz, 60 at 3 GHz, 47 at 6 GHz; into the next but one 81, 72 and 55 | |
+| Isolation between two routes, the worst pair | 58.7 dB at 1 GHz, 46.8 dB at 6 GHz, with the leak between jacks at its most | |
+| From one instrument's jack into the next, whatever is routed | 71 dB down at 1 GHz, 62 at 3 GHz, 56 at 6 GHz; into the next but one 85, 78 and 64 | |
+| From one board port into the next | 72, 62 and 50 dB down; into the next but one 85, 74 and 68 | |
 | Return loss at a board jack, middle case at 1, 3 and 6 GHz | 21, 14 and 15 dB | |
 | **At most, at any RF jack** | **+20 dBm (+18 dBm below 100 MHz); 25 V DC, connected before it is switched on**, with the board powered and sources of about 50 ohm ([why](docs/COMMANDS.md#how-much-it-stands)) | |
 | Size | 200 x 74 mm, six layers, 22 RF jacks and 2 for the trigger, all SMA | |

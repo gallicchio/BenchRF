@@ -746,7 +746,8 @@ def escape(R, u1, cx, cy):
 
 # ---- planes and pours
 # In3 is ground, not 3.3 V, so far in from the two long edges (mm). A plane of 3.3 V that runs from one jack's launch to the next carries 6 GHz
-# between them, and ground vias pass it by: -47 dB with it, -56 without (sim/field/NOTES.md, item 17). North: C911 has its 3.3 V via at 5.1.
+# between them, and ground vias pass it by. Between two instruments' jacks (south) -47 dB with it, -56 without; between two board ports (north) it
+# makes no difference, -50 dB, most of it through the air (sim/field/NOTES.md, item 17). North: C911 has its 3.3 V via at 5.1.
 EDGE_GROUND = {"north": 4.7, "south": 6.5}
 
 

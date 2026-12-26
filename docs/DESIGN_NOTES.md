@@ -6,7 +6,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 ## Stack-up and line
 
 - **JLC06161H-7628, six layers:** top, parts and the RF lines that run up and down; In1 ground; In2 control lines; In3 the 3.3 V supplies
-  and crossing control lines; In4 ground; bottom, the RF lines that run across, and nothing else.
+  and crossing control lines, and ground along the two edges with jacks, where a 3.3 V plane carried 6 GHz from one jack to the next (`sim/field/NOTES.md`, item 17); In4 ground; bottom, the RF lines that run across, and nothing else.
 - **Why six:** two layers of RF that never share a ground plane, and two for 104 control lines, which must not cross under either.
 - **The line is 0.32 mm with 0.25 mm gaps,** 50.6 ohm. A wider line over a deeper plane was solved first, because the brief thought loss
   the first problem (`sim/lines/line_study.py`). It saves little on this laminate, where the dielectric loses most, and its vias and

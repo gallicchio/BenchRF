@@ -77,16 +77,16 @@ A port with the source's chip on it is no place for a transmitter, also while th
 
 - **From one route into another, inside the board:** what goes in at one instrument comes out at the other one's board port 60 dB down at 1 GHz and 48 dB
   down at 6 GHz for the worst pair of routes, 100 and 75 dB down for a middling one.
-- **From one jack into the jack beside it, 14 mm away, whatever is routed:** between two instruments' jacks -70 dB at 1 GHz, -60 dB at 3 GHz and -47 dB at
-  6 GHz; between two board ports -71, -62 and -49 dB. It goes through the air above the board, so the board cannot be laid out of it. With one jack between
-  them, 28 mm, it is 8 to 12 dB less between two instruments' jacks (-81, -72 and -55 dB) and 12 to 18 dB less between two board ports (-86, -74 and
-  -67 dB). Further apart is not computed.
+- **From one jack into the jack beside it, 14 mm away, whatever is routed:** between two instruments' jacks -71 dB at 1 GHz, -62 dB at 3 GHz and -56 dB at
+  6 GHz; between two board ports -72, -62 and -50 dB. Most of it goes through the air above the board. With one jack between
+  them, 28 mm, it is -85, -78 and -64 dB between two instruments' jacks and -85, -74 and -68 dB between two board ports (-85 is where the computation ends; it may be
+  less). Further apart is not computed. A strip of metal soldered to a jack's leg would take another 4 to 6 dB off (`sim/field/NOTES.md`, item 17).
 
-Both together, at their most: 59 dB at 1 GHz and 45 dB at 6 GHz for the worst pair of routes, 72 and 52 dB for a middling one.
+Both together, at their most: 59 dB at 1 GHz and 47 dB at 6 GHz for the worst pair of routes, 73 and 60 dB for a middling one.
 
 **So an analyzer's two ports belong on I1 and I3, on I2 and I4, or on I1 and I4,** not side by side: on two neighbouring jacks, what leaks from one of its
-ports into the other is as large as what comes through a device that loses about 60 dB at 1 GHz, and about 30 dB at 6 GHz (the two routes lose the rest); with
-a jack between them, one that loses about 70 and 40 dB. And of a board under test, an output and a sensitive input belong on ports that are not neighbours.
+ports into the other is as large as what comes through a device that loses about 60 dB at 1 GHz, and about 40 dB at 6 GHz (the two routes lose the rest); with
+a jack between them, one that loses about 75 and 48 dB. And of a board under test, an output and a sensitive input belong on ports that are not neighbours.
 
 The AUX jacks sit on the same switches as instruments 1 (AUX1) and 4 (AUX2) and can take their places:
 
@@ -209,7 +209,7 @@ measured):
 | 6 GHz | 21 dB | 5 dB |
 
 **For a link at 6 GHz take two ports that are not neighbours.** Two jacks side by side have a way of their own from one to the other, through the air:
--71 dB at 1 GHz and -49 dB at 6 GHz (see "What leaks", under the routes), which passes the attenuators by.
+-72 dB at 1 GHz and -50 dB at 6 GHz (see "What leaks", under the routes), which passes the attenuators by.
 
 ## Power and the meter
 
