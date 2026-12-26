@@ -1153,3 +1153,17 @@ big-plans passes on Jason's words (shortened here):
   pulled down for 3, 40 and 2500 us in the middle of a transfer. My first version of the tests proved nothing: the thermometer was not ready, and then the emulator had not moved the wire. Both showed when I looked at the wires.
 - **Regressions:** 373 of 373 on the simulated board; on the emulated chip 268 passed and 5 skipped, and then the 45 long self-tests passed as well; 29 of 29 of the build without pins, whose file is the same bytes as before.
 - **Not tried on the real chip:** BenchPower has measured this order there, and our build for other boards has no I2C in it. So the owl was not asked for.
+
+## Prompt 34 (2026-12-26, 00:16)
+
+> There is a common CONSIGN list, but is there a "buy this list and just have it sent to the lab" list? The Buy The 76 of Amphenol RF 132322 need to go on that list. It needs to be kept up to date just like the consignment list. Coordinate with the other agents to start this list and keep it up to date, just like the consignment list has been.
+
+## Response 34 2026-12-26 00:16 - 00:22 Claude Opus 5.6
+
+**There was none; now there is: `~/pcbs/BUY_FOR_LAB.md`.** Such parts stood in notes inside the consignment list and in each project's own files.
+
+- **One section a project,** as in the consignment list, each kept by its own session. All have the same columns, with a status: buy now, check whether the lab has it, wait, bought, here.
+- **The table at the top is what to buy now,** each part added up over all projects. `python3 ~/pcbs/buy_for_lab.py` writes it, and refuses rows that it cannot read (tried with three bad ones).
+- **BenchRF's section:** 76 of Amphenol RF 132322 to buy now, about $605 at Digi-Key (2,918 there; $7.96 each from 50, $7.58 from 100, read 2026-12-26). Inserts and screws for the case: look in the lab first.
+  `python3 tools/consign_check.py --lab` says from the board as it is whether the jacks are still to buy.
+- **The other eleven sessions on `bell`** were asked to add their boards, each with what stood in its notes. CostasLink-FMC, DroneSAR and perhaps the RACON want the same jack: together about 100.

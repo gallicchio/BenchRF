@@ -5,6 +5,7 @@
     python3 tools/consign_check.py 5                      for 5 boards
     python3 tools/consign_check.py --check PE42482        one part, by JLCPCB's code or the maker's number: on the board? does JLCPCB have enough?
     python3 tools/consign_check.py --jacks-at-jlcpcb      as if JLCPCB were to fit the SMA jacks too
+    python3 tools/consign_check.py --lab                  what Jason buys and has sent to the lab: ~/pcbs/BUY_FOR_LAB.md points here. Asks nobody. Exit 3: still to buy, 0: nothing
 
 The last line is the answer. Exit 0: nothing to consign (with --check: NOT NEEDED). 3: something is short (STILL NEEDED). 2: it could not ask, so nothing is known.
 The parts come from the netlist and the board file. "Free" is the smaller of the stock and what other orders leave of it; "to buy" has JLCPCB's own spares in it.
@@ -13,6 +14,7 @@ It changes nothing in the design and takes some 10 seconds. That it can say "sho
 What no file can know is written here by hand. Whoever learns of it, change it here and in ~/pcbs/CONSIGNMENT.md:"""
 ORDERED = None              # "2027-01-05, order number ...": then nothing is needed any more
 JACKS_BY_HAND = True        # Jason buys the 24 SMA jacks a board and solders them himself (his words of 2026-12-24); JLCPCB leaves them off
+LAB_BOUGHT = 0              # the jacks bought so far for this board, spares too: then change the Status in ~/pcbs/BUY_FOR_LAB.md as well
 SENT = {}                   # {JLCPCB's code: "40 pieces, 2027-01-02"}: applied for, bought or sent in
 
 import argparse, collections, os, re, sys                                # noqa: E401,E402
@@ -22,6 +24,7 @@ import board_info as BI                                                 # noqa: 
 import jlc_api                                                          # noqa: E402
 from sexp import parse, kids, kid, val                                  # noqa: E402
 JACK = "SMA_EndLaunch"
+SPARE_JACKS = 4             # as in JACKS_BY_HAND.txt (mfg/order_form.py)
 
 
 def fitted():
@@ -48,12 +51,19 @@ def main():
     a.add_argument("boards", nargs="?", type=int, default=3)
     a.add_argument("--check", metavar="PART")
     a.add_argument("--jacks-at-jlcpcb", action="store_true")
+    a.add_argument("--lab", action="store_true")
     o = a.parse_args()
     parts, jacks, none = fitted()
     by_hand = JACKS_BY_HAND and not o.jacks_at_jlcpcb
     if len(parts) < 40 or sum(map(len, jacks.values())) != 24:
         print("%d codes and %d jacks read from the design: this script no longer understands it" % (len(parts), sum(map(len, jacks.values()))))
         return 2
+    if o.lab:
+        need = 24 * o.boards if by_hand else 0
+        left = need + SPARE_JACKS - LAB_BOUGHT if need else 0
+        print("Amphenol RF 132322, SMA edge jack: 24 on the board, %d for %d boards, %d with spares, %d bought" % (need, o.boards, need + SPARE_JACKS if need else 0, LAB_BOUGHT))
+        print("STILL TO BUY: %d" % left if left > 0 else "NOTHING TO BUY")
+        return 3 if left > 0 else 0
     every = {c: sorted(r, key=lambda x: (re.sub(r"\d", "", x), int(re.sub(r"\D", "", x)))) for c, r in {**parts, **jacks}.items()}
     try:
         jlc_api.fresh(every, hours=0)

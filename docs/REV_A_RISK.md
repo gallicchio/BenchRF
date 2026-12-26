@@ -66,7 +66,7 @@ In order, with what stands against each:
 - [ ] **In JLCPCB's production file: the nine holes in each QFN-24's centre pad among the filled ones** (252; the remark asks for them). The paste is printed onto them.
 - [ ] A review by a person. None has been done.
 - [x] Where the 24 jacks a board come from, and who solders them: Jason buys them and solders them (2026-12-25). JLCPCB, where they are sold out, leaves them off.
-- [ ] Buy the jacks: 76 of Amphenol RF 132322 for three boards.
+- [ ] Buy the jacks: 76 of Amphenol RF 132322 for three boards, about $605 at Digi-Key's price for 50 and more (2026-12-26).
 
 ## For a rev B, if there is one
 

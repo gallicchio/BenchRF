@@ -154,7 +154,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
    route layer on it (`e9bf063`, by the big-plans session on Jason's word, 2026-12-24). It has not met a real unit. Its 21 tests pass against the firmware's simulator.
 4. **The jacks: decided.** Jason buys them and solders them, and the order without them is the only release (his answer of 2026-12-25, about 23:28, given to the big-plans session): `mfg/release_jacks_by_hand/`,
    which `make_release.py` and the `release` step of `build.py` write. Its files were read by a reviewer of the big-plans session on 2026-12-24, who found layers, drills,
-   copper against netlist, codes and polarity right; since then only In3 has changed. **Left for him: buy 76 of Amphenol RF 132322** (Mouser is said to have over 1,300 at about $7 to 10 each; from a search, not confirmed).
+   copper against netlist, codes and polarity right; since then only In3 has changed. **Left for him: buy 76 of Amphenol RF 132322** (Digi-Key ACX1652-ND: 2,918 there, $7.96 each from 50, $7.58 from 100, read 2026-12-26). They stand in `~/pcbs/BUY_FOR_LAB.md`, the shared list of what
+   he buys for himself (Prompt 34), with those of the other boards: together they may reach the price for 100. When he has bought them: `LAB_BOUGHT` in `tools/consign_check.py`, and the Status there.
    `JACKS_BY_HAND.txt` in that folder says how they go on: five joints a jack, 72 jacks; a board used alone needs 14 of its 24 (B1 to B8, I1 to I4, the triggers). The lands carry no paste. After the
    soldering: `python3 bringup/jack_test.py`, because `*TST?` does not see an open centre pin (simulated).
    JLCPCB is sold out of the jack (C42394535: none free, 72 needed, 2026-12-25). `make_release.py --jacks-at-jlcpcb` still makes the files as if it fitted them, for a question to JLCPCB, in
@@ -251,7 +252,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
    **`mfg/release_jacks_by_hand/`,** the only release; go down its `FABRICATION_NOTES.txt` beside the form, line by line. The BOM has 61 lines and no SMA jack.
 2. In JLCPCB's placement preview look at every part in `PLACEMENT_CHECKS.txt`, and write what was seen into `mfg/jlc_rotation.py`. The coil L1 goes by its dot: at the 1.1 V end.
    In the production file of the board: the nine holes in each QFN-24's centre pad are among the filled ones (the paste is printed onto them).
-3. Buy the jacks elsewhere, 76 of Amphenol RF 132322 for three boards, and solder them after the first tests: `JACKS_BY_HAND.txt` in that folder.
+3. Buy the jacks elsewhere, 76 of Amphenol RF 132322 for three boards (`~/pcbs/BUY_FOR_LAB.md`), and solder them after the first tests: `JACKS_BY_HAND.txt` in that folder.
 4. Read the charge for drilling off the cart (236,000 holes a square metre; extra above 150,000) and put it into `docs/REV_A_RISK.md`.
 
 ### When boards come
