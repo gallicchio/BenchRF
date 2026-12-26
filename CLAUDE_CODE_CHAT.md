@@ -1151,5 +1151,5 @@ big-plans passes on Jason's words (shortened here):
 - **Now** the block is reset after every transfer that runs out of time, and stays in reset until its pins are its own again. One stray START costs one transfer, and the routes stay.
 - **How it was shown:** the emulator's I2C block did not know a busy bus. It now does what BenchPower measured on the chip (its model, copied). On it the old firmware failed and the new one passes 13 tests: a stray START, a wire held low, and a wire
   pulled down for 3, 40 and 2500 us in the middle of a transfer. My first version of the tests proved nothing: the thermometer was not ready, and then the emulator had not moved the wire. Both showed when I looked at the wires.
-- **Regressions:** 373 of 373 on the simulated board, the emulator's whole suite, 29 of 29 of the build without pins, whose file is the same bytes as before.
+- **Regressions:** 373 of 373 on the simulated board; on the emulated chip 268 passed and 5 skipped, and then the 45 long self-tests passed as well; 29 of 29 of the build without pins, whose file is the same bytes as before.
 - **Not tried on the real chip:** BenchPower has measured this order there, and our build for other boards has no I2C in it. So the owl was not asked for.
