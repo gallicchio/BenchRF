@@ -62,7 +62,7 @@ These are ours and not from a data sheet. What is not in this list is meant to b
 - Supplies are ideal but for the regulators' start and end (TPS7A20: 750 us, then 200 us up). No current is added up, and nothing sags.
 - I2C: what the data sheet leaves open about switching the controller off in the middle of a transfer is assumed: a clock held low stays low, a
   STOP that has begun is finished.
-- The host at the other end of USB is ours, written after what Linux and Windows send. No real host has seen this device.
+- The host at the other end of USB is ours, written after what Linux and Windows send. A real Linux host has taken the same descriptors but for the product's name ([`bare/`](../bare/README.md), 2026-12-25).
 - A diode drops 0.35 V (D90) or 0.85 V (D100), read off their curves; an amplifier is 0.4 mV off, the typical value.
 - The resistance of an output (the controller's 30 to 120 ohm by its drive strength, the registers', the flash's, the buffers') and the time in which a
   PLL locks (the chip's 60 us, the MAX2871's) are estimates.

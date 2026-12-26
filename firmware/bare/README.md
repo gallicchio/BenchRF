@@ -13,4 +13,6 @@ way into the bootloader) with the simulator's board model in the chip's RAM wher
 - **No OTP, no flash:** it writes neither. Calibration files go into the model's flash, in RAM.
 - **It goes back to BOOTSEL** ten minutes after it started, after three hangs in a row, or on `:BOOTloader`. Only a crash before `main()` would need the board's own button.
 - **USB:** 1209:0001, product "BenchRF bare test", the chip's own number as its serial number.
+- **Results:** 2026-12-25, an RP2354A of stepping A4 (boot ROM a8bfe860) on another board, run by the agent that looks after it: 29 of 29. The first run had 28: the LED measurement began three bits late,
+  because code from a real flash is slower than the emulator's; with `emu_stall` at 8 the emulator showed the same. The self-test takes 66 s there, nearly all of it the model's.
 - **What it cannot show:** I2C, and anything about a pin: levels, pull-ups, edges. The model costs time, so the longest gaps and the stack are more than the board's own.

@@ -211,8 +211,8 @@ probably never going to use these once we are quickly forced to do a revB, I'd o
 - **The switches' setting is read back** through the shift registers before and after every change, and all of them move together.
 - **The firmware guards the unit:** no route to a port with DC on it unless forced; the meter disconnects itself above its limit.
 - **The self-test** (`*TST?`) uses the source and its detector to check 180 of 208 throws with nothing connected.
-- **The simulated board** (`firmware/test`) is wired from the netlist, not from the firmware's tables; 159 tests pass on it. **The firmware
-  has never run on a board.**
+- **The simulated board** (`firmware/test`) is wired from the netlist, not from the firmware's tables; every test passes on it. **The firmware
+  has never run on this board;** on a real RP2354A of another board it started, spoke over USB and came back from hangs, with no pin touched ([`firmware/bare/`](firmware/bare/README.md)).
 
 **The first tests on a real board, in order** (the characterization session on the lab's 8720ES is steps 5 to 9):
 

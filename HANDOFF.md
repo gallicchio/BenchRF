@@ -174,7 +174,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   as before (compared as shapes and Gerber by Gerber), so the field solves of the routes stand; `windows.py` goes on reading 58cd335, `two_jacks.py` the new board.
 - **`bringup/jacks.json` has new leak figures.** The route layer's copy of it, `bench/benchrf.jacks.json` in lab-instrument-control, still has the old ones, which are worse than the
   board: safe, but to be copied again when Jason allows a commit there.
-- **The Pico 2 was not to be found** (Jason, 2026-12-25). Remind Jason at the next visit to the desk; not on `bell`'s big USB hub, whose power is switched at times.
+- **The firmware has run on a real RP2354A** (stepping A4), on Jason's OWLternatingCurrent board, looked after by a session on Jason's other computer: `firmware/bare/`, a build that touches no pin, 29 checks of 29.
+  Never load `benchrf.uf2` on another board: it drives its pins. **No Pico 2 is needed any more;** Jason could not find it.
 
 ### Changed on 2026-12-24, from midday (a message of the big-plans session; Claude Fable 5.2)
 
@@ -267,8 +268,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **The switch's limit for a DC level plugged in live is not published.** 10 nF blocks and the text on the board lower the risk; they do not remove it.
 - **The synthesizer's loop filter** was simulated here (`sim/spice/loop.py`), not with the maker's tool.
 - **The FPGA boards on `bell` are free for every session to use** (Jason, Prompt 31): two ZCU102, two Brain-1, one ECP5, SD cards too. Agree with the other sessions first. None carries
-  an RP2350, so they do not help this board by themselves. A Raspberry Pi Pico 2 would: it has the chip's flash, USB, clock and watchdog for real (its GPIO23 to 25 are taken on its own board). **Jason has one and asked to be reminded when at the desk** (Prompt 32): into any USB port of `bell`, with BOOTSEL held.
-- **The firmware has run on a simulated board and on an emulated chip only.** `firmware/README.md` lists what needs the first board: RF levels, the synthesizer's lock, noise,
+  an RP2350, so they do not help this board by themselves.
+- **The firmware has never moved a pin of a real chip** (`firmware/bare/` ran without them). `firmware/README.md` lists what needs the first board: RF levels, the synthesizer's lock, noise,
   supply sag, USB signal quality, the RP2350's erratum E9.
 - **The case is not printed** ([`mech/README.md`](mech/README.md)).
 - **No search for an existing open matrix was repeated** (section 1 asks for one before anything is published as new).

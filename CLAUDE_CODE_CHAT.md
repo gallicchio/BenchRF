@@ -1098,3 +1098,24 @@ Still open for Jason: whether the order without the jacks becomes the only relea
 ## Response 33 2026-12-25 20:10 Claude Opus 5.6
 
 Nothing on BenchRF waits for it, the order included. The reminder stays for the next visit to the desk.
+
+## Messages from the big-plans session and the session that looks after the OWLternatingCurrent board (2026-12-25, 20:55 to 21:24): from teammates, not typed by Jason
+
+big-plans passes on Jason's words (shortened here):
+
+> Jason's words (2026-12-25, about 20:55): the agents waiting on the Pico should contact the agent on his home desktop. "I plugged in an OWLternatingCurrent board" there. "They can compare hashes of files to see if they are looking at the same files. See if they can work together to program OWLternatingCurrent in a safe way to test the code that needs testing."
+> DO NOT send benchrf.uf2 as it is: unlike a bare Pico 2, this board drives some of your outputs.
+> So make a separate test build: every GPIO stays an input, the board's chips absent or answered by your model, a watchdog, and a return to BOOTSEL after a few minutes by itself. Never write the OTP.
+
+## Response 2026-12-25 20:55 - 21:30 Claude Opus 5.6
+
+**BenchRF's firmware has run on a real RP2354A (stepping A4) for the first time: 29 checks of 29, with none of the other board's pins touched.**
+
+- **`firmware/bare/`** is the same program with the simulator's board model in the chip's RAM, and no code that reaches a pin. On the emulated chip every write to a pin's registers is counted: none. The board's own
+  `benchrf.uf2` is the same bytes as before.
+- **What it showed:** start, USB with a real host (256 kB at 811 kB/s, a question in 0.3 ms), clocks, half a shift clock 206 ns (never under 100), SPI led back into itself, the LEDs' pulses inside their limits,
+  the self-test on the model, a hang and a bus fault each ended by the watchdog after 2.0 to 2.2 s, the third in a row in the bootloader.
+- **The first run had 28 of 29.** The fault was in the measurement of the LEDs' pulses, which began three bits late because code from a real flash is slower than the emulator's. Shown again on the
+  emulator with a slow flash, mended, run again.
+- **Still for the first board:** its pins, I2C, everything RF.
+- The session at that board did the loading, had saved its flash first and restores it. A Pico 2 is no longer needed for BenchRF, so the reminder is withdrawn.

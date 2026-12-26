@@ -45,9 +45,10 @@ tables' delay and loss of every step against the netlist. It also makes each rea
 
 Everything here needs the first board:
 
-- **`hal_rp2350.c`, `main.c`, `usb_descriptors.c`:** pin set-up, I2C, SPI, the LEDs' PIO program, the trigger's interrupt, USB, the watchdog and
-  the three-hangs-to-bootloader rule. No test in `test/` runs them; [`emu/`](emu/README.md) does, on an emulated chip. They compile without
-  warnings, and the compiler checks the LEDs' and the shift clock's times.
+- **Every pin, and I2C:** pin set-up, levels, pull-ups, edges, the trigger's interrupt. No test in `test/` runs `hal_rp2350.c`; [`emu/`](emu/README.md) does, on an emulated chip.
+- **What of the chip itself has run on real silicon** (2026-12-25, an RP2354A, stepping A4, on another board, no pin touched; [`bare/`](bare/README.md), 29 checks of 29): the start, USB
+  with a real Linux host (256 kB at 811 kB/s, a question in 0.3 ms), the clocks, `hal_tick()` (206 ns), the flash's SPI block led back into itself (18.75 MHz), the LEDs' PIO program (a 0 is high
+  253 to 320 ns, a 1 653 to 720, a bit 1270), a hang and a bus fault each ended by the watchdog after 2.0 to 2.2 s, and the third in a row in the bootloader. The self-test's arithmetic ran there too, against the board model.
 - **Every real level:** the detectors' curve (`UNCAL`), the reflections the self-test expects. It fits the delay, the loss and the switch's delay
   to the board it is on, and allows for the switches' typical return loss and 2 dB less. Jacks and launches that reflect are not in the
   simulation. Run `*TST?` on a board that has been checked by hand, write down `:SELFtest:FIT?`, then `:SELFtest:LEARn`.
