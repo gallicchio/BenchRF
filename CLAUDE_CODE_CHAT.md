@@ -1210,3 +1210,17 @@ The table at the top is now one order for each shop and address (the lab, his ho
 - **A note in our source was wrong, without harm:** it called the lands the maker's own layout. The maker draws them some 0.42 mm further from the edge. Ours end 0.44 mm beyond the pin's tip, not 0.86, and the field solves had them as they are.
 - **What no drawing tells:** the slot is 1.73 mm with a tolerance of 0.20, the board 1.55 mm. The caliper on the first jacks will say.
 - The board's checks pass and the release was made again: the files to upload are the same but for dates; the ESD diode still has 75 free.
+
+## Message from the kid-pcb-big-plans session (2026-12-26, about 11:27): from a teammate, not typed by Jason
+
+> Jason is away for a few hours and asks every session to use its best judgement and keep making progress. His words [...]: "I'll be away for a few hours. All Claude sessions will need to use their best judgements to keep making progress. Tell this to the other agents too." [...] This is not his approval of anything your own rules make you ask him about (an order, a push, an install, a permission). [...] bell ran out of memory at 10:36 today and a whole session was killed with its helpers [...]
+
+## Response 2026-12-26 11:28 - 11:31 Claude Opus 5.6
+
+**The one part that is running out has a substitute now, so its stock no longer decides when to order.** Everything else that is left of rev A is Jason's, or waits for boards.
+
+- **The ESD diode at the board jacks** (ESD103-B1-02EL, C535146): 75 free, 24 needed. **C600804 (BORN BDFN2C181R)** goes on the same pads: 4,391 free, about $0.05. Its contacts are 0.25 x 0.50 mm at 0.65 mm, our pads 0.35 x 0.60 at 0.65; JLCPCB's land
+  pattern fits too. It works to 18 V and breaks down at 23 (ours: 15 and 21), the same both ways, so it cannot be turned wrongly.
+- **What it costs:** 0.20 pF where ours has 0.13. In the calculation of all 32 routes 6 GHz loses about 1 dB of match and 0.1 dB of loss, 1 and 3 GHz nothing. Its data sheet gives the capacitance at 1 MHz only: at RF it is not known.
+- **How it is used:** only if JLCPCB's parts page says that C535146 is short; it is then chosen in that line. `FABRICATION_NOTES.txt` says so at that step (made again, the files to upload are the same), and so does the STOP that the release prints when a
+  part is short (tried with a stock of 10).

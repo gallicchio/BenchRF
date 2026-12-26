@@ -169,7 +169,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 - **Asked and made again on 2026-12-26 at 07:47:** enough of all 61 codes for 3 boards, $1,225.51 without the charge for drilling, the board's checks pass, and the order's files are those of the day before but for dates.
 - **One part is running out at JLCPCB:** the ESD diode ESD103-B1-02EL (C535146, D1 to D8), 24 needed: 106 free on 2026-12-24 at 16:45, 84 at 23:36, 75 on 2026-12-26 at 07:47. Less than 24 in three to seven days at that pace (an estimate).
-  Order before then, or buy 30 into the account's own parts library.
+  Order before then, or buy 30 into the account's own parts library. **If it is sold out all the same:** C600804 (BORN BDFN2C181R, 4,391 free on 2026-12-26) goes on the same pads, chosen in that line of JLCPCB's parts page; the order's notes say so.
+  It costs about 1 dB of match and 0.1 dB of loss at 6 GHz (computed; its data sheet has no figure at RF). No file changes: `INSTEAD` in `mfg/order_form.py`.
 - **What is left happens in the order itself,** and is Jason's: "To order", below. The jacks need not be there first: they go on after the boards have come.
 - `make_release.py` refuses an option that it does not know. Before, `--help` or a slip of the pen emptied the folder and made the default order.
 

@@ -473,7 +473,8 @@ def money(smt, boards, assembled, refresh):
         ext += lt not in ("Basic", "Preferred")
         parts += price * buy
         if free < buy:
-            short.append("%s %s: %d free, %d to buy (asked %s)" % (c, p.get("componentModelEn", ""), free, buy, ts[:16].replace("T", " ")))
+            short.append("%s %s: %d free, %d to buy (asked %s)" % (c, p.get("componentModelEn", ""), free, buy, ts[:16].replace("T", " "))
+                         + ("; %s (%s) may take its place: step 3 below" % OF.INSTEAD[c][:2] if c in OF.INSTEAD else ""))
         elif free < 3 * buy:
             thin.append("%s %s: %d free, %d to buy" % (c, p.get("componentModelEn", ""), free, buy))
         lines.append([c, n, lt, free, buy, "%.4f" % price, "%.2f" % (price * buy), ts, p.get("componentModelEn", "")])
