@@ -77,13 +77,15 @@ def test_what_it_measures(b):
     assert 150 <= int(c["tick_ns"].split("/")[0]) < 400
     s = fields(b.ask("!SPI"))
     assert s["wrong"] == "0" and 15e6 < int(s["hz"]) <= 20e6
-    d = fields(b.ask("!LEDS"))
-    assert d["bits"] == "96"
-    lo, hi = (int(x) for x in d["zero_ns"].split("/"))
-    assert 200 < lo <= hi < 400
-    lo, hi = (int(x) for x in d["one_ns"].split("/"))
-    assert 560 < lo <= hi < 1000
-    assert 1250 <= int(d["bit_ns"]) <= 1300
+    for stall in (8, 0):                                                # clocks more for every instruction from the flash, as on the real chip or worse
+        b.variable("emu_stall").value = stall
+        d = fields(b.ask("!LEDS"))
+        assert d["bits"] == "96" and d["wrong"] == "0", (stall, d)
+        lo, hi = (int(x) for x in d["zero_ns"].split("/"))
+        assert 200 < lo <= hi < 400
+        lo, hi = (int(x) for x in d["one_ns"].split("/"))
+        assert 560 < lo <= hi < 1000
+        assert 1250 <= int(d["bit_ns"]) <= 1300
     b.send("!BURST 16")
     assert len(b.bytes(16 * 1024, 20)) == 16384 and b.line() == "BURST end"
     i = fields(b.ask("!INFO"))

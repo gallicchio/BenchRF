@@ -167,8 +167,8 @@ static void pins(void)
 
 static void info(void)
 {
-    say("INFO chip=%d rom=%d up_us=%llu home_s=%d after_watchdog=%d hangs=%lu poll_gap_us=%lu watchdog_ms=%d stack=%u", rp2350_chip_version(), rp2040_rom_version(),
-        (unsigned long long)(time_us_64() - started), (int)(HOME_S - (time_us_64() - started) / 1000000), watchdog_enable_caused_reboot(),
+    say("INFO chip=%d rom=%d up_us=%llu home_s=%d reset_reason=%lu hangs=%lu poll_gap_us=%lu watchdog_ms=%d stack=%u", rp2350_chip_version(), rp2040_rom_version(),
+        (unsigned long long)(time_us_64() - started), (int)(HOME_S - (time_us_64() - started) / 1000000), (unsigned long)watchdog_hw->reason,
         (unsigned long)watchdog_hw->scratch[0], (unsigned long)gap_us, HAL_WATCHDOG_MS, stack_used());
 }
 
@@ -224,31 +224,25 @@ static void spi(void)
     say("SPI hz=%u bytes=%u wrong=%d ns_a_byte=%lu", hz, 16 * sizeof out, wrong, (unsigned long)(ns(took / 16) / sizeof out));
 }
 
-/* The LEDs' program, its output looked at inside the PIO: how long a 0 and a 1 are high, and a bit. From RAM, in steps of a loop of some 10 clocks */
-static uint32_t __no_inline_not_in_flash_func(look_at_leds)(uint32_t least[2], uint32_t most[2], uint32_t *first, uint32_t *last)
+/* The LEDs' program, its output looked at inside the PIO: how long a 0 and a 1 are high, and a bit. In steps of a loop of some 10 clocks. It is in RAM and
+ * puts the bits in itself: from the flash, on the real chip, the first three had gone by before it looked (2026-12-25) */
+#define SENT 0x00aa55f0u
+static uint32_t __no_inline_not_in_flash_func(look_at_leds)(volatile uint32_t *into, uint32_t up[96], uint32_t down[96])
 {
     const volatile uint32_t *level = &pio0_hw->dbg_padout, *clock = &m33_hw->dwt_cyccnt;
     const uint32_t mask = 1u << PIN_LED_DAT, from = *clock;
     uint32_t bits = 0;
+    for (int k = 0; k < 4; k++)
+        *into = SENT << 8;
     while (bits < 96) {
-        uint32_t up, down;
         do
-            up = *clock;
-        while (!(*level & mask) && up - from < 300000);
+            up[bits] = *clock;
+        while (!(*level & mask) && up[bits] - from < 300000);
         do
-            down = *clock;
-        while (*level & mask && down - from < 300000);
-        if (down - from >= 300000)
+            down[bits] = *clock;
+        while (*level & mask && down[bits] - from < 300000);
+        if (down[bits] - from >= 300000)
             break;
-        int one = 0x00aa55f0 >> (23 - bits % 24) & 1;
-        uint32_t high = down - up;
-        if (bits) {                                     /* the first one had begun before anybody looked */
-            least[one] = high < least[one] ? high : least[one];
-            most[one] = high > most[one] ? high : most[one];
-        }
-        if (bits == 1)
-            *first = up;
-        *last = up;
         bits++;
     }
     return bits;
@@ -256,15 +250,21 @@ static uint32_t __no_inline_not_in_flash_func(look_at_leds)(uint32_t least[2], u
 
 static void leds(void)
 {
-    hal_leds_unseen();
-    uint32_t least[2] = {~0u, ~0u}, most[2] = {0, 0}, first = 0, last = 0, bits;
+    static uint32_t up[96], down[96];
+    uint32_t least[2] = {~0u, ~0u}, most[2] = {0, 0}, wrong = 0;
+    volatile uint32_t *into = hal_leds_unseen();
     uint32_t off = save_and_disable_interrupts();
-    for (int k = 0; k < 4; k++)
-        hal_leds_unseen_put(0x00aa55f0);
-    bits = look_at_leds(least, most, &first, &last);
+    uint32_t bits = look_at_leds(into, up, down);
     restore_interrupts(off);
-    say("LEDS bits=%lu zero_ns=%lu/%lu one_ns=%lu/%lu bit_ns=%lu", (unsigned long)bits, (unsigned long)ns(least[0]), (unsigned long)ns(most[0]),
-        (unsigned long)ns(least[1]), (unsigned long)ns(most[1]), (unsigned long)(bits > 2 ? ns((last - first) / (bits - 2)) : 0));
+    for (uint32_t k = 0; k < bits; k++) {
+        uint32_t high = ns(down[k] - up[k]);
+        int one = high > 480;                           /* an LED decides between 380 and 580 */
+        wrong += one != (int)(SENT >> (23 - k % 24) & 1);
+        least[one] = high < least[one] ? high : least[one];
+        most[one] = high > most[one] ? high : most[one];
+    }
+    say("LEDS bits=%lu wrong=%lu zero_ns=%lu/%lu one_ns=%lu/%lu bit_ns=%lu", (unsigned long)bits, (unsigned long)wrong, (unsigned long)least[0], (unsigned long)most[0],
+        (unsigned long)least[1], (unsigned long)most[1], (unsigned long)(bits > 1 ? ns(up[bits - 1] - up[0]) / (bits - 1) : 0));
 }
 
 static void burst(int kb)

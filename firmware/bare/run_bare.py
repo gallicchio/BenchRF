@@ -162,7 +162,7 @@ class Test:
         self.pins("at the start")
         t0, i0 = b.now(), self.fields("!INFO")
         self.row("chip", True, "revision number %s, boot ROM %s" % (i0["chip"], i0["rom"]))
-        self.row("a clean start", i0["hangs"] == "0", "hangs %s, after the watchdog %s" % (i0["hangs"], i0["after_watchdog"]))
+        self.row("a clean start", i0["hangs"] == "0", "hangs %s; reset reason %s (1 also after picotool's own restart)" % (i0["hangs"], i0["reset_reason"]))
         self.row("*IDN?", ",BenchRF," in self.ask("*IDN?"), self.ask("*IDN?"))
         self.row("no error waiting", True, self.ask(":SYSTem:ERRor?"))
         self.ask("*CLS;:SYSTem:ERRor?")
@@ -174,7 +174,7 @@ class Test:
         self.row("SPI, led back inside the chip", s["wrong"] == "0" and int(s["hz"]) <= 20000000, s)
         d = self.fields("!LEDS")
         z, o = ([int(x) for x in d[k].split("/")] for k in ("zero_ns", "one_ns"))
-        self.row("LED pulses, inside the PIO", d["bits"] == "96" and 220 - 80 <= z[0] and z[1] <= 380 + 80 and 580 - 80 <= o[0] and o[1] <= 1000 and 1250 <= int(d["bit_ns"]) <= 1300, d)
+        self.row("LED pulses, inside the PIO", d["bits"] == "96" and d["wrong"] == "0" and 220 - 80 <= z[0] and z[1] <= 380 + 80 and 580 - 80 <= o[0] and o[1] <= 1000 and 1250 <= int(d["bit_ns"]) <= 1300, d)
 
         times = []
         for _ in range(200):
@@ -223,7 +223,7 @@ class Test:
             if n < 3:
                 self.row("and the program is back", b.back(10), "")
                 i = self.fields("!INFO")
-                self.row("which knows it", i["hangs"] == str(n) and i["after_watchdog"] == "1", "hangs %s" % i["hangs"])
+                self.row("which knows it", i["hangs"] == str(n) and i["reset_reason"] != "0", "hangs %s" % i["hangs"])
                 self.pins("after hang %d" % n)
         p = b.bootsel(10)
         self.row("the third in a row leads to BOOTSEL", p == "RP2350 Boot", p)

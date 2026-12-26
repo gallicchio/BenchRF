@@ -201,14 +201,14 @@ static void leds_init(void)
 }
 
 #ifdef BENCHRF_BARE
-void hal_leds_unseen(void)
+volatile uint32_t *hal_leds_unseen(void)
 {
     static bool once;
     if (!once)
         leds_init();
     once = true;
+    return &pio0_hw->txf[led_sm];
 }
-void hal_leds_unseen_put(uint32_t grb) { pio_sm_put_blocking(pio0, led_sm, grb << 8); }
 #else
 void hal_leds(const uint32_t *grb, unsigned n)
 {

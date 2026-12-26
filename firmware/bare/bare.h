@@ -12,5 +12,4 @@ uint8_t bare_look(uint32_t at);         /* the same, to be read */
 void bare_forget(uint32_t sector_at);   /* erased */
 
 /* hal_rp2350.c: the LEDs' program, running in the PIO with no pin given to it */
-void hal_leds_unseen(void);
-void hal_leds_unseen_put(uint32_t grb);
+volatile uint32_t *hal_leds_unseen(void);   /* where its bits go in, 24 at the top of a word, eight words at the most */
