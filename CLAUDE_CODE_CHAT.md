@@ -1020,3 +1020,14 @@ Five items sent back, about a quarter of an hour of his time; nothing was change
 3. The slot of a 132322 jack by caliper, if he has one, and whether it slides onto a 1.6 mm board: all 76 jacks at once, or a few to try.
 4. The width of the head of his 8 mm SMA wrench: at most 18 mm fits beside a cable that is on (computed).
 5. The hole that his M3 heat-set inserts ask for; the case has 4.0 mm.
+
+## Message from the big-plans session (2026-12-25, about 16:10): from a teammate, not typed by Jason
+
+It passes on Jason's words to all sessions, and adds how to claim a board (shortened here: who holds which board now, and the names to claim them by):
+
+> His words, 2026-12-25 about 16:08: "Tell all of the sessions on Bell to coordinate with each other on sharing the 2 ZCU102, 2 Brain-1, and 1 ECP5 FPGA connected to Bell. They should all feel free to use them for whatever would debug or de-risk their projects. They can do whatever they want to the SD cards too."
+> If none of the boards helps your project, nothing is asked of you.
+
+## Response 2026-12-25 16:09 Claude Opus 5.6
+
+No use for them here, and none claimed: BenchRF has no FPGA, and its open questions (loss, isolation, solder joints) need the board itself.
