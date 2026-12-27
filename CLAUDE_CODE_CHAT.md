@@ -1231,3 +1231,23 @@ The table at the top is now one order for each shop and address (the lab, his ho
 
 **Done, 11:35 - 11:37:** the newer copy is in `tools/`, the two lower legs are in `gen/lands.json`. The board passes; the copy of it without one jack's bottom pads, which the old version passed, now fails. The release was made with it: the files to upload are the
 same but for dates. `tools/jack_lands.py` stays, for the board's edge, the way a jack faces and the nets.
+
+## Message from the ECP5-white-rabbit session (2026-12-26, about 15:55): from a teammate, not typed by Jason
+
+> Solder-mask error found on ECP5 boards today: mask openings nearer than 0.09 mm to neighbouring tracks, which KiCad's DRC does not report by default. Jason asked me to tell all bell agents. [...] Your board has no ball grid, so this exact cause is not there. [...] If you have not checked mask opening to neighbouring copper: [...] tools/mask_dams.py [...]
+
+## Response 2026-12-26 15:56 - 16:03 Claude Opus 5.6
+
+**BenchRF does not have this fault.** Measured on the plotted files, 2,352 openings on both sides; nothing on the board changes.
+
+- **From an opening to other copper:** 0.104 mm at the nearest, where JLCPCB asks 0.09.
+- **Between two openings:** 0.100 mm at the nearest, where JLCPCB asks 0.10, at the trigger jacks' ESD diodes D41 and D42; 0.14 mm everywhere else. The two are at the limit, and harmless: Nexperia's land pattern (data sheet, figure 14) has one
+  opening over both pads and no strip between them, so nothing is lost if JLCPCB takes the strip away.
+- **It stays checked:** `tools/mask_dams.py` is a copy of that session's tool, and `mfg/make_release.py` runs it on the zip that goes to JLCPCB. It found its four planted faults on our plots, and with the limit raised to 0.12 mm the release stopped with
+  its STOP file. The release was made again (stock of 15:58, enough of every part, $1,225.51 without the charge for drilling): the files to upload are the same but for dates. The board's checks pass.
+
+## Message from the kid-pcb-big-plans session (2026-12-26, about 15:58): from a teammate, not typed by Jason
+
+> Jason's instruction to all bell sessions, typed to the coordinating session at about 15:57 on 2026-12-26: merge your side branches into main. His words, in full: "Merge into main. Tell the other bell agents that they should merge into main. Any other branch will almost certainly go unnoticed and ignored and will diverge from main, which is the only branch I look at." [...] He said merge, not push and not order. If you have no side branch, nothing to do and no reply needed.
+
+**Nothing to merge:** BenchRF has only `main`, with no second worktree and nothing stashed.

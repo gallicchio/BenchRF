@@ -584,7 +584,12 @@ def main(argv):
         text("DO NOT UPLOAD ANYTHING FROM THIS FOLDER. JLCPCB cannot fill this order for %d boards:\n\n  %s\n\n%s" % (assembled, "\n  ".join(short), "" if by_hand else
              "The order, without the jacks, is in mfg/release_jacks_by_hand/:\n"
              "    python3 mfg/make_release.py --boards %d --assembled %d\n" % (boards, assembled)))(os.path.join(OUT, STOP))
+    mask = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "mask_dams.py"), zpath], capture_output=True, text=True)      # as plotted; it reads the colour in the notes
+    if mask.returncode:
+        text("DO NOT UPLOAD ANYTHING FROM THIS FOLDER. The solder mask as plotted breaks JLCPCB's limits:\n\n" + mask.stdout + mask.stderr)(os.path.join(OUT, STOP))
+        raise SystemExit("FAILED: the solder mask as plotted:\n" + mask.stdout + mask.stderr)
     print("\n".join(N))
+    print(mask.stdout.strip().split("\n")[-1])
     print("release in", os.path.relpath(OUT, ROOT))
     if short:
         raise SystemExit("FAILED: JLCPCB is short of parts for %d boards (the release is written, but do not order it):\n  %s" % (assembled, "\n  ".join(short)))

@@ -173,6 +173,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   It costs about 1 dB of match and 0.1 dB of loss at 6 GHz (computed; its data sheet has no figure at RF). No file changes: `INSTEAD` in `mfg/order_form.py`.
 - **What is left happens in the order itself,** and is Jason's: "To order", below. The jacks need not be there first: they go on after the boards have come.
 - `make_release.py` refuses an option that it does not know. Before, `--help` or a slip of the pen emptied the folder and made the default order.
+- **The solder mask is measured on the plotted files** (`tools/mask_dams.py`, a copy of ECP5-white-rabbit's; `make_release.py` runs it and stops at a fault): no fault. The narrowest strip between two openings is 0.100 mm where JLCPCB
+  asks 0.10, at the trigger jacks' diodes D41 and D42; their maker's land pattern has one opening over both pads and no strip at all, so nothing is lost if JLCPCB takes it away. Everywhere else 0.14 mm; to other copper 0.104 mm, 0.09 asked.
 
 ### Changed on 2026-12-25 (Claude Opus 5.6)
 
