@@ -1251,3 +1251,7 @@ same but for dates. `tools/jack_lands.py` stays, for the board's edge, the way a
 > Jason's instruction to all bell sessions, typed to the coordinating session at about 15:57 on 2026-12-26: merge your side branches into main. His words, in full: "Merge into main. Tell the other bell agents that they should merge into main. Any other branch will almost certainly go unnoticed and ignored and will diverge from main, which is the only branch I look at." [...] He said merge, not push and not order. If you have no side branch, nothing to do and no reply needed.
 
 **Nothing to merge:** BenchRF has only `main`, with no second worktree and nothing stashed.
+
+## Prompt 36 (2026-12-26, 16:44)
+
+> The design seems to have stabilized. Do another big top to bottom design review yourself, from concept all the way down to PCB pads and mechanical issues. Look for every relevant lesson in  ~/pcbs/ai-pcb-design, where my lessons on circuit, schematic, and PCB design live. Feel free to modify or add to ai-pcb-design as you learn new things. Look at my other PCBs in ~/pcbs/ and communicate with the other Claude sessions, who are reviewing other boards.before ordering. Be sure to log this, along with all other prompts in the CHAT, and log your response there and put it in the chat.
