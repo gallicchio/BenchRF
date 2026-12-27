@@ -59,7 +59,7 @@ All of `gen/circuit.py`'s checks pass, and the pins, straps, diodes, pairs and p
 The limits are JLCPCB's, from its capability page as read on 2026-12-24, where no other source is named.
 
 - **RF lines:** none of 106 nets makes a detour (over 1.5 times its shortest tree and 10 mm). Width 0.32 mm and gap 0.25 mm as solved.
-- **What changed from the board that was solved:** Ground and supply pours, and 134 more vias. No track, pad or part moved (`tools/same_copper.py`). On the top and on the ground layer under it, no difference is nearer than 1.9 mm to an RF line; on the two bottom layers none is nearer than 5.4 mm. @SOLVE@
+- **What changed from the board that was solved:** Ground and supply pours, and 134 more vias. No track, pad or part moved (`tools/same_copper.py`). On the top and on the ground layer under it, no difference is nearer than 1.9 mm to an RF line; on the two bottom layers none is nearer than 5.4 mm. 32 of the solved windows hold some of the changed ground, so three were solved again on the new board: the jacks B6 and E1B and a pair of vias. No S-parameter differs by more than 0.0043 up to 6 GHz, no reflection by more than 0.0012 (`work/resolve.py`; computed). The other 29 were not solved again.
 - **Looked at by eye,** the top and the bottom in eight tiles each: all sixteen on the plots, those of the top on the final files. Nothing found that a check had not.
 
 ## 5. Mechanics

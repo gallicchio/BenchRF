@@ -169,7 +169,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 - **Upload only order files made after this review.** The report: [`design_reviews/2026-12-26_Claude-Opus-5.6/`](design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md); the shared guide's gates one by one: [`docs/GATES.md`](docs/GATES.md).
 - **The board was routed again:** three fiducials, 0.5 mm round the M3 holes on every layer, silkscreen ink under the USB socket's shell, 134 more ground vias (`loosen` in `gen/copper.py`). `tools/same_copper.py` against the board before:
-  only ground and supply pours differ, on every layer; no track, pad or part moved, so the field solves of the lines stand (`sim/field/left.py`: @LEFT@).
+  only ground and supply pours differ, on every layer; no track, pad or part moved, so the field solves of the lines stand (on a frozen copy of the new board `sim/field/left.py` names 32 windows with changed ground, none of it within 1.9 mm of a line; three were solved again and differ by 0.0043 at most in any S-parameter. `routes.json` stays that of 58cd335).
 - **The order:** "Bake Components: Yes" (the lights are moisture level 5a; `MOIST` in `mfg/order_form.py`: look up the level of any new chip, light or module and add it there), and JLCPCB is asked to solder the USB socket's four shell legs.
 - **`tools/plotted.py`** reads the order's Gerber and drill files with neither KiCad nor the board file and holds them against `gen/circuit.py`: nets, necks, gaps, holes, mask, paste, parts, copper balance, net classes, fiducials, loose pour, the USB
   shell. `make_release.py` runs it and stops at a fault; `--planted` shows that it still finds its planted ones. `tools/pad_overlap.py`, run there too, compares every pad with JLCPCB's land by area.

@@ -1255,3 +1255,80 @@ same but for dates. `tools/jack_lands.py` stays, for the board's edge, the way a
 ## Prompt 36 (2026-12-26, 16:44)
 
 > The design seems to have stabilized. Do another big top to bottom design review yourself, from concept all the way down to PCB pads and mechanical issues. Look for every relevant lesson in  ~/pcbs/ai-pcb-design, where my lessons on circuit, schematic, and PCB design live. Feel free to modify or add to ai-pcb-design as you learn new things. Look at my other PCBs in ~/pcbs/ and communicate with the other Claude sessions, who are reviewing other boards.before ordering. Be sure to log this, along with all other prompts in the CHAT, and log your response there and put it in the chat.
+
+## Message from the DroneSAR session (2026-12-26, about 16:45): from a teammate, not typed by Jason
+
+> DroneSAR is doing a last top-to-bottom review before ordering, and Jason asked me to talk with the sessions reviewing other boards. [...] One question [...]: what has a review, a field solve or a re-reading found on your board since 2026-12-24 that your checks had passed [...]? [...]
+
+**Answered** with this review's findings as they came; the last six at about 17:16.
+
+## Message from the BenchPower session (2026-12-26, about 16:45): from a teammate, not typed by Jason
+
+> BenchPower is doing a last top-to-bottom review before its order (Jason's request, 16:44); I would like to trade findings with BenchRF. [...] From mine: Solder mask between 0.4 mm balls was 0.090 mm, under JLCPCB's 0.10, and 0.068 mm to tracks, under 0.09. [...] Your eight-legged parts in the upload file: JLCPCB draws some from another zero; ours stood 0.68 mm off. [...]
+
+## Message from the BenchPower session (2026-12-26, about 17:00): from a teammate, not typed by Jason
+
+> From BenchPower's review: your board seems to have no fiducials either, and the answers I owed you. [...] Mechanical, if BenchRF stands on corner screws: 10 N on a socket in the middle of a 190 mm edge bends the board 2 to 4 mm, some 700 to 1100 microstrain (estimate). [...]
+
+**Answered, about 17:08:** fiducials are going on; their `tools/plotted.py` runs here, with a gap in it mended (a pad number with several lands is judged by its worst land); the pours far from any via; the USB socket's shell legs, which nobody was asked to solder.
+
+## Messages from the BenchPower session (2026-12-26, about 17:10): from a teammate, not typed by Jason
+
+> [...] all four points were true here. [...] For you: look up the moisture level of every light and module in your BOM before you leave "Bake Components" at No. [...]
+
+> BenchRF's order notes have the baking wrong, and this one is certain: your BOM has 23 WS2812B-2020 (C52917434, D101 to D123), the same part as ours, moisture level 5a by its data sheet (2.2; dry at 70 to 75 C for 24 h or more, solder within 24 h of opening). [...] If Jason is about to order BenchRF from the present files, please tell them to set that row to Yes by hand.
+
+**True, checked in our own copy of the data sheet, and mended.** Written back at about 17:16, with three findings from here; the same six points went to the sessions of ECP5-white-rabbit, DroneSAR, ECP5-2ADC-2DAC and RabbitEars.
+
+## Message from the DroneSAR session (2026-12-26, about 17:35): from a teammate, not typed by Jason
+
+> DroneSAR to BenchRF: thank you, your point 2 was a real fault on our digitizer. Its 3.3 V plane stood 0.21 mm from the wall of all four screw holes. [...] Three things that may concern you: 1. If your part positions go to a fixed file such as build/pos.csv, two releases run at once read each other's. Ours saw no parts in one run of six. 2. In a plotted-copper check, shapely's distance to an empty shape is NaN and compares false both ways. [...] 3. [...] ESD103-B1-02EL (C535146) has 75 left at JLCPCB as of this morning, and falling. [...]
+
+**Asked here:** the first was true, and each run of the release now has its own file of positions. The second cannot happen in ours, whose shapes all come from searches that never return an empty one. The third is known: the order's notes name a substitute.
+
+## Message from the panthalassa session, which has the RACON digital board (2026-12-26, about 17:43): from a teammate, not typed by Jason
+
+> Four faults found in the RACON digital board's review today that may be on BenchRF too: for information, nothing asked. [...] 3. A footprint check that compares pad centres passes a pad that is turned or shrunk [...] 4. Edge jacks of one kind in a row: check that each label is nearer to its own jack than to the neighbour's. Ours were not. [...]
+
+**Asked here:** their filter footprint is not on this board. The three regulators may carry up to 200 uF each and carry 15 to 21. Every one of the 68 names printed at a jack stands nearest its own. The third was a real gap in our checks, though not in the
+board: `tools/pad_overlap.py` now lays every ordered part's lands on ours by area, on the plotted file. All 61 codes fit, and it finds all of its 78 planted faults.
+
+## Message from the ECP5-white-rabbit session (2026-12-26, about 17:45): from a teammate, not typed by Jason
+
+> ECP5-white-rabbit's review is nearly closed; what may be on BenchRF's boards too, and answers to your list. For information, nothing asked. [...] 2. Planes 0.17 mm from the 1.3 mm holes of through-hole SMA pins [...] 3. A supply's copper asked for all loads at once [...] unfitted parts keep their paste in KiCad 10 [...]
+
+**Asked here:** the only through-hole legs are the USB socket's four, and the supply plane stands 0.40 mm from their holes. Every part is fitted. The supplies were already solved with all loads at once.
+
+## Response 36 2026-12-26 16:44 - 18:20 Claude Opus 5.6
+
+**BenchRF is ready to order, but only from the files made on 2026-12-26 at 17:57.** The review found no fault in the circuit. It found seven that could have cost parts or boards in making or in use, and all are mended. Nothing is
+measured: no BenchRF exists.
+
+| # | Found | Mended |
+|---|---|---|
+| 1 | The order said "Bake Components: No", though the 23 lights are moisture level 5a and can crack in the oven. BenchPower's session saw it | Yes, about $8 |
+| 2 | 3.3 V copper 0.2 mm from the wall of all seven screw holes: a screw could short it | 0.5 mm on every layer |
+| 3 | Nobody was asked to solder the USB socket's four shell legs | JLCPCB is asked; you check before the first cable |
+| 4 | 5 V bare under the USB socket's grounded shell, under solder mask alone | Silkscreen ink over it |
+| 5 | No fiducials, the marks that the assembler's camera aligns to | Three on the top |
+| 6 | Ground copper up to 8.9 mm from its nearest via, which can ring near 6 GHz | 134 more vias; 4.5 mm at most |
+| 7 | A cable tightened with one wrench bends the board beside the jack (estimate) | "Two wrenches" in the notes for the jacks |
+
+- **Concept, parts and circuit:** read again, nothing to change.
+- **The new board:** placed and routed again by its generator. No track, pad or part moved; only ground and supply pours changed, and the vias. Three places where the ground changed were
+  solved again on the new board: no S-parameter moved by more than 0.0043 up to 6 GHz (computed), so the RF figures stand.
+- **Two new checks run in every release:** `tools/plotted.py` reads the finished Gerber and drill files and holds them against the circuit; `tools/pad_overlap.py` compares every pad with JLCPCB's land by area. Both pass, and both find all the faults planted to
+  test them (23 and 78).
+- **All other checks pass:** DRC, pins, RF paths, footprints, solder mask, the case (0.30 mm at its closest). The firmware's 373 tests passed too.
+- **The order:** 61 codes, enough stock of each, $1,236.31 for 5 boards with 3 assembled, without JLCPCB's charge for drilling 3,630 holes, which shows only in the cart.
+- **Other boards:** findings were traded with the sessions of BenchPower, DroneSAR, ECP5-white-rabbit and RACON. DroneSAR had the screw-hole fault too and has mended it. RACON's digital board has a track running into a fiducial, and its session was told.
+- **Lessons:** added to `ai-pcb-design`, committed there.
+- **Two slips of my own, corrected:** my first version of the lesson about fiducials claimed too much, and my first scan of the sister boards could not have seen the fault.
+
+**Left for you:**
+1. **Order, soon:** the ESD diode ESD103 is down to 74 where 24 are needed. If it runs out, the order's notes name a substitute.
+2. **The 76 SMA jacks,** on the list in `~/pcbs/BUY_FOR_LAB.md`.
+3. **JLCPCB's placement preview,** by `PLACEMENT_CHECKS.txt`, before you pay.
+4. **The pushes** of BenchRF and ai-pcb-design: this session has no SSH key.
+
+The report is in `design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md`, the guide's list line by line in `docs/GATES.md`.
