@@ -23,6 +23,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 import board_info as BI
 import jack_test as JT
 import launch_geom as LG
+import place as PL
 import rfplan as RP
 import stack as ST
 from sexp import parse, kids, kid, val
@@ -165,7 +166,8 @@ def assembly_request(B, code):
     P = lambda t: textwrap.wrap(t, 118, subsequent_indent="   ")        # noqa: E731
     L = ["%s rev %s: ASSEMBLY REQUEST. The drawing is ASSEMBLY_REQUEST.png." % (BI.NAME, BI.REV), "",
          "The board is %g x %g mm. Positions are in mm from its top left corner, seen from the top, x to the right and y down." % (B.w, B.h), ""]
-    L += P("1. RAILS on the two SHORT edges only, the left one and the right one, with your fiducials and tooling holes: the board has none of its own. "
+    L += P("1. RAILS on the two SHORT edges only, the left one and the right one, with your fiducials and tooling holes. The board has %d fiducials of its own on the top, at %s, "
+           "and no tooling holes. " % (len(PL.FIDUCIALS), ", ".join("(%g, %g)" % (x + B.w / 2, y) for x, y in PL.FIDUCIALS))
            + ("No rail, frame, tab or V-cut on the two long edges: edge connectors will clamp them later, and a burr would keep them off." if B.by_hand else
               "No rail, frame or tab on the two long edges, where jacks stand out by %.1f mm." % most))
     for e in ("left", "right"):
@@ -175,7 +177,9 @@ def assembly_request(B, code):
     if B.by_hand:
         L += P("2. EMPTY FOOTPRINTS: %s. These %d edge connectors are not in the parts list, and we solder them ourselves. Please leave their pads "
                "bare, on both sides: no part, no solder. They carry no solder paste." % (spans(J), len(J)))
-        L += P("3. Please take the rails off before delivery.")
+        L += P("3. J51, the USB-C socket: its four shell legs stand in plated slots that carry no solder paste, so the reflow does not solder them. "
+               "Please solder them by hand: they are what holds the socket.")
+        L += P("4. Please take the rails off before delivery.")
         return "\n".join(L) + "\n"
     L += P("2. JACKS: %s, LCSC %s, Amphenol RF 132322. %d end-launch SMA jacks: each clamps the board's edge, threaded end off the board." % (
         spans(J), code, len(J)))
@@ -183,7 +187,8 @@ def assembly_request(B, code):
            "carry no solder paste.")
     L += P("   - Beside one leg of each jack on the long edges stands an LED, 0.4 mm from the leg's land. Please keep solder off it.")
     L += P("   - The jack's slot is 1.73 mm: the finished board must be %.2f to %.2f mm thick at the edge." % THICK)
-    L += P("3. Please take the rails off before delivery.")
+    L += P("3. J51, the USB-C socket: please solder its four shell legs by hand. Their plated slots carry no solder paste.")
+    L += P("4. Please take the rails off before delivery.")
     return "\n".join(L) + "\n"
 
 
@@ -231,15 +236,32 @@ def drawing(B, path):
 # ---- the form
 def remarks(B, fill):
     near = [r for r, _ in B.standing_out("left")]
-    empty = ("Leave the 24 SMA footprints J1-J42 EMPTY, their pads free of solder. Rails and tabs ONLY on the 2 SHORT edges, gap %g mm at %s; none on the "
-             "long edges. See ASSEMBLY_REQUEST in the Gerber zip." % (B.gap("left"), "/".join(near)))
+    empty = ("Leave J1-J42 (24 SMA) EMPTY, no solder on their pads. Hand-solder the 4 shell legs of J51 (USB-C). Rails and tabs ONLY on the 2 SHORT edges, "
+             "gap %g mm at %s. See ASSEMBLY_REQUEST in the Gerber zip." % (B.gap("left"), "/".join(near)))
     return ("Fill and cap ALL %d plated holes of 0.20 and 0.25 mm, those in the QFN pads too. Jack pads reach the board edge on purpose: trim 0.2 mm at most." % fill
             + ("" if B.by_hand else " Finished thickness at the edge %.2f-%.2f mm." % THICK),
             empty if B.by_hand else "%d SMA edge jacks: solder top AND bottom. Rails and tabs ONLY on the 2 SHORT edges, gap %g mm at %s; none on the long edges. "
             "See ASSEMBLY_REQUEST in the Gerber zip." % (len(B.jacks), B.gap("left"), "/".join(near)))
 
 
-def form(B, boards, assembled, fill):
+# LCSC code -> (what, moisture level, source). Of the other parts, those whose data sheet here names a level say 1 (PE42482, PE43711, SiT1602, AOTA-B201610)
+MOIST = {"C52917434": ("WS2812B-2020-V6, the jacks' lights", "5a", "its data sheet, 2.2: 24 hours out of the bag, else 70 to 75 C for 24 hours")}
+
+
+def bake(codes):
+    """The row "Bake Components". codes: LCSC code -> how many a board. It said No until 2026-12-26, when BenchPower's session looked the level up."""
+    wet = [(n,) + MOIST[c] for c, n in sorted(codes.items()) if c in MOIST]
+    return ("Bake Components", "Yes" if wet else "No", "No" if wet else None,
+            "about $8: %s, moisture level %s" % (" and ".join("%d %s" % w[:2] for w in wet), "/".join(w[2] for w in wet)) if wet else "")
+
+
+def dry(text, codes):
+    """The faults: a part that must be dried before the oven, and a form that does not ask for it."""
+    said = (re.findall(r"Bake Components \.+ (\w+)", text) + ["nothing"])[0]
+    return ["Bake Components says %s, and the %s are moisture level %s" % (said, MOIST[c][0], MOIST[c][1]) for c in codes if c in MOIST and said != "Yes"]
+
+
+def form(B, boards, assembled, fill, codes):
     """[(section, [(field, value, the form's default or None where ours is the default, why)])]"""
     pcb, asm = remarks(B, fill)
     size = min(B.vias)                                                  # (land, hole) of the smallest via
@@ -290,7 +312,7 @@ def form(B, boards, assembled, fill):
             ("Fixture Storage", "No", None, ""),
             ("Parts Selection", "By Customer (Self-Service)", None, "")]),
         ("Advanced Options, row by row, left then right", [
-            ("Bake Components", "No", None, ""), ("Photo Confirmation", "No", None, ""),
+            bake(codes), ("Photo Confirmation", "No", None, ""),
             ("Board Cleaning", "No", None, ""), ("Conformal Coating", "No", None, ""),
             ("Packaging", "Antistatic bubble film", None, ""), ("Special stencil", "No", None, ""),
             ("Depanel boards & edge rail before delivery", "Yes", "No", ""), ("Solder Paste", "High temp.", None, ""),
@@ -303,10 +325,10 @@ def form(B, boards, assembled, fill):
     ]
 
 
-def lines(B, boards, assembled, fill):
+def lines(B, boards, assembled, fill, codes):
     out = ["1. Upload %s_gerbers.zip with Add gerber file (or Re-Upload)." % BI.NAME,
            "2. Set the form from top to bottom. A line marked >> is NOT the form's default: it must be changed.", ""]
-    for section, rows in form(B, boards, assembled, fill):
+    for section, rows in form(B, boards, assembled, fill, codes):
         out.append("  " + section)
         for field, value, default, why in rows:
             say = " ".join(x for x in ("NOT %s." % default if default else "", why) if x)
@@ -356,6 +378,8 @@ def jacks_by_hand(B, assembled):
            "J32 are AUX; they can follow later: `*TST?` passes without them (simulated). That is %d for %d boards, and 3 more: %d." % (alone, n, alone * assembled, assembled, alone * assembled + 3))
     L += ["", "BEFORE THE FIRST ONE"]
     L += P("- Bring the board up first (PLAN.md, 'The first tests on a real board', 1 to 3). A board that does not start needs no jacks yet.")
+    L += P("- Before the first USB cable: are the four shell legs of J51 soldered? Their slots carry no paste, and the order asks JLCPCB to do them by hand. If they are "
+           "bare, solder them, or the first pull at the cable lifts the socket's sixteen small pads.")
     L += P("- Do the first one on a board that JLCPCB has not assembled: does it go on, and how much heat does it want? The jack's slot is 1.73 mm, by the drawing's "
            "general tolerance 1.53 to 1.93, and the board %.2f to %.2f by JLCPCB's. It should slide on without force. If it does not, look for a burr on the edge, try "
            "another jack, and write down both thicknesses: do not press it on." % USUAL)
@@ -379,4 +403,9 @@ def jacks_by_hand(B, assembled):
     L += P("- The other jacks have no DC tap: an ohmmeter from the centre contact, inside the jack, to the pad behind it, under 1 ohm.")
     L += ["  " + x for x in JT.by_ohmmeter()]
     L += P("- A blocking capacitor that has come off shows in none of these. The first sweep of every route does (PLAN.md, test 5).")
+    L += ["", "WHENEVER A CABLE GOES ON OR COMES OFF: TWO WRENCHES"]
+    L += P("- Hold the jack's square flange (6.35 mm, 1.65 mm thick) with a thin 1/4 inch wrench while the nut is turned with the other, 0.56 N m at most. The nut turns about an "
+           "axis that lies in the board's plane, so with nothing held against it the board itself is bent: about 1000 microstrain beside the jack (an estimate; 30 mm "
+           "of board helping), which is where ceramic capacitors begin to crack, and the blocking capacitor stands less than 1 mm behind the pad. The case does not "
+           "hold the flange: it has 0.3 mm of play all round, which is 5 degrees.")
     return "\n".join(L) + "\n"

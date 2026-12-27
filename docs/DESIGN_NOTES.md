@@ -6,7 +6,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 ## Stack-up and line
 
 - **JLC06161H-7628, six layers:** top, parts and the RF lines that run up and down; In1 ground; In2 control lines; In3 the 3.3 V supplies
-  and crossing control lines, and ground along the two edges with jacks, where a 3.3 V plane carried 6 GHz from one jack to the next (`sim/field/NOTES.md`, item 17); In4 ground; bottom, the RF lines that run across, and nothing else.
+  and crossing control lines, and ground along the two edges with jacks, where a 3.3 V plane carried 6 GHz from one jack to the next (`sim/field/NOTES.md`, item 17); In4 ground; bottom, the RF lines that run across, and slow lines (control, LED, DC taps) away from them.
 - **Why six:** two layers of RF that never share a ground plane, and two for 104 control lines, which must not cross under either.
 - **The line is 0.32 mm with 0.25 mm gaps,** 50.6 ohm. A wider line over a deeper plane was solved first, because the brief thought loss
   the first problem (`sim/lines/line_study.py`). It saves little on this laminate, where the dielectric loses most, and its vias and
@@ -25,6 +25,8 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
   leaks between them passes no switch. The first order had two such lines side by side for 35 mm; now it is 7.8 mm at most, with their
   vias counted. No length changed.
 - **A ground via stands in every cell of the bus.** Solved with 3 vias between two lines and with 24: 7 dB less far-end coupling.
+- **No place of the outer pours is farther than about 3 mm from a ground via** where there is room for one, 4.6 mm at the most (`loosen` in `gen/copper.py`, held by `tools/plotted.py`). The title block, kept free of vias for its print, had left 8.9 mm, a
+  patch that rings near 6 GHz (computed for a disc).
 - **The ground beside a line has vias of its own at most 8 mm apart, on each side.** Solved: a strip between two lines resonates at about 78 GHz divided by the mm between its vias
   (4.1 GHz with 19 mm, 5.55 with 14; `sim/field/NOTES.md`). Scaled from those two, 8 mm puts it near 10 GHz.
 - **The jack:** end-launch, its pad over holes in all four inner planes, a 0.25 mm taper, and a strip of In1's ground 0.25 mm wide left across the hole at

@@ -16,6 +16,9 @@ import rfplan as RP                                                     # noqa: 
 P = collections.OrderedDict()
 W, H = RP.W, RP.H
 HOLES = [(-95.5, 5.0), (95.5, 5.0), (-95.7, 58.5), (95.7, 58.5), (14.0, 11.0), (-29.0, 64.0), (29.0, 64.0)]     # M3
+FIDUCIALS = [(-91.25, 11.0), (92.5, 13.5), (95.0, 64.5)]        # the assembler's marks: as far apart as there is room, not in a line, 5 mm and more from the edges
+FID_D, FID_OPEN, FID_KEEP = 1.0, 2.0, 2.3               # the dot, the mask's opening, the circle without other copper (JLCPCB: 1 mm in 2)
+HOLE_CLEAR = 0.5                                        # from the wall to any copper, on every layer
 HOLE_D, HOLE_KEEP = 3.2, 3.5                            # drill; a 7 mm circle for the head and the standoff
 
 

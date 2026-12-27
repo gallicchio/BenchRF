@@ -47,7 +47,7 @@ PCB = BI.PCB
 NETLIST = BI.NETLIST
 OUT = BI.RELEASE
 GERBER_LAYERS = ("F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts")
-NOT_PARTS = ("TP", "H")                        # bare pads and holes: nothing to place
+NOT_PARTS = ("TP", "H", "FID")                        # bare pads and holes: nothing to place
 # JLCPCB publishes no land pattern for these: what was compared instead, by a person or in a review
 READ_BY_HAND = {"C42394535": "the jack: gen/launch_geom.py's land is Amphenol's own drawing, 132322",
                 "C49655028": "a 0402 resistor on the same land as every other one",
@@ -73,13 +73,16 @@ def components():
             if val(kid(f, "name")) == "LCSC" and len(f) > 2:
                 code[ref] = val(f, 2)
     os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
-    pos = os.path.join(os.path.join(ROOT, "build"), "pos.csv")
+    pos = os.path.join(ROOT, "build", "pos_%d.csv" % os.getpid())       # its own: of two releases at once one read the other's half-written file (DroneSAR, 2026-12-26)
     run(["pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both",
          "--use-drill-file-origin", "-o", pos, PCB])
     rows = []
-    for r in csv.DictReader(open(pos, encoding="utf-8")):
+    with open(pos, encoding="utf-8") as f:
+        placed = list(csv.DictReader(f))
+    os.remove(pos)
+    for r in placed:
         ref = r["Ref"]
-        if ref.startswith(NOT_PARTS) and re.match(r"^(TP|H)\d+$", ref):
+        if ref.startswith(NOT_PARTS) and re.match(r"^(TP|H|FID)\d+$", ref):
             cls = "none"
         elif r["Package"].startswith("Boot_Pads"):
             cls = "none"                        # rev B's BOOT: two bare pads, bridged with tweezers
@@ -487,6 +490,7 @@ def money(smt, boards, assembled, refresh):
              ("placing %d pads a board" % smd, (smd * F["smt_pad"] + F["smt_board"]) * assembled),
              ("hand work, X-ray, fixture, rails", F["hand_labour"] + tht * F["tht_joint"] * assembled + F["fixture"] + F["xray"] * assembled
               + F["small"] + F["depanel"])]
+    rows += [("baking (BenchPower's figure)", 8.0)] if OF.bake(cnt)[1] == "Yes" else []
     rows = [(n, round(v, 2)) for n, v in rows]          # the total is of the lines as printed
     goods = sum(v for _, v in rows)
     rows += [("US duty, 35 % (JLCPCB collects it)", round(goods * DUTY, 2)), ("shipping, est.", SHIPPING)]
@@ -514,7 +518,8 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, zpath):
              len(B.jacks), next(r["lcsc"] for r in smt if r["ref"] == "J1")),
          "   to the board's edge and solder them on both sides under Standard PCBA, top side, and at what price; and that the rails go on the two",
          "   short edges. The estimate below counts the jacks as hand joints; nobody has confirmed it.", ""]
-    N += OF.lines(B, boards, assembled, fill) + OF.after(B, smt, by, assembled, paddle)
+    codes = collections.Counter(r["lcsc"] for r in smt)
+    N += OF.lines(B, boards, assembled, fill, codes) + OF.after(B, smt, by, assembled, paddle)
     N += ["COST, US$, estimated for %d boards of which %d assembled; %d placements a board, %d codes, %d of them Extended" % (boards, assembled, len(smt), len(by), ext)]
     N += ["  %-46s %9.2f" % r for r in rows]
     N += ["  a working board: %.0f" % (rows[-1][1] / assembled), "  Fees: a real cart for the same stack-up, 2026-10-09, scaled to this board's area.",
@@ -530,6 +535,10 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, zpath):
           "package; these notes follow JLCPCB's form of %s. Land patterns: %s (FOOTPRINT_CHECK.txt)." % (check_order_notes.FORM_DATE, fp_verdict),
           "In %s: %s" % (os.path.basename(zpath), ", ".join(names))]
     bad, unsure = check_order_notes.check("\n".join(N), names)
+    bad += OF.dry("\n".join(N), codes)
+    row = next((x for x in N if "Bake Components" in x), "")
+    if len(OF.dry("\n".join(N).replace(row, row.replace("Yes", "No")), OF.MOIST)) != len(OF.MOIST):
+        bad.append("the check on baking does not see its planted fault")
     if bad:
         raise SystemExit("FAILED: the notes do not follow JLCPCB's order form (mfg/order_form.py):\n  " + "\n  ".join(bad))
     open(os.path.join(OUT, "FABRICATION_NOTES.txt"), "w").write("\n".join(N) + "\n")
@@ -588,8 +597,18 @@ def main(argv):
     if mask.returncode:
         text("DO NOT UPLOAD ANYTHING FROM THIS FOLDER. The solder mask as plotted breaks JLCPCB's limits:\n\n" + mask.stdout + mask.stderr)(os.path.join(OUT, STOP))
         raise SystemExit("FAILED: the solder mask as plotted:\n" + mask.stdout + mask.stderr)
+    plot = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plotted.py"), zpath], capture_output=True, text=True)        # what the fab's needles would say
+    if plot.returncode:
+        text("DO NOT UPLOAD ANYTHING FROM THIS FOLDER. The files as plotted are not the circuit, or break a limit:\n\n" + plot.stdout + plot.stderr)(os.path.join(OUT, STOP))
+        raise SystemExit("FAILED: the files as plotted (tools/plotted.py):\n" + plot.stdout + plot.stderr)
+    pads = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "pad_overlap.py"), zpath], capture_output=True, text=True)    # sizes and turns, which footprint_check.py does not ask
+    if pads.returncode:
+        text("DO NOT UPLOAD ANYTHING FROM THIS FOLDER. A pad does not lie on the part's land:\n\n" + pads.stdout + pads.stderr)(os.path.join(OUT, STOP))
+        raise SystemExit("FAILED: the pads by area (tools/pad_overlap.py):\n" + pads.stdout + pads.stderr)
     print("\n".join(N))
     print(mask.stdout.strip().split("\n")[-1])
+    print(pads.stdout.strip().split("\n")[-1])
+    print("as plotted: " + "; ".join(l.split("  [")[0].replace("  ", " ").strip() for l in plot.stdout.splitlines() if "  [" in l))
     print("release in", os.path.relpath(OUT, ROOT))
     if short:
         raise SystemExit("FAILED: JLCPCB is short of parts for %d boards (the release is written, but do not order it):\n  %s" % (assembled, "\n  ".join(short)))

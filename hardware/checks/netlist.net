@@ -2,10 +2,10 @@
 	(version "E")
 	(design
 		(source "../BenchRF.kicad_sch")
-		(date "2026-12-23")
+		(date "2026-12-26")
 		(tool "Eeschema 10.0.7")
 		(textvar
-			(name "DATE") "2026-12-23")
+			(name "DATE") "2026-12-26")
 		(textvar
 			(name "REV") "A")
 		(sheet
@@ -16,7 +16,7 @@
 				(title "BenchRF: the block diagram")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "BenchRF.kicad_sch")
 				(comment
 					(number "1")
@@ -64,7 +64,7 @@
 				(title "BenchRF: instrument 1: trunk, expansion, AUX")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "instrument_1.kicad_sch")
 				(comment
 					(number "1")
@@ -112,7 +112,7 @@
 				(title "BenchRF: instruments 2 and 3: trunks, expansion")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "instruments_2_3.kicad_sch")
 				(comment
 					(number "1")
@@ -160,7 +160,7 @@
 				(title "BenchRF: instrument 4: trunk, expansion, AUX")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "instrument_4.kicad_sch")
 				(comment
 					(number "1")
@@ -208,7 +208,7 @@
 				(title "BenchRF: board ports 1 and 2: standards and jacks")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "ports_1_2.kicad_sch")
 				(comment
 					(number "1")
@@ -256,7 +256,7 @@
 				(title "BenchRF: board ports 3 and 4: standards and jacks")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "ports_3_4.kicad_sch")
 				(comment
 					(number "1")
@@ -304,7 +304,7 @@
 				(title "BenchRF: board ports 5 and 6: standards and jacks")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "ports_5_6.kicad_sch")
 				(comment
 					(number "1")
@@ -352,7 +352,7 @@
 				(title "BenchRF: board ports 7 and 8: standards and jacks")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "ports_7_8.kicad_sch")
 				(comment
 					(number "1")
@@ -400,7 +400,7 @@
 				(title "BenchRF: the attenuator link and the power meter")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "link.kicad_sch")
 				(comment
 					(number "1")
@@ -448,7 +448,7 @@
 				(title "BenchRF: the self-test source and its detector")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "source.kicad_sch")
 				(comment
 					(number "1")
@@ -496,7 +496,7 @@
 				(title "BenchRF: the controller, its flash and its buttons")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "controller.kicad_sch")
 				(comment
 					(number "1")
@@ -544,7 +544,7 @@
 				(title "BenchRF: the shift registers that set the switches")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "chain.kicad_sch")
 				(comment
 					(number "1")
@@ -592,7 +592,7 @@
 				(title "BenchRF: the DC voltages, the levels and the temperature")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "sense.kicad_sch")
 				(comment
 					(number "1")
@@ -640,7 +640,7 @@
 				(title "BenchRF: USB and power")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "power.kicad_sch")
 				(comment
 					(number "1")
@@ -688,7 +688,7 @@
 				(title "BenchRF: the LEDs")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "leds.kicad_sch")
 				(comment
 					(number "1")
@@ -736,7 +736,7 @@
 				(title "BenchRF: the trigger input and output")
 				(company "Jason Gallicchio with Claude")
 				(rev "A")
-				(date "2026-12-23")
+				(date "2026-12-26")
 				(source "trigger.kicad_sch")
 				(comment
 					(number "1")

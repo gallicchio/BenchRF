@@ -3,7 +3,7 @@
 	(paper "A4")
 	(title_block
 		(title "BenchRF: the trigger input and output")
-		(date "2026-12-23")
+		(date "2026-12-26")
 		(rev "A")
 		(company "Jason Gallicchio with Claude")
 		(comment 1 "Drawn by gen/sheet_trigger.py from the circuit (gen/circuit.py): a view, not the source")

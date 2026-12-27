@@ -4,7 +4,7 @@ BenchRF is an RF switch matrix for a bench: 4 instrument ports to 8 board ports 
 chained to 16 or 24, 10 MHz to 6 GHz, with calibration standards at the far end of every
 route, a step-attenuator link, a power detector and DC sense on every port.
 
-**Rev A is designed and checked, not ordered, and nothing is measured (2026-12-23).** Start with
+**Rev A is designed and checked, not ordered, and nothing is measured (2026-12-26).** Start with
 [`HANDOFF.md`](HANDOFF.md): where things stand and what is next. [`PLAN.md`](PLAN.md) says what the
 board is; [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) why.
 
@@ -16,6 +16,8 @@ board is; [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) why.
     python3 firmware/build.py --test firmware, simulated board, every test
     python3 tools/readme_figures.py  the schematic's PDF and README.md's pictures (six minutes; `sch` alone: seconds): after any change they show
     python3 tools/render_board.py --quick hero    one of the ray-traced pictures, small, to look at; --keep: with the 3D files of the run before
+    python3 tools/plotted.py         the order's Gerbers and drills against the circuit, without KiCad (half a minute; the release runs it). --planted: does it still find its planted faults?
+    python3 tools/pad_overlap.py     each plotted pad against JLCPCB's land for the ordered part, by area: a turned or shrunk pad (seconds; the release runs it; --planted)
     python3 tools/consign_check.py   would a part have to be sent in to JLCPCB? What it answers belongs in ~/pcbs/CONSIGNMENT.md
     python3 tools/consign_check.py --lab   what Jason still has to buy for himself: keep our section of ~/pcbs/BUY_FOR_LAB.md the same, then run ~/pcbs/buy_for_lab.py
 
@@ -51,7 +53,7 @@ Never edit what is written by a script: `hardware/*.kicad_*`, `firmware/src/boar
 - **Read the data sheet of every part before designing its block.** Data sheets go in `datasheets/`,
   which git ignores; [`docs/DATASHEETS.md`](docs/DATASHEETS.md) lists each one and what was read in it.
 - **After any change to the board, `build.py --only checks` must pass.** It holds the board file against the
-  data sheets' pins, the firmware's tables and the RF limits. A new supply pin needs a row in `tools/pin_audit/BenchRF.py`, a new pull-up, strap or setting resistor one in `tools/straps_check.py`, a footprint that JLCPCB does not place one in `gen/lands.json`, from the part's outline drawing.
+  data sheets' pins, the firmware's tables and the RF limits. A new supply pin needs a row in `tools/pin_audit/BenchRF.py`, a new pull-up, strap or setting resistor one in `tools/straps_check.py`, a part that is moisture level 3 or more one in `MOIST` in `mfg/order_form.py`, a footprint that JLCPCB does not place one in `gen/lands.json`, from the part's outline drawing.
 - **Draw which way every calibration standard faces.** A standard on a switch throw is
   seen only from that switch's common pin.
 - **Every board port is terminated with no firmware,** by resistors on the switches' control pins.

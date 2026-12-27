@@ -137,12 +137,14 @@ def paint(routes):
 def export(name):
     """One group of parts as a glTF file; kicad-cli says little when a model fails, so its words are kept."""
     out, t, own = os.path.join(WORK, name + ".glb"), time.time(), os.path.join(WORK, "tmp_" + name)
-    os.makedirs(own, exist_ok=True)                                                                            # it writes a temporary file of a fixed name: two at once would spoil each other
+    mine = os.path.join(own, name + ".glb")
+    os.makedirs(own, exist_ok=True)                                                                            # it writes a temporary file of a fixed name beside its output: two at once would spoil each other
     r = subprocess.run(["nice"] + kienv.cli() + ["pcb", "export", "glb", "--force", "--user-origin", "%gx%gmm" % MIDDLE, "--no-board-body", "--component-filter", GROUPS[name],
-                        "-o", out, os.path.join(WORK, "render.kicad_pcb")], text=True, capture_output=True, env=dict(os.environ, TMPDIR=own))
+                        "-o", mine, os.path.join(WORK, "render.kicad_pcb")], text=True, capture_output=True, env=dict(os.environ, TMPDIR=own))
     open(os.path.join(WORK, name + ".log"), "w").write(r.stdout + r.stderr)
-    if r.returncode or not os.path.exists(out):
+    if r.returncode or not os.path.exists(mine):
         raise SystemExit("%s: %s" % (name, (r.stdout + r.stderr)[-500:]))
+    os.replace(mine, out)
     return "%s.glb %.0f MB in %.0f s" % (name, os.path.getsize(out) / 1e6, time.time() - t)
 
 

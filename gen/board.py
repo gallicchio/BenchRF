@@ -193,8 +193,28 @@ def place_parts(board, c):
         fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
         board.Add(fp)
         fp.SetPosition(P(x, y))
+        for pad in fp.Pads():
+            pad.SetLocalClearance(mm(PL.HOLE_CLEAR))    # the planes too: a steel screw goes in, and 3.3 V stood 0.2 mm from the wall
         fps["H%d" % (k + 1)] = fp
     return fps, netinfo
+
+
+def fiducials(board):
+    """Three marks for the assembler's camera: KiCad's own footprint, a 1 mm dot in a 2 mm opening, and no pour in the opening. On the board only: no row in any
+    list, and the schematic need not know them. Not drawn circles: the jacks' tapers are drawn copper with a net, and the Gerber file gave the circles, plotted after them, the last one's name (J4's)."""
+    import copper
+    for k, (x, y) in enumerate(PL.FIDUCIALS):
+        seed("fiducial %d" % k)
+        fp = load_fp("Fiducial:Fiducial_1mm_Mask2mm")
+        fp.SetReference("FID%d" % (k + 1))
+        fp.SetValue("mark")
+        fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
+        fp.Reference().SetLayer(pcbnew.F_Fab)
+        board.Add(fp)
+        fp.SetPosition(P(x, y))
+        assert [round(pcbnew.ToMM(p.GetSize().x), 3) for p in fp.Pads()] == [PL.FID_D], "the library's mark is another one"
+        copper.rule_area(board, ["F.Cu"], [(x + PL.FID_KEEP / 2 * math.cos(a * math.pi / 18), y + PL.FID_KEEP / 2 * math.sin(a * math.pi / 18)) for a in range(36)],
+                         name="fiducial %d" % (k + 1))
 
 
 def check_rf_pads(fps):
@@ -308,7 +328,7 @@ def silk_again():
         f.write(re.sub(r"\n\t\(gr_\w+\b.*?\n\t\)(?=\n)", lambda m: "" if re.search(r'\(layer "[FB]\.SilkS"', m.group(0)) else m.group(0), t, flags=re.S))
     board = pcbnew.LoadBoard(tmp)
     seed("silk")
-    n = len(silk.apply(board, {f.GetReference(): f for f in board.GetFootprints()}, P, B).problems)
+    n = len(silk.apply(board, {f.GetReference(): f for f in board.GetFootprints() if not f.GetReference().startswith("FID")}, P, B).problems)
     board.Save(BI.PCB)
     write_stackup(BI.PCB)
     import project
@@ -338,12 +358,15 @@ def main():
         import copper
         seed("copper")
         failed = copper.lay(board, fps, c, args)
+        fiducials(board)
         seed("pours")
         copper.pours(board)
         fill(board)
         if "--planned" not in args:
             print("pruned: %d loose vias and track ends" % prune(board))
             copper.second_vias(board, fill)
+            copper.loosen(board, fill)
+            copper.second_vias(board, fill)             # again: a new via holds islands of the inner pours that were dropped for want of one
             failed += copper.heal(board, fill)
             copper.drop_orphans(board)
     import silk

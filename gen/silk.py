@@ -37,6 +37,9 @@ def mm(v):
     return pcbnew.FromMM(float(v))
 
 
+INK = (((-2.42, -3.16), (2.42, -2.2)), ((-2.64, -3.16), (2.64, -2.98)))      # mm, two corners each: see ink_under_shell. The second reaches past the pegs
+
+
 class Silk:
     def __init__(self, board, P, B):
         self.board, self.P, self.B = board, P, B
@@ -92,6 +95,9 @@ class Silk:
             if ref.startswith("H"):
                 continue                                   # its hole is a pad above
             self.blocked[bot if back else top].append(body + ("%s body" % ref,))
+        for x, y in PL.FIDUCIALS:
+            r = PL.FID_KEEP / 2
+            self.blocked[top].append((x - r, y - r, x + r, y + r, "a fiducial"))
         for t in self.board.GetTracks():
             if t.Type() == pcbnew.PCB_VIA_T:
                 r = self.box(t.GetBoundingBox(), 0.05)
@@ -206,6 +212,23 @@ class Silk:
             self.placed[layer].append((r[0] - GAP, r[1] - GAP, r[2] + GAP, r[3] + GAP, "line"))
 
     # ---- designators ---------------------------------------------------------------
+    def ink_under_shell(self, fps):
+        """The USB socket's grounded steel shell lies on the mask, and under its front edge run 5 V (its two pairs of pins joined) and a USB line.
+        Mask is paint: a patch of ink is a second layer. In the socket's own frame, between the pads' openings and the two pegs."""
+        fp = fps["J51"]
+        a = math.radians(fp.GetOrientationDegrees())
+        cx, cy = self.B(fp.GetPosition())
+        for box in INK:
+            c = [(cx + x * math.cos(a) + y * math.sin(a), cy - x * math.sin(a) + y * math.cos(a)) for x, y in box]
+            s = pcbnew.PCB_SHAPE(self.board)
+            s.SetShape(pcbnew.SHAPE_T_RECT)
+            s.SetLayer(pcbnew.F_SilkS)
+            s.SetFilled(True)
+            s.SetWidth(0)
+            s.SetStart(self.P(*c[0]))
+            s.SetEnd(self.P(*c[1]))
+            self.board.Add(s)
+
     def references(self, fps):
         top = pcbnew.F_SilkS
         bodies = {}
@@ -348,7 +371,7 @@ BLOCK = [(BI.TITLE, 6.6, 3.0)]
 for _k, (_t, _h) in enumerate((("4 instruments to 8 board ports, 10 MHz to 6 GHz", 0.9), ("by " + BI.AUTHORS, 0.9), (BI.URL, 0.9),
                                ("rev %s  %s" % (BI.REV, BI.DATE), 0.8), ("CERN-OHL-P-2.0 hardware, MIT firmware", 0.8),
                                *((t, 1.0) for t in BI.LIMITS))):
-    BLOCK.append((_t, 10.2 + 1.7 * _k, _h))
+    BLOCK.append((_t, 10.2 + 1.7 * _k + 0.5 * (_k > 1) + 0.5 * (_k > 4), _h))      # two wider gaps, for the ground's vias
 
 
 def reserved():
@@ -366,6 +389,15 @@ def reserved():
     return out
 
 
+def between_lines(x, y):
+    """Whether a ground via at (x, y) in the title block stands between two lines of print. True outside the block."""
+    for t, ty, h in BLOCK:
+        w = 0.5 * len(t) * h * (0.8 if len(t) > 40 else 1.0) + 0.6
+        if abs(x - BLOCK_X) < w + 0.3 and -0.65 * h - 0.3 < y - ty < 0.86 * h + 0.3:      # the letters' own height, and the via's half
+            return False
+    return True
+
+
 WHAT = {"U1": "RP2354A", "U2": "3.3 V logic", "U3": "3.3 V RF", "U4": "3.3 V synth", "U5": "trigger", "U61": "ATT 1",
         "U62": "ATT 2", "U63": "meter AD8317", "U64": "refl", "U65": "MAX2871", "U91": "ADC B",
         "U92": "ADC I", "U93": "TMP117", "U96": "buffer", "U97": "buffer", "U98": "buffer", "U94": "calibration flash", "Y2": "25 MHz", "Y1": "12 MHz"}
@@ -375,6 +407,7 @@ def apply(board, fps, P, B):
     S = Silk(board, P, B)
     S.obstacles(fps)
     S.keep_graphics(fps)
+    S.ink_under_shell(fps)
     labels(S, fps, B)
     S.references(fps)
     for msg in S.problems:

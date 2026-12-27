@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "BenchRF: the block diagram")
-		(date "2026-12-23")
+		(date "2026-12-26")
 		(rev "A")
 		(company "Jason Gallicchio with Claude")
 		(comment 1 "Drawn by gen/sch_root.py from the plan (gen/rfplan.py): a view, not the source")

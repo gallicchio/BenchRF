@@ -389,12 +389,12 @@ class lifted:
         self.R.drop("GND")
 
 
-def try_via(R, x, y, what="stitch"):
-    """A ground via at (x, y) if every layer has room for it. Only inside lifted(R)."""
+def try_via(R, x, y, what="stitch", block=False):
+    """A ground via at (x, y) if every layer has room for it. Only inside lifted(R). block: between the title block's lines too."""
     if not (-W / 2 + 0.7 < x < W / 2 - 0.7 and 0.7 < y < H - 0.7):
         return False
     k = R.g.k(x, y)
-    if any(a - 0.25 < x < c + 0.25 and b - 0.25 < y < d + 0.25 for a, b, c, d in TEXTS):
+    if any(a - 0.25 < x < c + 0.25 and b - 0.25 < y < d + 0.25 for a, b, c, d in (TEXTS[len(silk.BLOCK):] if block else TEXTS)) or not silk.between_lines(x, y):
         return False
     if any(R.g.keep[L][k] for L in range(GR.NL)):
         return False
@@ -860,6 +860,53 @@ def second_vias(board, fill, least=1.0):
     print("ground pieces on one via: %d given a second; %d have no room: %s" % (made, len(alone), alone))
 
 
+def loosen(board, fill, limit=3.0, step=0.5):
+    """No place of the two outer pours farther than `limit` from a ground via, where there is room for one: a patch that hangs loose over
+    its plane is a resonator. Until 2026-12-26 the title block, kept free of vias for its print, left 8.9 mm, which rings near 6 GHz."""
+    R, cell, pts = lay.R, {}, set()
+    for it in R.items:
+        if it.net == "GND" and it.plane and it.shape:
+            cell.setdefault((int(it.shape[1] // 4), int(it.shape[2] // 4)), []).append((it.shape[1], it.shape[2]))
+
+    def far(x, y):
+        i, j = int(x // 4), int(y // 4)
+        return min((math.hypot(x - p, y - q) for u in range(i - 2, i + 3) for v in range(j - 2, j + 3) for p, q in cell.get((u, v), ())), default=9.0)
+    rows = {}                                           # where each outline of the filled pours crosses the sample's rows
+    for z, L, k, one, vs, smd in ground_areas(board, ("F.Cu", "B.Cu")):
+        cross = {}
+        for line in [one.Outline(0)] + [one.Hole(0, h) for h in range(one.HoleCount(0))]:
+            p = [BD.B(line.CPoint(i)) for i in range(line.PointCount())]
+            for (x0, y0), (x1, y1) in zip(p, p[1:] + p[:1]):
+                lo, hi = sorted((y0, y1))
+                for r in range(math.ceil(lo / step - 0.5), math.ceil(hi / step - 0.5)):
+                    cross.setdefault(r, []).append(x0 + (x1 - x0) * ((r + 0.5) * step - y0) / (y1 - y0))
+        for r, xs in cross.items():
+            xs.sort()
+            for a, b in zip(xs[::2], xs[1::2]):
+                pts.update((i, r) for i in range(math.ceil(a / step - 0.5), math.ceil(b / step - 0.5)))
+    todo = sorted(((far((i + 0.5) * step, (r + 0.5) * step), i, r) for i, r in pts), reverse=True)
+    made, left = 0, []
+    with lifted(R):
+        for d, i, r in todo:
+            if d <= limit:
+                break
+            x, y = (i + 0.5) * step, (r + 0.5) * step
+            if far(x, y) <= limit:
+                continue
+            for q, a in ((0.25 * n, a) for n in range(int(limit * 4)) for a in range(0, 360, 360 if n == 0 else 30)):
+                u, v = x + q * math.cos(math.radians(a)), y + q * math.sin(math.radians(a))
+                if far(u, v) > 1.5 and try_via(R, u, v, what="loose", block=True):
+                    cell.setdefault((int(u // 4), int(v // 4)), []).append((u, v))
+                    made += 1
+                    break
+            else:
+                left.append((x, y))
+    if made:
+        fill(board)
+    left = [q for q in ((round(far(x, y), 1), round(x, 1), round(y, 1)) for x, y in left) if q[0] > limit]
+    print("pours farther than %.1f mm from a ground via: %d vias more; no room at %d of the sampled places, the farthest %s" % (limit, made, len(left), sorted(left, reverse=True)[:6]))
+
+
 def drop_orphans(board):
     """Ground copper that no via, plated hole, pad or track joins: KiCad's own island removal leaves slivers. Taken out of the fill."""
     gone = []
@@ -998,6 +1045,10 @@ def lay(board, fps, c, args):
             for k in R.g._disc(x, y, r):
                 R.g.keep[L][k] = 1
                 R.g.novia[k] = 1
+    for x, y in PL.FIDUCIALS:                           # only the ground's planes and slow lines pass below an assembler's mark
+        for k in R.g._disc(x, y, PL.FID_KEEP / 2 + 0.25):
+            R.g.keep[F][k] = 1
+            R.g.novia[k] = 1
     R.load_pads()
     for x0, y0, x1, y1 in TEXTS:
         for i in range(math.floor(x0 * 10), math.ceil(x1 * 10) + 1):

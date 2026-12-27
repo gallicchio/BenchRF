@@ -16,9 +16,9 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 - **Why not 5:** the faults that would make boards useless are shared by all of them. Two other models have reviewed it and found faults that are
   now corrected, and a newer one of the author's maker has reviewed the corrected board and found no blocker; no person has.
   About one chance in eight that something needs a wire or a new board before it works at all (judgement).
-- **With the jacks soldered by hand,** as Jason has decided (2026-12-25), 3 assembled come to about $1,226, or $409 a board, and 72 jacks bought elsewhere (asked 2026-12-24, 20:24).
+- **With the jacks soldered by hand,** as Jason has decided (2026-12-25), 3 assembled come to about $1,236, or $412 a board, and 72 jacks bought elsewhere (asked 2026-12-26, 17:57; $8 of it is the baking).
 - **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
-  charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 236,000 (3,496 holes). Read it off the cart.
+  charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 245,000 (3,630 holes). Read it off the cart.
 - **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
 - **The jack is sold out at JLCPCB** (asked 2026-12-24, 16:48): 1 left of C42394535 and none of it free, where 3 boards take 72. The evening before there were 337.
   Every other part is there: the scarcest are the PE42482 with 255 free (3 boards take 78) and the ESD103 with 75 (24; it had 106 two days before), asked 2026-12-26, 07:47.
@@ -63,6 +63,8 @@ In order, with what stands against each:
   [`design_reviews/`](../design_reviews/README.md). Neither has seen the corrected board.
 - [x] The concept, the parts and the corrected board from top to bottom, by Claude Fable 5.2 (2026-12-24, `design_reviews/2026-12-24_Claude-Fable-5.2/`): no blocker; 16
   findings, 9 mended with no copper moved. Its judgement: about nine in ten that at least one of three boards works on the day it comes, with no more work than the jacks.
+- [x] The guide's list of gates one by one, on the files that are uploaded (2026-12-26, [`GATES.md`](GATES.md), `design_reviews/2026-12-26_Claude-Opus-5.6/`): seven findings, all mended, the board routed again.
+- [ ] **The lights are baked:** "Bake Components: Yes" in the order (WS2812B-2020-V6, moisture level 5a).
 - [ ] **In JLCPCB's production file: the nine holes in each QFN-24's centre pad among the filled ones** (252; the remark asks for them). The paste is printed onto them.
 - [ ] A review by a person. None has been done.
 - [x] Where the 24 jacks a board come from, and who solders them: Jason buys them and solders them (2026-12-25). JLCPCB, where they are sold out, leaves them off.

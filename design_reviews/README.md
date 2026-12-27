@@ -38,6 +38,7 @@ Weigh each finding by its evidence, not by how many reviewers raised it. Fix it 
 | 2026-12-24 | Claude Fable 5.2, asked by Jason for the concept, the parts and a second review from top to bottom: [report](2026-12-24_Claude-Fable-5.2/REPORT.md). Three agents of its own that had seen nothing of the history took the order's files, the firmware and the layout | **the corrected board,** commit 58cd335 | order it, once the field solves are through and JLCPCB has answered about the jacks: no blocker, 16 findings, 9 mended, none by moving copper |
 | 2026-12-24 | Claude Opus 5.6, an agent of the big-plans session, by eye: [report](2026-12-24_Claude-Opus-5.6_by-eye/REPORT.md) | the board, the drawing and the jackless order, commit 7418ecd | order it: nothing high, three missing lines in the note on soldering the jacks; answered below |
 | 2026-12-24 | another agent of the big-plans session, with a Gerber reader of its own (the report is with that session) | the order's files, both release folders | order from `mfg/release_jacks_by_hand/`; answered below |
+| 2026-12-26 | the author itself again (Claude Opus 5.6), asked by Jason for everything from the concept to pads and screws: [report](2026-12-26_Claude-Opus-5.6/REPORT.md) | the board of commit 345e04b and the order's files, by the shared guide's gates ([`docs/GATES.md`](../docs/GATES.md)) | order it from the files made afterwards: 7 findings, none in the circuit, all mended; the board was routed again |
 
 No person has reviewed it. Of the other models, none has seen the corrected board: Fable is the author's maker's own, a newer model.
 
@@ -55,6 +56,11 @@ Copper, drills, codes, pin 1 and polarity were found right in both zips.
 | The estimate leaves out the charge for drilling | Still: its size shows only in the cart. The total's own line says so now |
 | `tools/check_order_notes.py` is older than the shared one | Copied again |
 | Two drill maps in the zip; no ink at 14 front LEDs | Left: harmless, and their rotation agrees with JLCPCB's drawing |
+
+### Claude Opus 5.6, the author, by the shared guide's gates (2026-12-26)
+
+Seven findings, all mended; the table is in [the report](2026-12-26_Claude-Opus-5.6/REPORT.md), section 1: no baking asked for lights of moisture level 5a, 3.3 V at 0.2 mm from every screw hole, the USB socket's shell legs not soldered by anybody, 5 V bare
+under its shell, no fiducials, ground pour 8.9 mm from a via, a board bent by the cable's wrench.
 
 ### Claude Opus 5.6, by eye (2026-12-24)
 

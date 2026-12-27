@@ -22,6 +22,9 @@ Closest approach: 0.30 mm.
   1 mm above the lid.
 - **Room for a wrench:** the jacks are 14 mm apart. A neighbour's nut leaves 9.4 mm from a jack's axis, so the head of the 8 mm wrench may be
   18 mm wide at most (*computed*). Look at yours; else tighten from one end of the row to the other.
+- **Two wrenches, with and without the case:** hold the jack's square flange (6.35 mm, 1.65 mm thick) with a thin 1/4 inch wrench while the nut is turned. The nut's axis
+  lies in the board's plane, so 0.56 N m with nothing held against it bends the board by about 1000 microstrain beside the jack (*estimate*: half the moment each way, 30 mm of the
+  board helping), and ceramic capacitors begin to crack about there. In the case's opening the flange can turn by 5 degrees before it touches.
 - **Longest side 204 mm:** it fits a 220 mm bed.
 - **Order:** inserts, board, three inner screws, plungers, lid, four corners. The jacks stand through the walls with 0.3 mm round each flange, and the
   wall's face is 0.25 mm beyond the flange, so an SMA nut turns freely.

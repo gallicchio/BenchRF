@@ -165,9 +165,19 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
    **The corrected board was reviewed on 2026-12-24 by Claude Fable 5.2** (Prompt 25): the concept, the parts, and everything again from the data sheets. No blocker.
    A reader by eye the same evening (an agent of the big-plans session) found nothing high either.
 
+### The review of 2026-12-26 changed the board and the order (Prompt 36, Claude Opus 5.6)
+
+- **Upload only order files made after this review.** The report: [`design_reviews/2026-12-26_Claude-Opus-5.6/`](design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md); the shared guide's gates one by one: [`docs/GATES.md`](docs/GATES.md).
+- **The board was routed again:** three fiducials, 0.5 mm round the M3 holes on every layer, silkscreen ink under the USB socket's shell, 134 more ground vias (`loosen` in `gen/copper.py`). `tools/same_copper.py` against the board before:
+  only ground and supply pours differ, on every layer; no track, pad or part moved, so the field solves of the lines stand (`sim/field/left.py`: @LEFT@).
+- **The order:** "Bake Components: Yes" (the lights are moisture level 5a; `MOIST` in `mfg/order_form.py`: look up the level of any new chip, light or module and add it there), and JLCPCB is asked to solder the USB socket's four shell legs.
+- **`tools/plotted.py`** reads the order's Gerber and drill files with neither KiCad nor the board file and holds them against `gen/circuit.py`: nets, necks, gaps, holes, mask, paste, parts, copper balance, net classes, fiducials, loose pour, the USB
+  shell. `make_release.py` runs it and stops at a fault; `--planted` shows that it still finds its planted ones. `tools/pad_overlap.py`, run there too, compares every pad with JLCPCB's land by area.
+- **A step added after the router:** try it with `gen/board.py --planned` in a copy first; and a step that sets ground vias needs `second_vias` after it, or small islands that were dropped before now hang on one via (`tools/ground_check.py` found it).
+
 ### Before the order: nothing in the design is open (2026-12-26, Prompt 35)
 
-- **Asked and made again on 2026-12-26 at 07:47:** enough of all 61 codes for 3 boards, $1,225.51 without the charge for drilling, the board's checks pass, and the order's files are those of the day before but for dates.
+- **Asked and made again on 2026-12-26 at 17:57, after the review above:** enough of all 61 codes for 3 boards, $1,236.31 without the charge for drilling, and every check passes. **The files of that hour in `mfg/release_jacks_by_hand/` are the ones to upload.**
 - **One part is running out at JLCPCB:** the ESD diode ESD103-B1-02EL (C535146, D1 to D8), 24 needed: 106 free on 2026-12-24 at 16:45, 84 at 23:36, 75 on 2026-12-26 at 07:47. Less than 24 in three to seven days at that pace (an estimate).
   Order before then, or buy 30 into the account's own parts library. **If it is sold out all the same:** C600804 (BORN BDFN2C181R, 4,391 free on 2026-12-26) goes on the same pads, chosen in that line of JLCPCB's parts page; the order's notes say so.
   It costs about 1 dB of match and 0.1 dB of loss at 6 GHz (computed; its data sheet has no figure at RF). No file changes: `INSTEAD` in `mfg/order_form.py`.
@@ -214,7 +224,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **No copper moved:** `tools/same_copper.py` says the board is the one that was solved (58cd335) over its whole area. The field solves stand.
 - **The jacks' lands carry no paste** (`gen/footprints.py`), and `build.py`'s board step now writes the footprints first: it had not, so a change there never reached the board.
 - **The port's name stands once more, small, at each jack's LED** (`gen/silk.py`): the LED is east of its jack, beside the next jack's name.
-- **The remark to JLCPCB names the holes to fill** (`mfg/order_form.py`): all 3,483 of 0.20 and 0.25 mm, the nine in each QFN-24's centre pad among them, which carry paste.
+- **The remark to JLCPCB names the holes to fill** (`mfg/order_form.py`): all 3,617 of 0.20 and 0.25 mm, the nine in each QFN-24's centre pad among them, which carry paste.
 - **Firmware:** the synthesizer's die number no longer stops the self-test; TRIG IN goes deaf after 64 edges nobody has looked at; the watchdog starts before anything else;
   2.8 V counts as the source's supply being up.
 - **The simulator's time is the PC's.** On a busy one a test of a moment can miss it: `at_command` puts a fault at the moment a command arrives; use it for any new test of that kind.
@@ -239,7 +249,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 - **Everything about reviews is in `design_reviews/`:** the brief for other models, the index with every finding and its answer, one directory a reviewer.
 - **The author reviewed the board by that brief:** no blocker, five findings, all answered (Prompt 10). The main one: the link is good to about 20 dB at 6 GHz, not to 63.5.
-- **The order asks for rails with fiducials** on the two short edges only, clear of J41, J42 and J51. Look at the rails in the production file before confirming it.
+- **The order asks for rails with fiducials** (since 2026-12-26 the board has three of its own as well) on the two short edges only, clear of J41, J42 and J51. Look at the rails in the production file before confirming it.
 - **`FABRICATION_NOTES.txt` is JLCPCB's order form, line by line,** in the form's own order; `>>` marks what must be changed from the default (Jason, 2026-12-24).
   `mfg/order_form.py` writes it with sizes, counts and overhangs read from the board. The release stops if a line is missing or out of order, or a remark is over the
   200 characters its box takes (`tools/check_order_notes.py`, a copy of ai-pcb-design's). Both old remarks were far over, so the box would have cut them off.
@@ -264,7 +274,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 2. In JLCPCB's placement preview look at every part in `PLACEMENT_CHECKS.txt`, and write what was seen into `mfg/jlc_rotation.py`. The coil L1 goes by its dot: at the 1.1 V end.
    In the production file of the board: the nine holes in each QFN-24's centre pad are among the filled ones (the paste is printed onto them).
 3. Buy the jacks elsewhere, 76 of Amphenol RF 132322 for three boards (`~/pcbs/BUY_FOR_LAB.md`), and solder them after the first tests: `JACKS_BY_HAND.txt` in that folder.
-4. Read the charge for drilling off the cart (236,000 holes a square metre; extra above 150,000) and put it into `docs/REV_A_RISK.md`.
+4. Read the charge for drilling off the cart (245,000 holes a square metre; extra above 150,000) and put it into `docs/REV_A_RISK.md`.
 
 ### When boards come
 
