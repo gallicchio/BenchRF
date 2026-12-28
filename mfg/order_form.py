@@ -342,7 +342,8 @@ def lines(B, boards, assembled, fill, codes):
 
 
 # A part that sells out, and what may take its place on the same pads, turned alike: (its maker and number, what it costs the board)
-INSTEAD = {"C535146": ("C600804", "BORN BDFN2C181R", "about 1 dB of match and 0.1 dB of loss at 6 GHz, computed")}      # data sheets compared 2026-12-26: docs/DATASHEETS.md
+INSTEAD = {"C535146": ("C600804", "BORN BDFN2C181R", "about 1 dB of match and 0.1 dB of loss at 6 GHz, computed"),      # data sheets compared 2026-12-26: docs/DATASHEETS.md
+           "C5128505": ("C5765982", "JWT CF4012M00010", "margin: at worst the crystal asks for 1.7 times as much of the chip to start, computed")}      # 2026-12-27
 
 
 def after(B, smt, by, assembled, paddle):

@@ -3194,7 +3194,7 @@
 		(property "Footprint" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm" (at 93.9800 151.1300 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 93.9800 151.1300 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Description" "" (at 93.9800 151.1300 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-		(property "LCSC" "C20625731" (at 93.9800 151.1300 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "LCSC" "C5128505" (at 93.9800 151.1300 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(pin "1" (uuid "45d6839a-db50-6bf7-d51c-f3f144bd7ebb"))
 		(pin "3" (uuid "6b498703-eb6f-3f23-761c-51c492152242"))
 		(pin "2" (uuid "ac0a3cbf-831f-8190-49d7-c52585723546"))

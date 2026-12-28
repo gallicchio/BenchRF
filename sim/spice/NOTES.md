@@ -138,7 +138,9 @@ Limits of the PE42482 (figure 2 at 10 MHz, as peak volts in 50 ohm): 12.6 V abso
 - The flash's lines (15 to 19 mm) need no resistors: 3.45 V at most, delay 0.6 ns of a 27 ns half clock.
 - Detectors: the ADC takes 1.0 mV at 0.5 V and 2.7 mV at 1.4 V, every time the same: 0.12 dB at most, and calibration takes it out. A 40 dB step is read right after 61 us.
 - V_SYN and V_USB read up to 1 % low after many conversions (100 k and 100 nF): harmless for a 3.0 V threshold.
-- Crystal: 8.6 pF of load for 10 asked, about +25 ppm (est.). It needs 0.12 mA/V to start; RP2350's data sheet does not give what it has. The circuit is Raspberry Pi's own.
+- Crystal: 8.6 pF of load on it. The circuit is Raspberry Pi's own, **the crystal is not** (Starwave X322541201210A since 2026-12-28: theirs was sold out). At the data sheets' worst, both in this board's
+  circuit: 0.14 mA/V to start against 0.15 with theirs, 1 to 2 % less gain through the 1 k. It is made for 12 pF, so it runs about 60 ppm fast (est.). Driven with up to 193 uW, an average one (est.) with 85, where
+  its sheet says "100 typical" and theirs 200 at most. RP2350's data sheet does not give what the chip has: this compares and does not prove. The fallback, JWT CF4012M00010, asks for 0.24 mA/V.
 
 ## i. The RF routes at circuit level (`rfchain.py`)
 

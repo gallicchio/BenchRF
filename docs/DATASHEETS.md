@@ -44,7 +44,12 @@ read in it.
 | FBF05FT-R470, 0.47 ohm (R908) | `datasheets/fbf05ft_C382278.pdf` | lcsc.com | 2026-12-23 | 0805, 1 %, 0.25 W |
 | Yageo RT0402BRD07100KL | `datasheets/rt0402_100k_C852472.pdf` | lcsc.com | 2026-12-23 | The part number and its 0.1 %: the DC taps' two 100 k |
 | Abracon AOTA-B201610, core regulator's coil | `datasheets/aota-b201610_C42411119.pdf` | lcsc.com | 2026-12-23 | By the pin auditor. The part and its land are Raspberry Pi's and GPiBridge's |
-| ABM8-272-T3 crystal, TS-1088 buttons | not kept | | | The crystal is the one Raspberry Pi's design guide names; both are as on GPiBridge |
+| Starwave X322541201210A (C5128505), the 12 MHz crystal on the board | `datasheets/xtal_starwave_x322541201210a_C5128505.pdf` | jlcpcb.com | 2026-12-28 | Page 3: 12 pF, 65 ohm at most, C0 1.3 pF and C1 3.0 fF typical, 100 uW typical (no upper limit given), 10 and 30 ppm, -40 to 85 C; page 4: pads 1 and 3 the crystal, 2 and 4 the can |
+| Abracon ABM8-272-T3 (C20625731), Raspberry Pi's crystal for the RP2350: **what the board had until 2026-12-28,** when JLCPCB had none free | `datasheets/xtal_abm8-272-t3_C20625731.pdf` | lcsc.com | 2026-12-28 | 10 pF, 50 ohm at most, C0 3 pF at most, 200 uW at most |
+| JWT CF4012M00010 (C5765982), only if Starwave's is sold out | `datasheets/xtal_jwt_cf4012m00010_C5765982.pdf` | lcsc.com | 2026-12-28 | Page 3 (in Chinese): 10 pF, 80 ohm at most, C0 3 pF at most, 1 to 300 uW |
+| Huaxin CF4012M00010001 (C7294549), not used | `datasheets/xtal_hx_cf4012m00010001_C7294549.pdf` | lcsc.com | 2026-12-28 | **80 ohm at most, where JLCPCB's listing says 40** |
+| Lucki L327S120H11L (C5261127), not used | not kept | jlcpcb.com | 2026-12-28 | 10 pF, "50 ohm" without "at most", C0 2 pF at most: the nearest to Raspberry Pi's on paper. JLCPCB has no drawing of it, so nothing could be held against our pads |
+| TS-1088 buttons | not kept | | | As on GPiBridge |
 | Raspberry Pi RP2350 data sheet, hardware design guide, RP2354A brief | `datasheets/rp2350-datasheet.pdf`, `hardware-design-with-rp2350.pdf`, `RP2354A.pdf` | raspberrypi.com, by way of GPiBridge | 2026-12-23 | The QFN-60 pin table, the GPIO function table, the electrical limits, the regulator's layout (as GPiBridge built it) |
 
 "By way of" means the file was copied from another of Jason's projects, where it had been fetched from the maker.

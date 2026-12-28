@@ -256,9 +256,12 @@ def button():
 
 
 def crystal():
+    """Not Raspberry Pi's crystal, Abracon ABM8-272-T3 (C20625731, 50 ohm at most): JLCPCB had promised 185 more than it had on 2026-12-27.
+    This one is made for 12 pF, so it runs about 60 ppm fast; it has 65 ohm at most, but so little capacitance across it that it asks no more
+    of the chip than theirs: sim/spice/inout.py crystal. Found by BenchPower's session."""
     return PartType("12 MHz", [Pin(1, "1", ANA), Pin(2, "GND", GND), Pin(3, "3", ANA), Pin(4, "GND", GND)],
-                    mpn="ABM8-272-T3", lcsc="C20625731", footprint="Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", prefix="Y",
-                    provisional=False, cite="Raspberry Pi's crystal for the RP2350; GPiBridge, built", desc="12 MHz crystal")
+                    mpn="X322541201210A", lcsc="C5128505", footprint="Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm", prefix="Y",
+                    provisional=False, cite="Starwave's data sheet, in place of Raspberry Pi's ABM8-272-T3: sim/spice/inout.py", desc="12 MHz crystal, 12 pF")
 
 
 def core_inductor():

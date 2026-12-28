@@ -24794,7 +24794,7 @@
 			(footprint "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm")
 			(fields
 				(field
-					(name "LCSC") "C20625731")
+					(name "LCSC") "C5128505")
 				(field
 					(name "Footprint") "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm")
 				(field
@@ -24811,7 +24811,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C20625731")
+				(value "C5128505")
 			)
 			(property
 				(name "Sheetname")

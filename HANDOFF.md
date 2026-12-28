@@ -167,7 +167,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### The review of 2026-12-26 changed the board and the order (Prompt 36, Claude Opus 5.6)
 
-- **Upload only order files made after this review.** The report: [`design_reviews/2026-12-26_Claude-Opus-5.6/`](design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md); the shared guide's gates one by one: [`docs/GATES.md`](docs/GATES.md).
+- **Upload only order files made after this review** (since then: of 2026-12-28, above all). The report: [`design_reviews/2026-12-26_Claude-Opus-5.6/`](design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md); the shared guide's gates one by one: [`docs/GATES.md`](docs/GATES.md).
 - **The board was routed again:** three fiducials, 0.5 mm round the M3 holes on every layer, silkscreen ink under the USB socket's shell, 134 more ground vias (`loosen` in `gen/copper.py`). `tools/same_copper.py` against the board before:
   only ground and supply pours differ, on every layer; no track, pad or part moved, so the field solves of the lines stand (on a frozen copy of the new board `sim/field/left.py` names 32 windows with changed ground, none of it within 1.9 mm of a line; three were solved again and differ by 0.0043 at most in any S-parameter. `routes.json` stays that of 58cd335).
 - **The order:** "Bake Components: Yes" (the lights are moisture level 5a; `MOIST` in `mfg/order_form.py`: look up the level of any new chip, light or module and add it there), and JLCPCB is asked to solder the USB socket's four shell legs.
@@ -175,9 +175,17 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   shell. `make_release.py` runs it and stops at a fault; `--planted` shows that it still finds its planted ones. `tools/pad_overlap.py`, run there too, compares every pad with JLCPCB's land by area.
 - **A step added after the router:** try it with `gen/board.py --planned` in a copy first; and a step that sets ground vias needs `second_vias` after it, or small islands that were dropped before now hang on one via (`tools/ground_check.py` found it).
 
-### Before the order: nothing in the design is open (2026-12-26, Prompt 35)
+### Jason wants to order (2026-12-28, Prompt 37): one crystal exchanged, the files made again
 
-- **Asked and made again on 2026-12-26 at 17:57, after the review above:** enough of all 61 codes for 3 boards, $1,236.31 without the charge for drilling, and every check passes. **The files of that hour in `mfg/release_jacks_by_hand/` are the ones to upload.**
+- **Upload only `mfg/release_jacks_by_hand/` of 2026-12-28, 00:17, or later.** Enough of all 61 codes for 3 boards; $1,235.06 without the charge for drilling. No part needs Global Sourcing, none has to be sent in.
+- **The files of 2026-12-26 cannot be ordered any more:** their 12 MHz crystal, Abracon ABM8-272-T3 (C20625731), went from 1,351 free to 185 oversold in 30 hours. **Y1 is now Starwave X322541201210A (C5128505)** on the
+  same pads. By the data sheets it asks no more of the chip to start than Raspberry Pi's own (computed, [`sim/spice/NOTES.md`](sim/spice/NOTES.md) h; BenchPower's session found the part). Not measured: five ABM8-272-T3 stand in
+  `~/pcbs/BUY_FOR_LAB.md` in reserve; how a crystal that does not start would show is in [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
+- **Copper, mask, paste and drills are the same** as in the files of 2026-12-26: all 20 Gerber, drill and note files compared line by line, but for their dates; of the parts list one line differs, of the placements none.
+- **The switch PE42482 sells too:** 253 free on 2026-12-26 at 17:57, 172 on 2026-12-28 at 00:16 at the last asking, 78 needed, and nothing in JLCPCB's stock takes its place. If it falls short before the order, that is the one part for Global Sourcing.
+
+### Before the order: nothing in the design is open (2026-12-26, Prompts 35 and 36)
+
 - **One part is running out at JLCPCB:** the ESD diode ESD103-B1-02EL (C535146, D1 to D8), 24 needed: 106 free on 2026-12-24 at 16:45, 84 at 23:36, 75 on 2026-12-26 at 07:47. Less than 24 in three to seven days at that pace (an estimate).
   Order before then, or buy 30 into the account's own parts library. **If it is sold out all the same:** C600804 (BORN BDFN2C181R, 4,391 free on 2026-12-26) goes on the same pads, chosen in that line of JLCPCB's parts page; the order's notes say so.
   It costs about 1 dB of match and 0.1 dB of loss at 6 GHz (computed; its data sheet has no figure at RF). No file changes: `INSTEAD` in `mfg/order_form.py`.

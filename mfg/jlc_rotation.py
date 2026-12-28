@@ -205,10 +205,11 @@ BOTTOM_FLIP = True
 # Two-terminal and unpolarised: which way round is not a question.
 ROTATION_NA = ("R_0402_1005Metric", "R_0201_0603Metric", "C_0402_1005Metric",
                "C_0603_1608Metric", "L_0805_2012Metric",
-               # the ECP5-2ADC-2DAC board's two-terminal and electrically symmetric parts (a 3225 crystal's pads 1/3
-               # are the crystal and 2/4 the case either way round; the 4030 inductor and the 1812 fuse have two)
+               # the ECP5-2ADC-2DAC board's two-terminal parts (the 4030 inductor and the 1812 fuse have two). A 3225 crystal
+               # is not one of them: half a turn is nothing, but a quarter turn still touches all four lands, and then the
+               # crystal lies on the can's pads (BenchPower, 2026-12-28)
                "R_0603_1608Metric", "C_0402_1005Metric_BGA", "C_0805_2012Metric", "C_1206_3216Metric",
-               "L_0603_1608Metric", "Fuse_1812_4532Metric", "IND-SMD_L4.0-W4.0", "Crystal_SMD_3225-4Pin_3.2x2.5mm",
+               "L_0603_1608Metric", "Fuse_1812_4532Metric", "IND-SMD_L4.0-W4.0",
                "SW-SMD_L3.9-W3.0-P4.45",
                # GPiBridge's: two-terminal parts, Raspberry Pi's 0402 footprints, and the BOOT button
                # (two pads, the same either way round)

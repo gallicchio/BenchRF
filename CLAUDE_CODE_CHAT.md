@@ -1332,3 +1332,36 @@ measured: no BenchRF exists.
 4. **The pushes** of BenchRF and ai-pcb-design: this session has no SSH key.
 
 The report is in `design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md`, the guide's list line by line in `docs/GATES.md`.
+
+## Prompt 37 (2026-12-27, 23:56)
+
+> I'd like to try to oder this. Check the stock on all parts. What, if anything, do I need to use Global Sourcing for? Or can I order this as it is in mfg/release ? If there are out of stock parts (other than the SMA connectors, which I'll order from Digikey and solder myself), see if there are substitute parts so that I can order now.
+
+## Message from the BenchPower session (2026-12-28, about 00:02): from a teammate, not typed by Jason
+
+> Thanks. Two 12 MHz 3225 crystals nearer to Raspberry Pi's than 80 ohm, by their makers' sheets, asked 2026-12-28 00:01. For information, nothing asked of you.
+> 1. Starwave X322541201210A, C5128505, 5379 free: 65 ohm at most, C0 1.3 pF typical, drive 100 uW typical, CL 12 pF, -40 to 85 C. On a 10.5 pF load the oscillator sees R1(1+C0/CL)^2 = 82 ohm at worst, against 83 for the ABM8-272-T3 (50 ohm, 3 pF). It runs about 10 to 24 ppm fast on 15 pF capacitors (estimate). JLCPCB's drawing lands on KiCad's Crystal_SMD_3225-4Pin at the ABM8's rotation.
+> 2. Lucki L327S120H11L, C5261127, 3059 free: 50 ohm, C0 2 pF at most, CL 10 pF, -40 to 85 C. The better match on paper, but JLCPCB's drawing server has none for it, so its rotation cannot be checked before the preview.
+> I offer Jason the first one for BenchPower. Neither is measured. C258938 (ECEC) is listed with 50 ohm too, and its sheet says 80 ohm and 7 pF.
+
+## Response 37 2026-12-27 23:56 - 2026-12-28 00:20 Claude Opus 5.6
+
+**Yes, you can order now, and nothing needs Global Sourcing.** Upload the files made at 00:17 in `mfg/release_jacks_by_hand/` (there is no `mfg/release`). Not those of December 26: one of their parts has sold out.
+
+- **The one part short: the 12 MHz crystal** (Abracon ABM8-272-T3). JLCPCB had 1,351 free on December 26 and has now promised 185 more than it has. **In its place: Starwave X322541201210A (C5128505), 5,379 free,** on the same pads.
+  By the data sheets it asks no more of the controller to start than Raspberry Pi's own (computed, not measured). Raspberry Pi advises against any crystal but theirs, so 5 of the original are on the list for Digi-Key:
+  if a board does not start, one goes on the same pads. BenchPower's session found the part; my first choice was a weaker one.
+- **All other 60 codes have enough free stock** for 3 boards. Two are thin:
+
+| Part | Free | Needed | If it runs out |
+|---|---|---|---|
+| RF switch PE42482 (C5121458) | 172; 253 thirty hours before | 78 | nothing in stock replaces it: this one would go through Global Sourcing, 2 to 4 weeks |
+| ESD diode ESD103 (C535146) | 74 | 24 | choose C600804 in its line: same pads, about 1 dB of match at 6 GHz |
+
+- **Nothing else changed.** All 20 Gerber, drill and note files are the same as those of December 26, line by line; in the parts list one line differs. Every check passes again. $1,235.06 for 5 boards with 3 assembled, without the
+  charge for drilling, which shows in the cart.
+- **Mended on the way:** `tools/consign_check.py` counted the three new fiducials as parts to send in; and the crystal was missing from `PLACEMENT_CHECKS.txt`, though a quarter turn would leave the controller without a clock.
+- Told to the sessions whose boards name the same crystal: BenchPower, HertzToHeart and GPiBridge, EGGdyCurrents, HappyBFieldDay. Lesson in `ai-pcb-design`.
+
+**For you:** (1) order soon, for the switch: at the pace of the last 30 hours fewer than 78 are left in about a day and a half (an estimate). Go down `FABRICATION_NOTES.txt` beside the form. (2) Before paying, the placement preview by
+`PLACEMENT_CHECKS.txt`; the crystal Y1's long side runs up and down. (3) At Digi-Key: 76 of the SMA jack 132322 (ACX1652-ND) and 5 of ABM8-272-T3 (535-ABM8-272-T3CT-ND). (4) Tell me when it is ordered: I write it into the lists.

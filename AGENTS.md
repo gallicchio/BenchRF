@@ -4,7 +4,7 @@ BenchRF is an RF switch matrix for a bench: 4 instrument ports to 8 board ports 
 chained to 16 or 24, 10 MHz to 6 GHz, with calibration standards at the far end of every
 route, a step-attenuator link, a power detector and DC sense on every port.
 
-**Rev A is designed and checked, not ordered, and nothing is measured (2026-12-26).** Start with
+**Rev A is designed and checked, not ordered, and nothing is measured (2026-12-28).** Start with
 [`HANDOFF.md`](HANDOFF.md): where things stand and what is next. [`PLAN.md`](PLAN.md) says what the
 board is; [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) why.
 

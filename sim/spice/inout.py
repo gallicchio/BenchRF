@@ -108,18 +108,46 @@ def detectors():
     print("  a step of 40 dB is within 0.1 dB (2 mV) after %.0f us; 1 MHz ripple goes down %.0f dB" % (1e6 * (r["time"][np.nonzero(abs(v - 1.4) > 2e-3)[0][-1]] - 1e-6), 20 * np.log10(2 * np.pi * 1e6 * 1e3 * 1e-8)))
 
 
+# name, R1 at most, C0 at most, the load it is made for, the power it stands: the makers' data sheets, read 2026-12-27
+CRYSTALS = (("Starwave X322541201210A, on the board", 65, 1.3e-12, 12e-12, 100), ("Abracon ABM8-272-T3, Raspberry Pi's", 50, 3e-12, 10e-12, 200),     # Starwave: C0 and the power are typical
+            ("JWT CF4012M00010", 80, 3e-12, 10e-12, 300), ("Yajingxin TXM12M...22CBCDO, 9 pF", 60, 3e-12, 9e-12, 100))
+
+
 def crystal():
+    """What each crystal asks of the RP2350's amplifier, on this board's copper. The loop is solved linearly: pin, 1 k, load, crystal, load."""
     d = DK.Deck("")
     c1 = 15e-12 + d.lumped("XIN") + 3e-12                 # a pin's 3 pF: est.
     c2 = 15e-12 + d.lumped("XO_12") + 1e-12
     cl = c1 * c2 / (c1 + c2)
-    print("The crystal (ABM8-272-T3: 10 pF, 50 ohm at most): %.1f pF at XIN, %.1f at the other end, so %.1f pF of load; 10 pF asked." % (c1 * 1e12, c2 * 1e12, cl * 1e12))
-    # pulling, with C1m 4 fF and C0 1.5 pF: est. for a 12 MHz crystal of this size
-    pull = 0.5 * 4e-15 * (1 / (1.5e-12 + cl) - 1 / (1.5e-12 + 10e-12)) * 1e6
+    print("The crystal: %.1f pF at XIN, %.1f at the other end, so %.1f pF of load; 10 pF asked. RP2350's data sheet gives no transconductance and no gain,\n"
+          "  so only the comparison with Raspberry Pi's own crystal in the same circuit says something." % (c1 * 1e12, c2 * 1e12, cl * 1e12))
+
+    def loop(r1, c0, made, ro, cm=4e-15):                 # cm: est. for a 12 MHz crystal of this size
+        fs = 12e6 / np.sqrt(1 + cm / (c0 + made))
+        f = np.linspace(12e6 * (1 - 3e-4), 12e6 * (1 + 6e-4), 900001)
+        w = 2 * np.pi * f
+        zm = r1 + 1j * (w / (cm * (2 * np.pi * fs) ** 2) - 1 / (w * cm))
+        zin, zout = 1 / (1j * w * c1), 1 / (1j * w * c2)
+        arm = 1 / (1 / zm + 1j * w * c0) + zin
+        z = zout * arm / (zout + arm)
+        h1 = z / (z + 1e3 + ro)
+        h = h1 * zin / arm
+        k = np.nonzero((h.imag[:-1] * h.imag[1:] <= 0) & (h.real[:-1] < 0))[0]
+        k = k[np.argmax(abs(h[k]))]
+        i = abs(h1[k] * (1 - zin[k] / arm[k]) / zm[k]) * 3.3 * 2 / np.pi          # the pin swings from rail to rail, a square wave: the most it can
+        return 1 / abs(h[k]), 1e6 * (f[k] / 12e6 - 1), 1e6 * i ** 2 / 2 * r1
+
     w = 2 * np.pi * 12e6
-    esr = 50 * (1 + 1.5e-12 / cl) ** 2
-    print("  off by %+.0f ppm (est.), beside its own 30. The amplifier needs %.2f mA/V to start at 50 ohm, %.1f to start with a margin of five; the 1 k in series takes little of it.\n"
-          "  RP2350's data sheet gives no transconductance: nothing to hold this against. The circuit is Raspberry Pi's own, part for part." % (pull, 1e3 * esr * w ** 2 * c1 * c2, 5e3 * esr * w ** 2 * c1 * c2))
+    first = None
+    for name, r1, c0, made, stands in CRYSTALS:
+        gm = 1e3 * r1 * (1 + c0 / cl) ** 2 * w ** 2 * c1 * c2
+        a, b = loop(r1, c0, made, 0), loop(r1, c0, made, 3e3)
+        print("  %-37s %.2f mA/V to start, or a gain of %.2f to %.2f through the 1 k (amplifier of 0 to 3 k); %+.0f ppm; at most %.0f uW of the %d it stands; an average one (a third of the resistance) %.0f"
+              % (name + ":", gm, a[0], b[0], a[1], max(a[2], b[2]), stands, loop(r1 / 3, 1.5e-12, made, 0)[2]))
+        first = first or (gm, a[0], b[0], a[2] / stands)
+        if name.startswith("Abracon"):
+            print("    so the one on the board asks for %+.0f %% of transconductance and %+.0f to %+.0f %% of gain, and is driven to %.2f of its limit where this one is to %.2f"
+                  % (100 * (first[0] / gm - 1), 100 * (first[1] / a[0] - 1), 100 * (first[2] / b[0] - 1), first[3], a[2] / stands))
 
 
 if __name__ == "__main__":

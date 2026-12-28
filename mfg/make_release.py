@@ -210,6 +210,9 @@ def placement_checks(rows, unchecked, fits, moved):
     }
     for code, group in unchecked.items():
         fp = group[0]["fp"]
+        if fp.startswith("Crystal_SMD_3225-4Pin"):
+            look[fp] = "its long side runs %s. A quarter turn would still touch all four pads, and the chip would have no clock" % (
+                "up and down" if group[0]["rot"] % 180 == 90 else "from left to right")
         (corr, conf), why = correction(group[0], fits), jlc_rotation.correction(fp, code)[2]
         L.append("  %-8s %-12s %-10s %s" % (", ".join(g["ref"] for g in group),
                                           "/".join(dict.fromkeys(g["value"] for g in group)), code, fp))

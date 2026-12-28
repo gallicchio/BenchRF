@@ -16,12 +16,12 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 - **Why not 5:** the faults that would make boards useless are shared by all of them. Two other models have reviewed it and found faults that are
   now corrected, and a newer one of the author's maker has reviewed the corrected board and found no blocker; no person has.
   About one chance in eight that something needs a wire or a new board before it works at all (judgement).
-- **With the jacks soldered by hand,** as Jason has decided (2026-12-25), 3 assembled come to about $1,236, or $412 a board, and 72 jacks bought elsewhere (asked 2026-12-26, 17:57; $8 of it is the baking).
+- **With the jacks soldered by hand,** as Jason has decided (2026-12-25), 3 assembled come to about $1,235, or $412 a board, and 72 jacks bought elsewhere (asked 2026-12-28, 00:16; $8 of it is the baking).
 - **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
   charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 245,000 (3,630 holes). Read it off the cart.
 - **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
 - **The jack is sold out at JLCPCB** (asked 2026-12-24, 16:48): 1 left of C42394535 and none of it free, where 3 boards take 72. The evening before there were 337.
-  Every other part is there: the scarcest are the PE42482 with 255 free (3 boards take 78) and the ESD103 with 75 (24; it had 106 two days before), asked 2026-12-26, 07:47.
+  Every other part is there: the scarcest are the PE42482 with 172 free (3 boards take 78; 253 thirty hours before) and the ESD103 with 74 (24), asked 2026-12-28, 00:16.
 
 ## If it falls short
 
@@ -49,7 +49,11 @@ In order, with what stands against each:
    to 0.1 mm for the chips. Not checked by anyone: JLCPCB's placement preview. **Look at it before paying.**
 2. **The 24 edge jacks,** which Jason solders by hand (`JACKS_BY_HAND.txt` in the order's folder). The order asks JLCPCB to leave their pads bare. `bringup/jack_test.py` finds a centre pin
    that is not soldered. They are easy to repair.
-3. **The controller does not start:** the core regulator's coil or the crystal. Both are copied from GPiBridge's built board.
+3. **The controller does not start:** the core regulator's coil or the crystal. The coil is copied from GPiBridge's built board. **The crystal Y1 is not Raspberry Pi's** (Starwave X322541201210A since 2026-12-28:
+   JLCPCB had none of the ABM8-272-T3 free). At their data sheets' worst both ask the chip for the same transconductance to start (0.14 and 0.15 mA/V, computed, `sim/spice/inout.py crystal`; nobody publishes
+   what the chip has). It runs about 60 ppm fast, which nothing here minds, and may be driven with up to twice the 100 uW that its sheet calls typical: ageing, not failure (judgement). Raspberry Pi advises
+   against any crystal but theirs. **How it would show:** the chip answers on the debug connector J52, which needs no crystal, but no USB device appears, with BOOT held or not.
+   Then put an ABM8-272-T3 on the same pads.
 4. **USB:** D+ and D- were traced from the jack to the chip in the audit.
 5. **The 3.3 V supplies:** three small regulators of one type, each with its own test point.
 

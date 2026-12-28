@@ -15,6 +15,7 @@ What no file can know is written here by hand. Whoever learns of it, change it h
 ORDERED = None              # "2027-01-05, order number ...": then nothing is needed any more
 JACKS_BY_HAND = True        # Jason buys the 24 SMA jacks a board and solders them himself (his words of 2026-12-24); JLCPCB leaves them off
 LAB_BOUGHT = 0              # the jacks bought so far for this board, spares too: then change the Status in ~/pcbs/BUY_FOR_LAB.md as well
+CRYSTALS = ""               # "5, 2027-01-02": the ABM8-272-T3 in reserve for Y1
 SENT = {}                   # {JLCPCB's code: "40 pieces, 2027-01-02"}: applied for, bought or sent in
 
 import argparse, collections, os, re, sys                                # noqa: E401,E402
@@ -37,7 +38,7 @@ def fitted():
     parts, jacks, none = collections.defaultdict(list), collections.defaultdict(list), []
     for f in kids(parse(open(BI.PCB, encoding="utf-8").read())[0], "footprint"):
         ref = next(val(p, 2) for p in kids(f, "property") if val(p, 1) == "Reference")
-        if re.fullmatch(r"(TP|H)\d+", ref):                             # bare pads and holes
+        if re.fullmatch(r"(TP|H|FID)\d+", ref):                         # bare pads, holes and the camera's marks
             continue
         if not code.get(ref):
             none.append(ref)
@@ -62,6 +63,7 @@ def main():
         need = 24 * o.boards if by_hand else 0
         left = need + SPARE_JACKS - LAB_BOUGHT if need else 0
         print("Amphenol RF 132322, SMA edge jack: 24 on the board, %d for %d boards, %d with spares, %d bought" % (need, o.boards, need + SPARE_JACKS if need else 0, LAB_BOUGHT))
+        print("In case a board does not start (docs/REV_A_RISK.md): 5 of Abracon ABM8-272-T3, the 12 MHz crystal that belongs at Y1. %s" % (CRYSTALS or "Not bought"))
         print("STILL TO BUY: %d" % left if left > 0 else "NOTHING TO BUY")
         return 3 if left > 0 else 0
     every = {c: sorted(r, key=lambda x: (re.sub(r"\d", "", x), int(re.sub(r"\D", "", x)))) for c, r in {**parts, **jacks}.items()}
