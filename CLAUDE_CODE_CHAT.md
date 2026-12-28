@@ -1416,3 +1416,21 @@ are still those of 00:17, and their notes do not have the hints. Jason was told 
 ## Response 39 2026-12-28 01:25 Claude Opus 5.6
 
 Then the form is right as far as I have seen it: with the Stencil switch off, press NEXT. Then the BOM and the CPL, the LED's tick, and a look at the preview before it is saved to the cart: Y1's long side up and down, L1's dot at its 1.1 V end.
+
+## Prompt 40 (2026-12-28, about 01:26, with two screenshots of JLCPCB's placement preview: Y2 and L1)
+
+> I'll look at the other next
+
+(Then, about 01:27, a third screenshot without words: Y1.)
+
+## Response 40 2026-12-28 01:26 - 01:27 Claude Opus 5.6
+
+**All three are right,** held against the board file:
+
+| Part | In the preview | On the board |
+|---|---|---|
+| Y1, 12 MHz crystal | long side up and down, dot at the lower right | pin 1 (XIN) at the lower right, 15.80 and 27.30 mm |
+| Y2, 25 MHz oscillator | dot at the upper right | pin 1 at the upper right, 167.70 and 27.85 mm, by the corner of the silkscreen |
+| L1, the coil | its own dot at the right end, beside the printed one | the 1.1 V pad is the right one |
+
+All three stand in the middle of their pads. The codes that the list shows are ours. Still to look at: one of each of the other parts with a pin 1, best as pictures of a quarter of the board each.
