@@ -16,9 +16,8 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 - **Why not 5:** the faults that would make boards useless are shared by all of them. Two other models have reviewed it and found faults that are
   now corrected, and a newer one of the author's maker has reviewed the corrected board and found no blocker; no person has.
   About one chance in eight that something needs a wire or a new board before it works at all (judgement).
-- **With the jacks soldered by hand,** as Jason has decided (2026-12-25), 3 assembled come to about $1,235, or $412 a board, and 72 jacks bought elsewhere (asked 2026-12-28, 00:16; $8 of it is the baking).
-- **The price is an estimate** from a real JLCPCB cart for the same stack-up, scaled by area, with today's part prices. It leaves out one
-  charge: JLCPCB adds one above 150,000 holes a square metre, and this board has 245,000 (3,630 holes). Read it off the cart.
+- **With the jacks soldered by hand,** as Jason has decided (2026-12-25), 3 assembled come to about $1,315, or $438 a board, and 72 jacks bought elsewhere: JLCPCB's quote page of 2026-12-28, $926.07, with $10.59 for baking and depaneling, 35 % duty and about $50 for shipping (estimated).
+- **One charge may still come at JLCPCB's review:** it adds one above 150,000 holes a square metre, and this board has 245,000 (3,630 holes). The quote page shows no line for it.
 - **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
 - **The jack is sold out at JLCPCB** (asked 2026-12-24, 16:48): 1 left of C42394535 and none of it free, where 3 boards take 72. The evening before there were 337.
   Every other part is there: the scarcest are the PE42482 with 172 free (3 boards take 78; 253 thirty hours before) and the ESD103 with 74 (24), asked 2026-12-28, 00:16.

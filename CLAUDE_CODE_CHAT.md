@@ -1434,3 +1434,19 @@ Then the form is right as far as I have seen it: with the Stencil switch off, pr
 | L1, the coil | its own dot at the right end, beside the printed one | the 1.1 V pad is the right one |
 
 All three stand in the middle of their pads. The codes that the list shows are ours. Still to look at: one of each of the other parts with a pin 1, best as pictures of a quarter of the board each.
+
+## Prompt 41 (2026-12-28, about 01:33, 18 screenshots of the placement preview without words; about 01:34, one of the whole board; about 01:35, the quote page)
+
+> Here is the final price breakdown
+
+## Response 41 2026-12-28 01:33 - 01:38 Claude Opus 5.6
+
+**The placement is right, and so is the quote: save it to the cart.**
+
+- **Preview:** the marks in 18 pictures were put on the board by their pixels and held against the board file. All 22 dots lie nearest to pin 1, and the signs of D90, D100 and the light D108 at the right pads. In the picture of the whole board U1, U94, J52 and D51 have
+  their dots at pin 1 too. The checkerboard on R642 is the part without a drawing. With Y1, Y2 and L1 (Prompt 40) every kind of part has been seen; `mfg/jlc_rotation.py` has the 19 that were only predicted as "read", all as predicted.
+- **Quote:** $926.07, bare boards $169.62 and assembly $756.45. The sums agree. 61 items, so the light is in; parts $611.71 (the files say $611.77 without the 0.66 % that they add); $3.61 and $0.50 for hand soldering. $10.59 more is
+  charged after the review: baking $7.94, rails off $2.65; the Assembly remark is "Quote after review". With 35 % duty and about $50 for shipping: about $1,315 (estimated), $438 a board. In Prompt 38 it was guessed at $1,345.
+- **Not in the quote:** a line for drilling. JLCPCB may add one at its review.
+- **After the payment** JLCPCB sends two files that wait for Jason's word: the production file (rails and tabs on the two short edges only, the vias in the QFN pads filled) and the placement file.
+- Changed: `mfg/make_release.py` counts with this page's fees; tested in the build folder, the placement file but for the jacks the same as the one uploaded, and `mfg/release_jacks_by_hand/` untouched.

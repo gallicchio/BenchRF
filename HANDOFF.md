@@ -177,7 +177,11 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Jason wants to order (2026-12-28, Prompt 37): one crystal exchanged, the files made again
 
-- **Upload only `mfg/release_jacks_by_hand/` of 2026-12-28, 00:17, or later.** Enough of all 61 codes for 3 boards; $1,235.06 without the charge for drilling. No part needs Global Sourcing, none has to be sent in.
+- **Upload only `mfg/release_jacks_by_hand/` of 2026-12-28, 00:17, or later.** Enough of all 61 codes for 3 boards. No part needs Global Sourcing, none has to be sent in.
+- **JLCPCB's quote page for it, 01:35 (Prompt 41): $926.07,** 61 items, plus $10.59 for baking and taking the rails off; with 35 % duty and shipping about $1,315 (computed, shipping an estimate). A remark or the drilling may add to it at the review.
+  `make_release.py` now counts with that page's fees; the files of 00:17 still print the older estimate, $1,235.
+- **The placement preview is read (Prompts 40 and 41): every kind of part stands right,** and `mfg/jlc_rotation.py` has each as "read". **Still to come from JLCPCB after the payment:** the production file (rails on the SHORT edges only) and the placement file. Both wait for Jason's word.
+- **Not yet known to be ordered** (01:35: about to be saved to the cart).
 - **The files of 2026-12-26 cannot be ordered any more:** their 12 MHz crystal, Abracon ABM8-272-T3 (C20625731), went from 1,351 free to 185 oversold in 30 hours. **Y1 is now Starwave X322541201210A (C5128505)** on the
   same pads. By the data sheets it asks no more of the chip to start than Raspberry Pi's own (computed, [`sim/spice/NOTES.md`](sim/spice/NOTES.md) h; BenchPower's session found the part). Not measured: five ABM8-272-T3 stand in
   `~/pcbs/BUY_FOR_LAB.md` in reserve; how a crystal that does not start would show is in [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).

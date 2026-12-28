@@ -169,6 +169,27 @@ JLC_ROTATION_BY_PART = {
                                 "JLCPCB numbers its cathode pad 2, so a fit by pad number says 180, which would "
                                 "reverse it (rev A's yellow LED, C2296, was the same)"),
     "C2689964": (0, "predicted", "vertical USB-C (rev B): all 16 contacts and 4 shell slots line up by number"),
+    # BenchRF rev A (2026-12-28): Jason's screenshots of the preview, each dot or sign put on the board and held against the
+    # nearest pad (pin 1's in every case). All had been predicted by pin number from JLCPCB's drawings, and all were right.
+    "C535146": (0, "read", "ESD103-B1, D1-D8: lies on its two pads (it has no polarity)"),
+    "C461221": (0, "read", "PESD5V0R1BSF, D41 and D42: lies on its two pads (it has no polarity)"),
+    "C7519": (270, "read", "USBLC6-2SC6, D51: the dot at pin 1 (in the picture of the whole board)"),
+    "C64885": (0, "read", "B5819W, D90: their minus at the cathode, 5V_REG"),
+    "C95872": (0, "read", "M7, D100: their minus at the cathode, VLED"),
+    "C52917434": (0, "read", "WS2812B-2020-V6, D101-D123: their DI, DO, plus and minus at our LED_7, LED_8, VLED and GND"),
+    "C382278": (0, "read", "0R47 0805, R908: along its pads"),
+    "C25725": (90, "read", "4x10k array, RN11-RN58: four ends over four pads on both sides"),
+    "C10429": (270, "read", "SN74LVC2G17 SOT-23-6, U5: the dot at pin 1"),
+    "C5121458": (0, "read", "PE42482, U11-U58: the dot at pin 1, on eight of the 26, turned both ways"),
+    "C470929": (270, "read", "PE43711, U61 and U62: the dot at pin 1"),
+    "C578693": (270, "read", "AD8317, U64: the dot at pin 1"),
+    "C7458627": (0, "read", "MAX2871, U65: the dot at pin 1"),
+    "C730243": (270, "read", "74HC595BQ, U75, U76, U80, U81: the dot at pin 1"),
+    "C701650": (270, "read", "ADS7828, U91: the dot at pin 1"),
+    "C699536": (0, "read", "TMP117, U93: the dot at pin 1"),
+    "C2058050": (270, "read", "TLV9004 TSSOP-14, U97 and U98: the dot at pin 1"),
+    "C5128505": (0, "read", "12 MHz crystal, Y1: its long side along ours, the dot at pin 1"),
+    "C70743": (0, "read", "25 MHz oscillator, Y2: the dot at pin 1"),
 }
 
 # BOTTOM-SIDE PLACEMENTS ARE MIRRORED: rot -> 180 - rot, and it is CONFIRMED.

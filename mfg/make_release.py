@@ -452,14 +452,14 @@ def filled_zones():
     return open(PCB, encoding="utf-8").read().count("(filled_polygon")
 
 
-# what JLCPCB charges, read off ECP5-2ADC-2DAC's cart of 2026-10-09: the same six-layer stack-up, 5 boards of 15.8 x 11.9 cm,
-# ENIG, assembled (CostasLink-FMC's mfg/cost_estimate.py keeps the lines). (line, US$ for 5, grows with area and count)
-ECP5_AREA = 15.8 * 11.9
-PCB_LINES = (("engineering fee, six layers", 33.00, False), ("board", 13.20, True), ("confirm production file", 1.05, False),
-             ("surface finish, ENIG", 19.00, True), ("stack-up fee, " + BI.STACKUP, 33.08, True), ("material", 3.81, True))
-FEES = dict(setup=25.75, stencil=8.27, markup=1.0066, feeder=2.7006, smt_pad=0.0017, smt_board=1.4873, hand_labour=3.61,
-            tht_joint=0.0157, fixture=16.54, xray=1.65, small=0.63, depanel=2.32)      # setup and stencil: half of its two sides'
-DUTY, SHIPPING = 0.35, 35.0                             # collected by JLCPCB (DDP); UPS, est. 25 to 40
+# what JLCPCB charges, read off this board's own quote page of 2026-12-28, 01:35: 5 boards of 200 x 84 mm (its rails in it), 3 assembled,
+# $926.07 before duty and shipping, with $10.59 more for baking and depaneling. (line, US$ for 5, grows with the count)
+PCB_LINES = (("engineering fee, six layers", 33.00, False), ("board", 10.90, True), ("confirm production file", 1.05, False),
+             ("surface finish, ENIG", 18.50, True), ("stack-up fee, " + BI.STACKUP, 33.08, False), ("material", 3.73, True),
+             ("impedance control", 33.08, False), ("vias of 0.2 mm", 18.63, True), ("4-wire Kelvin test, comes with them", 17.65, True))
+# parts at the API's prices, no markup; $93.00 for 36 Extended codes; $13.10 for 3 boards of 2498 pads; by hand 3.61 + 0.50 (J51's legs)
+FEES = dict(setup=25.75, stencil=8.27, feeder=93.00 / 36, smt_pad=13.10 / 3 / 2498, hand=3.61 + 0.50, packaging=0.51, depanel=2.65, bake=7.94)
+DUTY, SHIPPING = 0.35, 50.0                             # collected by JLCPCB (DDP); UPS for the 1.17 kg of the quote, est. from $25.54 for 0.41 kg
 
 
 STOP = "00_STOP_DO_NOT_UPLOAD.txt"
@@ -467,7 +467,7 @@ STOP = "00_STOP_DO_NOT_UPLOAD.txt"
 
 def money(smt, boards, assembled, refresh):
     """[(line, US$)] of an order, the total last; and per code its line for cost_estimate.csv."""
-    k = RP.W * RP.H / 100 / ECP5_AREA * boards / 5.0
+    k = boards / 5.0
     rows = [(n, v * k if grows else v) for n, v, grows in PCB_LINES]
     cnt = collections.Counter(r["lcsc"] for r in smt)
     parts, ext, lines, thin, short = 0.0, 0, [], [], []
@@ -486,14 +486,12 @@ def money(smt, boards, assembled, refresh):
         lines.append([c, n, lt, free, buy, "%.4f" % price, "%.2f" % (price * buy), ts, p.get("componentModelEn", "")])
     pads = pad_counts()
     smd = sum(pads.get(r["ref"], (2, 0))[0] for r in smt)
-    tht = sum(pads.get(r["ref"], (2, 0))[1] for r in smt)
     F = FEES
-    rows += [("assembly: setup and stencil, one side", F["setup"] + F["stencil"]), ("parts for %d boards" % assembled, parts * F["markup"]),
+    rows += [("assembly: setup and stencil, one side", F["setup"] + F["stencil"]), ("parts for %d boards" % assembled, parts),
              ("feeders, %d Extended codes" % ext, ext * F["feeder"]),
-             ("placing %d pads a board" % smd, (smd * F["smt_pad"] + F["smt_board"]) * assembled),
-             ("hand work, X-ray, fixture, rails", F["hand_labour"] + tht * F["tht_joint"] * assembled + F["fixture"] + F["xray"] * assembled
-              + F["small"] + F["depanel"])]
-    rows += [("baking (BenchPower's figure)", 8.0)] if OF.bake(cnt)[1] == "Yes" else []
+             ("placing %d pads a board" % smd, smd * F["smt_pad"] * assembled),
+             ("hand work, packaging, rails off", F["hand"] + F["packaging"] + F["depanel"])]
+    rows += [("baking", F["bake"])] if OF.bake(cnt)[1] == "Yes" else []
     rows = [(n, round(v, 2)) for n, v in rows]          # the total is of the lines as printed
     goods = sum(v for _, v in rows)
     rows += [("US duty, 35 % (JLCPCB collects it)", round(goods * DUTY, 2)), ("shipping, est.", SHIPPING)]
@@ -525,7 +523,7 @@ def notes(B, smt, by, boards, assembled, refresh, drc, nf, fp_verdict, zpath):
     N += OF.lines(B, boards, assembled, fill, codes) + OF.after(B, smt, by, assembled, paddle)
     N += ["COST, US$, estimated for %d boards of which %d assembled; %d placements a board, %d codes, %d of them Extended" % (boards, assembled, len(smt), len(by), ext)]
     N += ["  %-46s %9.2f" % r for r in rows]
-    N += ["  a working board: %.0f" % (rows[-1][1] / assembled), "  Fees: a real cart for the same stack-up, 2026-10-09, scaled to this board's area.",
+    N += ["  a working board: %.0f" % (rows[-1][1] / assembled), "  Fees: this board's own quote page of 2026-12-28. JLCPCB may add to it at its review (the assembly remark).",
           "  Not in it: the charge for drilling. %d holes are %.0f thousand a square metre, and over 150 thousand JLCPCB adds one, whose size its page" % (
               total, total / (RP.W * RP.H * 1e-6) / 1000),
           "  shows only as a picture. Read it off the cart.", ""]
