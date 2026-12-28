@@ -357,7 +357,9 @@ def after(B, smt, by, assembled, paddle):
         len(by), assembled, sw, n[sw] * assembled,
         "and no SMA jack" if B.by_hand else "%s (the jack) %d" % (next(r["lcsc"] for r in smt if r["ref"] == J[0]), len(J) * assembled)))
     for c in sorted(set(UNTICKED) & set(n)):
-        t += W("   %s (%s, %d a board) comes up there without its tick, \"%s\": tick it, or it is left off." % (c, next(r["value"] for r in smt if r["lcsc"] == c), n[c], UNTICKED[c]))
+        t += W("   %s (%s, %d a board) comes up there without its tick, \"%s\": tick it, or it is left off. The box at the "
+               "top may then still show a dash, and the page count one part more confirmed than detected: no fault, if every row has its tick and the quote page says %d items." % (
+                   c, next(r["value"] for r in smt if r["lcsc"] == c), n[c], UNTICKED[c], len(by)))
     for c in sorted(set(INSTEAD) & set(n)):
         t += W("   If that page is short of %s (%s): choose %s (%s) in its line. It fits the same pads and costs %s." % (c, next(r["value"] for r in smt if r["lcsc"] == c), *INSTEAD[c]))
     t += W("4. The page Component Placements: hold every part in PLACEMENT_CHECKS.txt against the preview. L1 is placed by its dot, not by its pad "

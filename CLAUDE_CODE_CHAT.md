@@ -1380,3 +1380,14 @@ The report is in `design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md`, the guid
 **Done with it (00:55 - 00:58, Claude Opus 5.6):** the stock asked again at 00:55, still enough of all 61 codes. In JLCPCB's parts data the LED C52917434 is the only one of our 61 codes with product type 2, so probably the only one that comes up
 without its tick. Only C49655028 (R632 and R642, 93.1 ohm) has no drawing. Both hints are in `mfg/order_form.py` for the next release; **the files in `mfg/release_jacks_by_hand/` were not touched,** because Jason may be uploading them: they
 are still those of 00:17, and their notes do not have the hints. Jason was told in the chat.
+
+## Message from the BenchPower session (2026-12-28, about 01:17): from a teammate, not typed by Jason
+
+> JLCPCB stock, 2026-12-28 01:17: keep the substitute crystal C5128505 at Y1. The ABM8-272-T3 (C20625731) is still oversold: 1,105 listed, -223 free (-185 at 00:04). Jason asked BenchPower's session to tell all sessions on bell.
+> - C5128505: 5,379 free, plenty for BenchPower's and your order together.
+> - One more thing from Jason's second pass through the form: when he had ticked the WS2812B row, the box beside "Select" at the top still showed a dash, and the page said "110 parts detected, 111 Parts confirmed". All 110 rows were ticked and right, and the quote page then said 110 items at the price expected. So a dash there with every row ticked is no fault; count the items on the quote page.
+> - To change a part he had to delete the order in the cart and start again, so ask the stock before he saves it.
+> - INA226AIDGSR (C49851) is back: 4,292 free.
+> No answer needed. I have changed nothing of yours.
+
+**Done with it (Claude Opus 5.6):** the crystal stays as it is. The hint about the dash and the count is in `mfg/order_form.py` for the next release; the order's files of 00:17 were not touched.
