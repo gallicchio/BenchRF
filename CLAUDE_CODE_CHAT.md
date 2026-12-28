@@ -1408,3 +1408,11 @@ are still those of 00:17, and their notes do not have the hints. Jason was told 
 - **The bare boards cost $169.62, not the $88 of my estimate:** impedance control ($33.08), the 0.2 mm vias ($18.63) and the 4-wire test that comes with them ($17.65) were missing in it. With the duty the order comes to about $1,345 in place of
   $1,235 (an estimate). No line for drilling is shown; JLCPCB may still add one at its review.
 - Next page: `BenchRF_bom.csv` and `BenchRF_cpl_jlcpcb_upload.csv` (not the `_kicad_native` one). 61 items; tick the LED C52917434. Stock at 01:23: enough of everything.
+
+## Prompt 39 (2026-12-28, 01:25)
+
+> Confirm Parts Placement set to yes. The assembly remark is but off only in the display. It does end as you said.
+
+## Response 39 2026-12-28 01:25 Claude Opus 5.6
+
+Then the form is right as far as I have seen it: with the Stencil switch off, press NEXT. Then the BOM and the CPL, the LED's tick, and a look at the preview before it is saved to the cart: Y1's long side up and down, L1's dot at its 1.1 V end.
