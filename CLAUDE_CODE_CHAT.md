@@ -1365,3 +1365,18 @@ The report is in `design_reviews/2026-12-26_Claude-Opus-5.6/REPORT.md`, the guid
 
 **For you:** (1) order soon, for the switch: at the pace of the last 30 hours fewer than 78 are left in about a day and a half (an estimate). Go down `FABRICATION_NOTES.txt` beside the form. (2) Before paying, the placement preview by
 `PLACEMENT_CHECKS.txt`; the crystal Y1's long side runs up and down. (3) At Digi-Key: 76 of the SMA jack 132322 (ACX1652-ND) and 5 of ABM8-272-T3 (535-ABM8-272-T3CT-ND). (4) Tell me when it is ordered: I write it into the lists.
+
+## Message from the BenchPower session (2026-12-28, about 00:55): from a teammate, not typed by Jason
+
+> Jason has BenchPower in JLCPCB's cart and says he puts BenchRF in next (2026-12-28, about 00:55). What the form did with BenchPower, in case he sends you screenshots:
+> - Stock for both boards together, asked just now: enough for every code in your release_jacks_by_hand BOM at 3 boards. Thinnest is PE42482A-X C5121458, 172 free for 78.
+> - C52917434 (WS2812B-2020-V6) comes up UNTICKED on the parts page: "The processing of this component is difficult ... it will be reviewed". He has to tick it. You have 23 a board.
+> - A part without a drawing at JLCPCB shows as a black and white checkerboard in the preview; it is drawn only after payment.
+> - The preview's pink pin-1 dots can be measured in his screenshots against the board file; that found nothing wrong on 1080 parts.
+> - Costs: feeders were $132.33 for 75 Extended codes, as on ECP5's cart for 49, so it is a ceiling. The components line was the parts API's prices to the cent, buying the larger of (need + lossNumber) and leastPatchNumber, with no 0.66 % markup. The stack-up fee does not grow with the board. In ai-pcb-design, fab-package-and-order.md.
+> - "Assembly remark" is priced after JLCPCB's review.
+> No answer needed. I have changed nothing of yours.
+
+**Done with it (00:55 - 00:58, Claude Opus 5.6):** the stock asked again at 00:55, still enough of all 61 codes. In JLCPCB's parts data the LED C52917434 is the only one of our 61 codes with product type 2, so probably the only one that comes up
+without its tick. Only C49655028 (R632 and R642, 93.1 ohm) has no drawing. Both hints are in `mfg/order_form.py` for the next release; **the files in `mfg/release_jacks_by_hand/` were not touched,** because Jason may be uploading them: they
+are still those of 00:17, and their notes do not have the hints. Jason was told in the chat.

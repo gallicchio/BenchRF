@@ -342,6 +342,8 @@ def lines(B, boards, assembled, fill, codes):
 
 
 # A part that sells out, and what may take its place on the same pads, turned alike: (its maker and number, what it costs the board)
+# as the parts page showed it for BenchPower's order (its session, 2026-12-28); in JLCPCB's parts data its componentProductType is 2, here no other code's
+UNTICKED = {"C52917434": "The processing of this component is difficult ... it will be reviewed"}
 INSTEAD = {"C535146": ("C600804", "BORN BDFN2C181R", "about 1 dB of match and 0.1 dB of loss at 6 GHz, computed"),      # data sheets compared 2026-12-26: docs/DATASHEETS.md
            "C5128505": ("C5765982", "JWT CF4012M00010", "margin: at worst the crystal asks for 1.7 times as much of the chip to start, computed")}      # 2026-12-27
 
@@ -354,10 +356,13 @@ def after(B, smt, by, assembled, paddle):
     t = W("3. The parts page must say %d parts detected, all confirmed, no shortage. Quantities for %d boards: %s (the switch) %d, %s." % (
         len(by), assembled, sw, n[sw] * assembled,
         "and no SMA jack" if B.by_hand else "%s (the jack) %d" % (next(r["lcsc"] for r in smt if r["ref"] == J[0]), len(J) * assembled)))
+    for c in sorted(set(UNTICKED) & set(n)):
+        t += W("   %s (%s, %d a board) comes up there without its tick, \"%s\": tick it, or it is left off." % (c, next(r["value"] for r in smt if r["lcsc"] == c), n[c], UNTICKED[c]))
     for c in sorted(set(INSTEAD) & set(n)):
         t += W("   If that page is short of %s (%s): choose %s (%s) in its line. It fits the same pads and costs %s." % (c, next(r["value"] for r in smt if r["lcsc"] == c), *INSTEAD[c]))
     t += W("4. The page Component Placements: hold every part in PLACEMENT_CHECKS.txt against the preview. L1 is placed by its dot, not by its pad "
-           "numbers: the dot belongs at its 1.1 V end, by the silkscreen's dot. Stop if a part stands off its pads or anything is turned.")
+           "numbers: the dot belongs at its 1.1 V end, by the silkscreen's dot. Stop if a part stands off its pads or anything is turned. "
+           "A black and white checkerboard is a part without a drawing at JLCPCB, not a fault.")
     t += W("5. The production file, before confirming it. Stop unless: the %d holes in the centre pads of the QFN-24s are among the filled ones (the drill file "
            "calls them component holes, and solder paste is printed onto them); rails and tabs are on the short edges only and stand clear of %s, as in ASSEMBLY_REQUEST.png; the lines on the top and the bottom are still %g mm wide." % (paddle, "J51 and of the jacks' bare pads" if B.by_hand else "the jacks", ST.LINE_W))
     return t + [""]
