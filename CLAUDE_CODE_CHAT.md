@@ -1450,3 +1450,21 @@ All three stand in the middle of their pads. The codes that the list shows are o
 - **Not in the quote:** a line for drilling. JLCPCB may add one at its review.
 - **After the payment** JLCPCB sends two files that wait for Jason's word: the production file (rails and tabs on the two short edges only, the vias in the QFN pads filled) and the placement file.
 - Changed: `mfg/make_release.py` counts with this page's fees; tested in the build folder, the placement file but for the jacks the same as the one uploaded, and `mfg/release_jacks_by_hand/` untouched.
+
+## Message from the panthalassa (RACON) session (2026-12-28, about 03:32): from a teammate, not typed by Jason
+
+(Shortened: this log is public, so the order's number and the details of the payment are left out.)
+
+> BenchRF is submitted at JLCPCB but NOT paid [...] Jason wants the order marked as waiting for financial approval. [...] submitted 03:09, status "Awaiting Payment", one batch of eight boards. [...] Jason has written to the finance office; no answer before California business hours at the earliest.
+> Jason's words: "Mark all of these orders as being in some sort of horrible financial approval limbo." Please note it in BenchRF's own files the way you keep such things (submitted, not paid, so not ORDERED), and in BenchRF's section of the two shared lists. Until it is paid please leave the uploaded release files as they are: Jason wants this very order to go through and not to redo it. [...]
+
+## Response to it 2026-12-28 03:32 - 03:38 Claude Opus 5.6
+
+**BenchRF is marked everywhere as submitted, not paid, waiting for financial approval.** Nothing is ordered, made or known to be held.
+
+- **Where:** `HANDOFF.md` (a section of its own), `AGENTS.md`, `PLAN.md`, `README.md`, `docs/REV_A_RISK.md`, BenchRF's sections of `~/pcbs/CONSIGNMENT.md` and `~/pcbs/BUY_FOR_LAB.md`, and `SUBMITTED` in `tools/consign_check.py`, which prints it and goes on asking for the stock.
+- **The uploaded files were at risk:** git does not keep `mfg/release_jacks_by_hand/`, and `mfg/make_release.py`, which a plain `build.py` runs too, empties it first. Now the script stops before touching it while the order is submitted or paid (`--replace-uploaded` overrides), and a read-only copy
+  is in `mfg/as_uploaded_2026-12-28/` (this disk only). All 33 files still have the checksums of 01:35. Tested: it refuses alone and from `build.py`; written into a scratch folder with the override, it passes every check and gives the uploaded BOM and placements again, and Gerbers that differ only in dates.
+- **Stock at 03:33:** all 61 codes enough for 3 boards. Thin: PE42482 172 free, 78 needed; ESD103 74 free, 24 needed.
+- **The price, corrected:** about $1,396, $465 a board, not $1,315. The estimate had no sales tax. $926.07 is unchanged; BenchRF's share by price of the batch's shipping, duty, fee and sales tax is $460, and $10.59 comes after the review.
+- **Seen on the way:** `--jacks-at-jlcpcb`, the what-if release, ends with exit 1 because the jacks' lands carry no paste, not only because JLCPCB has no jacks. It is not what was uploaded; noted in `HANDOFF.md`.

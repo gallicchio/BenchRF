@@ -48,4 +48,6 @@ __pycache__/
 /sim/em_lib/data/
 mech/*.stl
 mfg/release_jacks_by_hand/
+# The copy of what was uploaded: the record of the order, on disk only.
+mfg/as_uploaded_*/
 mfg/jlc_footprint_cache.json

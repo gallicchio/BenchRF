@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The manufacturing release, for JLCPCB: everything to upload, in one folder.
 
-    python3 mfg/make_release.py [--boards N] [--assembled N] [--refresh] [--jacks-at-jlcpcb]
+    python3 mfg/make_release.py [--boards N] [--assembled N] [--refresh] [--jacks-at-jlcpcb] [--replace-uploaded]
 
 --boards is the number of bare boards ordered (JLCPCB's minimum, 5), --assembled how many of them JLCPCB fits parts to (3;
 their minimum is 2). Writes mfg/release_jacks_by_hand/, the only release
@@ -21,6 +21,8 @@ JLCPCB leaves the 24 edge jacks off (no parts, no placements, a request that the
 JACKS_BY_HAND.txt says what to buy and how. --jacks-at-jlcpcb makes the files as if JLCPCB fitted them, for a question to JLCPCB. They go to
 build/release_jacks_at_jlcpcb/, away from what is uploaded.
 
+Once the files are uploaded (SUBMITTED or ORDERED in tools/consign_check.py) it leaves them alone and stops, but with --replace-uploaded.
+
 If JLCPCB has too few of a part, the folder gets 00_STOP_DO_NOT_UPLOAD.txt, the notes begin with it, and the exit code is 1.
 
 It stops if a part has no code, a code's description disagrees with the schematic's value or package, the board has no filled
@@ -34,7 +36,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "gen"))
-import kienv, jlc_api, jlc_rotation  # noqa: E401
+import kienv, jlc_api, jlc_rotation, consign_check  # noqa: E401
 import check_order_notes, order_form as OF  # noqa: E401
 import circuit as CI
 import board_info as BI
@@ -553,10 +555,14 @@ def main(argv):
     ap.add_argument("--assembled", type=int, default=3)
     ap.add_argument("--refresh", action="store_true", help="ask again for the parts' descriptions and drawings too")
     ap.add_argument("--jacks-at-jlcpcb", action="store_true", help="as if JLCPCB fitted the jacks, into build/: not to be uploaded")
+    ap.add_argument("--replace-uploaded", action="store_true", help="although the files in the folder are the ones that JLCPCB has")
     a = ap.parse_args(argv)                                             # a word it does not know stops it here, before the folder is emptied
     by_hand, boards, assembled, refresh = not a.jacks_at_jlcpcb, a.boards, a.assembled, a.refresh
     if not by_hand:
         OUT = os.path.join(ROOT, "build", "release_jacks_at_jlcpcb")
+    sent = consign_check.ORDERED or consign_check.SUBMITTED
+    if by_hand and sent and not a.replace_uploaded:
+        raise SystemExit("STOPPED, nothing touched: the files in %s are the ones that JLCPCB has.\n  Submitted: %s\n  For a new order in its place: --replace-uploaded" % (os.path.relpath(OUT, ROOT), sent))
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)

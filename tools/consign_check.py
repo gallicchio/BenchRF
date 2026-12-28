@@ -12,7 +12,9 @@ The parts come from the netlist and the board file. "Free" is the smaller of the
 It changes nothing in the design and takes some 10 seconds. That it can say "short": ask it for 100 boards.
 
 What no file can know is written here by hand. Whoever learns of it, change it here and in ~/pcbs/CONSIGNMENT.md:"""
-ORDERED = None              # "2027-01-05, order number ...": then nothing is needed any more
+ORDERED = None              # "2027-01-05": PAID, then nothing is needed any more
+# Submitted is not ordered: no part is known to be held until it is paid, so the stock still counts. mfg/make_release.py leaves the uploaded files alone while either is set.
+SUBMITTED = "2026-12-28, 03:09, not paid: it waits for the finance office (~/pcbs/raconDigitalPCB/hardware/mfg/AWAITING_PAYMENT.md)"
 JACKS_BY_HAND = True        # Jason buys the 24 SMA jacks a board and solders them himself (his words of 2026-12-24); JLCPCB leaves them off
 LAB_BOUGHT = 0              # the jacks bought so far for this board, spares too: then change the Status in ~/pcbs/BUY_FOR_LAB.md as well
 CRYSTALS = ""               # "5, 2027-01-02": the ABM8-272-T3 in reserve for Y1
@@ -100,6 +102,8 @@ def main():
     if ORDERED:
         print("NOTHING TO CONSIGN: the board was ordered, %s" % ORDERED)
         return 0
+    if SUBMITTED:
+        print("Submitted to JLCPCB %s" % SUBMITTED)
     if o.check:
         r = rows[0]
         print("STILL NEEDED for %d boards" % o.boards if short else "NOT NEEDED for %d boards: %s" % (

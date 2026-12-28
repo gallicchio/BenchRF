@@ -1,6 +1,6 @@
 # BenchRF: plan
 
-**Rev A, designed 2026-12-23; not ordered, not built, nothing measured.** The brief of 2026-12-22 became this page: what it estimated is
+**Rev A, designed 2026-12-23; submitted to JLCPCB 2026-12-28 and not paid yet, not built, nothing measured.** The brief of 2026-12-22 became this page: what it estimated is
 now solved, counted or read, and where the design left the brief, section 14 says so. Why each thing is as it is:
 [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md). State of the work: [`HANDOFF.md`](HANDOFF.md).
 

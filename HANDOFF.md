@@ -118,7 +118,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Where things stand
 
-- **Rev A is designed and passes every check here. It is not ordered, and nothing is measured.** `python3 build.py` makes and checks all of it.
+- **Rev A is designed and passes every check here. It is submitted to JLCPCB and not paid (below), and nothing is measured.** `python3 build.py` makes and checks all of it.
 - **A change near the bus or the jacks can cost several routing passes:** `gen/board.py` puts nets that found no way first and routes again, up to five
   times, 10 minutes each. It keeps the order in `gen/route_first.json`. Look at the fixed copper first: `gen/board.py --planned`, then `tools/pcb_check.py --planned`.
 - **A label that sits on something needs no new route:** `gen/board.py --silk` makes the silkscreen again on the board as it is routed, in seconds.
@@ -145,6 +145,16 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   `OMP_NUM_THREADS=1 nice -n 19 $PY sim/field/chain.py --jobs 8` (3 to 6 minutes) writes `routes.json`. Stop a queue only with `$PY sim/field/run.py stop`.
   `$PY sim/field/two_jacks.py I1 I2` prints the pairs' table from the kept result; with `--vias x,y x,y ...` it solves it with ground vias added.
 
+### Submitted, NOT paid: in financial approval limbo (2026-12-28)
+
+- **Submitted to JLCPCB on 2026-12-28 at 03:09, in one batch of eight boards** with the RACON's, BenchPower and GPiBridge rev B. It stands there as "Awaiting Payment"; Jason has asked the finance office. Nothing is being made.
+  The batch's state, and the ways to pay: `~/pcbs/raconDigitalPCB/hardware/mfg/AWAITING_PAYMENT.md`, kept by the RACON's session. JLCPCB's numbers for BenchRF: its section of `~/pcbs/CONSIGNMENT.md`.
+- **Jason wants this very order to go through:** do not cancel or change it, and leave the board and `mfg/release_jacks_by_hand/` as they are. `mfg/make_release.py` refuses to write there while `SUBMITTED` stands in `tools/consign_check.py`
+  (so `python3 build.py` stops at its last step). Git does not keep that folder: a read-only copy is in `mfg/as_uploaded_2026-12-28/`, on this disk only.
+- **No part is known to be held.** Before the payment: `python3 tools/consign_check.py`. At 03:33 on 2026-12-28 all 61 codes were enough; the thin ones: PE42482 172 free, 78 needed; ESD103 74 free, 24 needed.
+- **The price:** BenchRF's $926.07 has not changed. With its share by price (26 %) of the batch's shipping, duty, fee and sales tax, and $10.59 after the review, it comes to about $1,396, $465 a board. The $1,315 of before had no sales tax, nor has `make_release.py`'s estimate.
+- **When it is paid:** `ORDERED` in `tools/consign_check.py`, this section, `AGENTS.md`, `PLAN.md`, `README.md`, `docs/REV_A_RISK.md`, and BenchRF's sections of the two shared lists. Then JLCPCB's two files, below.
+
 ### Waiting for Jason
 
 0. **The push**, if `git status` still says that `main` is ahead: `git push -u origin main`, here and in `~/pcbs/ai-pcb-design`. The SSH key forwarded from his login was gone by the morning.
@@ -159,7 +169,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
    `JACKS_BY_HAND.txt` in that folder says how they go on: five joints a jack, 72 jacks; a board used alone needs 14 of its 24 (B1 to B8, I1 to I4, the triggers). The lands carry no paste. After the
    soldering: `python3 bringup/jack_test.py`, because `*TST?` does not see an open centre pin (simulated).
    JLCPCB is sold out of the jack (C42394535: none free, 72 needed, 2026-12-25). `make_release.py --jacks-at-jlcpcb` still makes the files as if it fitted them, for a question to JLCPCB, in
-   `build/release_jacks_at_jlcpcb/`: not to be uploaded. `make_release.py` asks for the stock itself, whatever the cache holds, and fails with a shortage on the notes' first line.
+   `build/release_jacks_at_jlcpcb/`: not to be uploaded. It ends with exit 1: the jacks' lands carry no paste, which `tools/plotted.py` counts as a fault there. `make_release.py` asks for the stock itself, whatever the cache holds, and fails with a shortage on the notes' first line.
 5. **Reviewers from outside:** GPT-6.3-Astra (53 findings) and Kimi (19) have read the board; each finding has its answer in
    [`design_reviews/README.md`](design_reviews/README.md). Grok waits for January 1 (Prompt 15). A run costs money: only when he says so. No person has reviewed the board.
    **The corrected board was reviewed on 2026-12-24 by Claude Fable 5.2** (Prompt 25): the concept, the parts, and everything again from the data sheets. No blocker.
@@ -181,7 +191,6 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **JLCPCB's quote page for it, 01:35 (Prompt 41): $926.07,** 61 items, plus $10.59 for baking and taking the rails off; with 35 % duty and shipping about $1,315 (computed, shipping an estimate). A remark or the drilling may add to it at the review.
   `make_release.py` now counts with that page's fees; the files of 00:17 still print the older estimate, $1,235.
 - **The placement preview is read (Prompts 40 and 41): every kind of part stands right,** and `mfg/jlc_rotation.py` has each as "read". **Still to come from JLCPCB after the payment:** the production file (rails on the SHORT edges only) and the placement file. Both wait for Jason's word.
-- **Not yet known to be ordered** (01:35: about to be saved to the cart).
 - **The files of 2026-12-26 cannot be ordered any more:** their 12 MHz crystal, Abracon ABM8-272-T3 (C20625731), went from 1,351 free to 185 oversold in 30 hours. **Y1 is now Starwave X322541201210A (C5128505)** on the
   same pads. By the data sheets it asks no more of the chip to start than Raspberry Pi's own (computed, [`sim/spice/NOTES.md`](sim/spice/NOTES.md) h; BenchPower's session found the part). Not measured: five ABM8-272-T3 stand in
   `~/pcbs/BUY_FOR_LAB.md` in reserve; how a crystal that does not start would show is in [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
@@ -280,6 +289,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   written by hand at the top of the script: whoever learns of it writes it there.
 
 ### To order
+
+**Done up to the payment (2026-12-28).** Steps 1 and 2 are for a new order only: step 1 would replace the uploaded files, and stops without `--replace-uploaded`.
 
 1. `python3 mfg/make_release.py --boards 5 --assembled 3 --refresh` on the day: stock and prices are asked again. Everything to upload is then in
    **`mfg/release_jacks_by_hand/`,** the only release; go down its `FABRICATION_NOTES.txt` beside the form, line by line. The BOM has 61 lines and no SMA jack.

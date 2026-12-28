@@ -16,7 +16,7 @@ copper with solved lines, launch and via, and the data sheet's switch figures; "
 - **Why not 5:** the faults that would make boards useless are shared by all of them. Two other models have reviewed it and found faults that are
   now corrected, and a newer one of the author's maker has reviewed the corrected board and found no blocker; no person has.
   About one chance in eight that something needs a wire or a new board before it works at all (judgement).
-- **With the jacks soldered by hand,** as Jason has decided (2026-12-25), 3 assembled come to about $1,315, or $438 a board, and 72 jacks bought elsewhere: JLCPCB's quote page of 2026-12-28, $926.07, with $10.59 for baking and depaneling, 35 % duty and about $50 for shipping (estimated).
+- **With the jacks soldered by hand,** as Jason has decided (2026-12-25), 3 assembled come to about $1,396, or $465 a board, and 72 jacks bought elsewhere: JLCPCB's price of 2026-12-28, $926.07, with $10.59 for baking and depaneling after its review, and BenchRF's share by price of what the batch of eight boards pays for shipping, duty, fee and sales tax ($460 of $1,751). Submitted, not paid yet.
 - **One charge may still come at JLCPCB's review:** it adds one above 150,000 holes a square metre, and this board has 245,000 (3,630 holes). The quote page shows no line for it.
 - **JLCPCB makes at least 5 boards and assembles at least 2.** The others come bare.
 - **The jack is sold out at JLCPCB** (asked 2026-12-24, 16:48): 1 left of C42394535 and none of it free, where 3 boards take 72. The evening before there were 337.
@@ -58,7 +58,7 @@ In order, with what stands against each:
 
 ## Still open before the order
 
-- [ ] Look at every part in JLCPCB's placement preview (`mfg/release_jacks_by_hand/PLACEMENT_CHECKS.txt`).
+- [x] Look at every part in JLCPCB's placement preview (2026-12-28: every kind of part stands right; `mfg/jlc_rotation.py`).
 - [x] The jack's group of capacitor, ESD diode and tap: solved, and the ground opened under it (`sim/aslaid/README.md`).
 - [x] A review of values, ratings and RF layout by a second agent of the same model, which had not seen the author's reasons
   (`design_reviews/2026-12-23_Claude-Opus-5.6_values/`): nothing that stops the board, 4 high findings, all acted on; [`design_reviews/`](../design_reviews/README.md).
