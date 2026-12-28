@@ -1391,3 +1391,20 @@ are still those of 00:17, and their notes do not have the hints. Jason was told 
 > No answer needed. I have changed nothing of yours.
 
 **Done with it (Claude Opus 5.6):** the crystal stays as it is. The hint about the dash and the count is in `mfg/order_form.py` for the next release; the order's files of 00:17 were not touched.
+
+## Prompt 38 (2026-12-28, 01:23, with three screenshots of JLCPCB's form)
+
+> Check that these selections are correct. The remarks are what you wrote.
+
+## Response 38 2026-12-28 01:23 - 01:25 Claude Opus 5.6
+
+**One change: set "Confirm Parts Placement" to Yes.** It is on No. Every other row that the screenshots show agrees with `FABRICATION_NOTES.txt`.
+
+- **Then you see JLCPCB's own placement file before they build.** With 468 parts a board and a crystal that has never been in a preview, it is worth the wait.
+- **200 x 84 mm is what the form shows and is not a fault here:** it puts 5 mm rails on the two LONG edges, where the jacks go. The Assembly remark asks for the short edges. Leave the field. **When the production file comes, look at the rails first,**
+  and do not approve it if they are on the long edges.
+- **Not in the screenshots:** the folded "Advanced Options" above the PCB Remark (leave everything in it at its default; Specify Layer Sequence, if it is there, No), the end of the Assembly remark ("... See ASSEMBLY_REQUEST in the Gerber zip."),
+  and the Stencil switch at the bottom, which stays off.
+- **The bare boards cost $169.62, not the $88 of my estimate:** impedance control ($33.08), the 0.2 mm vias ($18.63) and the 4-wire test that comes with them ($17.65) were missing in it. With the duty the order comes to about $1,345 in place of
+  $1,235 (an estimate). No line for drilling is shown; JLCPCB may still add one at its review.
+- Next page: `BenchRF_bom.csv` and `BenchRF_cpl_jlcpcb_upload.csv` (not the `_kicad_native` one). 61 items; tick the LED C52917434. Stock at 01:23: enough of everything.
