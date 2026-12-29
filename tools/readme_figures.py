@@ -22,7 +22,7 @@ import board_info as BI                                                 # noqa: 
 EM = os.environ.get("BENCHRF_EM") or os.path.expanduser("~/.local/micromamba/envs/em/bin/python")
 OUT, WORK = os.path.join(ROOT, "docs", "images"), os.path.join(ROOT, "build", "figures")
 PDF = os.path.join(ROOT, "docs", BI.NAME + "_schematic.pdf")
-PORT = ("ports_1_2", (13, 27, 296, 149))                 # the sheet, and the window on it in mm: board port 1
+PORT = ("ports_1_2", (12.6, 37, 301, 166.5))                 # the sheet, and the window on it in mm: board port 1
 
 
 def schematic():

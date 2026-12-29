@@ -96,7 +96,7 @@ def dc_tap(name, x, y, s):
     W((xc, n[1]), (xc + s * 1.5 * G, n[1]))
     port(xc + s * 1.5 * G, n[1], node, face="right" if s > 0 else "left", shape="output", size=1.0)
     r = next(p for p in on_net(node) if far_net(p, node) not in ("GND", jack_net))
-    e = ser(r, n[0], n[1], dx=-s, lead=G, text="inline")
+    e = ser(r, n[0], n[1], dx=-s, lead=2 * G, text="inline")
     port(e[0], e[1], far_net(r, node), face="left" if s > 0 else "right", shape="input", size=1.0)
 
 

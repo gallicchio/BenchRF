@@ -2,13 +2,14 @@
 """The root sheet: the board's block diagram, and the way to every other sheet. The boxes are the sheets, and in them stands
 what is on each: the switches, the jacks, the standards. Which switch reaches which is asked of the plan (gen/rfplan.py), so
 that the picture is the board's. Global labels join the sheets: the lines here are drawings, not wires."""
+import board_info as BI
 import rfplan as RP
 import sch
 from sch import *      # noqa: F401,F403
 
 G = 2.54
-PAPER = "A3"
-COLOR = {1: (190, 40, 40), 2: (20, 95, 190), 3: (20, 130, 70), 4: (205, 110, 0)}      # the instruments'
+PAPER = (502.92, 297.18)
+COLOR = {1: (190, 40, 40), 2: (20, 130, 70), 3: (20, 95, 190), 4: (205, 110, 0)}      # the instruments', as their LEDs
 DARK = (110, 20, 20)
 CHIP = (255, 255, 194)
 X_SIDE, W_SIDE = 20.32, 60.96                             # the link and the source
@@ -126,11 +127,26 @@ def draw(root, c, sheets, pages):
     """The root's boxes, one for each sheet; returns what is wrong with the drawing."""
     sch.begin(root, c, "root")
     n = sum(i.type.value == "PE42482" for i in c.parts.values())
-    title(20.32, 20.32, "BenchRF: 4 instruments to 8 board ports, 10 MHz to 6 GHz", size=3.0)
-    text(20.32, 27.94, "%d switches, one to eight each: M mode, T trunk, X extras, P port, E end. Each instrument has a colour and a line of its own to every "
-         "board port." % n, size=1.8)
-    text(20.32, 33.02, "What a switch can end a line in is written beside it. P's standards face the board under test, E's face the instrument. Every box is a "
-         "sheet.", size=1.8)
+    title(15.24, 18.415, "BenchRF", sub="4 instruments to 8 board ports, 10 MHz to 6 GHz: every box is a sheet")
+    N, Y = sch.NOTE, sch.WHY
+    stack(162.56, 15.24, 241.3, [
+        (N, "%d switches, one to eight each: M mode, T trunk, X extras, P port, E end. Each instrument has a line of its own to every board port, here in the colour of its LED." % n),
+        (N, "What P and E can end a line in is written beside them (X and M: on their sheets). P's standards face the board under test, E's face the instrument."),
+    ], gap=1.27)
+    xw = X_PORT + W_PORT + 10.16
+    reasons(xw, 38.1, PAPER[0] - 12.7 - xw, PORT_Y[8] + 7.62 - 38.1, "WHY IT IS BUILT THIS WAY", [
+        (Y, "WHY A LINE FROM EVERY INSTRUMENT TO EVERY PORT?\nFour routes can stand at once, to any four ports, and none has to give way to another."),
+        (Y, "WHY ARE THE STANDARDS IN HERE?\nShort, open and 50 ohm stand at the far end of every route: what lies before them can be checked, and corrected for, with every "
+            "cable left where it is, once the whole has been calibrated."),
+        (Y, "WHY ON BOTH P AND E?\nA standard on a switch is seen only from that switch's common side. P's common side is towards the board under test, E's towards the "
+            "instruments: each side sees standards of its own."),
+        (Y, "WHY IS A LINE BETWEEN TWO NEIGHBOURS THERE?\nThe thru joins the two routes at their far ends, not the two jacks: a two-port calibration is refreshed with no cable moved."),
+        (Y, "WHY SAFE WITH NO FIRMWARE?\nResistors at every switch hold it at \"all off\": every board port ends in 50 ohm from the moment there is power."),
+        (Y, "WHY PLAIN FR-4?\nIt was chosen for this first revision. At 6 GHz its lines take 1.6 to 3.4 dB of a route's 6.3 to 10.1 (computed); the switches take most of the rest."),
+        (sch.WARN, "RF JACKS: %s, %s AT MOST. Connect DC first, then switch it on. A port that is off ends in its switch's own 50 ohm, and that is what sets the limit." % (
+            BI.RF_LIMIT, BI.DC_LIMIT)),
+        (sch.WARN, "THIS BOARD'S POWER COMES ON FIRST AND GOES OFF LAST: without it the switches are neither on nor ended."),
+    ])
     out = []
     # the four instruments, and what their mode switches reach
     out += box(root, "instrument_1", X_INST, INST["instrument_1"], W_INST, H_ONE, "Instrument 1", pages)

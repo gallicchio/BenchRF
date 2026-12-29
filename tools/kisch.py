@@ -398,9 +398,10 @@ class Sch:
         self._manual_j = set()
         self.libs = set()
         self._n = 0
-        self.W, self.H = PAPER[paper]
+        self.W, self.H = paper if isinstance(paper, tuple) else PAPER[paper]        # (width, height) in mm: a page of our own (KiCad: "User")
         self.wide = {}                                      # (x0, y0, x1, y1), its corners in order -> the width its wire is drawn with
         self.texts = []            # (x0, y0, x1, y1, what) for overlap checks
+        self.part_texts = []       # those of them that are a part's name or value: no wire may run through one (gen/sch.py done)
         self.pinpts = []
         self.lcsc = {}            # ref -> LCSC code, for the BOM           # (x, y, ref, pin, is_power) every placed pin, for the touch check
         self.labelpts = []         # (x, y, name, kind) every label anchor, for the net check
@@ -543,7 +544,7 @@ class Sch:
         top-left corner.  Returns its (w, h)."""
         s = wrap(s, cols)
         ww = w or (text_w(s, size) * 1.15 + 2.5)
-        h = text_h(s, size) + 1.6
+        h = text_h(s, size) * 1.03 + 2.2
         ww, h = math.ceil(ww / GRID) * GRID, math.ceil(h / GRID) * GRID
         self.body.append(
             '\t(text_box %s (exclude_from_sim no) (at %s %s 0) (size %s %s)\n'
@@ -644,10 +645,12 @@ class Sch:
             w = text_w(ref, fsize)
             rx = _x0(ref_at[0], w)
             self.texts.append((rx, ref_at[1] - fsize * 1.4, rx + w, ref_at[1], ref))
+            self.part_texts.append(self.texts[-1])
         if not hide_value and value:
             w = text_w(value, fsize)
             vx = _x0(val_at[0], w)
             self.texts.append((vx, val_at[1], vx + w, val_at[1] + fsize * 1.4, value))
+            self.part_texts.append(self.texts[-1])
         pintxt = "".join('\t\t(pin %s (uuid %s))\n' % (q(p["num"]), q(self._u("pin", ref, p["num"], p["unit"])))
                          for p in pins)
         mir = " (mirror %s)" % mirror if mirror else ""
@@ -962,7 +965,7 @@ class Sch:
         return ("(kicad_sch (version %s) (generator \"eeschema\") (generator_version \"9.0\")\n"
                 "\t(uuid %s)\n\t(paper %s)\n\t(title_block\n%s\n\t)\n%s"
                 "\t(lib_symbols\n%s\n\t)\n%s\n%s\t(embedded_fonts no)\n)\n"
-                % (SCH_VERSION, q(self.uuid), q(self.paper), "\n".join(tb), "".join(l + "\n" for l in self.pre), libtxt, "\n".join(self.body), si))
+                % (SCH_VERSION, q(self.uuid), "\"User\" %g %g" % (self.W, self.H) if isinstance(self.paper, tuple) else q(self.paper), "\n".join(tb), "".join(l + "\n" for l in self.pre), libtxt, "\n".join(self.body), si))
 
     def save(self, outdir, is_root=True):
         path = os.path.join(outdir, self.filename)
@@ -976,7 +979,7 @@ class Sch:
         msgs = []
         W, H = self.W, self.H
         for (x0, y0, x1, y1, s) in self.texts + self.items:
-            if x0 < 8 or y0 < 8 or x1 > W - 8 or y1 > H - 25:
+            if x0 < 11 or y0 < 11 or x1 > W - 11 or y1 > H - 11 or (x1 > W - 120 and y1 > H - 48):       # the frame, the title block
                 msgs.append("off page: %r at (%.0f,%.0f)-(%.0f,%.0f)" % (s[:24], x0, y0, x1, y1))
         T = self.texts
         for i in range(len(T)):

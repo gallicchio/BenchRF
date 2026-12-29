@@ -1468,3 +1468,22 @@ All three stand in the middle of their pads. The codes that the list shows are o
 - **Stock at 03:33:** all 61 codes enough for 3 boards. Thin: PE42482 172 free, 78 needed; ESD103 74 free, 24 needed.
 - **The price, corrected:** about $1,396, $465 a board, not $1,315. The estimate had no sales tax. $926.07 is unchanged; BenchRF's share by price of the batch's shipping, duty, fee and sales tax is $460, and $10.59 comes after the review.
 - **Seen on the way:** `--jacks-at-jlcpcb`, the what-if release, ends with exit 1 because the jacks' lands carry no paste, not only because JLCPCB has no jacks. It is not what was uploaded; noted in `HANDOFF.md`.
+
+## Prompt 42 (2026-12-29, about 10:44)
+
+> Make sure that the schematics are laid out nicely, and that they are annotated with helpful boxes about what each section does and why this is the correct way to do. They are laid out nicely in GPSDO-PYNQ-Z2 and ECP5-2ADC-2DAC, so look there to see what I'm talking about.
+
+## Response 42 2026-12-29 10:45 - 11:18 Claude Opus 5.6
+
+**All 16 pages are laid out anew and annotated.** The circuit, the board and the order at JLCPCB are untouched: only the drawing changed.
+
+- **Every page** has a title that says what it does, dashed frames with a name for each section, and a size cut to its content. The boxes' colours have one meaning each, with a key on the page: yellow what it is, blue why it is done this way, green what is at a node, with an arrow to it, red a limit.
+  About 265 boxes in all. The first page has a column "Why it is built this way".
+- **Two second readers** held the boxes against the data sheets, the circuit, the firmware and the simulations: 44 points. 43 are corrected; one stays, the meter's +10 dBm at a jack, which is where the firmware's limit trips and not where the detector ends. The ones that matter:
+  - the first page drew instruments 2 and 3 in each other's LED colours;
+  - "terminated with no firmware" is true of the board ports, not of instruments 2 and 3;
+  - a second board on an expansion jack costs 4.8 to 5.2 dB more at 6 GHz from I2 or I3 and 6.6 to 7.0 dB from I1 or I4 (computed), and the cable; `PLAN.md` had estimated 3 to 4;
+  - an instrument's own DC is shown, not refused; the crystal is not the one Raspberry Pi tested; the arrows at the switches were read the wrong way round, and are turned.
+- **Older documents corrected with them:** `PLAN.md` said to put a network analyzer on instruments 2 and 3; it belongs on I1 and I3 or on I2 and I4, because neighbouring jacks leak into each other. Also the expansion loss, what the extras switch's standards check, and in `docs/DESIGN_NOTES.md` the line's share of the loss.
+- **Checks:** KiCad's netlist is the circuit's and the same as before (497 parts, 468 nets with the unconnected pins); 0 rule-check errors; 0 overlapping words; the built board's checks pass; 373 firmware tests pass (one comment changed in `board_pins.h`). The board file and the 33 uploaded files have their old checksums.
+- **New in the tools:** `python3 gen/draw.py --only <sheet>` previews a page with its checks in seconds; the checks now also find wires through a part's name or body, texts on a frame's edge, arrows that end on nothing and words that touch a box.

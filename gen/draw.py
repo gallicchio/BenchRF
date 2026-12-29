@@ -61,9 +61,9 @@ for _n, _t, _s, _d in (
         ("instruments_2_3", "instruments 2 and 3", "Jacks I2 and I3, trunk switches T, extras switches X; E2A to E3B.",
          lambda c: sheet_trunk.two_instruments(c, (2, 3))),
         ("instrument_4", "instrument 4", "Jack I4, mode switch M4, trunk switch T4, extras switch X4; AUX2, E4A, E4B.", lambda c: sheet_trunk.one_instrument(c, 4))):
-    SHEETS[_n] = Sheet("A3", _t + (": trunks, expansion" if "2" in _t else ": trunk, expansion, AUX"), _s, "sheet_trunk", _d)
+    SHEETS[_n] = Sheet(sheet_trunk.PAPER, _t + (": trunks, expansion" if "2" in _t else ": trunk, expansion, AUX"), _s, "sheet_trunk", _d)
 for _p in ((1, 2), (3, 4), (5, 6), (7, 8)):
-    SHEETS["ports_%d_%d" % _p] = Sheet("A3", "board ports %d and %d: standards and jacks" % _p, sheet_ports.SAYS, "sheet_ports",
+    SHEETS["ports_%d_%d" % _p] = Sheet(sheet_ports.PAPER, "board ports %d and %d: standards and jacks" % _p, sheet_ports.SAYS, "sheet_ports",
                                        lambda c, _p=_p: sheet_ports.draw(c, _p))
 for _n, _m in (("link", sheet_link), ("source", sheet_source), ("controller", sheet_controller), ("chain", sheet_chain), ("sense", sheet_sense),
                ("power", sheet_power), ("leds", sheet_leds), ("trigger", sheet_trigger)):
@@ -317,6 +317,7 @@ def preview(names):
         pdf = os.path.join(out, name + ".pdf")
         kienv.run_cli(["sch", "export", "pdf", "-o", pdf, path])
         subprocess.check_call(["pdftoppm", "-r", "110", "-png", "-singlefile", pdf, os.path.join(out, name)])
+        problems += sch_text_check.check(path)[1]
         for p in problems:
             print("  " + p)
         bad += len(problems)

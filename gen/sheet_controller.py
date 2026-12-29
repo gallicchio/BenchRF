@@ -6,15 +6,25 @@ import sch
 from sch import *      # noqa: F401,F403
 
 G = 2.54
-PAPER = "A3"
+PAPER = (444.5, 292.1)
 TITLE = "the controller, its flash and its buttons"
 SAYS = "RP2354A: USB, the switches' chain, the I2C bus, the synthesizer; the flash that keeps the calibrations."
 INPUTS = ("SR_RD", "SYN_LD", "SYN_MUX", "TRIG_IN", "BTN_PORT", "BTN_STATE", "FL_MISO")
 
 
 def draw(c):
-    title(20.32, 20.32, "The controller: what sets the switches, reads the sensors and answers on USB")
-    x, y = 124.46, 82.55
+    title(15.24, 18.415, "The controller", sub="It sets the switches, reads the sensors and answers text commands on USB")
+    x, y = 165.1, 99.06
+    y0, xl, xc, xe = 38.1, 162.56, 227.33, PAPER[0] - 12.7                  # the frames' top; the left ones' right edge, the right ones' left and right
+    yb = y + 139.7                                                          # and their foot
+    section(12.7, y0, xl - 12.7, y + 49.53 - y0, "CORE SUPPLY", "3.3 V -> the chip's own switching regulator -> L1 -> 1.1 V")
+    section(12.7, y + 50.8, xl - 12.7, 31.75, "CRYSTAL", "12 MHz")
+    section(12.7, y + 83.82, xl - 12.7, 55.88, "USB, DEBUG, BOOT", "how firmware gets in")
+    section(xl + G, y0, xe - xl - G, 30.48, "SUPPLY PINS", "3V3_D, 100 nF at each")
+    section(xc, y0 + 30.48 + G, xe - xc, 57.15, "CALIBRATION FLASH", "SPI0 -> 16 MB", chain_x=300.0)
+    section(xc, y0 + 91.44, xe - xc, 24.13, "BUTTONS", "a port's state by hand", head=276.86)
+    ys = y0 + 91.44 + 24.13 + 1.27
+    section(xc, ys, xe - xc, yb - ys, "LINES TO THE BOARD", head=360.68)
     u = chip("U1", x, y, pin="VREG_VIN")
     t = sch.M.parts["U1"].type
     of = lambda net: next(p.num for p in t.pins if sch.M.parts["U1"].net.get(p.num) == net)          # noqa: E731
@@ -22,9 +32,9 @@ def draw(c):
     v33 = [p.num for p in t.pins if p.name in ("IOVDD", "QSPI_IOVDD", "USB_OTP_VDD", "ADC_AVDD")]
     core = between("1V1", "GND", "C")
     small = [r for r in core if r != "C13"]              # C13 stands at the inductor; C14 to C16 at the DVDD pins
-    decouple(u, dvdd, small, side=-1, rise=4 * G, first=6 * G)
+    decouple(u, dvdd, small, side=-1, rise=4 * G, first=9 * G)
     io = [r for r in between("3V3_D", "GND", "C") if int(r[1:]) in range(60, 69)]
-    decouple(u, v33, io, side=+1, rise=13 * G)
+    decouple(u, v33, io, side=+1, rise=15 * G)
     # the core's regulator
     q = xy(u, "VREG_VIN")
     a = xy(u, "VREG_AVDD")
@@ -38,6 +48,9 @@ def draw(c):
     W(e, (e[0], q[1]))
     J(e[0], q[1])
     tag(a[0] - 4.5 * G, a[1], avdd, size=0.8)
+    q = xy(u, "VREG_PGND")
+    W(q, (q[0] - 3 * G, q[1]))
+    gnd(q[0] - 3 * G, q[1], rot=270)
     lx, fb = xy(u, "VREG_LX"), xy(u, "VREG_FB")
     e = ser(one(netof("U1", "VREG_LX"), "1V1", "L"), lx[0], lx[1], dx=-1, lead=4 * G, text="below")
     tag(lx[0] - 3.5 * G, lx[1], netof("U1", "VREG_LX"), up=False, size=0.8)
@@ -54,15 +67,15 @@ def draw(c):
     nx, no = netof("U1", "XIN"), netof("U1", "XOUT")
     r12 = on_net(no)[0]
     n12 = far_net(r12, no)
-    e = ser(r12, xo[0], xo[1], dx=-1, lead=2 * G, text="inline")
-    tag(xo[0] - 1.8 * G, xo[1], no, up=False, size=0.8)
+    e = ser(r12, xo[0], xo[1], dx=-1, lead=3 * G, text="inline")
+    tag(xo[0] - 3 * G, xo[1], no, up=False, size=0.8)
     cx, cy = xi[0] - 12 * G, xo[1]
     yk = chip("Y1", cx, cy, ref_at=(cx - 5.08, cy - 8.89), val_at=(cx - 5.08, cy - 6.35), justify="left")
     p1, p3 = xy(yk, "1"), xy(yk, "3")
     W(e, p3)
     tag(p3[0] + 0.5 * G, p3[1], n12, size=0.8)
     W(xi, (p1[0] - G, xi[1]), (p1[0] - G, p1[1]), p1)
-    tag(xi[0] - 5 * G, xi[1], nx, size=0.8)
+    tag(xi[0] - 5 * G, xi[1], nx, up=False, size=0.8)
     down(one(nx, "GND", "C"), p1[0] - G, p1[1], text="left")
     down(one(n12, "GND", "C"), p3[0] + 0.5 * G, p3[1], drop=G)
     finish(yk)
@@ -70,7 +83,7 @@ def draw(c):
     for pin in ("USB_DP", "USB_DM"):
         q, net = xy(u, pin), netof("U1", pin)
         r = on_net(net)[0]
-        e = ser(r, q[0], q[1], dx=-1, lead=6 * G, text="inline")
+        e = ser(r, q[0], q[1], dx=-1, lead=6 * G, text="below")
         tag(q[0] - 4 * G, q[1], net, size=0.8)
         W(e, (e[0] - G, e[1]))
         port(e[0] - G, e[1], far_net(r, net), face="left", shape="bidirectional", size=1.0)
@@ -101,13 +114,11 @@ def draw(c):
     up(one("3V3_D", "FL_CS_N", "R"), f0[0] + 9 * G, f0[1], text="right")
     decouple(f, ["VCC"], [one_cap(c)], side=+1)
     finish(f)
-    about(f, "W25Q128JV, 16 MB flash on SPI0: the calibrations, taken on this board and kept with it.\n- The firmware is in the "
-             "controller's own 2 MB.\n- 10 k holds it unselected while the controller is in reset.", cols=44, dx=2 * G, dy=0)
     # the buttons
     for net, dx, what in (("BTN_PORT", 13, "PORT"), ("BTN_STATE", 5, "STATE")):
         q = xy(u, of(net))
         W(q, (q[0] + dx * G, q[1]))
-        tag(q[0] + 0.5 * G, q[1], net, size=0.8)
+        tag(q[0] + G, q[1], net, size=0.8)
         down(one(net, "GND", "SW"), q[0] + dx * G, q[1])
         word(q[0] + (dx + 1.1) * G, q[1] + 4.3 * G, what)
     # every other line: its name and what it is
@@ -125,7 +136,7 @@ def draw(c):
             continue
         real = netof("U1", str(PINS.QFN[g]))
         if real != net:                                 # its series resistor, then the line itself
-            tag(q[0] + 0.3 * G, q[1], real, size=0.8)
+            tag(q[0] + G, q[1], real, size=0.8)
             r, xr = next(r for r in on_net(real)), q[0] + 8.5 * G + 3.81
             e = ser(r, q[0], q[1], dx=1, lead=8.5 * G, text="none", ref_at=(xr - 3.4 * G, q[1] - 0.45 * G), val_at=(xr + 2.6 * G, q[1] - 0.45 * G),
                     justify="center", fsize=0.8)
@@ -139,10 +150,51 @@ def draw(c):
              shape="input" if net in INPUTS else "bidirectional" if net == "SDA" else "output")
         word(q[0] + 9 * G, q[1], what)
     finish(u)
-    about(u, "RP2354A, microcontroller: two 150 MHz cores, USB, 2 MB of flash inside, 60 pins (RP2350 data sheet).\n"
-             "- Its core runs from 1.1 V, made by its own switching regulator with L1: parts and layout as Raspberry Pi's "
-             "hardware design guide draws them.\n- 27 ohm in each USB line, 12 MHz crystal with 1 k in its drive.\n- RUN is left "
-             "to its own pull-up; the debug connector is Raspberry Pi's three-pin JST-SH.", cols=66, dy=2 * G)
+    # what it is and why, beside what it speaks of
+    N, Y = sch.NOTE, sch.WHY
+    stack(15.24, y0 + 8.89, 101.6, [
+        (N, "The core runs from 1.1 V. The chip makes it from 3.3 V with a switching regulator of its own; parts and layout are Raspberry Pi's (Hardware design with "
+            "RP2350), as built and running on GPiBridge."),
+        (Y, "WHY JUST THIS COIL FOR L1?\nIts field has a direction and upsets the regulator if it points the wrong way. Coils of this size carry no mark; Raspberry Pi had "
+            "this one made with a dot. The dot belongs at the 1.1 V end."),
+        (Y, "WHY 33 OHM AND 4.7 uF AT VREG_AVDD?\nIt feeds the regulator's analog part, which is very sensitive to noise and draws 200 uA: the resistor costs nothing and keeps the "
+            "switching out."),
+        (Y, "WHY 4.7 uF TWICE ON 1.1 V?\nC13 is the regulator's output capacitor. C15 stands at the far side of the chip, at pin 23, as the data sheet asks."),
+    ], gap=1.27)
+    stack(15.24, y + 50.8 + 8.89, 96.52, [
+        (Y, "WHY 1 k AFTER XOUT?\nIt limits what the chip drives into the crystal. The circuit is Raspberry Pi's; the crystal is not (theirs was sold out)."),
+        (sch.WARN, "Y1 IS NOT TRIED YET with this chip. If it does not start, no USB device appears, but J52 answers."),
+    ], gap=1.27)
+    stack(15.24, y + 83.82 + 8.89, 78.74, [
+        (N, "27 ohm in each USB line, as the chip's pins ask. Connector and ESD array: sheet 'power'."),
+        (N, "BOOT held while plugging in: the board shows up as a USB drive that takes new firmware."),
+        (Y, "WHY THIS DEBUG PLUG?\nRaspberry Pi's three-pin JST-SH: a Debug Probe fits with the cable it comes with. No connector of our own."),
+        (N, "RUN is left to its own pull-up: to reset, unplug USB."),
+    ], gap=1.27)
+    stack(312.42, y0 + 3 * G, xe - 312.42 - G, [
+        (Y, "WHY A SUPPLY FOR THE CONTROLLER ALONE?\nThe RF side has its own regulator (sheet 'power'): what the controller's edges do to 3V3_D does not "
+            "reach the detectors and the ADCs.")], gap=1.27)
+    stack(320.04, y0 + 30.48 + G + 8.89, xe - 320.04 - G, [
+        (N, "W25Q128JV, 16 MB: the calibrations taken on this board stay with it, whatever computer it is plugged into. 10 k holds it unselected while "
+            "the controller is in reset."),
+        (Y, "WHY A FLASH OF ITS OWN?\nThe firmware lives in the 2 MB inside the controller. New firmware replaces that and cannot touch the calibrations; and 512 "
+            "files would not fit beside it."),
+        (Y, "WHY NO SERIES RESISTORS HERE?\nThe four lines are 15 to 19 mm long: 3.45 V at the most (simulated)."),
+    ], gap=1.27)
+    stack(276.86, y0 + 91.44 + 8.89, xe - 276.86 - G, [
+        (N, "PORT steps from board port to board port, STATE through what is there: nothing, I1, I2, I3, I4. The LEDs show it. A button never forces "
+            "what the DC limit refuses, and takes no instrument from another port.")], gap=1.27)
+    stack(360.68, ys + 8.89, xe - 360.68 - G, [
+        (Y, "WHY 330 OHM IN EIGHT LINES?\n- They cross from 3V3_D to 3V3_RF. If one supply is missing or shorted, 330 ohm keeps a pin to 7 mA; without it up to 94 mA.\n"
+            "- SR_CLK is 300 mm long with 13 loads: slowed by it, an edge steps back 0.05 V at the most and clocks no register twice.\n"
+            "- The attenuators' lines no longer overshoot to 4.4 V (3.6 V allowed). All simulated."),
+        (sch.WARN, "THE CLOCK'S HALF PERIOD MUST STAY OVER 100 ns with them; the firmware keeps 150 or more."),
+        (Y, "WHY ARE THE SYNTHESIZER'S LINES HELD LOW?\nIts supply is off most of the time, and its pins may not stand above it."),
+    ], gap=1.27)
+    reasons(12.7, yb + G, xl - 12.7, PAPER[1] - 12.7 - yb - G, "WHY THIS CONTROLLER", [
+        (N, "RP2354A, microcontroller: two 150 MHz cores, USB, 2 MB of flash inside, 60 pins (RP2350 data sheet)."),
+        (Y, "The same chip, core supply and USB as GPiBridge, which is built and works; BenchPower has it too, with the same style of commands. USB is native, two "
+            "pins to spare, and the flash inside saves a chip.")])
 
 
 def one_cap(c):

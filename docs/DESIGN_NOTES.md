@@ -11,7 +11,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 - **The line is 0.32 mm with 0.25 mm gaps,** 50.6 ohm. A wider line over a deeper plane was solved first, because the brief thought loss
   the first problem (`sim/lines/line_study.py`). It saves little on this laminate, where the dielectric loses most, and its vias and
   neighbours cost more.
-- **FR-4** is Jason's choice for rev A. At 6 GHz the line is 1 to 3.5 dB of a route's 6.3 to 10.1; the switches are most of the rest.
+- **FR-4** is Jason's choice for rev A. At 6 GHz the line is 1.6 to 3.4 dB of a route's 6.3 to 10.1; the switches are most of the rest.
 - **Vias stand in pads,** filled and capped, which JLCPCB does free on six layers.
 
 ## Where the RF parts stand
@@ -85,7 +85,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 ## The self-test
 
 - The source goes out by I4's mode switch; its detector sees the source and what comes back. The ripple against frequency tells how far
-  away the reflection is and how large, so a short, an open and a load are told apart at each switch.
+  away the reflection is, how large and of which sign, so a short, an open and a load are told apart at each switch.
 - It reaches 180 of the 208 throws. It cannot reach the attenuators, because the link takes the switches the source and meter are on.
 - **A slightly wrong standard passes** (a 12 ohm short) unless a good board's readings were learned first (`:SELFtest:LEARn`).
 

@@ -6,7 +6,7 @@ import sch
 from sch import *      # noqa: F401,F403
 
 G = 2.54
-PAPER = "A3"
+PAPER = (419.1, 317.5)
 TITLE = "the shift registers that set the switches"
 SAYS = "Thirteen 74HC595 in one chain: four control lines for each of the 26 switches."
 PER_ROW = 5
@@ -20,7 +20,7 @@ def row(chain, x, y, first, last):
         q = xy(u, "DS")
         if k or not first:
             W((q[0] - (14 if k else 4) * G, y), q)
-        decouple(u, ["VCC", "MR"], caps_of(ref), side=+1)
+        decouple(u, ["VCC", "MR"], caps_of(ref), side=+1, rise=4 * G)
         for i in range(8):
             p = xy(u, "Q%d" % i)
             W(p, (p[0] + 2 * G, p[1]))
@@ -53,14 +53,17 @@ def row(chain, x, y, first, last):
 
 
 def rail_y(y, r):
-    return y + (9 + 2 * r) * G
+    return y + (10 + 1.5 * r) * G
 
 
 def draw(c):
-    title(20.32, 20.32, "The switches' control lines: one serial chain of %d shift registers, two switches to each" % len(PINS.CHAIN))
-    x = 63.5
+    title(15.24, 18.415, "The switches' control lines", sub="One serial chain of %d shift registers, two switches to each: %d bits set all 26" % (len(PINS.CHAIN), 8 * len(PINS.CHAIN)))
+    x, y0, xe = 76.2, 38.1, PAPER[0] - 12.7
     rows = [PINS.CHAIN[k:k + PER_ROW] for k in range(0, len(PINS.CHAIN), PER_ROW)]
-    ys = [68.58 + 33 * G * k for k in range(len(rows))]
+    ys = [y0 + 20.5 * G + 35 * G * k for k in range(len(rows))]
+    x3 = 266.7                                            # the third row is shorter: the reasons stand beside it
+    for k, (name, chain) in enumerate((("PORTS 1 TO 5", "the way in: SR_DAT -> U71 to U75"), ("PORTS 6 TO 8, X3, I4", "U76 to U80"), ("INSTRUMENTS 1 TO 3", "U81 to U83 -> the way out: SR_RD"))):
+        section(12.7, y0 + 35 * G * k, (x3 if k == 2 else xe) - 12.7, 34.5 * G, name, chain, chain_x=0)
     y1 = ys[0]
     u0 = PINS.CHAIN[0][0]
     nets = [netof(u0, p) for p in ("SHCP", "STCP", "OE")]
@@ -82,23 +85,31 @@ def draw(c):
     W((x - 10 * G, yr), (x - 14 * G, yr))
     port(x - 14 * G, yr, nets[2], face="left", shape="input", size=1.0)
     res = one(nets[2], "3V3_RF", "R")
-    b = down(res, x - 7 * G, yr, drop=G, text="right", end=False)
-    flag("3V3_RF", b[0], b[1], rot=180)
+    b = up(res, x - 7 * G, yr, rise=5 * G, text="right")
     # the data in, and between the rows
     q = (x, y1)
     W((x - 6 * G, y1), q)
     port(x - 6 * G, y1, netof(u0, "DS"), face="left", shape="input", size=1.0)
     for ch, y in zip(rows[1:], ys[1:]):
         port(x - 4 * G, y, netof(ch[0][0], "DS"), face="left", size=1.0)
-    xn, yn = 266.7, ys[2] - 17 * G
-    note(xn, yn,
-         "74HC595, 8-bit shift register with an output latch and three-state outputs (Nexperia data sheet).\n"
-         "- Each chip sets two switches: Q0 to Q3 are V1 to V4 of the first, Q4 to Q7 of the second. The order of the "
-         "chain follows the board (gen/pins.py).\n"
-         "- The controller shifts in %d bits, the last chip's first, and one rising edge of SR_LATCH moves every switch at "
-         "once. What falls out of the last chip, SR_RD, goes back to the controller: the chain is read back before it "
-         "is latched." % (8 * len(PINS.CHAIN)), cols=78)
-    note(xn, yn + 11 * G,
-         "Safe with no firmware: the registers wake with anything in them, so %s's %s holds SR_OE_N high and their outputs "
-         "off, and the 10 k resistors at each switch hold it at all throws off, every port in 50 ohm. The firmware fills the "
-         "chain, latches it, then pulls SR_OE_N low." % (res, val(res)), cols=78)
+    N, Y = sch.NOTE, sch.WHY
+    w = x - 15.24 - G
+    stack(15.24, y0 + 15.24, w, [(N, "74HC595, 8-bit shift register with an output latch and three-state outputs (Nexperia data sheet). Q0 to Q3 are V1 to V4 of one switch, Q4 "
+          "to Q7 of the next. Their codes: PE42482 data sheet, Table 5.")])
+    stack(15.24, y0 + 35 * G + 15.24, w, [(Y, "WHY THIS ORDER?\nIt follows the board: along the ports, then back along the instruments. The firmware's tables are made from the same list "
+          "(gen/pins.py).")])
+    stack(15.24, y0 + 70 * G + 15.24, w, [(Y, "WHY 330 OHM AT THE WAY OUT?\nU83 runs from 3V3_RF, the controller from 3V3_D: with 3V3_D missing, 7 mA can flow and not 30 (computed).")])
+    for k, words in enumerate(("clock: 3.3 V, half a period is 150 ns or more", "latch: its rising edge moves all 26 switches", "enable: low lets the outputs drive; high in reset")):
+        sig(x + k * PITCH + 11 * G, y1 + 5.5 * G, words, at=(x + k * PITCH + 13 * G, rail_y(y1, k)), cols=26)
+    yc = y0 + 70 * G
+    wc = (xe - x3 - G - 3 * G) / 2
+    y = section(x3 + G, yc, xe - x3 - G, PAPER[1] - 50.8 - yc, "WHY IT IS DONE THIS WAY")
+    stack(x3 + 2 * G, y, wc, [
+        (Y, "WHY SHIFT REGISTERS, NOT I2C EXPANDERS?\nOne edge of SR_LATCH moves all 26 switches at once, and what is in the chain comes back on SR_RD to be compared before it is latched."),
+        (Y, "WHY 4.7 k ON SR_OE_N, AND NOT 10 k?\nIn reset the controller pulls down with 36 k at the least: 10 k would leave 2.54 V, 4.7 k leaves 2.88. The registers ask for 2.33 V."),
+    ], gap=1.27)
+    stack(x3 + 3 * G + wc, y, wc, [
+        (Y, "WHY SAFE WITH NO FIRMWARE?\nThe registers wake with anything in them. R701 keeps their outputs off, and the 10 k at each switch then hold it at \"all off\": every "
+            "board port in 50 ohm."),
+        (Y, "WHY ARE SWITCHES THAT CHANGE ALL OFF FOR 0.1 ms?\nSo that two instruments never meet in a port on the way. Switches that do not change stay as they are."),
+    ], gap=1.27)

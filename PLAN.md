@@ -95,7 +95,7 @@ How to read the numbers:
 Which throw is what, for all 26 switches, read off the board: [`docs/PATHS.md`](docs/PATHS.md).
 
 - **200 x 74 mm, six layers,** every part on top. 26 switches of one type; 22 RF jacks and 2 trigger jacks; 492 parts of 62 types.
-- **Instruments 2 and 3 have the short routes** (three switches): put the network analyzer there. I1 and I4 pass a mode switch as well.
+- **Instruments 2 and 3 have the short routes** (three switches); I1 and I4 pass a mode switch as well. A two-port analyzer goes on I1 and I3 or on I2 and I4, not on two jacks side by side ([`docs/COMMANDS.md`](docs/COMMANDS.md), "What leaks").
 - **A standard on a switch throw is seen only from that switch's common pin.** The end switches' common pins face the instrument; the port
   switches' face the board.
 - **A board port that is not routed sees 50 ohm, with no firmware and no command:** resistors hold V4 high and V1 to V3 low on every
@@ -155,7 +155,7 @@ Both data sheets were read (`datasheets/pe42482ds.pdf`, `datasheets/pe42582ds.pd
 3. **A two-port refresh across partner ports.** End switches 1-2, 3-4, 5-6 and 7-8 are joined by a thru throw.
 4. **Full.** A LibreCAL on the cable ends, when a measurement needs it. That is a visit, and it is also step 2's "once per cabling".
 
-The standards that the instrument sees on the extras switch check the analyzer and its cable alone. They say which side drifted.
+The standards that the instrument sees on the extras switch check the analyzer, its cable and the first two or three switches, without the lines to the ports. They say which side drifted.
 
 **What it will not do.** Carry DC or logic. Give metrology-grade return loss: 8 dB each way hides a reflection under 16 dB, which is why the standards sit at the far end. Reach above 6 GHz.
 
@@ -172,7 +172,7 @@ The standards that the instrument sees on the extras switch check the analyzer a
 | The longest route with the data sheet's largest losses | | 7.0, 11.2 and 15.0 dB at 1, 3 and 6 GHz: 95 of 100 random draws of the switches' phases lose less. Not a bound |
 | Isolation between routes that are on together | 60 dB at 1 GHz, 45 dB at 6 GHz | 59 dB at 1 GHz for the worst of 336 pairs (the only one under 60), 88 for the middle one; 46 dB at 6 GHz for the worst, 60 for the middle one. **With what goes from a jack into the one beside it** ([`sim/field/NOTES.md`](sim/field/NOTES.md), item 17), at the most: 58.7 dB at 1 GHz (two pairs under 60) and 46.8 dB at 6 GHz for the worst pair, 73 and 60 dB for the middle one |
 | Return loss at a board jack | 12 dB to 6 GHz | 21, 14 and 15 dB at 1, 3 and 6 GHz in the middle case; 15, 9 and 9 or better in 95 of 100 random draws |
-| Loss on a chained board | add about 3 dB at 6 GHz | add about 3 to 4 dB (*est.*) |
+| Loss on a chained board | add about 3 dB at 6 GHz | add the way to the expansion jack: 4.8 to 5.2 dB from I2 or I3, 6.6 to 7.0 dB from I1 or I4 (`gen/rfplan.py`), and the cable |
 | Repeatability of a route | 0.05 dB and 0.5 degree at 6 GHz | a guess until measured |
 | Largest level | +30 dBm through; +20 dBm into a parked port | +20 dBm at any jack, +18 dBm below 100 MHz (a switch's own 50 ohm); +30 dBm along a route that stays |
 

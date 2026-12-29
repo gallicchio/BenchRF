@@ -83,7 +83,7 @@ Every jack has its name beside it, and the limits are printed at the upper right
 <a href="docs/BenchRF_schematic.pdf"><img src="docs/images/schematic.png" alt="Page 1 of the schematic, a block diagram: four instruments, each in its colour, through their mode, trunk and extras switches to the eight board ports"></a>
 
 **[The whole schematic, a PDF of 16 pages](docs/BenchRF_schematic.pdf).** Page 1, above, is the block diagram: each instrument has a colour and a line of its own to every
-board port, and every box is a page. Below, one board port: P1 picks the instrument, and E1 passes it on to the jack or ends it in a standard.
+board port, and every box is a page. The pages say beside each circuit what it is (yellow), why it is done this way (blue), what is at a node (green) and what the limit is (red). Below, one board port: P1 picks the instrument, and E1 passes it on to the jack or ends it in a standard.
 
 <a href="docs/BenchRF_schematic.pdf"><img src="docs/images/schematic_port.png" alt="The circuit of board port 1: port switch P1 and end switch E1 face to face, the standards on their throws, and the jack with its ESD diode, blocking capacitor and DC tap"></a>
 
