@@ -117,5 +117,5 @@ def draw(c):
     stack(xw, y2 + 8.89, xe - xw - 1.5 * G, [
         (N, "TMP117, 0.1 degC (data sheet, front page), I2C address 0x%02X (ADD0 on SDA)." % PINS.I2C["U93"]),
         (Y, "WHY A SENSOR?\nThe switches' and the lines' loss move with temperature. It tells how far the board is from the temperature its calibration was taken at."),
-        (Y, "WHY 2.2 k?\nThe bus is 198 mm long. With 4.7 k an edge could take 0.36 us (simulated, worst parts), and 400 kHz allows 0.30. With 2.2 k: 0.15."),
+        (Y, "WHY 2.2 k?\nSDA is 207 mm long. With 4.7 k an edge could take 0.36 us (simulated, worst parts), and 400 kHz allows 0.30. With 2.2 k: 0.16."),
     ], gap=1.27)

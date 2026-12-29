@@ -68,7 +68,7 @@ the jacks have the colours that the firmware gives them.*
 | Return loss at a board jack, middle case at 1, 3 and 6 GHz | 21, 14 and 15 dB | |
 | **At most, at any RF jack** | **+20 dBm (+18 dBm below 100 MHz); 25 V DC, connected before it is switched on**, with the board powered and sources of about 50 ohm ([why](docs/COMMANDS.md#how-much-it-stands)) | |
 | Size | 200 x 74 mm, six layers, 22 RF jacks and 2 for the trigger, all SMA | |
-| Cost | about $409 a board for 3 assembled by JLCPCB, landed (estimate), without its charge for drilling and without the 24 jacks, which are soldered by hand | |
+| Cost | about $465 a board for 3 assembled by JLCPCB: its quote of 2026-12-28 with shipping, duty and sales tax. Without the 24 jacks, which are soldered by hand, and without a charge for the many holes, which may still come | |
 
 Where they come from: [the solved copper](sim/field/NOTES.md), [the routed board](sim/aslaid/README.md), [what can go wrong](docs/REV_A_RISK.md).
 

@@ -1487,3 +1487,24 @@ All three stand in the middle of their pads. The codes that the list shows are o
 - **Older documents corrected with them:** `PLAN.md` said to put a network analyzer on instruments 2 and 3; it belongs on I1 and I3 or on I2 and I4, because neighbouring jacks leak into each other. Also the expansion loss, what the extras switch's standards check, and in `docs/DESIGN_NOTES.md` the line's share of the loss.
 - **Checks:** KiCad's netlist is the circuit's and the same as before (497 parts, 468 nets with the unconnected pins); 0 rule-check errors; 0 overlapping words; the built board's checks pass; 373 firmware tests pass (one comment changed in `board_pins.h`). The board file and the 33 uploaded files have their old checksums.
 - **New in the tools:** `python3 gen/draw.py --only <sheet>` previews a page with its checks in seconds; the checks now also find wires through a part's name or body, texts on a frame's edge, arrows that end on nothing and words that touch a box.
+
+## Prompt 43 (2026-12-29, about 13:18)
+
+> Go through all of the comments in the schematics. Fix any problems with the schematic or PCB and fix any inconsistencies between the schematic, PCB, and comments and README.md.
+
+## Message from the RACON's session (2026-12-29, about 13:20): from a teammate, not typed by Jason
+
+It reported that Jason had said the JLCPCB order has gone through. It corrected itself some minutes later: his words were "The order has gone through, but make these changes for a rev B", said of the RACON's board; "paid" was its own reading.
+
+## Response 43 2026-12-29 13:18 - 13:27 Claude Opus 5.6
+
+**Every comment was read and held against the netlist, the board file, the firmware, the simulations and `README.md`. No fault that needs a change of the circuit or of the board that was submitted.** The board file and the uploaded files are untouched.
+
+- **Schematic against board:** KiCad's comparison finds no difference, 0 rule violations, 0 unconnected. Every printed name stands at its part, all 23 LEDs run in the order drawn, and every part, net and file that a comment names exists.
+- **Comments that did not agree with the board, corrected:**
+  - "100 nF at each" of the controller's supply pins: pins 6, 11, 20 and 23 have their nearest capacitor 4.5 to 5.2 mm away. The page says so now.
+  - lengths measured on the copper: the clock line 310 mm, not 300; the I2C data line 207 mm, not 198, and its edge 0.16 us, not 0.15 (simulated again on this board).
+  - a bullet that began "- 33 dBm" could be read as minus 33 dBm.
+- **Documents:** `README.md` said about $409 a board, the quote comes to about $465; `PLAN.md` had the older prices without saying that they counted the jacks, and 23.4 MHz for 23.5; `docs/DESIGN_NOTES.md` said 20 uA for 23 and "nothing" for 16 mA.
+- **For a rev B** (`docs/DESIGN_NOTES.md`): those capacitors closer to their pins, as GPiBridge's rev B has them (its first board has this very layout, and works), and the printed "M1" nearer to its own chip.
+- **Checks:** netlist the same as before, 0 rule-check errors, 0 overlapping words, the board's checks pass, 373 firmware tests pass.

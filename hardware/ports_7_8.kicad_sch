@@ -3144,7 +3144,7 @@
 	(text_box "WHY THE THRU?\nIt joins the routes to ports 7 and 8 at their far ends, not the two jacks: a two-port\ncalibration is refreshed with nothing plugged in or out." (exclude_from_sim no) (at 304.8000 95.2500 0) (size 121.9200 10.1600)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 214 232 255 1)) (effects (font (size 1.60 1.60)) (justify left top)) (uuid "fdbf8636-9716-eb33-fa15-a4823637a31c"))
-	(text_box "PE42482, one line to eight, 10 MHz to 8 GHz (data sheet DOC-75785-5)\n- Loss 1.1 to 1.4 dB typical at 4 to 6 GHz, 2.3 dB at most (Table 3).\n- 33 dBm through it from 100 MHz, but 20 dBm into a throw that is off, 18.5 dBm at\n  10 MHz (Figure 2): that sets the jacks' limit." (exclude_from_sim no) (at 304.8000 106.6800 0) (size 121.9200 13.9700)
+	(text_box "PE42482, one line to eight, 10 MHz to 8 GHz (data sheet DOC-75785-5)\n- Loss 1.1 to 1.4 dB typical at 4 to 6 GHz, 2.3 dB at most (Table 3).\n- It passes up to 33 dBm from 100 MHz, but a throw that is off takes 20 dBm, and\n  18.5 dBm at 10 MHz (Figure 2): that sets the jacks' limit." (exclude_from_sim no) (at 304.8000 106.6800 0) (size 121.9200 13.9700)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.60 1.60)) (justify left top)) (uuid "898fb2ee-069a-1484-19b9-7e04f04b1f3f"))
 	(text_box "WHY THE PE42482?\nIt has eight ways, works from 10 MHz to 8 GHz and ends what is off in 50 ohm. The\neight-way SKY13418 begins at 100 MHz and ends at 3.8 GHz; of pSemi's own PE42582,\nwhich fits the same pads, JLCPCB had one (docs/EVIDENCE.md)." (exclude_from_sim no) (at 304.8000 121.9200 0) (size 121.9200 13.9700)

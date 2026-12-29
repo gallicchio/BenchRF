@@ -12,7 +12,7 @@ void hal_pin_in(unsigned pin, int pull);         /* with PULL_DOWN its input buf
 void hal_pin_off(unsigned pin);                 /* no output, no input buffer, pulled down: for a pin of an unpowered chip */
 void hal_put(unsigned pin, bool level);
 bool hal_get(unsigned pin);
-/* Half a clock of the shift registers and the serial parts. NEVER UNDER 100 ns: behind their 330 ohm, 300 mm and 13 inputs the clock and the data come after 20
+/* Half a clock of the shift registers and the serial parts. NEVER UNDER 100 ns: behind their 330 ohm, 310 mm and 13 inputs the clock and the data come after 20
  * to 30 ns and take up to 37 to pass the undefined band (sim/spice/NOTES.md, c), and the 74HC595 itself wants 95 at a low supply */
 #define HAL_TICK_NS 150
 _Static_assert(HAL_TICK_NS >= 100, "too fast for the shift registers' lines");

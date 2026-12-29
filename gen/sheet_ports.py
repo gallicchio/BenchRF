@@ -13,7 +13,7 @@ G = 2.54
 PAPER = (441.96, 312.42)                                  # A3 and a twentieth: two ports under one another, the reasons in a column beside them
 SAYS = "Port switch, end switch, the standards that face each way, ESD diode, blocking capacitor, DC tap, jack."
 SWITCH = (sch.NOTE, "PE42482, one line to eight, 10 MHz to 8 GHz (data sheet DOC-75785-5)\n- Loss 1.1 to 1.4 dB typical at 4 to 6 GHz, 2.3 dB at most (Table 3).\n"
-          "- 33 dBm through it from 100 MHz, but 20 dBm into a throw that is off, 18.5 dBm at 10 MHz (Figure 2): that sets the jacks' limit.")
+          "- It passes up to 33 dBm from 100 MHz, but a throw that is off takes 20 dBm, and 18.5 dBm at 10 MHz (Figure 2): that sets the jacks' limit.")
 X0, W_TILE, H_TILE, Y0 = 12.7, 287.02, 127.0, 38.1      # the ports' frames; the column stands to their right
 
 

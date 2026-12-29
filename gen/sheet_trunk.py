@@ -108,7 +108,7 @@ PARKED = (sch.WHY, "WHY THE FOUR 10 k AT EACH SWITCH?\n"
           "V4 high with V3 V2 V1 low ends every throw in 50 ohm (data sheet, Table 5). The resistors hold that code until the shift registers drive.")
 SWITCH = (sch.NOTE, "PE42482, one line to eight, 10 MHz to 8 GHz (data sheet DOC-75785-5)\n- Loss 1.1 to 1.4 dB typical at 4 to 6 GHz, 2.3 dB at most "
           "(Table 3): a route from I1 or I4 passes four of them, one from I2 or I3 three, and one more to the port behind X.\n"
-          "- 33 dBm through it from 100 MHz, 20 dBm into a throw that is off, 18.5 dBm at 10 MHz (Figure 2): that sets the jacks' limit.\n"
+          "- It passes up to 33 dBm from 100 MHz, but a throw that is off takes 20 dBm, and 18.5 dBm at 10 MHz (Figure 2): that sets the jacks' limit.\n"
           "- Its RF pins must stay at 0 V DC (Table 9, note 1): hence 10 nF, 50 V, at every jack.")
 
 

@@ -148,7 +148,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 ### Submitted, NOT paid: in financial approval limbo (2026-12-28)
 
 - **Submitted to JLCPCB on 2026-12-28 at 03:09, in one batch of eight boards** with the RACON's, BenchPower and GPiBridge rev B. It stands there as "Awaiting Payment"; Jason has asked the finance office. Nothing is being made.
-  The batch's state, and the ways to pay: `~/pcbs/raconDigitalPCB/hardware/mfg/AWAITING_PAYMENT.md`, kept by the RACON's session. JLCPCB's numbers for BenchRF: its section of `~/pcbs/CONSIGNMENT.md`.
+  **To be confirmed:** the RACON's session reports that Jason told it on 2026-12-29, about 13:15, "The order has gone through". He has not said so here, nor that it is paid; ask him, then do "When it is paid" below.
+  The batch's state: `~/pcbs/raconDigitalPCB/hardware/mfg/ORDERED.md` (until 2026-12-29 `AWAITING_PAYMENT.md`), kept by the RACON's session. JLCPCB's numbers for BenchRF: its section of `~/pcbs/CONSIGNMENT.md`.
 - **Jason wants this very order to go through:** do not cancel or change it, and leave the board and `mfg/release_jacks_by_hand/` as they are. `mfg/make_release.py` refuses to write there while `SUBMITTED` stands in `tools/consign_check.py`
   (so `python3 build.py` stops at its last step). Git does not keep that folder: a read-only copy is in `mfg/as_uploaded_2026-12-28/`, on this disk only.
 - **No part is known to be held.** Before the payment: `python3 tools/consign_check.py`. At 03:33 on 2026-12-28 all 61 codes were enough; the thin ones: PE42482 172 free, 78 needed; ESD103 74 free, 24 needed.

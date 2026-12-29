@@ -163,7 +163,7 @@ def dc_sense(c):
     c.add("U93", lib.tmp117(), **{"V+": "3V3_RF", "GND": "GND", "EP": "GND", "SCL": "SCL", "SDA": "SDA", "ADD0": "SDA",
                                  "ALERT": None})
     c.two("C931", C("100n"), "3V3_RF", "GND")
-    c.two("R931", R("2k2"), "3V3_RF", "SCL")              # 0.15 us with 198 mm and pins of 10 pF; 4k7 gave 0.36, over the 0.30 allowed
+    c.two("R931", R("2k2"), "3V3_RF", "SCL")              # 0.16 us with 207 mm and pins of 10 pF; 4k7 gave 0.36, over the 0.30 allowed
     c.two("R932", R("2k2"), "3V3_RF", "SDA")
 
 
@@ -271,7 +271,7 @@ def chain(c):
         c.two("C%s1" % ref[1:], C("100n"), "3V3_RF", "GND")
         data = nxt
     c.two("R701", R("4k7"), "3V3_RF", "SR_OE_N")            # against the RP2354A's own pull-down at reset, 36k at least
-    # 330 ohm where each line leaves its driver (sim/spice/chain.py): the clock's 300 mm and 13 loads then never step back at the
+    # 330 ohm where each line leaves its driver (sim/spice/chain.py): the clock's 310 mm and 13 loads then never step back at the
     # threshold (33 ohm: 0.21 V, a register clocked twice), the attenuators' lines do not overshoot their 3.6 V, and either 3.3 V
     # supply can be missing or shorted with 7 mA in a pin at most
     for ref, net in SERIES.items():

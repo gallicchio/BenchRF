@@ -104,7 +104,7 @@ Which throw is what, for all 26 switches, read off the board: [`docs/PATHS.md`](
   instrument there sees an open.
 - **The link** joins two board ports through 0 to 63.5 dB in 0.25 dB steps (two PE43711), on the mode switches: it takes I1's and I4's places. The board's own leakage passes them by: at 6 GHz it is good to a setting of about 20 dB, and of 5 dB between two neighbouring ports ([`docs/COMMANDS.md`](docs/COMMANDS.md), computed).
 - **Power:** an AD8317 behind a 12 dB pad on I1's mode switch: about -36 to +10 dBm at the jack.
-- **The source:** a MAX2871, 23.4 MHz to 6 GHz, on I4's mode switch, with a second AD8317 that sees what comes back.
+- **The source:** a MAX2871, 23.5 MHz to 6 GHz, on I4's mode switch, with a second AD8317 that sees what comes back.
 - **DC sense** on the 8 board ports and the 4 instruments, always on, +-25 V, through 1.1 Mohm and a buffer.
 - **The DC block cannot be switched out:** the switches' RF pins must sit at 0 V (*data sheet*). 10 nF, 50 V, at every jack.
 - **Chaining:** a route leaves by an expand jack, over a coax jumper, to the same instrument's jack on the next board. A chain of three
@@ -198,7 +198,7 @@ what is still to check before the order.
 Jason, Prompt 1: "If we're sure we'll get back a useful thing, even if it's not optimal, I'm happy to do 3 or even maybe 5 in revA. If I'm
 probably never going to use these once we are quickly forced to do a revB, I'd only go with 2."
 
-**3 assembled is the recommendation,** about US$1,508 landed; 2 are about 1,155, 5 about 2,086 (*est.*). The reasons are in
+**3 assembled is the recommendation,** about US$1,508 landed; 2 are about 1,155, 5 about 2,086 (*est.*, with the jacks fitted). As submitted, 3 with the jacks left off: about 1,396 by JLCPCB's quote. The reasons are in
 [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 
 ---
@@ -254,7 +254,7 @@ The list with codes, stock and prices is made with the order, which leaves the j
 
 ## 12. Cost
 
-- **A board, landed, about US$577, 503 or 417** when 2, 3 or 5 of the 5 are assembled: [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
+- **A board, landed, about US$577, 503 or 417** when 2, 3 or 5 of the 5 are assembled, with the jacks fitted (*est.*). **As submitted, 3 with the jacks left off: about US$465 each** by JLCPCB's quote, sales tax included: [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 - **Cables:** 16 phase-stable SMA, about $400 (*est.*).
 - **Why build:** a Mini-Circuits USB one-to-eight switch is $1,668 and a 4 x 8 takes twelve; Keysight's CalPod is roughly $12,000 a module at one
   distributor (*search summary*, and the planning agent's currency conversion from memory).

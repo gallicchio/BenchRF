@@ -20,7 +20,7 @@ def draw(c):
     section(12.7, y0, xl - 12.7, y + 49.53 - y0, "CORE SUPPLY", "3.3 V -> the chip's own switching regulator -> L1 -> 1.1 V")
     section(12.7, y + 50.8, xl - 12.7, 31.75, "CRYSTAL", "12 MHz")
     section(12.7, y + 83.82, xl - 12.7, 55.88, "USB, DEBUG, BOOT", "how firmware gets in")
-    section(xl + G, y0, xe - xl - G, 30.48, "SUPPLY PINS", "3V3_D, 100 nF at each")
+    section(xl + G, y0, xe - xl - G, 30.48, "SUPPLY PINS", "3V3_D, nine times 100 nF")
     section(xc, y0 + 30.48 + G, xe - xc, 57.15, "CALIBRATION FLASH", "SPI0 -> 16 MB", chain_x=300.0)
     section(xc, y0 + 91.44, xe - xc, 24.13, "BUTTONS", "a port's state by hand", head=276.86)
     ys = y0 + 91.44 + 24.13 + 1.27
@@ -159,7 +159,7 @@ def draw(c):
             "this one made with a dot. The dot belongs at the 1.1 V end."),
         (Y, "WHY 33 OHM AND 4.7 uF AT VREG_AVDD?\nIt feeds the regulator's analog part, which is very sensitive to noise and draws 200 uA: the resistor costs nothing and keeps the "
             "switching out."),
-        (Y, "WHY 4.7 uF TWICE ON 1.1 V?\nC13 is the regulator's output capacitor. C15 stands at the far side of the chip, at pin 23, as the data sheet asks."),
+        (Y, "WHY 4.7 uF TWICE ON 1.1 V?\nC13 is the regulator's output capacitor. The data sheet asks for a second one near pin 23, away from the coil: C15, 5 mm from it."),
     ], gap=1.27)
     stack(15.24, y + 50.8 + 8.89, 96.52, [
         (Y, "WHY 1 k AFTER XOUT?\nIt limits what the chip drives into the crystal. The circuit is Raspberry Pi's; the crystal is not (theirs was sold out)."),
@@ -173,7 +173,8 @@ def draw(c):
     ], gap=1.27)
     stack(312.42, y0 + 3 * G, xe - 312.42 - G, [
         (Y, "WHY A SUPPLY FOR THE CONTROLLER ALONE?\nThe RF side has its own regulator (sheet 'power'): what the controller's edges do to 3V3_D does not "
-            "reach the detectors and the ADCs.")], gap=1.27)
+            "reach the detectors and the ADCs."),
+        (N, "Pins 6, 11, 20 and 23 have their nearest capacitor 4.5 to 5.2 mm away, as on GPiBridge's first board, which works. A rev B should bring them closer.")], gap=1.27)
     stack(320.04, y0 + 30.48 + G + 8.89, xe - 320.04 - G, [
         (N, "W25Q128JV, 16 MB: the calibrations taken on this board stay with it, whatever computer it is plugged into. 10 k holds it unselected while "
             "the controller is in reset."),
@@ -186,7 +187,7 @@ def draw(c):
             "what the DC limit refuses, and takes no instrument from another port.")], gap=1.27)
     stack(360.68, ys + 8.89, xe - 360.68 - G, [
         (Y, "WHY 330 OHM IN EIGHT LINES?\n- They cross from 3V3_D to 3V3_RF. If one supply is missing or shorted, 330 ohm keeps a pin to 7 mA; without it up to 94 mA.\n"
-            "- SR_CLK is 300 mm long with 13 loads: slowed by it, an edge steps back 0.05 V at the most and clocks no register twice.\n"
+            "- SR_CLK is 310 mm long with 13 loads: slowed by it, an edge steps back 0.05 V at the most and clocks no register twice.\n"
             "- The attenuators' lines no longer overshoot to 4.4 V (3.6 V allowed). All simulated."),
         (sch.WARN, "THE CLOCK'S HALF PERIOD MUST STAY OVER 100 ns with them; the firmware keeps 150 or more."),
         (Y, "WHY ARE THE SYNTHESIZER'S LINES HELD LOW?\nIts supply is off most of the time, and its pins may not stand above it."),

@@ -60,7 +60,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 - **The DC tap is 1.1 Mohm on the jack itself** and a divider to half the ADC's reference: -27.5 to +30 V fits the ADC, and an empty jack floats to
   +1.25 V, which is how the board knows it is empty. The price: a true bias between 1.11 and 1.39 V looks like nothing.
 - **A buffer stands between tap and ADC** (TLV9004). The first design had none: the ADC's inputs leak 1 uA (typical, no limit given), a volt at the
-  jack, and its sampling charge moved an empty jack's reading by 0.2 V. With 25 V on a jack and the board unplugged, the buffer's clamps take the 20 uA
+  jack, and its sampling charge moved an empty jack's reading by 0.2 V. With 25 V on a jack and the board unplugged, the buffer's clamps take the 23 uA
   and are rated for 10 mA; the ADC's have no rating. The divider's two 100 k are 0.1 %: with 1 % ones an empty jack could read 0.33 V off. Found by both
   outside reviewers; the values are from `sim/spice/dctap.py`.
 - **330 ohm in every control line from the controller to the RF side's 3.3 V,** and in the one that comes back. The two supplies are separate
@@ -73,7 +73,7 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 - **0.47 ohm in the 5 V behind the USB jack.** A plug pushed in rings the ceramic capacitors through the cable: 7.0 V computed at the regulators, which
   take 6.5. With the resistor 5.3 V. It costs 0.14 V at 0.3 A. The capacitors on 5 V add up to 9.8 uF at plug-in; USB allows 10.
 - **A Schottky before the three regulators.** A port that is switched off or shorted pulls 5 V down faster than 3.3 V falls, which would then run
-  backwards through the regulators: up to 12 A for microseconds, computed. With the diode nothing does.
+  backwards through the regulators: up to 12 A for microseconds, computed. With the diode 16 mA at the most, harmless (simulated).
 - **The ground under the controller's switching node is cut out of the second layer** as Raspberry Pi's figure 27 has it, and the synthesizer's ground pins
   reach the plane by their own vias, not across to its paddle (its data sheet's pin table). Pin 18 is the exception: there is no room for its via.
 - **R655 stays at the synthesizer's TUNE pin,** though that makes the charge pump's line 15 mm long and takes it through the third layer (Kimi, LAY-03). The filter's
@@ -101,6 +101,8 @@ Rev A, 2026-12-23. The figures are solved or computed here unless a source is gi
 
 - Terminate I2 and I3 without firmware: other pull resistors on T2, T3, X2 and X3 (finding 1 of [`PIN_AUDIT.md`](PIN_AUDIT.md)).
 - A ground via at the synthesizer's pin 18; there was no room.
+- The controller's capacitors closer to pins 6, 11, 20 and 23: they stand 4.5 to 5.2 mm away, copied from GPiBridge's first board, which works. GPiBridge's rev B has them at 0.7 to 0.8 mm; Raspberry Pi asks for one close to each pin.
+- The printed name M1 nearer to its own chip: it stands 1.8 mm from T1's and 2.0 mm from M1's.
 - Fewer holes a square metre, if the charge for them turns out to be large: the bus could do with every second via between lines that are
   never on together.
 - 8 kohm at the detectors' TADJ if they are mostly used at 1.8 to 3.6 GHz.

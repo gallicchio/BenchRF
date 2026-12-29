@@ -82,7 +82,7 @@ were run: 25 ohm and 1 ns ("fast"), 45 ohm and 2.5 ns ("usual"), 110 ohm and 5 n
 ## d. I2C at 400 kHz (`i2c.py`)
 
 **2k2.** SDA (198 mm, 28 pF, five pins) rises in 202 ns with 4k7 and usual pins (5 pF, est.), in **360 ns with 10 pF pins: over the 300 allowed.** With 2k2: 95 and 153 ns. Low level at
-most 0.18 V (0.4 allowed), 1.5 mA. SCL: 286 ns with 4k7 at worst, 125 with 2k2. 3k3 passes too (239 ns) with less to spare.
+most 0.18 V (0.4 allowed), 1.5 mA. SCL: 286 ns with 4k7 at worst, 125 with 2k2. On the board as submitted (SDA 207 mm, SCL 193; run 2026-12-29): SDA 155 ns with 2k2 at worst and 364 with 4k7, SCL 128 and 294. 3k3 passes too (239 ns) with less to spare.
 
 ## a, b and e again, with the parts as they are drawn now
 
