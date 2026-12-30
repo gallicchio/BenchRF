@@ -7,7 +7,7 @@ ports, 10 MHz to 6 GHz, with calibration standards at the far end of every route
 
 *Rendered, not photographed. The lights are those that the simulated board turns on after the four commands below.*
 
-> **Rev A is designed and checked, and its order is not paid yet (2026-12-28). No board exists, and nothing here has been measured.** The pictures are renders of the
+> **Rev A is designed, checked and ordered (2026-12-29). No board exists yet, and nothing here has been measured.** The pictures are renders of the
 > real design files. Every figure below is computed or from a data sheet, and the firmware has run on a simulated board, on an emulated chip, and on a real RP2354A of another board with no pin connected.
 
 ## Why

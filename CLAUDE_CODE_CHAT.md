@@ -1508,3 +1508,20 @@ It reported that Jason had said the JLCPCB order has gone through. It corrected 
 - **Documents:** `README.md` said about $409 a board, the quote comes to about $465; `PLAN.md` had the older prices without saying that they counted the jacks, and 23.4 MHz for 23.5; `docs/DESIGN_NOTES.md` said 20 uA for 23 and "nothing" for 16 mA.
 - **For a rev B** (`docs/DESIGN_NOTES.md`): those capacitors closer to their pins, as GPiBridge's rev B has them (its first board has this very layout, and works), and the printed "M1" nearer to its own chip.
 - **Checks:** netlist the same as before, 0 rule-check errors, 0 overlapping words, the board's checks pass, 373 firmware tests pass.
+
+## Message from the ECP5-white-rabbit session (2026-12-29): from a teammate, not typed by Jason
+
+It asked that no Kimi run be started that day and no Copilot reviewer before December 31, 16:00, since it is using the shared credits for its own reviews. BenchRF had none running or planned.
+
+## Prompt 44 (2026-12-29, about 16:53)
+
+> Yes, the order is paid. Mark this ordered.
+
+## Response 44 2026-12-29 16:54 - 16:56 Claude Opus 5.6
+
+**Marked as ordered: submitted 2026-12-28, paid by 2026-12-29, 5 boards of which 3 are assembled.**
+
+- **Here:** `ORDERED` in `tools/consign_check.py`, `README.md`, `AGENTS.md`, `PLAN.md`, `HANDOFF.md`, `docs/REV_A_RISK.md`. The board file and the uploaded files are what is being made and stay as they are; `mfg/make_release.py` still refuses to write over them. A change of copper is a rev B.
+- **In the two shared lists:** BenchRF's section of `CONSIGNMENT.md` is down to what still matters; `BUY_FOR_LAB.md` says that the 76 jacks are wanted when the boards come.
+- **JLCPCB's stock agrees:** of the PE42482, 172 were free before and 93 are now; the order takes 78.
+- **Still to come from JLCPCB:** its review, and the production and placement files. What to look at before confirming them is in `HANDOFF.md`.

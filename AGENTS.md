@@ -4,8 +4,8 @@ BenchRF is an RF switch matrix for a bench: 4 instrument ports to 8 board ports 
 chained to 16 or 24, 10 MHz to 6 GHz, with calibration standards at the far end of every
 route, a step-attenuator link, a power detector and DC sense on every port.
 
-**Rev A is designed, checked and submitted to JLCPCB, but NOT PAID, so not ordered: it waits for financial approval (2026-12-28).** Nothing is made or measured.
-Until it is paid, change neither the board nor `mfg/release_jacks_by_hand/`: they are what JLCPCB has. Start with
+**Rev A is designed, checked and ordered: submitted to JLCPCB on 2026-12-28, paid by 2026-12-29.** No board is here yet, and nothing is measured.
+The board file and `mfg/release_jacks_by_hand/` are the boards that are being made: leave them as they are. A change of copper is a rev B. Start with
 [`HANDOFF.md`](HANDOFF.md): where things stand and what is next. [`PLAN.md`](PLAN.md) says what the
 board is; [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) why.
 

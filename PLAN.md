@@ -1,6 +1,6 @@
 # BenchRF: plan
 
-**Rev A, designed 2026-12-23; submitted to JLCPCB 2026-12-28 and not paid yet, not built, nothing measured.** The brief of 2026-12-22 became this page: what it estimated is
+**Rev A, designed 2026-12-23; ordered from JLCPCB (submitted 2026-12-28, paid by 2026-12-29), nothing measured yet.** The brief of 2026-12-22 became this page: what it estimated is
 now solved, counted or read, and where the design left the brief, section 14 says so. Why each thing is as it is:
 [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md). State of the work: [`HANDOFF.md`](HANDOFF.md).
 
@@ -53,7 +53,7 @@ How to read the numbers:
 | USB IDs from pid.codes, one for each bench board; the test ID until then | *owner*, Prompt 7; the request is in [`docs/usb/`](docs/usb/README.md) |
 | No custom connector for control or debugging: published ones only | *owner*, Prologue B |
 | No DC feed (bias tee) on rev A | recommended; he did not object |
-| **How many boards: open.** 3 recommended | [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) |
+| **5 boards, 3 of them assembled:** ordered 2026-12-28, paid by 2026-12-29 | *owner*, Prompt 44; [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md) |
 
 ---
 
@@ -198,7 +198,7 @@ what is still to check before the order.
 Jason, Prompt 1: "If we're sure we'll get back a useful thing, even if it's not optimal, I'm happy to do 3 or even maybe 5 in revA. If I'm
 probably never going to use these once we are quickly forced to do a revB, I'd only go with 2."
 
-**3 assembled is the recommendation,** about US$1,508 landed; 2 are about 1,155, 5 about 2,086 (*est.*, with the jacks fitted). As submitted, 3 with the jacks left off: about 1,396 by JLCPCB's quote. The reasons are in
+**3 assembled is the recommendation,** about US$1,508 landed; 2 are about 1,155, 5 about 2,086 (*est.*, with the jacks fitted). As ordered, 3 with the jacks left off: about 1,396 by JLCPCB's quote. The reasons are in
 [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 
 ---
@@ -254,7 +254,7 @@ The list with codes, stock and prices is made with the order, which leaves the j
 
 ## 12. Cost
 
-- **A board, landed, about US$577, 503 or 417** when 2, 3 or 5 of the 5 are assembled, with the jacks fitted (*est.*). **As submitted, 3 with the jacks left off: about US$465 each** by JLCPCB's quote, sales tax included: [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
+- **A board, landed, about US$577, 503 or 417** when 2, 3 or 5 of the 5 are assembled, with the jacks fitted (*est.*). **As ordered, 3 with the jacks left off: about US$465 each** by JLCPCB's quote, sales tax included: [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
 - **Cables:** 16 phase-stable SMA, about $400 (*est.*).
 - **Why build:** a Mini-Circuits USB one-to-eight switch is $1,668 and a 4 x 8 takes twelve; Keysight's CalPod is roughly $12,000 a module at one
   distributor (*search summary*, and the planning agent's currency conversion from memory).
@@ -263,7 +263,7 @@ The list with codes, stock and prices is made with the order, which leaves the j
 
 ## 13. Questions for Jason
 
-1. **How many boards?** 3 recommended (section 9).
+1. **How many boards?** Answered by the order: 5, of which 3 assembled.
 2. **The USB ID request:** is `gallicchio` the organisation's name? He sends it ([`docs/usb/`](docs/usb/README.md)).
 3. **The name.** BenchRF is a working name. Check trademarks before a product name is used.
 

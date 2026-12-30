@@ -118,7 +118,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 
 ### Where things stand
 
-- **Rev A is designed and passes every check here. It is submitted to JLCPCB and not paid (below), and nothing is measured.** `python3 build.py` makes and checks all of it.
+- **Rev A is designed and passes every check here. It is ordered from JLCPCB and paid (below); no board is here yet, and nothing is measured.** `python3 build.py` makes and checks all of it.
 - **A change near the bus or the jacks can cost several routing passes:** `gen/board.py` puts nets that found no way first and routes again, up to five
   times, 10 minutes each. It keeps the order in `gen/route_first.json`. Look at the fixed copper first: `gen/board.py --planned`, then `tools/pcb_check.py --planned`.
 - **A label that sits on something needs no new route:** `gen/board.py --silk` makes the silkscreen again on the board as it is routed, in seconds.
@@ -145,21 +145,22 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   `OMP_NUM_THREADS=1 nice -n 19 $PY sim/field/chain.py --jobs 8` (3 to 6 minutes) writes `routes.json`. Stop a queue only with `$PY sim/field/run.py stop`.
   `$PY sim/field/two_jacks.py I1 I2` prints the pairs' table from the kept result; with `--vias x,y x,y ...` it solves it with ground vias added.
 
-### Submitted, NOT paid: in financial approval limbo (2026-12-28)
+### Ordered: submitted 2026-12-28, paid by 2026-12-29
 
-- **Submitted to JLCPCB on 2026-12-28 at 03:09, in one batch of eight boards** with the RACON's, BenchPower and GPiBridge rev B. It stands there as "Awaiting Payment"; Jason has asked the finance office. Nothing is being made.
-  **To be confirmed:** the RACON's session reports that Jason told it on 2026-12-29, about 13:15, "The order has gone through". He has not said so here, nor that it is paid; ask him, then do "When it is paid" below.
-  The batch's state: `~/pcbs/raconDigitalPCB/hardware/mfg/ORDERED.md` (until 2026-12-29 `AWAITING_PAYMENT.md`), kept by the RACON's session. JLCPCB's numbers for BenchRF: its section of `~/pcbs/CONSIGNMENT.md`.
-- **Jason wants this very order to go through:** do not cancel or change it, and leave the board and `mfg/release_jacks_by_hand/` as they are. `mfg/make_release.py` refuses to write there while `SUBMITTED` stands in `tools/consign_check.py`
+- **Paid,** by Jason's word of 2026-12-29 (Prompt 44): 5 boards, 3 of them assembled, without the 24 jacks. Submitted on 2026-12-28 at 03:09 in one batch of eight boards with the RACON's, BenchPower and GPiBridge rev B.
+  The batch: `~/pcbs/raconDigitalPCB/hardware/mfg/ORDERED.md`, kept by the RACON's session. JLCPCB's numbers for BenchRF: its section of `~/pcbs/CONSIGNMENT.md`.
+- **What is being made** is `mfg/release_jacks_by_hand/` and the board file as they are: leave both. `mfg/make_release.py` refuses to write there while `ORDERED` or `SUBMITTED` stands in `tools/consign_check.py`
   (so `python3 build.py` stops at its last step). Git does not keep that folder: a read-only copy is in `mfg/as_uploaded_2026-12-28/`, on this disk only.
-- **No part is known to be held.** Before the payment: `python3 tools/consign_check.py`. At 03:33 on 2026-12-28 all 61 codes were enough; the thin ones: PE42482 172 free, 78 needed; ESD103 74 free, 24 needed.
-- **The price:** BenchRF's $926.07 has not changed. With its share by price (26 %) of the batch's shipping, duty, fee and sales tax, and $10.59 after the review, it comes to about $1,396, $465 a board. The $1,315 of before had no sales tax, nor has `make_release.py`'s estimate.
-- **When it is paid:** `ORDERED` in `tools/consign_check.py`, this section, `AGENTS.md`, `PLAN.md`, `README.md`, `docs/REV_A_RISK.md`, and BenchRF's sections of the two shared lists. Then JLCPCB's two files, below.
+- **What JLCPCB may still ask:** $10.59 after its review for baking and taking the rails off; a charge for the many holes; that somebody confirms the **production file and the placement file.** Before that is confirmed:
+  rails and tabs only on the two short edges, clear of J51 and of the jacks' pads; the 252 holes in the QFN-24s' centre pads among the filled ones; the RF lines still 0.32 mm; the parts as in the preview.
+- **The price:** $926.07 for BenchRF by JLCPCB's quote page. With its share by price (26 %) of the batch's shipping, duty, fee and sales tax, and the $10.59, about $1,396, $465 a board. What was charged in the end Jason has not said.
+- **The parts seem to be taken:** the PE42482 stood at 172 free on 2026-12-28 at 03:33 and at 93 on 2026-12-29 at 16:54; the order takes 78.
+- **When the boards come:** the jacks (`JACKS_BY_HAND.txt`), `bringup/jack_test.py`, then the first tests, `PLAN.md`, section 10.
 
 ### Waiting for Jason
 
 0. **The push**, if `git status` still says that `main` is ahead: `git push -u origin main`, here and in `~/pcbs/ai-pcb-design`. The SSH key forwarded from his login was gone by the morning.
-1. **How many boards:** 3 assembled of 5 recommended ([`docs/REV_A_RISK.md`](docs/REV_A_RISK.md)). He uploads the order himself.
+1. **JLCPCB's questions,** if any come (above): he has the account.
 2. **The USB ID request** in [`docs/usb/`](docs/usb/README.md): he sends it, once both repositories are public.
 3. Nothing about the driver: `bench/benchrf.py`, its tests and page are committed in `~/mudd/lab-instrument-control` (`6b64d2f`, Prompt 29) and pushed with the
    route layer on it (`e9bf063`, by the big-plans session on Jason's word, 2026-12-24). It has not met a real unit. Its 21 tests pass against the firmware's simulator.
