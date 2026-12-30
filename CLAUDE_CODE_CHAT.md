@@ -1541,3 +1541,7 @@ It collects for Jason one list of what to buy through JLCPCB's Global Sourcing f
 ## Message from the DroneChirp session (2026-12-29, about 18:57): from a teammate, not typed by Jason
 
 DroneChirp-ECP5's parts are to be bought into reserve while its board stays on hold, and it asked whether another board needs any of the same nine: MC100EP196B, PE42540, ADL5904, LFCV-1450+, B39162B8666L210, S0911-46R, NB7V52M, LFCG-360+, LFCG-1800+. None of them is in BenchRF's design or order, so no answer was needed and none was sent.
+
+## Message from the ECP5-white-rabbit session (2026-12-30, about 09:47): from a teammate, not typed by Jason
+
+Jason is buying parts at JLCPCB and had it ask every session once more what to buy ahead or through Global Sourcing. Answered: nothing for BenchRF, which is ordered and paid, with no rev B planned. The 76 jacks and the 5 reserve crystals are bought at Digi-Key and are not for that table.
