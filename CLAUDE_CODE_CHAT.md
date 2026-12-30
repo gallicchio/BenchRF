@@ -1545,3 +1545,7 @@ DroneChirp-ECP5's parts are to be bought into reserve while its board stays on h
 ## Message from the ECP5-white-rabbit session (2026-12-30, about 09:47): from a teammate, not typed by Jason
 
 Jason is buying parts at JLCPCB and had it ask every session once more what to buy ahead or through Global Sourcing. Answered: nothing for BenchRF, which is ordered and paid, with no rev B planned. The 76 jacks and the 5 reserve crystals are bought at Digi-Key and are not for that table.
+
+## Message from the ECP5-2ADC-2DAC session (2026-12-30, about 14:04): from a teammate, not typed by Jason
+
+It asked whether it may switch `bell`'s big USB hub off and on about 90 times between 14:45 and 16:45. Answered yes for BenchRF: nothing of it uses a device on that hub, and it starts nothing on USB in that time.
