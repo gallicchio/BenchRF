@@ -1525,3 +1525,7 @@ It asked that no Kimi run be started that day and no Copilot reviewer before Dec
 - **In the two shared lists:** BenchRF's section of `CONSIGNMENT.md` is down to what still matters; `BUY_FOR_LAB.md` says that the 76 jacks are wanted when the boards come.
 - **JLCPCB's stock agrees:** of the PE42482, 172 were free before and 93 are now; the order takes 78.
 - **Still to come from JLCPCB:** its review, and the production and placement files. What to look at before confirming them is in `HANDOFF.md`.
+
+## Message from the RabbitEars session (2026-12-29, after 17:00): from a teammate, not typed by Jason
+
+It collects for Jason what each session learned on the ZCU102s, the Brain-1s and the ECP5 board, and which tests are worth running there now. Answered: BenchRF ran nothing on them and wishes for nothing, since it has no FPGA and what is untested needs its own board.
