@@ -1533,3 +1533,7 @@ It collects for Jason what each session learned on the ZCU102s, the Brain-1s and
 ## Message from the ECP5-2ADC-2DAC session (2026-12-29, after 17:28): from a teammate, not typed by Jason
 
 It asked whether `bell`'s big USB hub may lose its power 20 times on 2026-12-30 between 09:30 and about 10:00. Answered yes for BenchRF: it has nothing on the hub and uses no USB device then.
+
+## Message from the ECP5-white-rabbit session (2026-12-29, about 18:00): from a teammate, not typed by Jason
+
+It collects for Jason one list of what to buy through JLCPCB's Global Sourcing for all boards. Answered: nothing for BenchRF, which is ordered and paid. Told it that the ESD103 (C535146) is down to 33 free, since DroneSAR and DroneChirp-TXR use it too, and that the SMA jacks are bought at Digi-Key.
