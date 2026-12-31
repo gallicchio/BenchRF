@@ -1549,3 +1549,5 @@ Jason is buying parts at JLCPCB and had it ask every session once more what to b
 ## Message from the ECP5-2ADC-2DAC session (2026-12-30, about 14:04): from a teammate, not typed by Jason
 
 It asked whether it may switch `bell`'s big USB hub off and on about 90 times between 14:45 and 16:45. Answered yes for BenchRF: nothing of it uses a device on that hub, and it starts nothing on USB in that time.
+
+The same session, later that day: done with the hub, the last power cycle ended at 16:18. No answer was needed.
