@@ -3,6 +3,8 @@
 The file is `BenchRF_gerbers_Y34.zip`, kept in `mfg/production_2027-01-01/` on this disk only. Checked with `python3 tools/production_file.py <zip>`, which
 compares every layer, hole and line of JLCPCB's artwork with what was uploaded and holds its copper against the circuit. Nothing here is measured on a board.
 
+**Rejected by Jason on 2027-01-01 with the note below; the corrected file has not come yet.**
+
 **Verdict: ask for a corrected file.** The rails are on the wrong edges, and because of them the jacks' centre pads were cut short.
 
 ## To be corrected

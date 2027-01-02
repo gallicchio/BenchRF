@@ -153,6 +153,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   (so `python3 build.py` stops at its last step). Git does not keep that folder: a read-only copy is in `mfg/as_uploaded_2026-12-28/`, on this disk only.
 - **JLCPCB's production file came on 2027-01-01 and must NOT be confirmed as it is:** rails and V-cuts on the two long edges, and the 22 RF jacks' centre pads cut 0.40 mm short. The rest is right. [`mfg/PRODUCTION_FILE_CHECK.md`](mfg/PRODUCTION_FILE_CHECK.md)
   has the message to JLCPCB; the corrected file goes through `tools/production_file.py` too. The placement file has not come yet.
+  **Jason rejected it on 2027-01-01, with that note and the zip** (Prompt 48). Now waiting for JLCPCB's corrected file.
 - **What JLCPCB may still ask:** $10.59 after its review for baking and taking the rails off; a charge for the many holes; that somebody confirms the **production file and the placement file.** Before that is confirmed:
   rails and tabs only on the two short edges, clear of J51 and of the jacks' pads; the 252 holes in the QFN-24s' centre pads among the filled ones; the RF lines still 0.32 mm; the parts as in the preview.
 - **The price:** $926.07 for BenchRF by JLCPCB's quote page. With its share by price (26 %) of the batch's shipping, duty, fee and sales tax, and the $10.59, about $1,396, $465 a board. What was charged in the end Jason has not said.

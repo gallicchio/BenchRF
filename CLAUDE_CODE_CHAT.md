@@ -1584,3 +1584,11 @@ The same session, later that day: done with the hub, the last power cycle ended 
 
 - **The note** stands in `mfg/PRODUCTION_FILE_CHECK.md`. It says all that must change by itself, in case nobody opens the zip.
 - **The zip,** `BenchRF_correction.zip`: the 21 uploaded files, byte for byte, in case an upload there replaces the order's, with `CORRECTION.txt` (English and Chinese) and `CORRECTION.png` (wrong and right).
+
+## Prompt 48 (2027-01-01, about 18:24)
+
+> Uploaded and submitted the rejection of the production.
+
+## Response 48 2027-01-01 18:24 - 18:24 Claude Opus 5.6
+
+Recorded in `HANDOFF.md` and `mfg/PRODUCTION_FILE_CHECK.md`: the production file is rejected, and the board waits for JLCPCB's corrected one, which goes through `tools/production_file.py` before it is confirmed.
