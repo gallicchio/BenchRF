@@ -1,0 +1,45 @@
+# JLCPCB's production file for BenchRF rev A: checked 2027-01-01, NOT to be confirmed
+
+The file is `BenchRF_gerbers_Y34.zip`, kept in `mfg/production_2027-01-01/` on this disk only. Checked with `python3 tools/production_file.py <zip>`, which
+compares every layer, hole and line of JLCPCB's artwork with what was uploaded and holds its copper against the circuit. Nothing here is measured on a board.
+
+**Verdict: ask for a corrected file.** The rails are on the wrong edges, and because of them the jacks' centre pads were cut short.
+
+## To be corrected
+
+| What | In JLCPCB's file | Ordered |
+|---|---|---|
+| Rails | 5 mm on both **long** edges, joined by V-cuts along all 200 mm; none on the short edges; panel 200 x 84 mm | on the two **short** edges only, with a routed gap and tabs (`ASSEMBLY_REQUEST.txt` and `.png` in the zip, and the Assembly remark) |
+| Centre pads of the 22 RF jacks, top side: J1 to J8, J11 to J14, J21 to J28, J31, J32 | end 0.40 mm before the board's edge | run to the edge; "trim 0.2 mm at most" (the PCB remark, which their record repeats) |
+| Ground and supply copper along the long edges, every layer but In3 | ends 0.40 mm from the edge | 0.30 mm: a consequence of the V-cut, to be put back with it |
+
+Why it matters: the jacks' flanges must stand flat on a clean edge (`JACKS_BY_HAND.txt`), and a V-cut leaves a rough one. A gap there costs match at 6 GHz. Ceramic
+capacitors stand 1.74 mm and the jacks' lights 1.60 mm from the cut, where breaking off a rail bends the board. How much it would cost was not computed.
+
+**Why it happened, as far as their record shows:** it holds the PCB remark in Chinese, complete, and nothing of the Assembly remark, which is where the rails were written. It says that
+two rails of 0.50 cm were added "in the 7.40 cm direction" and suggests the side that does not disturb the soldering.
+
+## The message to JLCPCB
+
+> Please do NOT produce this file. Please correct it and send a new one.
+> 1) The rails are on the wrong edges. Remove both rails and V-cuts from the two LONG (200 mm) edges: edge-launch SMA jacks go there. Put the rails on the two SHORT (74 mm) edges, joined by tabs with a routed gap, no V-cut. Gap: 2.5 mm or more on the left (USB) edge, 2 mm or more on the right edge. The allowed tab positions are in ASSEMBLY_REQUEST.txt and ASSEMBLY_REQUEST.png in our Gerber zip.
+> 2) Along the long edges the copper was cut back 0.40 mm. Please restore it on all layers as in our Gerbers. The 22 SMA centre pads on the top layer (J1-J8, J11-J14, J21-J28, J31, J32) must reach the board edge: trim 0.2 mm at most.
+> Please change nothing else.
+
+## What is right
+
+- **The upload arrived whole:** all 21 files, byte for byte.
+- **The order:** 6 layers, 1 oz outside and 0.5 oz inside, TG155, green, white, ENIG, holes filled with resin. The stack-up adds up to 1.5544 mm, as JLC06161H-7628 does.
+- **Impedance:** their calculation gives 50 ohm for our 0.32 mm line with its 0.25 mm gap, and proposes no change.
+- **Nets:** all 410 hang together in their copper, and no two are joined.
+- **Holes:** every one is there at its size, none is new on the board, and all 3,617 small ones are on the list to be filled, the 252 in the QFN-24s' centre pads among them.
+- **Mask and ink:** no opening bares another net's copper; the least web between two openings is 0.125 mm. The printing is the same but for slivers beside openings.
+
+## What JLCPCB changed as usual
+
+- **The outer copper is drawn larger, for etching to take back:** tracks by 0.025 mm, the 0.32 mm lines to 0.358 mm, and the gap beside them from 0.25 to 0.22 mm. That this is the etching allowance is our reading; their record keeps 0.32 mm as the finished width.
+- 265 rings on In3 (the supply layer) are gone at holes that nothing on that layer hangs on.
+- The USB socket's slots and the unplated holes are drilled 0.05 to 0.15 mm larger.
+- J41's and J42's pads on the left edge are trimmed by 0.20 mm, which the remark allows.
+
+The next file goes through the same check. If JLCPCB refuses rails on the short edges, decide anew before confirming.

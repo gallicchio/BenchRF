@@ -52,4 +52,5 @@ mfg/release_jacks_by_hand/
 mfg/as_uploaded_*/
 # JLCPCB's production file, sent to be confirmed: theirs. The check of it is committed, the file is not.
 *_gerbers_Y*.zip
+mfg/production_*/
 mfg/jlc_footprint_cache.json

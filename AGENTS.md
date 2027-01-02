@@ -18,6 +18,7 @@ board is; [`docs/DESIGN_NOTES.md`](docs/DESIGN_NOTES.md) why.
     python3 tools/readme_figures.py  the schematic's PDF and README.md's pictures (six minutes; `sch` alone: seconds): after any change they show
     python3 tools/render_board.py --quick hero    one of the ray-traced pictures, small, to look at; --keep: with the 3D files of the run before
     python3 tools/plotted.py         the order's Gerbers and drills against the circuit, without KiCad (half a minute; the release runs it). --planted: does it still find its planted faults?
+    python3 tools/production_file.py ZIP   JLCPCB's production file against what was uploaded, before anybody confirms it (half a minute)
     python3 tools/pad_overlap.py     each plotted pad against JLCPCB's land for the ordered part, by area: a turned or shrunk pad (seconds; the release runs it; --planted)
     python3 tools/consign_check.py   would a part have to be sent in to JLCPCB? What it answers belongs in ~/pcbs/CONSIGNMENT.md
     python3 tools/consign_check.py --lab   what Jason still has to buy for himself: keep our section of ~/pcbs/BUY_FOR_LAB.md the same, then run ~/pcbs/buy_for_lab.py

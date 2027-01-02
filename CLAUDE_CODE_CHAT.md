@@ -1559,3 +1559,17 @@ The same session, later that day: done with the hub, the last power cycle ended 
 ## Response 45 2027-01-01 17:49 - 17:50 Claude Opus 5.6
 
 **Not yet: the file is not on `bell`, so nothing of it is checked.** There is no `mfg/release/` here, and a search of the home directory and the project disk found no `BenchRF_gerbers_Y34.zip`. It is probably on another of Jason's computers. Asked for a copy. `.gitignore` now keeps JLCPCB's production files out of the repository.
+
+## Prompt 46 (2027-01-01, about 18:05)
+
+> Look at ~/pcbs/BenchRF/mfg/BenchRF_gerbers_Y34.zip which you should move wherever is appropriate. Examine that manufacturing file for errors.
+
+## Response 46 2027-01-01 18:06 - 18:14 Claude Opus 5.6
+
+**Do not confirm it: the rails are on the wrong edges.** The check, and the message to JLCPCB: `mfg/PRODUCTION_FILE_CHECK.md`. The file is now in `mfg/production_2027-01-01/`, which git ignores.
+
+- **Rails and V-cuts run along the two long edges,** where the 22 RF jacks go. The order asks for the two short edges, with a routed gap and tabs.
+- **Those jacks' centre pads were cut back 0.40 mm from the edge,** where the order allows 0.2 mm.
+- **Why, as far as their record shows:** it holds the PCB remark and nothing of the Assembly remark, where the rails were written.
+- **The rest is right:** the upload arrived whole; stack-up, impedance, fill and finish as ordered; all 410 nets whole in their copper; every hole there, and all 3,617 small ones to be filled.
+- **New tool:** `tools/production_file.py` makes this check in half a minute, for the corrected file too. Faults planted in two copies (a hole left out, one not filled, a bite out of a plane, an opening in the mask, a whisker, missing tracks) were found, but for one piece of track that lay under other copper.

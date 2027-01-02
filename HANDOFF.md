@@ -151,6 +151,8 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
   The batch: `~/pcbs/raconDigitalPCB/hardware/mfg/ORDERED.md`, kept by the RACON's session. JLCPCB's numbers for BenchRF: its section of `~/pcbs/CONSIGNMENT.md`.
 - **What is being made** is `mfg/release_jacks_by_hand/` and the board file as they are: leave both. `mfg/make_release.py` refuses to write there while `ORDERED` or `SUBMITTED` stands in `tools/consign_check.py`
   (so `python3 build.py` stops at its last step). Git does not keep that folder: a read-only copy is in `mfg/as_uploaded_2026-12-28/`, on this disk only.
+- **JLCPCB's production file came on 2027-01-01 and must NOT be confirmed as it is:** rails and V-cuts on the two long edges, and the 22 RF jacks' centre pads cut 0.40 mm short. The rest is right. [`mfg/PRODUCTION_FILE_CHECK.md`](mfg/PRODUCTION_FILE_CHECK.md)
+  has the message to JLCPCB; the corrected file goes through `tools/production_file.py` too. The placement file has not come yet.
 - **What JLCPCB may still ask:** $10.59 after its review for baking and taking the rails off; a charge for the many holes; that somebody confirms the **production file and the placement file.** Before that is confirmed:
   rails and tabs only on the two short edges, clear of J51 and of the jacks' pads; the 252 holes in the QFN-24s' centre pads among the filled ones; the RF lines still 0.32 mm; the parts as in the preview.
 - **The price:** $926.07 for BenchRF by JLCPCB's quote page. With its share by price (26 %) of the batch's shipping, duty, fee and sales tax, and the $10.59, about $1,396, $465 a board. What was charged in the end Jason has not said.
@@ -192,7 +194,7 @@ Record lessons in `~/pcbs/ai-pcb-design` in the session that teaches them (its `
 - **Upload only `mfg/release_jacks_by_hand/` of 2026-12-28, 00:17, or later.** Enough of all 61 codes for 3 boards. No part needs Global Sourcing, none has to be sent in.
 - **JLCPCB's quote page for it, 01:35 (Prompt 41): $926.07,** 61 items, plus $10.59 for baking and taking the rails off; with 35 % duty and shipping about $1,315 (computed, shipping an estimate). A remark or the drilling may add to it at the review.
   `make_release.py` now counts with that page's fees; the files of 00:17 still print the older estimate, $1,235.
-- **The placement preview is read (Prompts 40 and 41): every kind of part stands right,** and `mfg/jlc_rotation.py` has each as "read". **Still to come from JLCPCB after the payment:** the production file (rails on the SHORT edges only) and the placement file. Both wait for Jason's word.
+- **The placement preview is read (Prompts 40 and 41): every kind of part stands right,** and `mfg/jlc_rotation.py` has each as "read". **Still to come from JLCPCB:** a corrected production file (above) and the placement file.
 - **The files of 2026-12-26 cannot be ordered any more:** their 12 MHz crystal, Abracon ABM8-272-T3 (C20625731), went from 1,351 free to 185 oversold in 30 hours. **Y1 is now Starwave X322541201210A (C5128505)** on the
   same pads. By the data sheets it asks no more of the chip to start than Raspberry Pi's own (computed, [`sim/spice/NOTES.md`](sim/spice/NOTES.md) h; BenchPower's session found the part). Not measured: five ABM8-272-T3 stand in
   `~/pcbs/BUY_FOR_LAB.md` in reserve; how a crystal that does not start would show is in [`docs/REV_A_RISK.md`](docs/REV_A_RISK.md).
