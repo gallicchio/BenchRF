@@ -42,6 +42,11 @@ The zip is `mfg/production_2027-01-01/BenchRF_correction.zip`: the 21 uploaded f
 ## What JLCPCB changed as usual
 
 - **The outer copper is drawn larger, for etching to take back:** tracks by 0.025 mm, the 0.32 mm lines to 0.358 mm, and the gap beside them from 0.25 to 0.22 mm. That this is the etching allowance is our reading; their record keeps 0.32 mm as the finished width.
+- **Found on a second look, 18:45** (the first one passed over rings thinner than about 0.06 mm; the raconAntenna session found that gap in the tool):
+  - The copper rings round the vias are larger: from 0.45 to 0.506 mm outside and 0.554 mm inside, in the artwork. Between two nets at least 0.106 mm is left after etching
+    (JLCPCB makes 0.09). The RF lines' 70 vias have no rings inside, and outside they end up about 0.015 mm larger a side: too little to matter at 6 GHz, by estimate.
+  - The mask openings of the 28 QFN-24s' 672 pads and of D41's and D42's are tighter: 0.013 mm beyond the pad on each side, where 0.03 and 0.05 mm were drawn. They still leave the whole pad open.
+  - Three short supply or control tracks beside such rings are moved by about 0.05 mm.
 - 265 rings on In3 (the supply layer) are gone at holes that nothing on that layer hangs on.
 - The USB socket's slots and the unplated holes are drilled 0.05 to 0.15 mm larger.
 - J41's and J42's pads on the left edge are trimmed by 0.20 mm, which the remark allows.

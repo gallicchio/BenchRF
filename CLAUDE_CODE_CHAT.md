@@ -1592,3 +1592,9 @@ The same session, later that day: done with the hub, the last power cycle ended 
 ## Response 48 2027-01-01 18:24 - 18:24 Claude Opus 5.6
 
 Recorded in `HANDOFF.md` and `mfg/PRODUCTION_FILE_CHECK.md`: the production file is rejected, and the board waits for JLCPCB's corrected one, which goes through `tools/production_file.py` before it is confirmed.
+
+## Message from the panthalassa session (2027-01-01, about 18:38): from a teammate, not typed by Jason
+
+It had used `tools/production_file.py`'s reader on its own board and found that the comparison passes over a ring of new copper up to about 0.06 mm wide: JLCPCB had made all 256 pads of its ball grid larger and their mask openings smaller, unseen.
+
+**Right, and mended by 18:45.** The tool now also compares every pad, ring and mask opening by its own size, compares the layers without the step that hid thin rings, and gives the least gap on each layer as it will be after etching. A fault of that kind, planted in a copy, is found. On BenchRF's rejected file it shows larger via rings, tighter mask openings at the switches' pads and three tracks moved by 0.05 mm. All are harmless (`mfg/PRODUCTION_FILE_CHECK.md`), so the rejection stands as it was sent. BenchPower's and GPiBridge's sessions are told.

@@ -14,6 +14,10 @@ filled, ko the outline and the rails, vcut, qrt qrb the places of QR codes) and 
     tester      their copper, joined by their holes, against the circuit: no net open, no two joined; the least gap
     holes       every hole of ours is there, at its place and size, and no other; every one of 0.20 and 0.25 mm is among the filled
     mask, ink   as the copper
+    pads        every pad, ring and mask opening by its own size: which grew or shrank otherwise than its layer. The layers' comparison above opens what it finds by
+                0.02 mm and looks past 0.03, so a ring of 0.05 mm of new copper went unseen there (the raconAntenna session's find, 2027-01-01)
+    close       the same comparison without opening, 0.005 mm past the usual growth: whatever no pad, ring or 0.32 mm line explains
+    least       the least gap between two nets on each layer, and from a mask opening to another net's copper, as it will be when etching has taken the allowance
 
 Exit 1 if anything is to be asked. The artwork is larger than the finished copper on purpose: etching takes it back.
 """
@@ -28,6 +32,7 @@ UPLOAD = os.path.join(ROOT, "mfg", "as_uploaded_2026-12-28", "BenchRF_gerbers.zi
 THEIRS = dict(zip(LAYERS, ["tl", "l2", "l3", "l4", "l5", "bl"]), F_Mask="ts", B_Mask="bs", F_Silkscreen="to", B_Silkscreen="bo")
 W, H, LINE, GAP = 200.0, 74.0, 0.32, 0.25
 IN = 25.4
+USUAL = lambda n: 0.001 if "Silk" in n else 0.013 if "Mask" in n else 0.0125 if n in ("F_Cu", "B_Cu") else 0.010      # noqa: E731   their growth a side, read off the first file
 LEAST = 0.02                                                                 # a difference is opened by this radius: slivers of other chords go
 SAME = {"F_Cu": 0.024, "B_Cu": 0.024, "F_Mask": 0.03, "B_Mask": 0.03, "F_Silkscreen": 0.03, "B_Silkscreen": 0.03}      # the allowance looked past, a side; else 0.03
 
@@ -145,6 +150,59 @@ def layer(job):
     return name, mine, inside, outside, differ(mine, inside, past), differ(inside, mine, past), widths
 
 
+def sizes_of(job):
+    """(layer, {(what, its size, growth a side x and y): [places]}, pieces that nothing explains, pieces that fell short)"""
+    name, ours, theirs, shift, mine, inside = job
+    u = USUAL(name)
+    art = [(translate(s, *shift), w) for dark, s, k, w in artwork(theirs) if k == "flash" and dark]
+    tree = shapely.STRtree([s.centroid for s, _ in art]); out = collections.defaultdict(list); known = []
+    side = lambda s: (s.bounds[2] - s.bounds[0], s.bounds[3] - s.bounds[1])                                  # noqa: E731
+    things = [t for dark, t in plotted.gerber(ours) if dark]
+    for t in things:
+        if t.kind == "flash":
+            a, near = side(t.shape), tree.query(t.shape.centroid.buffer(0.03), predicate="intersects")
+            what = re.sub(r"\d+$", "", t.pad[0]) + " pad" if t.pad and t.pad[0] else "ring"
+            if not len(near):
+                out[what, (round(a[0], 2), round(a[1], 2)), None].append(where(t.shape)); known.append(t.shape); continue
+            b = min((side(art[int(k)][0]) for k in near), key=lambda b: abs(b[0] - a[0]) + abs(b[1] - a[1]))
+            g = (b[0] - a[0]) / 2, (b[1] - a[1]) / 2
+            if max(abs(g[0] - u), abs(g[1] - u)) > 0.004:
+                out[what, (round(a[0], 2), round(a[1], 2)), (round(g[0], 3), round(g[1], 3))].append(where(t.shape)); known.append(t.shape.buffer(max(0.0, *g) + 0.01))
+    if name in ("F_Cu", "B_Cu"):                                             # the controlled lines grow by 0.019 a side
+        wide = lambda s: (s.length / 2 - math.sqrt(max(0.0, s.length ** 2 / 4 - math.pi * s.area))) / (math.pi / 2)      # noqa: E731   a stroke's width, from its outline
+        known += [t.shape.buffer(0.03) for t in things if t.kind == "stroke" and abs(wide(t.shape) - LINE) < 0.004]
+    tree = shapely.STRtree(known) if known else None
+    board = box(0.45, 0.45, W - 0.45, H - 0.45)
+    alone = lambda d: [p for p in shapely.get_parts(d.intersection(board)) if p.area > 2e-4 and not (tree and shapely.union_all([known[int(k)].buffer(0.02) for k in tree.query(p, predicate="intersects")]).covers(p))]      # noqa: E731
+    return name, dict(out), alone(inside.difference(widened(mine, u + 0.005))), alone(mine.difference(widened(inside, 0.004)))
+
+
+def least_gaps(j):
+    """{layer: (least gap between two nets' copper, where)}"""
+    out = {}
+    for l in LAYERS:
+        P = j.tile[l]; a, b = j.trees[l].query(P, predicate="dwithin", distance=0.2); out[l] = (9.0, "")
+        for i, k in zip(a, b):
+            if i < k and j.group(l, i) != j.group(l, k):
+                s = shapely.distance(P[i], P[k])
+                if s < out[l][0]:
+                    out[l] = (s, where(shapely.shortest_line(P[i], P[k])))
+    return out
+
+
+def openings(j, mask, l):
+    """(least distance from an opening to copper that hangs on none of the nets it bares, where)"""
+    out = (9.0, "")
+    for m in shapely.get_parts(mask):
+        if m.area > 100:
+            continue                                                         # their line along the outline
+        own = {j.group(l, k) for k in j.trees[l].query(m, predicate="intersects") if j.tile[l][k].intersection(m).area > 2e-3}
+        for k in j.trees[l].query(m, predicate="dwithin", distance=0.2):
+            if own and j.group(l, k) not in own:
+                out = min(out, (shapely.distance(m, j.tile[l][k]), where(m)))
+    return out
+
+
 def across(shape, x, y, ux, uy, far=0.9):
     """(half width, distance to the next copper) from a line's middle to one side."""
     cut = shape.at(LineString([(x, y), (x + ux * far, y + uy * far)]))
@@ -249,7 +307,9 @@ def main():
         got = {r[0]: r[1:] for r in pool.map(layer, jobs, chunksize=1)}
         copper = {n: got[n][1] for n in LAYERS}
         across_ = {n: pool.apply_async(lines, (mine.read("BenchRF-%s.gbr" % n).decode(), got[n][0], got[n][1])) for n in ("F_Cu", "B_Cu")}
+        fine = pool.map_async(sizes_of, [(*jb, got[jb[0]][0], got[jb[0]][1]) for jb in jobs], chunksize=1)
         across_ = {n: v.get() for n, v in across_.items()}
+        fine = {r[0]: r[1:] for r in fine.get()}
     lands, cut = collections.defaultdict(list), collections.defaultdict(list)
     for n in ("F_Cu", "B_Cu"):
         for t in d_ours[n]:
@@ -362,6 +422,38 @@ def main():
                 bad.append("%s and %s are joined" % (owner[g], n))
     tight, least = plotted.gaps(j, 0.07)                                     # of the artwork: etching widens it again
     asked |= tell("tester", sorted(set(bad)) + tight, "%d nets by %d pads; the least gap in the artwork %.3f mm, %s" % (len(at), sum(len(p) for g in at.values() for p in g.values()), *least))
+
+    # ---- the sizes of pads, rings and openings, and what is left of the gaps
+    for n in names:
+        grown, new, short = fine[n]
+        u = USUAL(n); rows = collections.defaultdict(list)
+        for (what, size, g), at_ in grown.items():
+            if g is not None or n not in LAYERS or what == "ring":
+                rows[g].append((len(at_), what, size, at_[0]))
+        text = []
+        for g, v in sorted(rows.items(), key=lambda kv: -sum(x[0] for x in kv[1])):
+            v.sort(key=lambda x: -x[0])
+            text.append("%d %s: %s" % (sum(x[0] for x in v), "gone" if g is None else "by %+.3f x %+.3f mm a side" % g, ", ".join("%d %s %.2f x %.2f at %s" % (c, w, *s, a) for c, w, s, a in v[:3]) + (" ..." if len(v) > 3 else "")))
+        bad = []
+        if "Mask" in n:                                                      # an opening smaller than its pad makes the pad mask-defined
+            side = "F_Cu" if n[0] == "F" else "B_Cu"
+            was, now = Near(plotted.tiles(got[n][0])), Near(plotted.tiles(widened(got[n][1], 0.001)))
+            bare = lambda m, t: m.at(t.shape).intersection(t.shape).area / t.shape.area                       # noqa: E731
+            hidden = collections.Counter(re.sub(r"\d+$", "", t.pad[0]) for t in d_ours[side] if t.kind == "flash" and t.pad and t.pad[1] is not None and bare(was, t) > 0.98 and bare(now, t) < 0.99)
+            bad = ["%d pads of %s parts are partly covered by mask now" % (c, k) for k, c in hidden.items()]
+        asked |= tell("pads" if n in LAYERS else "opening", bad, "%s, usual growth %.4f mm a side; otherwise: %s" % (n, u, "; ".join(text) or "none"))
+        big = lambda v: ", ".join("%s %.4f mm2" % (where(p), p.area) for p in sorted(v, key=lambda p: -p.area)[:5])      # noqa: E731
+        print("close    %s: %d pieces past the usual growth that nothing explains (%.3f mm2)%s; %d short of ours (%.3f mm2)%s" % (
+            n, len(new), sum(p.area for p in new), ", largest " + big(new) if new else "", len(short), sum(p.area for p in short), ", largest " + big(short) if short else ""))
+    mine_j = Joined(d_ours)
+    a, b = least_gaps(mine_j), least_gaps(j)
+    bad = ["%s: %.3f mm at %s" % (l, b[l][0] + 2 * USUAL(l), b[l][1]) for l in LAYERS if b[l][0] + 2 * USUAL(l) < 0.0895]
+    text = "between nets, ours then theirs after etching: " + ", ".join("%s %.3f / %.3f at %s" % (l, a[l][0], b[l][0] + 2 * USUAL(l), b[l][1]) for l in LAYERS)
+    for m, l in (("F_Mask", "F_Cu"), ("B_Mask", "B_Cu")):
+        x, y = openings(mine_j, got[m][0], l), openings(j, got[m][1], l)
+        text += "; %s opening to other copper %.3f / %.3f at %s" % (m, x[0], y[0] + USUAL(l), y[1])
+        bad += ["%s: an opening %.3f mm from another net's copper at %s" % (m, y[0] + USUAL(l), y[1])] if y[0] + USUAL(l) < 0.05 else []
+    asked |= tell("least", bad, text)
 
     if "--draw" in sys.argv:
         import pickle
