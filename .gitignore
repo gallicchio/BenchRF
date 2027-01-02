@@ -50,4 +50,6 @@ mech/*.stl
 mfg/release_jacks_by_hand/
 # The copy of what was uploaded: the record of the order, on disk only.
 mfg/as_uploaded_*/
+# JLCPCB's production file, sent to be confirmed: theirs. The check of it is committed, the file is not.
+*_gerbers_Y*.zip
 mfg/jlc_footprint_cache.json

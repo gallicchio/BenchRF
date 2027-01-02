@@ -1551,3 +1551,11 @@ Jason is buying parts at JLCPCB and had it ask every session once more what to b
 It asked whether it may switch `bell`'s big USB hub off and on about 90 times between 14:45 and 16:45. Answered yes for BenchRF: nothing of it uses a device on that hub, and it starts nothing on USB in that time.
 
 The same session, later that day: done with the hub, the last power cycle ended at 16:18. No answer was needed.
+
+## Prompt 45 (2027-01-01, about 17:48)
+
+> I need to confirm the production file at `~/pcbs/BenchRF/mfg/release/BenchRF_gerbers_Y34.zip`. Let me know if I should confirm this production file.
+
+## Response 45 2027-01-01 17:49 - 17:50 Claude Opus 5.6
+
+**Not yet: the file is not on `bell`, so nothing of it is checked.** There is no `mfg/release/` here, and a search of the home directory and the project disk found no `BenchRF_gerbers_Y34.zip`. It is probably on another of Jason's computers. Asked for a copy. `.gitignore` now keeps JLCPCB's production files out of the repository.
