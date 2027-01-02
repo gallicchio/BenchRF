@@ -21,10 +21,12 @@ two rails of 0.50 cm were added "in the 7.40 cm direction" and suggests the side
 
 ## The message to JLCPCB
 
-> Please do NOT produce this file. Please correct it and send a new one.
-> 1) The rails are on the wrong edges. Remove both rails and V-cuts from the two LONG (200 mm) edges: edge-launch SMA jacks go there. Put the rails on the two SHORT (74 mm) edges, joined by tabs with a routed gap, no V-cut. Gap: 2.5 mm or more on the left (USB) edge, 2 mm or more on the right edge. The allowed tab positions are in ASSEMBLY_REQUEST.txt and ASSEMBLY_REQUEST.png in our Gerber zip.
-> 2) Along the long edges the copper was cut back 0.40 mm. Please restore it on all layers as in our Gerbers. The 22 SMA centre pads on the top layer (J1-J8, J11-J14, J21-J28, J31, J32) must reach the board edge: trim 0.2 mm at most.
-> Please change nothing else.
+Their box takes about 500 characters and one zip file. The note, 436 characters:
+
+> Do NOT produce this file. Rails and V-cuts are on the 2 LONG edges: wrong, SMA edge jacks go there. Remove them. Put rails on the 2 SHORT edges only, with a routed gap and tabs, no V-cut. Restore the copper at the long edges as in our Gerbers: 22 SMA pads were cut back 0.40 mm, 0.2 mm at most is allowed. Change nothing else. See CORRECTION.txt and CORRECTION.png in the zip; its Gerbers are unchanged. Then send a new file to confirm.
+
+The zip is `mfg/production_2027-01-01/BenchRF_correction.zip`: the 21 uploaded files, byte for byte, in case an upload there replaces the order's, with `CORRECTION.txt`
+(the places for tabs; English and Chinese) and `CORRECTION.png` (wrong and right, one above the other).
 
 ## What is right
 

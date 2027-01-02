@@ -1573,3 +1573,14 @@ The same session, later that day: done with the hub, the last power cycle ended 
 - **Why, as far as their record shows:** it holds the PCB remark and nothing of the Assembly remark, where the rails were written.
 - **The rest is right:** the upload arrived whole; stack-up, impedance, fill and finish as ordered; all 410 nets whole in their copper; every hole there, and all 3,617 small ones to be filled.
 - **New tool:** `tools/production_file.py` makes this check in half a minute, for the corrected file too. Faults planted in two copies (a hole left out, one not filled, a bite out of a plane, an opening in the mask, a whisker, missing tracks) were found, but for one piece of track that lay under other copper.
+
+## Prompt 47 (2027-01-01, about 18:19)
+
+> This note is too long to paste in. I can only upload a .zip file and paste a much shorter description of the problem. When I pasted your suggestion, the last words that fit in the box were "Along the long edges the copper was".
+
+## Response 47 2027-01-01 18:20 - 18:21 Claude Opus 5.6
+
+**About 505 characters went in, so the limit is probably 500. A note of 436, and a zip with the rest.**
+
+- **The note** stands in `mfg/PRODUCTION_FILE_CHECK.md`. It says all that must change by itself, in case nobody opens the zip.
+- **The zip,** `BenchRF_correction.zip`: the 21 uploaded files, byte for byte, in case an upload there replaces the order's, with `CORRECTION.txt` (English and Chinese) and `CORRECTION.png` (wrong and right).
